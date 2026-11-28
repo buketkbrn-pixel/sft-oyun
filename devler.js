@@ -93,7 +93,7 @@ function giantTick(g, dt, t) {
   if (g.carry) { S(r.armL.sh, 'x', -2.6); S(r.armL.el, 'x', -.4); const hp = handPos(g, 1, V3); g.carry.position.set(hp.x, hp.y + 1, hp.z); g.carry.rotation.y = g.yaw; }
   g.h.rotation.y = g.yaw; if (g.hurtT > 0) g.rig.bodyMat.emissive.setHex(0x661111); else g.rig.bodyMat.emissive.setHex(0);
   // 🔊 uzaktan gürleme
-  if (g.say && Math.random() < dt * .4) { try { G.showMsg('👹 ' + adT(g.nm) + ': ' + adT(g.say), 1.8); if (window.__sesSay) __sesSay(adT(g.say), { pitch: .2, rate: .8, pri: 1 }); } catch (e) {} g.say = null; }
+  if (g.say && Math.random() < dt * .4) { try { G.showMsg('👹 ' + adT(g.nm) + ': ' + adT(g.say), 1.8); } catch (e) {} g.say = null; }
 }
 function tick(dt, ic) {
   if (!ic) { if (EG.list.length) stop(false); return; }

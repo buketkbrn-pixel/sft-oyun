@@ -50,7 +50,7 @@ const AREA = {
 const CONV = [['Nasılsın?', 'İyiyim, sen nasılsın?', 'Ben de iyiyim, sağ ol! 😊'], ['Bu akşam ne yapıyorsun?', 'Henüz bir planım yok', 'Sinemaya gidelim mi? 🎬', 'Olur, harika fikir!'], ['Maçı izledin mi? ⚽', 'İzledim, son dakika golü inanılmazdı!', 'Aynen, kalbim duracaktı!'], ['Kahve içelim mi? ☕', 'Tapır Kahve’ye gidelim', 'Tamam, bu sefer ben ısmarlıyorum!'],
   ['Yeni işin nasıl gidiyor?', 'Çok iyi, ekip harika', 'Sevindim, başarılar! 💪'], ['Hava bugün çok sıcak', 'Evet, dondurma yiyelim 🍦', 'Çikolatalı olsun!'], ['Kedin nasıl?', 'Çok yaramaz, perdeleri yırttı 😅', 'Hahaha, kediler böyle işte'], ['Hafta sonu ne yaptın?', 'Ailemle pikniğe gittik 🧺', 'Ne güzel, ben de evde dinlendim'],
   ['Şu yeni dizi var ya…', 'Hangisi?', 'Hani o dedektif dizisi', 'Ha, onu ben de izliyorum! Çok güzel'], ['Tatile nereye gidiyorsun?', 'Ege’ye, denize! 🌊', 'Şanslısın, bana da hediye getir 😄'], ['Yardım eder misin? Bu poşetler çok ağır', 'Tabii, ver bakalım', 'Çok teşekkürler, çok naziksin!'], ['Burada yeni misin?', 'Evet, geçen hafta taşındım', 'Hoş geldin komşu! 🏠'],
-  ['Saat kaç?', 'Tam {saat}', 'Eyvah, geç kaldım! 🏃'], ['Metroyu kullanıyor musun? 🚇', 'Her gün, çok rahat', 'Ben de otobüse alıştım'], ['Dün dev gördün mü? 👹', 'Gördüm! Çok korktum', 'Neyse ki bir kahraman yendi onu'], ['Bugün ne pişirdin?', 'Mercimek çorbası 🍲', 'Afiyet olsun, en sevdiğim!'],
+  ['Saat kaç?', 'Öğleye geliyor galiba', 'Eyvah, geç kaldım! 🏃'], ['Metroyu kullanıyor musun? 🚇', 'Her gün, çok rahat', 'Ben de otobüse alıştım'], ['Dün dev gördün mü? 👹', 'Gördüm! Çok korktum', 'Neyse ki bir kahraman yendi onu'], ['Bugün ne pişirdin?', 'Mercimek çorbası 🍲', 'Afiyet olsun, en sevdiğim!'],
   ['Kitap önerin var mı? 📚', 'Küçük Prens’i okudun mu?', 'Okumadım, hemen alayım'], ['Spora başladım!', 'Vay, hangi spor?', 'Yüzme 🏊', 'Harika, ben de başlamalıyım'], ['Doğum günün kutlu olsun! 🎂', 'Teşekkürler, hatırladın mı?!', 'Tabii ki hatırladım 😊'], ['Bu şehirde en sevdiğin yer neresi?', 'SFT Plaza, özellikle akşamları', 'Bence de, ışıklar harika ✨'],
   ['Telefonunu bulabildin mi?', 'Evet, koltuğun altındaymış 😅', 'Hep öyle olur zaten'], ['Yağmur yağacak gibi', 'Şemsiyem var, paylaşırız ☂️', 'Sen bir tanesin!'], ['Okul nasıl geçiyor?', 'Matematik biraz zor', 'Çalışırsan yaparsın, kolay gelsin!'], ['Bu akşam yemeğe gel!', 'Ne yapıyorsun?', 'Mantı! 🥟', 'Hemen geliyorum!'],
   ['Araban mı bozuldu?', 'Evet, akü bitti', 'Kablom var, hemen takalım 🔋'], ['Bahçene ne ekeceksin?', 'Domates ve biber 🍅', 'Ben de çilek ekeceğim 🍓'], ['Konsere gidecek misin? 🎤', 'Biletim var!', 'Ben de geleyim, beraber gidelim'], ['Sence uzaylılar var mı? 👽', 'Bu şehirde her şey olur', 'Hahaha, haklısın!'],
@@ -102,7 +102,7 @@ function voiceOf(sp) { const k = sp.n || sp.r; if (k.voice) return k.voice; cons
 function say(sp, text, dur = 2.8) {
   if (!text) return; text = adT(fill(text, sp)); SB.recent.push(text); if (SB.recent.length > 40) SB.recent.shift(); sp.r.talkT = G.elapsed + dur + 1.5;
   if (sp.city && sp.n && G.curKey === 'city' && G.CITY && G.CITY.built) { try { G.cySay(sp.n, text, dur); } catch (e) {} return; }   // şehir baloncuğu + ses (oyun kancası)
-  bubble(sp.a, text, dur, sp.h); const v = voiceOf(sp); if (window.__sesSay) __sesSay(text, { pitch: v.pitch, rate: v.rate, vol: Math.max(.25, 1 - sp.d / 30) });
+  bubble(sp.a, text, dur, sp.h);   // 🔇 eskiden baloncuğu olmayanlar sessiz kalır (yalnızca yazı)
 }
 
 /* ---------- ⏱️ her kare ---------- */
@@ -122,5 +122,5 @@ function tick(dt) {
   const C = S.filter(s => !busy(s) && s.d < 24 && (!s.city || Math.random() < .25)); if (C.length) { const s1 = pick(C.slice(0, 8)); say(s1, lineFor(s1), 2.8); }
 }
 (window.__sx = window.__sx || []).push({ tick: (dt) => { try { tick(dt); } catch (e) { console.warn('sohbet', e); } } });
-window.__sohbet = { speakers, tick, line: n => adT(fill(lineFor({ n, r: n.rig || {}, kid: !!n.isKid, city: true }), { n })), role: n => ROLE[n.role] ? adT(fresh(ROLE[n.role])) : null, say, SB, CONV, GEN };
+window.__sohbet = { speakers, tick, line: n => adT(fill(lineFor({ n, r: n.rig || {}, kid: !!n.isKid, city: true }), { n })), role: n => ROLE[n.role] ? adT(fresh(ROLE[n.role])) : null, say, SB, CONV, GEN, POOLS: { GEN, TIME, WEATHER, GREET, RUN, GIANT, KID, ROLE, POSE, AREA, CONV } };
 })(window.__sftG);
