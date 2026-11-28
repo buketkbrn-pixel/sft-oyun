@@ -347,7 +347,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.43</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.44</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -8642,7 +8642,7 @@ $('sAll1').addEventListener('click', () => { for (const [id] of SFX_DEFS) AU.vol
   });
 }
 // Hava durumu
-SETSYNC.push(() => { $('sWeather').value = WX.mode; $('sGfx').value = GFX.q; for (const b of document.querySelectorAll('.charPick button')) b.classList.toggle('on', b.dataset.char === (HERO.on ? (HERO.kind === 'roach' ? 'roach' : 'pati') : ANIME.on ? (ANIME.kind === 'girl' ? 'anime' : ANIME.kind) : SIGMA.on ? 'sigma' : 'stick')); });
+SETSYNC.push(() => { $('sWeather').value = WX.mode; $('sGfx').value = GFX.q; for (const b of document.querySelectorAll('.charPick button')) b.classList.toggle('on', b.dataset.char === (BIZ && BIZ.on ? BIZ.on : HERO.on ? (HERO.kind === 'roach' ? 'roach' : 'pati') : ANIME.on ? (ANIME.kind === 'girl' ? 'anime' : ANIME.kind) : SIGMA.on ? 'sigma' : 'stick')); });
 document.querySelector('.charPick').addEventListener('click', e => { const b = e.target.closest('button[data-char]'); if (b) pickChar(b.dataset.char); });   // sonradan eklenen 'Anime kız' düğmesi de çalışsın
 /* ---------- 🗿 Sigma: çöp adamın kaslı hâli — belirgin kas hatları (kontur), sert bakış (çatık kaş, yarı kapalı göz kapakları, köşeli çene),
    kasılmış yürüyüş (göğüs önde, kollar yana açık, sert dizler) ve durunca sinematik poz (kollar kavuşuk, sinema şeritleri, bass).
@@ -10898,7 +10898,8 @@ function update(dt) {
     sitting = null;
     if (canAct) {
       if (!giant) {
-        if (inHouse || inMall || inCloset || inHome || inParkour) showMsg(inParkour ? 'Parkurda dev olamazsın' : inMall ? "AVM'de dev olamazsın" : inCloset ? 'Giyinme odasında dev olamazsın' : 'Evin içinde dev olamazsın', 1.2);
+        if (inCity && window.__sehir && __sehir.grow && __sehir.grow()) {}   // 🦖 şehirde dev olma ara sahnesi
+        else if (inHouse || inMall || inCloset || inHome || inParkour) showMsg(inParkour ? 'Parkurda dev olamazsın' : inMall ? "AVM'de dev olamazsın" : inCloset ? 'Giyinme odasında dev olamazsın' : 'Evin içinde dev olamazsın', 1.2);
         else { giant = true; boostMode = false; slide = null; punch = null; mouseHeld = false; showMsg('🦖 Dev!', 1); shake = Math.max(shake, .3); play('grow', { up: true }); }
       } else { giant = false; dropCarried(false); slam = null; stomp = null; grabAct = null; standUp(); play('grow', { up: false }); }
     }
@@ -13098,8 +13099,19 @@ function animeHairUI() {
   const el = document.getElementById('animeHair'); if (!el) return;
   el.innerHTML = `<button data-ahair="-1" title="Orijinal" style="background:linear-gradient(135deg,#8a5a3a,#5a3520)" class="${ANIME.hair < 0 ? 'on' : ''}"></button>` + ANIME_HAIR.map(([c], i) => `<button data-ahair="${i}" style="background:#${c.toString(16).padStart(6, '0')}" class="${i === ANIME.hair ? 'on' : ''}"></button>`).join('');
 }
+var BIZ = { on: null };   // 👩‍💼👨‍💼 iş kadını / iş adamı: GLB karakter yuvası (kendi yürüme animasyonlarıyla)
+async function bizPick(c, quiet) {
+  if (ANIME.on) setAnime(false, true); if (HERO.on) setHero(false, true); SIGMA.on = false;
+  const V = c === 'bizF' ? 'SFT_BIZ_F' : 'SFT_BIZ_M', f = c === 'bizF' ? 'biz_f' : 'biz_m';
+  if (!window[V]) try { const r = await fetch('models/' + f + '.glb'); if (!r.ok) throw 0; loadBuffer('character', await r.arrayBuffer()); BIZ.on = c; localStorage.setItem('copAdamKarakter', c); if (!quiet) showMsg(c === 'bizF' ? '👩‍💼 İş kadını' : '👨‍💼 İş adamı', 1.6); try { syncSettings(); } catch (e) {} return; } catch (e) { await new Promise(res => { const sc = document.createElement('script'); sc.src = f + '.js'; sc.onload = sc.onerror = res; document.head.appendChild(sc); }); }   // .glb sunulmazsa base64 .js
+  try { const s = window[V]; let buf; if (s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); buf = u.buffer; } else { const r = await fetch('models/' + (c === 'bizF' ? 'biz_f' : 'biz_m') + '.glb'); if (!r.ok) throw new Error(r.status); buf = await r.arrayBuffer(); }
+    loadBuffer('character', buf); BIZ.on = c; localStorage.setItem('copAdamKarakter', c); if (!quiet) showMsg(c === 'bizF' ? '👩‍💼 İş kadını' : '👨‍💼 İş adamı', 1.6); } catch (e) { showMsg('⚠️ ' + adT('Model yüklenemedi'), 2); }
+  try { syncSettings(); } catch (e) {}
+}
 function pickChar(c) {
   if (c === 'custom') { crigPick(); return; }
+  if (c === 'bizF' || c === 'bizM') { play('ui'); bizPick(c); return; }
+  if (BIZ.on) { BIZ.on = null; resetSlot('character'); }
   play('ui');
   SIGMA.on = c === 'sigma';   // 🗿 Sigma: kaslı çöp adam
   if (c === 'pati' || c === 'roach') { if (ANIME.on) setAnime(false, true); setHero(true, false, c); }
@@ -13111,12 +13123,13 @@ function pickChar(c) {
   const pick = document.querySelector('.charPick');
   if (pick) {
     pick.insertAdjacentHTML('beforeend', '<button data-char="anime"><span class="ci">🎀</span><b>Anime kız</b><small>Çöp adamın tüm yetenekleri, 3D anime model</small></button><button data-char="girlA"><span class="ci">🌸</span><b>Anime kız: Mia</b><small>Yeni! 3D anime model, çöp adamın tüm yetenekleri</small></button><button data-char="girlB"><span class="ci">🌙</span><b>Anime kız: Luna</b><small>Yeni! 3D anime model, çöp adamın tüm yetenekleri</small></button><button data-char="girlC"><span class="ci">🖤</span><b>Anime kız: Mita</b><small>Yeni! Senin yüklediğin model · çöp adamın tüm yetenekleri</small></button><button data-char="boy"><span class="ci">🧢</span><b>Anime erkek</b><small>Çöp adamın tüm yetenekleri, 3D anime model</small></button><button data-char="roach"><span class="ci">🪳</span><b>Hamam böceği</b><small>Pati ile aynı kontroller · hızlı koşar · havada A basılı: kanat açıp süzülür · durunca dans eder</small></button>');
-    pick.insertAdjacentHTML('afterend', '<div class="setRow animeRow"><span>🎀 Anime saç rengi</span><div id="animeHair"></div></div><div class="hint">🎀 Anime kız modeli: "VRM1_Constraint_Twist_Sample" © 2022 pixiv Inc. · 🧢 Anime erkek modeli: "Seed-san" © VirtualCast, Inc. · ikisi de VRM Public License 1.0 · 🌸 Mia ve 🌙 Luna: VRoid "AvatarSample_A / B" © pixiv Inc. (VRoid Hub lisansı: herkes kullanabilir, değiştirebilir, dağıtabilir) · 🖤 Mita: "Mita Ashley - Anime girl - 3d stylized tpose" © lawlietrecluze (Sketchfab), CC BY 4.0 — oyun için küçültüldü ve iskelet takıldı</div>');
+    pick.insertAdjacentHTML('afterend', '<div class="setRow animeRow"><span>🎀 Anime saç rengi</span><div id="animeHair"></div></div><div class="hint">🎀 Anime kız modeli: "VRM1_Constraint_Twist_Sample" © 2022 pixiv Inc. · 🧢 Anime erkek modeli: "Seed-san" © VirtualCast, Inc. · ikisi de VRM Public License 1.0 · 👩‍💼👨‍💼 İş kadını / İş adamı: Quaternius "Ultimate Animated Character Pack" (CC0) · 🌸 Mia ve 🌙 Luna: VRoid "AvatarSample_A / B" © pixiv Inc. (VRoid Hub lisansı: herkes kullanabilir, değiştirebilir, dağıtabilir) · 🖤 Mita: "Mita Ashley - Anime girl - 3d stylized tpose" © lawlietrecluze (Sketchfab), CC BY 4.0 — oyun için küçültüldü ve iskelet takıldı</div>');
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ahair]'); if (b) { play('ui'); animeSetHair(+b.dataset.ahair); } });
   try { const v = localStorage.getItem('sftAnimeSac'); if (v !== null) { const h = +v; if (h >= -1 && h < ANIME_HAIR.length) ANIME.hair = h; } } catch (e) {}
   animeHairUI();
   try { const c = localStorage.getItem('copAdamKarakter'), k = Object.keys(ANIME_SAVE).find(x => ANIME_SAVE[x] === c); if (k) setTimeout(() => setAnime(true, true, k), 0); } catch (e) {}
+  try { const c = localStorage.getItem('copAdamKarakter'); if (c === 'bizF' || c === 'bizM') setTimeout(() => bizPick(c, true), 600); } catch (e) {}
 }
 /* ---------- Anime kız modeli (internetten): "VRM1_Constraint_Twist_Sample" — © 2022 pixiv Inc., VRM Public License 1.0
    (yeniden dağıtım, değiştirme ve ticari kullanım serbest). Oyunda dokuları küçültülüp gereksiz yüz ifadeleri çıkarılarak gömüldü.
@@ -30084,6 +30097,7 @@ function miaGlbTick() {   // model hazır olunca 12 yayaya giydir
   let k = 0; for (const n of ANK.ppl) { if (k >= 12) break; if (n.ankK === 'beach' || n.ankK === 'hawaii' || n.ankK === 'office') { try { if (npcModelSet(n, 'michelle')) { k++; n.name = cyPick(['Ashley', 'Mia', 'Sofia', 'Camila', 'Isabella', 'Valentina', 'Emily', 'Jessica', 'Daniela', 'Lucía']); } } catch (e) {} } }
 }
 VRMS.michelle = Object.assign(mkVRM('SFT_MICHELLE', 'models/michelle.glb'), { glbH: true });
+try { document.querySelector('.charPick').insertAdjacentHTML('beforeend', '<button data-char="bizF"><span class="ci">👩‍💼</span><b>İş kadını</b><small>Takım elbise, topuklu · 3D (CC0)</small></button><button data-char="bizM"><span class="ci">👨‍💼</span><b>İş adamı</b><small>Takım elbise · 3D (CC0)</small></button>'); } catch (e) {}
 async function glbHumanLoad(M) {   // Mixamo iskeletli GLB (three.js deposundan) → çöp adam iskeletini izleyen NPC modeli
   if (M.state !== 'none') return; M.state = 'loading';
   try {
@@ -31289,7 +31303,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('speckleTexture', () => speckleTexture); d('started', () => started, v => { started = v; }); d('staticPH', () => staticPH); d('teleportTo', () => teleportTo);
   d('teleporting', () => teleporting, v => { teleporting = v; }); d('touchMode', () => touchMode, v => { touchMode = v; }); d('tryLock', () => tryLock); d('vel', () => vel);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
-  d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
+  d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);   // 🔮
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   return G; })();

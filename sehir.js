@@ -484,7 +484,7 @@ try { G.ADM_LIST.splice(1, 0, ['🏙️ Şehir', '🏙️ City', [['sh_inv', '�
 /* ---------- ⏱️ her kare ---------- */
 let lastIn = false;
 function tick(dt) {
-  if (!dt) return; const t = G.elapsed, ic = inCity();
+  if (!dt) { for (const x of SX) if (x.tick0) try { x.tick0(); } catch (e) {} return; } const t = G.elapsed, ic = inCity();
   if (ic && !lastIn && INV.coolT > 120) INV.coolT = R(100, 160); lastIn = ic;
   if (ic) foodBuild();
   try { invTick(dt, t); } catch (e) { console.warn('inv', e); }
@@ -495,9 +495,20 @@ function tick(dt) {
   if (!ic && INV.st !== 'off') invStop();
   tickT -= dt; if (tickT <= 0) $('shTick').style.display = 'none';
   ringsTick(dt); partsTick(dt);
+  for (const x of SX) if (x.tick) try { x.tick(dt, ic); } catch (e) { console.warn('sx', e); }
   for (const f of FOOD.carts) { f.g.visible = ic; try { G.animateStick(f.vr, dt, { speed: 0 }); } catch (e) {} }
 }
-function npc(n, dt) { const g = n.grp; if (!g) return false; if (g.kind === 'film') { if (!GRP.list.includes(g)) { n.grp = null; return false; } return filmNpc(n, dt, g); } return grpNpc(n, dt); }
+function npc(n, dt) { const g = n.grp; if (!g) return false; if (g.kind === 'ext') { try { return g.fn(n, dt); } catch (e) { n.grp = null; return false; } } if (g.kind === 'film') { if (!GRP.list.includes(g)) { n.grp = null; return false; } return filmNpc(n, dt, g); } return grpNpc(n, dt); }
 
-window.__sehir = { soloGroup, tick, npc, cam: cerCam, prompt, targets: alienTargets, ray: rayHit, blast, punch, invStart, invStop, cerStart, INV, CER, GRP, FAME, EMS, TAXI, FOOD };
+/* ---------- 🔌 eklenti yolu: metro, devler, daireler, uçak (ayrı dosyalar) buraya bağlanır ---------- */
+const SX = window.__sx = window.__sx || [];
+function sxCam(c) { if (cerCam(c)) return true; for (const x of SX) if (x.cam) { let l = null; try { l = x.cam(c); } catch (e) { console.warn('sx cam', e); } if (l) { CER.look.copy(l); return true; } } return false; }
+function sxPrompt() { for (const x of SX) if (x.prompt) { let r = null; try { r = x.prompt(); } catch (e) {} if (r) return r; } return prompt(); }
+function sxTargets() { const L = alienTargets(); for (const x of SX) if (x.targets) try { L.push(...x.targets()); } catch (e) {} return L; }
+function sxRay(o, d, best, dmg) { let r = rayHit(o, d, best, dmg); for (const x of SX) if (x.ray) try { const q = x.ray(o, d, r !== null ? r : best, dmg); if (q !== null && q !== undefined) r = q; } catch (e) {} return r; }
+function sxBlast(x0, y, z, r, dmg) { blast(x0, y, z, r, dmg); for (const x of SX) if (x.blast) try { x.blast(x0, y, z, r, dmg); } catch (e) {} }
+function sxPunch(dir) { punch(dir); for (const x of SX) if (x.punch) try { x.punch(dir); } catch (e) {} }
+function sxGrow() { for (const x of SX) if (x.grow) try { if (x.grow()) return true; } catch (e) { console.warn('sx grow', e); } return false; }
+for (const [id, f] of [['sftDevSrc', 'devler.js'], ['sftDaireSrc', 'daire.js'], ['sftUcakSrc', 'ucak.js']]) { const sc = document.createElement('script'), ms = document.getElementById(id); sc.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : f; sc.onerror = () => console.warn('🗺️ ' + f + ' yüklenemedi'); document.head.appendChild(sc); }
+window.__sehir = { soloGroup, tick, npc, cam: sxCam, prompt: sxPrompt, targets: sxTargets, ray: sxRay, blast: sxBlast, punch: sxPunch, grow: sxGrow, SX, burst, ring, invStart, invStop, cerStart, INV, CER, GRP, FAME, EMS, TAXI, FOOD };
 })(window.__sftG);

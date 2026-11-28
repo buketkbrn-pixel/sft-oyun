@@ -139,7 +139,7 @@ function trSet(sel, p, r, s, quiet) {
 
 /* ---------- 🖥️ arayüz ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
-body.edOn > *:not(canvas):not(#edUI):not(#edTop):not(#edAdd):not(#edPad):not(script):not(#sftErrBox){display:none !important}
+body.edOn > *:not(canvas):not(#edUI):not(#edTop):not(#edAdd):not(#edPad):not(#edPro):not(#edOut):not(#msg):not(script):not(#sftErrBox){display:none !important}
 #edTop{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:none;gap:6px;padding:6px;border-radius:14px;background:#141820ee;box-shadow:0 4px 16px #0008}
 #edTop button,#edUI button,#edAdd button,#edPad button{border:1px solid #ffffff33;background:#263040;color:#fff;border-radius:10px;padding:7px 10px;font:600 13px system-ui;cursor:pointer}
 #edTop button:hover,#edUI button:hover,#edAdd button:hover{background:#34445a}#edTop .x{background:#7f1d1d}
@@ -244,7 +244,7 @@ try { G.ADM_LIST.splice(1, 0, ['🛠️ Çalışma modu', '🛠️ Work mode', [
 /* ---------- ⌨️🖱️ kontroller ---------- */
 addEventListener('keydown', e => {
   if (e.code === 'F2' && G.started) { e.preventDefault(); e.stopImmediatePropagation(); toggle(); return; }
-  if (!ED.on) return; if (e.target && e.target.matches && e.target.matches('input,select,textarea')) return; e.stopImmediatePropagation(); ED.keys[e.code] = true;
+  if (!ED.on) return; if (e.target && e.target.matches && e.target.matches('input,select,textarea')) return; e.stopImmediatePropagation(); ED.keys[e.code] = true; if (proKey(e)) return;
   const s = ED.sel; if (e.code === 'Escape') { if (s) select(null); else exit(); return; }
   if (!s) return; const tr = trGet(s), p = tr.p.clone(), r = new T.Euler(tr.r.x, tr.r.y, tr.r.z, 'YXZ'), sc = tr.s.clone(), st = e.shiftKey ? 5 : .5, f = V1.set(-Math.sin(ED.yaw), 0, -Math.cos(ED.yaw)), rt = V2.set(Math.cos(ED.yaw), 0, -Math.sin(ED.yaw)); let ch = true;
   if (e.code === 'ArrowUp') p.addScaledVector(f, st); else if (e.code === 'ArrowDown') p.addScaledVector(f, -st); else if (e.code === 'ArrowLeft') p.addScaledVector(rt, -st); else if (e.code === 'ArrowRight') p.addScaledVector(rt, st);
@@ -301,7 +301,7 @@ function tick(dt) {
   areaSync(); wmApply(); saveT -= dt; if (saveT > 0 && saveT - dt <= 0) flushSave();
   ED.n = ED.items.length;
   if (ED.on) {   // 🎥 izleyici kamera
-    const K = ED.keys, sp = (K.ShiftLeft || K.ShiftRight ? 40 : 12) * dt, f = V1.set(-Math.sin(ED.yaw) * Math.cos(ED.pitch), Math.sin(ED.pitch), -Math.cos(ED.yaw) * Math.cos(ED.pitch)), rt = V2.set(Math.cos(ED.yaw), 0, -Math.sin(ED.yaw)), M = ED.mv;
+    const K = ED.keys, sp = (K.ShiftLeft || K.ShiftRight ? 40 : 12) * dt * (ED.spd || 1), f = V1.set(-Math.sin(ED.yaw) * Math.cos(ED.pitch), Math.sin(ED.pitch), -Math.cos(ED.yaw) * Math.cos(ED.pitch)), rt = V2.set(Math.cos(ED.yaw), 0, -Math.sin(ED.yaw)), M = ED.mv;
     const fw = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0) + M.z, sd = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0) + M.x, up = (K.KeyE || K.Space ? 1 : 0) - (K.KeyQ || K.KeyC ? 1 : 0) + M.y;
     ED.p.addScaledVector(f, fw * sp).addScaledVector(rt, sd * sp); ED.p.y += up * sp;
     const c = G.camera; c.position.copy(ED.p); E1.set(ED.pitch, ED.yaw, 0, 'YXZ'); c.quaternion.setFromEuler(E1); c.updateMatrixWorld();
@@ -328,5 +328,108 @@ function tick(dt) {
 }
 function flashTick(dt) { for (const it of ED.items) if (it.flashT > 0) { it.flashT -= dt; it.obj.traverse(m => { if (m.isMesh && m.material && 'emissive' in m.material) { m.material.emissive.setHex(it.flashT > 0 ? 0xffffff : it.props.glow ? it.col : 0); m.material.emissiveIntensity = it.flashT > 0 ? .9 : it.props.glow ? .6 : 0; } }); } }
 
-window.__ed = { tick, net, targets, ray, ground, enter, exit, toggle, allowed, ED, n: 0 };
+/* ---------- 🧰 profesyonel araçlar: taşı/döndür/boyut tutamağı, geri al/yinele, ızgaraya yapış, liste, çoklu seçim, dışa/içe aktar, üstten bakış, test ---------- */
+ED.multi = []; ED.spd = 1; ED.snap = false;
+const H = { u: [], r: [], busy: 0, multi: 0 };
+const snapT = tr => ({ p: tr.p.clone(), r: tr.r.clone(), s: tr.s.clone() });
+const selKey = s => s.rec && s.rec.spawn ? { rid: s.rec.id } : { sel: s };
+const selGet = h => { if (h.rid) { const it = ED.items.find(i => i.id === h.rid && !i.dead); return it ? { obj: it.obj, rec: it } : null; } return h.sel; };
+const selSame = (a, b) => !!a && !!b && (a.rec && b.rec ? a.rec === b.rec : a.obj ? a.obj === b.obj : (a.inst === b.inst && a.i === b.i));
+const keySame = (a, b) => (a.rid && a.rid === b.rid) || (!!a.sel && !!b.sel && selSame(a.sel, b.sel));
+function hpush(h) { if (H.busy) return; H.u.push(h); if (H.u.length > 100) H.u.shift(); H.r.length = 0; proUi(); }
+const trSet0 = trSet;
+trSet = function (sel, p, r, s, quiet) {
+  if (quiet || H.busy) return trSet0(sel, p, r, s, quiet);
+  const b = snapT(trGet(sel)), k = selKey(sel), now = performance.now(), L = H.u[H.u.length - 1]; trSet0(sel, p, r, s, quiet); const a = snapT(trGet(sel));
+  if (!H.multi) { if (L && L.t === 'tr' && keySame(L.k, k) && now - L.at < 700) { L.a = a; L.at = now; } else hpush({ t: 'tr', k, b, a, at: now }); }
+  if (ED.multi.length && !H.multi) { const dp = V3.subVectors(a.p, b.p).clone(); if (dp.lengthSq() > 1e-9) { H.multi = 1; try { for (const o of ED.multi) { if (selSame(o, sel)) continue; const t2 = trGet(o); trSet(o, t2.p.clone().add(dp), t2.r.clone(), t2.s.clone()); } } finally { H.multi = 0; } } }
+};
+const spawn0 = spawn; spawn = function (type, base) { const it = spawn0(type, base); if (it) hpush({ t: 'add', d: ser(it) }); return it; };
+const del0 = del; del = function () {
+  const L = ED.multi.length ? ED.multi.slice() : ED.sel ? [ED.sel] : []; if (!L.length) return; const rec = [];
+  for (const s of L) { if (s.rec && s.rec.spawn) rec.push({ t: 'del', d: ser(s.rec) }); else if (s.obj) rec.push({ t: 'hide', k: { sel: s }, id: worldId(s) }); ED.sel = s; del0(); }
+  ED.multi.length = 0; if (ED.sel && (ED.sel.rec ? ED.sel.rec.dead : ED.sel.obj && !ED.sel.obj.visible)) select(null); if (rec.length) hpush(rec.length > 1 ? { t: 'grp', L: rec } : rec[0]); panel();
+};
+function hApply(h, back) {
+  if (h.t === 'grp') { const L = back ? h.L.slice().reverse() : h.L; for (const q of L) hApply(q, back); return; }
+  if (h.t === 'tr') { const s = selGet(h.k); if (!s) return; const v = back ? h.b : h.a; trSet0(s, v.p.clone(), v.r.clone(), v.s.clone(), false); if (selSame(s, ED.sel)) panel(); return; }
+  if (h.t === 'hide') { const s = h.k.sel; if (!s || !s.obj) return; s.obj.visible = back; try { const ob = s.obj.userData.obs; if (ob) ob.pass = !back; } catch (e) {} wmSet(h.id, 'hide', back ? 0 : 1); send({ op: back ? 'show' : 'hide', id: h.id }); return; }
+  const add = (h.t === 'add') !== back; if (add) { const it = makeItem(JSON.parse(JSON.stringify(h.d))); send({ op: 'add', it: ser(it) }); } else { const it = ED.items.find(i => i.id === h.d.id && !i.dead); if (it) { if (ED.sel && ED.sel.rec === it) select(null); send({ op: 'del', id: 'e:' + it.id }); removeItem(it); } } save();
+}
+function undo() { const h = H.u.pop(); if (!h) { G.showMsg(adT('Geri alınacak bir şey yok'), 1); return; } H.busy = 1; try { hApply(h, true); } finally { H.busy = 0; } H.r.push(h); G.showMsg('↩️ ' + adT('Geri alındı'), .8); proUi(); }
+function redo() { const h = H.r.pop(); if (!h) { G.showMsg(adT('Yinelenecek bir şey yok'), 1); return; } H.busy = 1; try { hApply(h, false); } finally { H.busy = 0; } H.u.push(h); G.showMsg('↪️ ' + adT('Yinelendi'), .8); proUi(); }
+// ↔️ 🔄 ⤢ tutamak
+const GZ = { g: new T.Group(), mode: 'move', drag: null, parts: { move: new T.Group(), rot: new T.Group(), scale: new T.Group() }, pick: [] };
+{ const gm = c => new T.MeshBasicMaterial({ color: c, depthTest: false, transparent: true, opacity: .95, toneMapped: false }), inv = new T.MeshBasicMaterial({ visible: false });
+  for (const [ax, c, rx, rz] of [['x', 0xff5252, 0, -Math.PI / 2], ['y', 0x69f0ae, 0, 0], ['z', 0x448aff, Math.PI / 2, 0]]) {
+    for (const [mode, tip] of [['move', new T.ConeGeometry(.13, .38, 12).translate(0, 1.8, 0)], ['scale', new T.BoxGeometry(.24, .24, .24).translate(0, 1.75, 0)]]) { const a = new T.Group(); a.rotation.set(rx, 0, rz); a.add(new T.Mesh(new T.CylinderGeometry(.035, .035, 1.62, 6).translate(0, .81, 0), gm(c)), new T.Mesh(tip, gm(c))); const pk = new T.Mesh(new T.CylinderGeometry(.2, .2, 2.1, 6).translate(0, 1.05, 0), inv); pk.userData.ax = ax; pk.userData.mode = mode; a.add(pk); GZ.pick.push(pk); GZ.parts[mode].add(a); }
+    const rg = new T.Group(); if (ax === 'x') rg.rotation.y = Math.PI / 2; if (ax === 'y') rg.rotation.x = Math.PI / 2; rg.add(new T.Mesh(new T.TorusGeometry(1.35, .03, 6, 48), gm(c))); const pk = new T.Mesh(new T.TorusGeometry(1.35, .14, 6, 32), inv); pk.userData.ax = ax; pk.userData.mode = 'rot'; rg.add(pk); GZ.pick.push(pk); GZ.parts.rot.add(rg); }
+  const u = new T.Mesh(new T.BoxGeometry(.3, .3, .3), gm(0xffffff)), upk = new T.Mesh(new T.BoxGeometry(.5, .5, .5), inv); upk.userData.ax = 'u'; upk.userData.mode = 'scale'; GZ.parts.scale.add(u, upk); GZ.pick.push(upk);
+  for (const k in GZ.parts) GZ.g.add(GZ.parts[k]); GZ.g.traverse(o => { o.userData.edHelper = true; o.renderOrder = 999; o.frustumCulled = false; }); GZ.g.visible = false; }
+const AX = { x: new T.Vector3(1, 0, 0), y: new T.Vector3(0, 1, 0), z: new T.Vector3(0, 0, 1) };
+function scr(v, out) { const r = cvs().getBoundingClientRect(); V1.copy(v).project(G.camera); return out.set((V1.x * .5 + .5) * r.width, (-V1.y * .5 + .5) * r.height); }
+function gzHit(e) {
+  if (!GZ.g.visible || !ED.sel) return false; const r = cvs().getBoundingClientRect(); RC.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), G.camera);
+  const L = GZ.pick.filter(p => { let o = p; while (o) { if (o === GZ.parts.move || o === GZ.parts.rot || o === GZ.parts.scale) return o.visible; o = o.parent; } return false; }); const h = RC.intersectObjects(L, false)[0]; if (!h) return false;
+  const ax = h.object.userData.ax, c = GZ.g.position.clone(), s0 = scr(c, new T.Vector2()), s1 = ax === 'u' ? new T.Vector2(s0.x + 1, s0.y - 1) : scr(c.clone().add(AX[ax]), new T.Vector2());
+  GZ.drag = { ax, mode: h.object.userData.mode, x: e.clientX, y: e.clientY, t0: snapT(trGet(ED.sel)), sd: s1.sub(s0), id: e.pointerId }; return true;
+}
+function gzMove(e) {
+  const D = GZ.drag, s = ED.sel; if (!D || !s) return; const dx = e.clientX - D.x, dy = e.clientY - D.y, t0 = D.t0, p = t0.p.clone(), r = t0.r.clone(), sc = t0.s.clone(), L2 = Math.max(1e-6, D.sd.lengthSq());
+  if (D.mode === 'move') { let u = (dx * D.sd.x + dy * D.sd.y) / L2; if (ED.snap) u = Math.round(u / .5) * .5; p.addScaledVector(AX[D.ax], u); if (ED.snap) p[D.ax] = Math.round(p[D.ax] / .5) * .5; }
+  else if (D.mode === 'rot') { let a = (dx - dy) * .01; if (ED.snap) a = Math.round(a / (Math.PI / 12)) * Math.PI / 12; r[D.ax] = t0.r[D.ax] + a; }
+  else { const n = Math.sqrt(L2), f = Math.exp((D.ax === 'u' ? (dx - dy) / 1.4 : (dx * D.sd.x + dy * D.sd.y) / n) * .008); if (D.ax === 'u') sc.multiplyScalar(f); else sc[D.ax] *= f; if (ED.snap) for (const k of ['x', 'y', 'z']) sc[k] = Math.max(.1, Math.round(sc[k] * 10) / 10); }
+  trSet(s, p, r, sc);
+}
+const pDown0 = pDown, pMove0 = pMove, pUp0 = pUp;
+pDown = function (e) {
+  if (!ED.on) return pDown0(e); if (e.button !== 2 && gzHit(e)) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (e.shiftKey && e.button === 0) { const hit = pickAt(e.clientX, e.clientY); e.stopImmediatePropagation(); if (!hit) return; const i = ED.multi.findIndex(o => selSame(o, hit)); if (i >= 0) ED.multi.splice(i, 1); else { if (ED.sel && !ED.multi.some(o => selSame(o, ED.sel))) ED.multi.push(ED.sel); ED.multi.push(hit); } if (!ED.sel) select(hit); G.showMsg('🔗 ' + ED.multi.length + ' ' + adT('nesne seçili'), .9); return; }
+  if (!e.shiftKey && ED.multi.length) ED.multi.length = 0; return pDown0(e);
+};
+pMove = function (e) { if (GZ.drag) { e.stopImmediatePropagation(); gzMove(e); return; } return pMove0(e); };
+pUp = function (e) { if (GZ.drag) { e.stopImmediatePropagation(); GZ.drag = null; panel(); return; } return pUp0(e); };
+// 🔲 çoklu seçim kutuları + ızgara
+const mBox = []; const grid = new T.GridHelper(120, 240, 0x4fc3f7, 0x37474f); grid.material.transparent = true; grid.material.opacity = .35; grid.userData.edHelper = true; grid.visible = false; G.scene.add(GZ.g, grid);
+function proTick() {
+  const s = ED.sel; GZ.g.visible = !!(ED.on && s); if (GZ.g.visible) { const b = selBox(s, new T.Box3()); if (b.isEmpty()) GZ.g.visible = false; else { b.getCenter(GZ.g.position); const d = G.camera.position.distanceTo(GZ.g.position); GZ.g.scale.setScalar(Math.max(.4, d * .085)); for (const k in GZ.parts) GZ.parts[k].visible = k === GZ.mode; } }
+  for (let i = 0; i < Math.max(mBox.length, ED.multi.length); i++) { if (!mBox[i]) { const h = new T.Box3Helper(new T.Box3(), 0xffd54f); h.userData.edHelper = true; G.scene.add(h); mBox[i] = h; } const m = ED.multi[i]; mBox[i].visible = !!(ED.on && m); if (m) selBox(m, mBox[i].box); }
+  grid.visible = ED.on && ED.snap; if (grid.visible) { const c = G.camera.position; let gy = 0; try { gy = G.groundAt(c.x, c.z, c.y); } catch (e) {} grid.position.set(Math.round(c.x), gy + .03, Math.round(c.z)); }
+}
+// 📑 liste
+function outliner(on) { const el = $('edOut'); if (on === undefined) on = el.style.display !== 'block'; el.style.display = on ? 'block' : 'none'; if (!on) return; const L = ED.items.filter(i => i.spawn && !i.dead && i.area === G.curKey), ic = Object.fromEntries(TYPES.map(t => [t[0], t[1]]));
+  el.innerHTML = `<h4>📑 ${adT('Bu bölgede eklenenler')} (${L.length})</h4>` + (L.length ? L.map(i => `<div class="edRow${ED.sel && ED.sel.rec === i ? ' on' : ''}" data-id="${i.id}"><span>${ic[i.type] || '🧊'} ${adT(i.type)}${i.text ? ' · ' + String(i.text).slice(0, 10) : ''}${i.props && i.props.hp > 0 ? ' ❤️' : ''}</span><button data-v="${i.id}">${i.obj.visible ? '👁️' : '🚫'}</button></div>`).join('') : `<div class="hint">${adT('Henüz bir şey eklenmedi')}</div>`); }
+// 💾 dışa / içe aktar
+function exportJson() { const L = ED.items.filter(i => i.spawn && !i.dead && i.area === G.curKey).map(ser), j = JSON.stringify({ sft: 'calisma', v: 1, area: G.curKey, items: L, world: WM[G.curKey] || {} }, null, 1); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' })); a.download = 'sft-calisma-' + G.curKey + '.json'; document.body.appendChild(a); a.click(); a.remove(); G.showMsg('💾 ' + L.length + ' ' + adT('nesne dışa aktarıldı'), 1.6); }
+function importJson(txt) { let j; try { j = JSON.parse(txt); } catch (e) { G.showMsg('⚠️ ' + adT('Dosya okunamadı'), 1.6); return; } const L = (j && j.items) || [], rec = [];
+  for (const d0 of L.slice(0, 300)) { const d = Object.assign({}, d0, { id: myId().slice(-5) + '-' + Date.now().toString(36) + (ED.uid++), area: G.curKey }); try { const it = makeItem(d); send({ op: 'add', it: ser(it) }); rec.push({ t: 'add', d: ser(it) }); } catch (e) {} }
+  if (rec.length) hpush({ t: 'grp', L: rec }); save(); G.showMsg('📂 ' + rec.length + ' ' + adT('nesne eklendi'), 1.6); outliner(false); }
+// ▶️ test et
+function testPlay() { ED.back = { p: ED.p.clone(), yaw: ED.yaw, pitch: ED.pitch }; exit(); $('edBack').style.display = 'block'; G.showMsg('▶️ ' + adT('Test: oyun akıyor · F2 ya da düğme: düzenlemeye dön'), 2.4); }
+function backEdit() { $('edBack').style.display = 'none'; enter(); if (ED.on && ED.back) { ED.p.copy(ED.back.p); ED.yaw = ED.back.yaw; ED.pitch = ED.back.pitch; } }
+function topView() { if (ED.top) { ED.pitch = ED.top.pitch; ED.p.y = ED.top.y; ED.top = null; } else { ED.top = { pitch: ED.pitch, y: ED.p.y }; ED.pitch = -1.5; ED.p.y = Math.max(ED.p.y + 30, 70); } proUi(); }
+function proUi() { const el = $('edPro'); if (!el) return; for (const b of el.querySelectorAll('[data-g]')) b.classList.toggle('on', b.dataset.g === GZ.mode); const sn = el.querySelector('[data-p="snap"]'); if (sn) sn.classList.toggle('on', ED.snap); const sp = el.querySelector('[data-p="spd"]'); if (sp) sp.textContent = (ED.spd < 1 ? '🐢' : ED.spd > 1 ? '🐇' : '🚶') + ' ×' + ED.spd; const tv = el.querySelector('[data-p="top"]'); if (tv) tv.classList.toggle('on', !!ED.top); const u = el.querySelector('[data-p="undo"]'), r = el.querySelector('[data-p="redo"]'); if (u) u.disabled = !H.u.length; if (r) r.disabled = !H.r.length; }
+function proKey(e) {   // editörün tuş işleyicisinden önce bakılır
+  const c = e.code, ctl = e.ctrlKey || e.metaKey;
+  if (ctl && c === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return true; } if (ctl && c === 'KeyY') { e.preventDefault(); redo(); return true; }
+  if (ctl && c === 'KeyS') { e.preventDefault(); exportJson(); return true; }
+  if (!ctl && (c === 'Digit1' || c === 'Digit2' || c === 'Digit3')) { GZ.mode = ['move', 'rot', 'scale'][+c.slice(5) - 1]; proUi(); return true; }
+  if (c === 'KeyG' && !ctl) { ED.snap = !ED.snap; proUi(); G.showMsg('🧲 ' + adT(ED.snap ? 'Izgaraya yapış: açık' : 'Izgaraya yapış: kapalı'), .9); return true; }
+  if (c === 'KeyT' && !ctl) { topView(); return true; } if (c === 'KeyL' && !ctl) { outliner(); return true; } if (c === 'KeyP' && !ctl) { testPlay(); return true; }
+  return false;
+}
+document.head.insertAdjacentHTML('beforeend', `<style>#edTop{flex-wrap:wrap;justify-content:center;max-width:96vw}#edPro{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:40;display:none;flex-direction:column;gap:4px;padding:5px;border-radius:12px;background:#141820dd;max-height:86vh;overflow:auto}
+#edPro button{border:1px solid #ffffff33;background:#263040;color:#fff;border-radius:9px;padding:6px 8px;font:600 12px system-ui;cursor:pointer}#edPro button.on{background:#1565c0;border-color:#90caf9}#edPro button:disabled{opacity:.4}
+#edOut{position:fixed;left:120px;top:90px;z-index:41;display:none;width:min(80vw,260px);max-height:60vh;overflow:auto;padding:10px;border-radius:12px;background:#141820ee;color:#fff;font:12px system-ui}#edOut h4{margin:0 0 6px}.edRow{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer}.edRow:hover,.edRow.on{background:#34445a}.edRow button{border:0;background:none;font-size:14px;cursor:pointer}
+#edBack{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:41;display:none;padding:9px 14px;border-radius:12px;border:1px solid #90caf9;background:#0d47a1ee;color:#fff;font:700 14px system-ui;cursor:pointer}</style>`);
+document.body.insertAdjacentHTML('beforeend', `<div id="edPro"><button data-g="move" title="1">↔️ ${adT('Taşı')}</button><button data-g="rot" title="2">🔄 ${adT('Döndür')}</button><button data-g="scale" title="3">⤢ ${adT('Boyut')}</button><button data-p="snap" title="G">🧲 ${adT('Izgara')}</button><button data-p="undo" title="Ctrl+Z">↩️</button><button data-p="redo" title="Ctrl+Y">↪️</button><button data-p="list" title="L">📑 ${adT('Liste')}</button><button data-p="top" title="T">🗺️ ${adT('Üstten')}</button><button data-p="spd">🚶 ×1</button><button data-p="exp" title="Ctrl+S">💾</button><button data-p="imp">📂</button><button data-p="test" title="P">▶️ ${adT('Test')}</button></div><div id="edOut"></div><button id="edBack">🛠️ ${adT('Düzenlemeye dön')}</button><input id="edFile" type="file" accept=".json,application/json" style="display:none">`);
+for (const id of ['edPro', 'edOut']) for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'wheel', 'keydown']) $(id).addEventListener(ev, e => e.stopPropagation(), { passive: ev !== 'keydown' });
+$('edPro').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) { GZ.mode = b.dataset.g; proUi(); return; } const k = b.dataset.p;
+  if (k === 'snap') ED.snap = !ED.snap; else if (k === 'undo') undo(); else if (k === 'redo') redo(); else if (k === 'list') outliner(); else if (k === 'top') topView(); else if (k === 'spd') ED.spd = ED.spd >= 4 ? .25 : ED.spd * 2; else if (k === 'exp') exportJson(); else if (k === 'imp') $('edFile').click(); else if (k === 'test') testPlay(); proUi(); });
+$('edFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; f.text().then(importJson); e.target.value = ''; });
+$('edOut').addEventListener('click', e => { const v = e.target.closest('[data-v]'), row = e.target.closest('[data-id]'); const it = row && ED.items.find(i => i.id === row.dataset.id); if (!it) return; if (v) { it.obj.visible = !it.obj.visible; outliner(true); return; } select({ obj: it.obj, rec: it }); focus(); outliner(true); });
+$('edBack').addEventListener('click', e => { e.stopPropagation(); backEdit(); });
+{ const enter0 = enter, exit0 = exit; enter = function () { enter0(); if (ED.on) { $('edPro').style.display = 'flex'; $('edBack').style.display = 'none'; proUi(); } }; exit = function () { exit0(); $('edPro').style.display = 'none'; $('edOut').style.display = 'none'; GZ.g.visible = false; grid.visible = false; for (const h of mBox) h.visible = false; ED.multi.length = 0; }; }
+{ const tick0 = tick; tick = function (dt) { tick0(dt); try { proTick(); } catch (e) {} }; }
+window.__ed = { tick: dt => tick(dt), net, targets, ray, ground, enter: () => enter(), exit: () => exit(), toggle: () => toggle(), allowed, ED, get n() { return ED.items.length; }, undo, redo, GZ };
 })(window.__sftG);
