@@ -347,7 +347,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.44</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.45</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -11260,7 +11260,7 @@ function update(dt) {
   else if (!inArena) {
     npcs.forEach((n, i) => {
       // Uzaktaki NPC'ler gizlenir ve güncellenmez; orta mesafedekiler 3 karede bir güncellenir (performans)
-      const busy = n.state === 'held' || n.state === 'thrown', d = Math.hypot(n.holder.position.x - pos.x, n.holder.position.z - pos.z), far = !busy && (d > 135 || ADM.npcHide);
+      const busy = n.state === 'held' || n.state === 'thrown', d = Math.hypot(n.holder.position.x - pos.x, n.holder.position.z - pos.z), far = !busy && (d > 135 || ADM.npcHide || n.off);
       n.holder.visible = !far;
       n.acc = (n.acc || 0) + (ADM.npcStop ? 0 : wdt);
       if (far) { n.acc = 0; return; }
@@ -22302,7 +22302,7 @@ function cityPick(n) {   // pickTarget yerine: kaldırım köşeleri arasında y
   n.atWork = false;
   let nd = CITY.nodes[n.node] || cyPick(CITY.nodes);
   if (Math.hypot(A.cx + nd.x - P.x, A.cz + nd.z - P.z) > 4) { n.target.set(A.cx + nd.x, 0, A.cz + nd.z); n.run = n.role === 'jogger'; return true; }   // önce en yakın köşeye
-  const opts = nd.nb.filter(v => v !== n.prev); const nx = cyPick(opts.length ? opts : nd.nb); n.prev = n.node; n.node = nx; nd = CITY.nodes[nx];
+  const opts = nd.nb.filter(v => v !== n.prev); const nx = n.xNext != null && nd.nb.includes(n.xNext) ? n.xNext : cyPick(opts.length ? opts : nd.nb); if (window.__hayat && !__hayat.cross(n, nd, CITY.nodes[nx], nx)) return false; n.xNext = null; n.prev = n.node; n.node = nx; nd = CITY.nodes[nx];
   n.target.set(A.cx + nd.x + (Math.random() - .5) * .8, 0, A.cz + nd.z + (Math.random() - .5) * .8); n.run = n.role === 'jogger'; return true;
 }
 function cyNearNode(x, z) { const A = AREAS.city; let b = 0, bd = 1e9; CITY.nodes.forEach((nd, i) => { const d = Math.hypot(A.cx + nd.x - x, A.cz + nd.z - z); if (d < bd) { bd = d; b = i; } }); return b; }
@@ -22394,6 +22394,7 @@ function cyCarUpdate(c, dt) {
   if (c.stopT > 0) { c.stopT -= dt; brake = true; }
   for (const o of CITY.cars) { if (o === c || o.wreck || o.axis !== c.axis || o.line !== c.line || o.dir !== c.dir) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 9) { brake = true; break; } }
   if (!brake && cyRedLight(c)) brake = true;
+  if (!brake && window.__hayat && __hayat.block(me, fx, fz)) brake = true;   // 🚌 otobüs, çöp kamyonu, çekici
   const chk = (q, r) => { const dx = q.x - me.x, dz = q.z - me.z, ah = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return ah > 0 && ah < r && lat < 1.7; };
   if (!c.chase && chk(P, 8) && P.y < 3) { brake = true; if (c.sp > 1 && Math.random() < dt * 2) play('horn', { at: me, gain: .5, gap: 1.5 }); }
   if (!brake && !c.chase) for (const n of CITY.peds) if (n.holder.visible && !n.dead && n.state !== 'held' && chk(n.holder.position, 6)) { brake = true; break; }
@@ -31303,7 +31304,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('speckleTexture', () => speckleTexture); d('started', () => started, v => { started = v; }); d('staticPH', () => staticPH); d('teleportTo', () => teleportTo);
   d('teleporting', () => teleporting, v => { teleporting = v; }); d('touchMode', () => touchMode, v => { touchMode = v; }); d('tryLock', () => tryLock); d('vel', () => vel);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
-  d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
+  d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);   // 🔮
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   return G; })();
