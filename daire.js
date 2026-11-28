@@ -13,7 +13,7 @@ const BNAME = ['Lale', 'Çınar', 'Papatya', 'Gökkuşağı', 'Yıldız', 'Deniz
 const FAM = ['Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Aydın', 'Arslan', 'Doğan', 'Kılıç', 'Öztürk', 'Koç', 'Kurt'];
 const FN = [['Ayşe', 1], ['Mehmet', 0], ['Zeynep', 1], ['Can', 0], ['Elif', 1], ['Emre', 0], ['Defne', 1], ['Mert', 0], ['Selin', 1], ['Burak', 0], ['Ece', 1], ['Ali', 0], ['Nil', 1], ['Kerem', 0]];
 const COLS = [0xff3b30, 0xff9500, 0xffcc00, 0x34c759, 0x00c7be, 0x30b0ff, 0x007aff, 0x5856d6, 0xaf52de, 0xff2d55, 0x8d6e63, 0x546e7a];
-const CHAT = [['Bu aralar şehir çok kalabalık.', 'Evet, metro sayesinde her yere gidiyorum! 🚇'], ['Dün gece reklam panoları çok güzeldi! ✨', 'Tokyo gibi oldu burası!'], ['Tapır Kahve\'nin latte\'sini denedin mi? ☕', 'Bayılırım ona!'], ['Geçen hafta devler geldi, çok korktuk 😨', 'Neyse ki biri hepsini yendi! 💪'], ['Kedimiz kayboldu, görürsen haber ver 🐱', 'Tabii, gözümü açık tutarım!'], ['Akşam yemeğe kal, makarna yapıyoruz 🍝', 'Çok isterim!'], ['SFT Market\'te indirim var! 🛒', 'Hemen gideyim o zaman!']];
+const CHAT = [['Bu aralar şehir çok kalabalık.', 'Evet, metro sayesinde her yere gidiyorum! 🚇'], ['Dün gece reklam panoları çok güzeldi! ✨', 'Tokyo gibi oldu burası!'], ['Tapır Kahve\'nin latte\'sini denedin mi? ☕', 'Bayılırım ona!'], ['Geçen hafta devler geldi, çok korktuk 😨', 'Neyse ki biri hepsini yendi! 💪'], ['Kedimiz kayboldu, görürsen haber ver 🐱', 'Tabii, gözümü açık tutarım!'], ['Akşam yemeğe kal, makarna yapıyoruz 🍝', 'Çok isterim!'], ['SFT Market\'te indirim var! 🛒', 'Hemen gideyim o zaman!'], ['Yeni bir tarif denedim, kek yaptım 🍰', 'Kokusu buraya kadar geliyor!'], ['Çocuklar bugün çok yaramazdı 😅', 'Çocuk dediğin öyle olur!'], ['Balkondaki domatesler kızardı 🍅', 'Akşama salata yaparız!'], ['Otobüs durağında saatlerce bekledim 🚌', 'Ekrandaki süreye bak, işe yarıyor!'], ['Bizim kedi yine buzdolabının üstünde 🐱', 'Hahaha, oranın kralı o!'], ['Dün gece reklam panoları çok parlaktı', 'Perdeleri kapatmadan uyuyamadım 😄'], ['Yarın pazar kurulacak', 'Erkenden gidip taze sebze alalım'], ['Metro yıkıldı diyorlar, doğru mu? 🚇', 'Bir dev çarpmış, ekipler onarıyor!'], ['Bu akşam film gecesi yapalım mı? 🎬', 'Ben patlamış mısırı hazırlarım! 🍿'], ['Komşunun düğünü varmış 💍', 'Ne giysem acaba?']];
 const D = { on: false, sc: null, cam: null, last: 0, t: 0, ph: 'off', b: null, k: -1, num: 0, ppl: [], me: null, yaw: Math.PI, pos: new T.Vector3(), keys: {}, mv: { f: 0, t: 0 }, act: null, gun: false, cine: null, hand: null, props: [], ent: null, camP: new T.Vector3(), camL: new T.Vector3(), handCd: 0, seed: 1, door: null, glass: null, ceil: [], art: null, shards: [], fade: 0, look: null, wasPaused: false };
 let rs = 1; const rr = () => (rs = (rs * 48271) % 2147483647) / 2147483647, rpick = a => a[(rr() * a.length) | 0];
 const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .7 }, o));
@@ -109,8 +109,8 @@ function growOut(b) {
     for (const n of G.npcs || []) if (n.holder && Math.hypot(n.holder.position.x - x, n.holder.position.z - z) < 70) { n.state = 'flee'; n.timer = 6; n.flee = 6; }
     try { G.cyNews(adT('🏚️ Bir dairede dev büyüdü! Bina çöktü, herkes kaçıyor!')); } catch (e) {} G.showMsg('🦖 ' + adT('Binayı yıkıp dışarı çıktın!'), 2.4); }, 350);
 }
-function say(p, t, d = 2.6) { p.say = adT(t); p.sayT = d; }
-function meSay(t, d = 2.4) { D.meSay = adT(t); D.meSayT = d; }
+function say(p, t, d = 2.6) { p.say = adT(t); p.sayT = d; if (window.__sesSay) __sesSay(p.say, { pitch: p.girl ? 1.3 : .8, rate: 1.04 }); }
+function meSay(t, d = 2.4) { D.meSay = adT(t); D.meSayT = d; if (window.__sesSay) __sesSay(D.meSay, { pitch: 1, rate: 1.05 }); }
 function ui() {
   const U = $('dpUI'), V = (D.ph === 'in'); let h = '';
   if (V) { h += `<div class="dpTop">🏠 ${adT('Daire')} ${D.num} · ${D.fam} ${adT('ailesi')}</div><div class="dpActs">`;

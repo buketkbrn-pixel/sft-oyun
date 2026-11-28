@@ -1,0 +1,236 @@
+/* 🚀 S.F.T · RTX 5000 modu (rtx.js) — sehir.js yükler; Ayarlar → Grafik → Kalite: "🚀 RTX 5000".
+   Tarayıcıda gerçek ışın izleme yok; bunun yerine gerçeğe yakın görüntü için:
+   · köşe/temas gölgeleri (ekran-uzayı ortam örtmesi, derinlikten), gökyüzünden yansımalar (çevre haritası),
+   · asfalt ve kaldırım taşlarında yüzey dokusu (normal harita), gölge alanı kameranın önüne kayar (arkası çizilmez),
+   · insanlar 3D model (takım elbiseli / iş kıyafetli, kadın-erkek karışık, her biri farklı renkte; Quaternius CC0),
+   · denge fiziği: çarpınca sendeler, kollarını açıp dengesini toplar; sert çarpma ya da dev adımında düşüp kalkar,
+   · bol animasyon: kuş sürüleri, rüzgârda uçuşan yapraklar, şehirde rögarlardan buhar. */
+(function (G) {
+'use strict';
+const T = G.THREE, adT = s => G.adT(s), R = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
+const V1 = new T.Vector3(), V2 = new T.Vector3(), M4 = new T.Matrix4(), Q1 = new T.Quaternion(), E1 = new T.Euler(), S1 = new T.Vector3();
+const hash = i => { let h = Math.imul((i | 0) + 1, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+const RX = { on: false, ao: null, env: null, envN: -9, envT: 0, models: null, loading: false, scanT: 0, tripT: R(8, 16), stepD: 0, lastP: null, mats: [], birds: null, leaves: null, steam: [], steamT: 0, bumpT: 0, idc: 0 };
+
+/* ---------- 🌑 köşe gölgeleri (derinlikten ortam örtmesi) ---------- */
+const AOShader = {
+  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uProjInv: { value: new T.Matrix4() }, uProj: { value: new T.Matrix4() }, uRes: { value: new T.Vector2(1, 1) }, uK: { value: 1.15 }, uR: { value: 1.4 }, uOn: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform mat4 uProjInv; uniform mat4 uProj; uniform vec2 uRes; uniform float uK; uniform float uR; uniform float uOn; varying vec2 vUv;
+vec3 vp(vec2 uv) { float d = texture2D(tDepth, uv).x; vec4 p = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+void main() {
+  vec4 col = texture2D(tDiffuse, vUv); float d0 = texture2D(tDepth, vUv).x;
+  if (uOn < 0.5 || d0 >= 0.99999) { gl_FragColor = col; return; }
+  vec3 P = vp(vUv); vec3 N = normalize(cross(dFdx(P), dFdy(P))); if (dot(N, P) > 0.0) N = -N;
+  float sr = clamp(uR * uProj[1][1] / max(0.1, -P.z) * 0.5, 2.0 / uRes.y, 0.1), occ = 0.0, rot = ign(gl_FragCoord.xy) * 6.2832;
+  for (int i = 0; i < 12; i++) { float fi = float(i), a = fi * 2.39996 + rot, r = sqrt((fi + 0.5) / 12.0); vec2 uv2 = vUv + vec2(cos(a) * uRes.y / uRes.x, sin(a)) * r * sr;
+    if (uv2.x < 0.0 || uv2.x > 1.0 || uv2.y < 0.0 || uv2.y > 1.0) continue;
+    vec3 v = vp(uv2) - P; float L = length(v); occ += max(0.0, dot(N, v) / max(L, 1e-4) - 0.12) * (1.0 - smoothstep(uR * 0.5, uR * 1.8, L)); }
+  float ao = clamp(1.0 - uK * occ / 12.0 * 1.7, 0.3, 1.0); ao = mix(1.0, ao, 1.0 - smoothstep(70.0, 180.0, -P.z));
+  gl_FragColor = vec4(col.rgb * ao, col.a);
+}`
+};
+function build(c) {
+  const ao = new G.ShaderPass(AOShader), r0 = ao.render.bind(ao);
+  ao.render = function (rd, wb, rb, dt, mask) { const u = this.uniforms, cam = G.camera; u.tDepth.value = rb.depthTexture; u.uProjInv.value.copy(cam.projectionMatrixInverse); u.uProj.value.copy(cam.projectionMatrix); u.uRes.value.set(rb.width, rb.height); u.uOn.value = rb.depthTexture ? 1 : 0; r0(rd, wb, rb, dt, mask); };
+  // kopya hedef aynı derinlik dokusunu paylaşmasın (okurken yazma döngüsü ekranı karartır)
+  const r2 = c.renderTarget2; if (r2 && c.renderTarget1.depthTexture) { const dt2 = new T.DepthTexture(r2.width, r2.height); dt2.type = T.UnsignedIntType; r2.depthTexture = dt2; }
+  c.insertPass(ao, 1); RX.ao = ao;
+}
+
+/* ---------- 🌤️ gökyüzü yansımaları (çevre haritası, saate göre yenilenir) ---------- */
+function envMake(N) {
+  const sc = new T.Scene(), sky = new T.Color().setHSL(.58, .55, .62 - N * .5), hor = new T.Color().setHSL(.08 + N * .5, .35, .75 - N * .6), gnd = new T.Color(0x3a3a3a).multiplyScalar(1 - N * .7);
+  const mat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { a: { value: sky }, b: { value: hor }, c: { value: gnd } }, vertexShader: 'varying vec3 vP; void main() { vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; varying vec3 vP; void main() { float y = vP.y; vec3 col = y > 0.0 ? mix(b, a, pow(y, 0.6)) : mix(b, c, pow(-y, 0.4)); gl_FragColor = vec4(col * 0.55, 1.0); }' });
+  sc.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), mat));
+  if (N < .6) { const sun = new T.Mesh(new T.SphereGeometry(3, 12, 8), new T.MeshBasicMaterial({ color: new T.Color(1, .95, .85).multiplyScalar(6 * (1 - N)) })); sun.position.set(20, 30, 14); sc.add(sun); }
+  const pm = new T.PMREMGenerator(G.renderer), rt = pm.fromScene(sc, .02); pm.dispose(); mat.dispose(); return rt;
+}
+function envTick(dt) {
+  RX.envT -= dt; if (RX.envT > 0) return; RX.envT = 4; const N = (G.DAY && G.DAY.N) || 0; if (Math.abs(N - RX.envN) < .07 && RX.env) { if (!G.scene.environment) G.scene.environment = RX.env.texture; return; }
+  const old = RX.env; RX.env = envMake(N); RX.envN = N; if (!G.scene.environment || (old && G.scene.environment === old.texture)) G.scene.environment = RX.env.texture; if (old) old.dispose();
+}
+function envOff() { if (RX.env) { if (G.scene.environment === RX.env.texture) G.scene.environment = null; RX.env.dispose(); RX.env = null; RX.envN = -9; } }
+
+/* ---------- 🧱 yüzey dokuları: asfalt pürüzü, kaldırım taşı derzleri ---------- */
+function normalTex(size, hfn, str) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), im = g.createImageData(size, size), H = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) H[y * size + x] = hfn(x, y, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const h = (xx, yy) => H[((yy + size) % size) * size + ((xx + size) % size)], dx = (h(x + 1, y) - h(x - 1, y)) * str, dy = (h(x, y + 1) - h(x, y - 1)) * str, l = Math.hypot(dx, dy, 1), i = (y * size + x) * 4;
+    im.data[i] = (-dx / l * .5 + .5) * 255; im.data[i + 1] = (-dy / l * .5 + .5) * 255; im.data[i + 2] = (1 / l * .5 + .5) * 255; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; return t;
+}
+let NOISE = null; function vnoise(x, y, s) { if (!NOISE) { NOISE = new Float32Array(64 * 64); for (let i = 0; i < NOISE.length; i++) NOISE[i] = Math.random(); } const f = 64 / s, X = x * f, Y = y * f, x0 = Math.floor(X), y0 = Math.floor(Y), u = X - x0, v = Y - y0, n = (a, b) => NOISE[((b & 63) * 64) + (a & 63)], su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v); return (n(x0, y0) * (1 - su) + n(x0 + 1, y0) * su) * (1 - sv) + (n(x0, y0 + 1) * (1 - su) + n(x0 + 1, y0 + 1) * su) * sv; }
+function groundOn() {
+  const C = G.CITY; if (!C || !C.built || RX.mats.length) return;
+  const asph = normalTex(256, (x, y, s) => vnoise(x, y, s) * .6 + vnoise(x * 4, y * 4, s) * .3 + Math.random() * .25, 2.2), pav = normalTex(256, (x, y, s) => { const t = 64, gx = Math.min(x % t, t - x % t), gy = Math.min(((y + (Math.floor(x / t) % 2) * 32) % t), t - ((y + (Math.floor(x / t) % 2) * 32) % t)), j = Math.min(gx, gy); return (j < 3 ? j / 3 * .7 : .7 + vnoise(x * 3, y * 3, s) * .15) + Math.random() * .05; }, 3);
+  for (const o of C.g.children) { const m = o.material; if (!m || !m.isMeshStandardMaterial || m.normalMap) continue;
+    if (o.geometry && o.geometry.type === 'CircleGeometry') { const t = asph.clone(); t.needsUpdate = true; t.repeat.set(C.rad / 3, C.rad / 3); RX.mats.push([m, m.normalMap, m.normalScale.clone()]); m.normalMap = t; m.normalScale.set(.7, .7); m.needsUpdate = true; }
+    else if (o.isInstancedMesh && m.color && m.color.getHex() === 0xb8b4ac) { const t = pav.clone(); t.needsUpdate = true; t.repeat.set(20, 20); RX.mats.push([m, m.normalMap, m.normalScale.clone()]); m.normalMap = t; m.normalScale.set(.9, .9); m.needsUpdate = true; } }
+}
+function groundOff() { for (const [m, nm, ns] of RX.mats) { if (m.normalMap && m.normalMap !== nm) m.normalMap.dispose(); m.normalMap = nm; m.normalScale.copy(ns); m.needsUpdate = true; } RX.mats.length = 0; }
+
+/* ---------- 🧍 3D insanlar (Quaternius "Ultimate Animated Character Pack", CC0) ---------- */
+const MODS = [['SFT_BIZ_F', 'biz_f', 1, 'suit'], ['SFT_BIZ_M', 'biz_m', 0, 'suit'], ['SFT_WRK_F', 'wrk_f', 1, 'work'], ['SFT_WRK_M', 'wrk_m', 0, 'work']];
+const PAL = { Black: [0x1f2a44, 0x333740, 0x15171c, 0x5d6168, 0x9c8a6a, 0x5a1f2b, 0x4a3426, 0x2e4a3a], Vest: [0xff6d00, 0xfdd835, 0x1e3a5f, 0xc62828, 0x2e7d32, 0x6d4c41], Pants: [0x2c4a6e, 0x9c8455, 0x1b1b1b, 0x5f646b, 0x3e5a3b], Hat: [0xfdd835, 0xfafafa, 0xff8f00, 0x1565c0, 0xe53935],
+  Skin: [0xf3d6bd, 0xeac4a0, 0xd9a77c, 0xc28a5e, 0x9c6a45, 0x6e4a33], Hair: [0x16110d, 0x3b2617, 0x6b4426, 0xc9a26b, 0x8c3b1f, 0x9e9e9e, 0x2b1d14] };
+const b64buf = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+async function loadModels() {
+  if (RX.models || RX.loading) return; RX.loading = true; const out = [];
+  for (const [v, f, fem, kind] of MODS) { try { let buf = null;
+      if (!window[v]) { try { const r = await fetch('models/' + f + '.glb'); if (r.ok && /model|octet|gltf/.test(r.headers.get('content-type') || 'model')) buf = await r.arrayBuffer(); } catch (e) {}
+        if (!buf) await new Promise(res => { const s = document.createElement('script'); s.src = f + '.js'; s.onload = s.onerror = res; document.head.appendChild(s); }); }
+      if (!buf && window[v]) buf = b64buf(window[v]); if (!buf) continue;
+      const g = await new Promise((res, rej) => G.gltfLoader.parse(buf, '', res, rej)); const root = g.scene; root.updateMatrixWorld(true); const box = new T.Box3().setFromObject(root), sz = box.getSize(new T.Vector3()), ct = box.getCenter(new T.Vector3());
+      out.push({ root, h: sz.y || 1, ct, minY: box.min.y, clips: g.animations, fem, kind, hit: g.animations.find(c => /RecieveHit|Hit/i.test(c.name)) }); } catch (e) { console.warn('rtx model', f, e); } }
+  RX.models = out.length ? out : null; RX.loading = false; if (!out.length) G.showMsg('⚠️ ' + adT('3D insan modelleri yüklenemedi'), 2);
+}
+function phH(body) { if (body.userData.phH) return body.userData.phH; const ph = body.userData.ph; let h = 1.8; try { const b = new T.Box3().setFromObject(ph); if (!b.isEmpty()) h = b.max.y - body.getWorldPosition(V1).y; } catch (e) {} if (!(h > .5 && h < 4)) h = 1.8; body.userData.phH = h; return h; }
+function tint(inst, id, col, kind, kid) {
+  const pk = (arr, j) => arr[Math.floor(hash(id * 31 + j) * arr.length) % arr.length], base = new T.Color(col != null ? col : 0xffffff), shirt = base.clone().lerp(new T.Color(0xffffff), kind === 'suit' ? .55 : .25), orange = col === 0xff6d00; let sm = null;
+  inst.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const m = o.material.clone(); const nm = m.name; m.metalness = 0; m.roughness = Math.max(.55, m.roughness || 0);
+    if (nm === 'Vest' && orange) m.color.setHex(0xff6d00); else if (nm === 'Black' && kid) m.color.copy(base); else if (nm === 'Black' || nm === 'Vest') m.color.setHex(pk(PAL[nm], 1)); else if (nm === 'Shirt') { m.color.copy(shirt); sm = m; } else if (PAL[nm]) m.color.setHex(pk(PAL[nm], nm.length));
+    if (nm === 'Shirt' || nm === 'Black' || nm === 'Pants') m.roughness = .8; o.material = m; });
+  return sm;
+}
+function applyBody(body, kid) {
+  const n = body.userData.actor; if (!n || body.userData.glb || !RX.models) return false; const id = body.userData.rtxId || (body.userData.rtxId = ++RX.idc), k = hash(id * 7 + 3), role = n.role || '';
+  const fem = n.girl != null ? !!n.girl : n.fem != null ? !!n.fem : hash(id * 13 + 1) < .5, kind = /office|banker|shop|police|doctor/.test(role) ? 'suit' : /work|build|sweep|mech|clean/.test(role) ? 'work' : (k < .55 ? 'suit' : 'work');
+  const P = RX.models.find(m => m.fem === (fem ? 1 : 0) && m.kind === kind) || RX.models[(id) % RX.models.length], th = phH(body) * (kid ? 1 : .97), s = th / P.h;
+  const wrap = new T.Group(), inst = G.SkeletonUtils.clone(P.root); inst.scale.setScalar(s); inst.position.set(-P.ct.x * s, -P.minY * s, -P.ct.z * s);
+  tint(inst, id, n.color, kind, kid);
+  wrap.add(inst); body.add(wrap); body.userData.glb = wrap; body.userData.rtxGlb = true; body.userData.ph.visible = false;
+  try { n.anim = G.makeAnimRig(inst, P.clips); if (n.anim && P.hit) { const a = n.anim.mixer.clipAction(P.hit); a.setLoop(T.LoopOnce); a.clampWhenFinished = false; n.rtxHit = a; } } catch (e) { n.anim = null; }
+  return true;
+}
+function revertAll() { const SH = G.slotHolders || {}; for (const list of [SH.npc || [], SH.kid || []]) for (const b of list) { if (!b.userData.rtxGlb) continue; b.remove(b.userData.glb); b.userData.glb = null; b.userData.rtxGlb = false; b.userData.ph.visible = true; const n = b.userData.actor; if (n) { n.anim = null; n.rtxHit = null; n.behind = false; } } }
+function peopleTick(dt) {
+  if (!RX.models) { loadModels(); return; } RX.scanT -= dt; if (RX.scanT > 0) return; RX.scanT = 1.2; const SH = G.slotHolders || {}; let k = 0;
+  for (const [list, kid] of [[SH.npc || [], false], [SH.kid || [], true]]) for (const b of list) { if (k > 30) return; if (!b.userData.glb && b.userData.actor && b.userData.ph) { if (applyBody(b, kid)) k++; } }
+}
+
+/* ---------- 🧍‍♂️ diğer çöp adamlar da 3D (durak kalabalığı, kafe, metro, ofis, daire sakinleri…) ---------- */
+const DR = { list: [], t: 0 };
+function sceneOf(o) { let p = o, vis = true; while (p) { if (!p.visible) vis = false; if (p.isScene) return vis ? p : null; p = p.parent; } return null; }
+function excluded(r) { const st = r.stick; if (!st || !st.parent || r.noRtx || st.userData.noRtx) return true; if (st.parent.userData && st.parent.userData.actor) return true; let p = st; while (p) { if (p === G.player) return true; p = p.parent; } if (r.bodyMat && r.bodyMat.transparent) return true; st.getWorldScale(V1); return V1.x > 2.5 || V1.x < .3; }
+function syncW(r, w) { const st = r.stick; if (st.parent && w.parent !== st.parent) st.parent.add(w); w.position.copy(st.position); w.quaternion.copy(st.quaternion); w.scale.copy(st.scale); }
+function dress(r) {
+  const id = r.rtxId || (r.rtxId = ++RX.idc + 5000), col = r.bodyMat.color.getHex(), fem = hash(id * 13 + 1) < .5, kind = col === 0xff6d00 ? 'work' : hash(id * 7) < .55 ? 'suit' : 'work';
+  const P = RX.models.find(m => m.fem === (fem ? 1 : 0) && m.kind === kind) || RX.models[0], sc = 1.72 / P.h, wrap = new T.Group(), inst = G.SkeletonUtils.clone(P.root); inst.scale.setScalar(sc); inst.position.set(-P.ct.x * sc, -P.minY * sc, -P.ct.z * sc);
+  const sm = tint(inst, id, col, kind, false); wrap.add(inst); syncW(r, wrap); r.stick.visible = false;
+  const mixer = new T.AnimationMixer(inst), act = {}, clip = re => P.clips.find(c => re.test(c.name)); for (const [k, re] of [['idle', /Idle/], ['walk', /\|Walk$|^Walk$/], ['sit', /SitDown/]]) { const c = clip(re); if (c) act[k] = mixer.clipAction(c); } if (!act.walk) { const c = clip(/Walk/); if (c) act.walk = mixer.clipAction(c); }
+  if (act.sit) { act.sit.setLoop(T.LoopOnce); act.sit.clampWhenFinished = true; }
+  const D = { r, wrap, inst, mixer, act, cur: null, col, sm };
+  D.play = (k, ts = 1) => { const a = act[k] || act.idle; if (!a) return; a.timeScale = ts; if (D.cur === a) return; a.reset().fadeIn(.25).play(); if (D.cur) D.cur.fadeOut(.25); D.cur = a; };
+  const seated = () => (r.hips && r.hips.position.y < .8) || (r.legL && r.legL.hip.rotation.x < -1.1);
+  r.rtx = (dt, o) => { syncW(r, wrap); mixer.update(dt); o = o || {}; if (o.sit || (seated() && !(o.speed > .25))) D.play('sit'); else if ((o.speed || 0) > .25) D.play('walk', Math.min(2.2, Math.max(.6, o.speed / 1.5))); else D.play('idle'); return true; };
+  if (seated()) { D.play('sit'); mixer.update(3); } else { D.play('idle'); mixer.update(.05); }
+  DR.list.push(D); return D;
+}
+function undress(D) { const r = D.r; if (D.wrap.parent) D.wrap.parent.remove(D.wrap); D.mixer.stopAllAction(); D.inst.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); }); r.rtx = null; r.stick.visible = true; }
+function dressTick(dt) {
+  DR.t -= dt; if (DR.t > 0 || !RX.models) return; DR.t = .6; const L = G.STK || [], camP = G.camera.position, dp = window.__daire && __daire.on() ? __daire.D : null, cands = [];
+  const camFor = sc => dp && dp.sc && sc === dp.sc ? dp.cam.position : sc === G.scene ? camP : null;
+  for (const r of L) { if (r.rtx || excluded(r)) continue; const sc = sceneOf(r.stick); if (!sc) continue; const cp = camFor(sc); if (!cp) continue; r.stick.getWorldPosition(V1); const d = V1.distanceTo(cp); if (d < 70) cands.push([d, r]); }
+  cands.sort((a, b) => a[0] - b[0]); let k = 0; for (const [, r] of cands) { if (DR.list.length >= 70 || k >= 6) break; try { dress(r); k++; } catch (e) { r.noRtx = true; console.warn('rtx giydir', e); } }
+  for (let i = DR.list.length - 1; i >= 0; i--) { const D = DR.list[i], r = D.r, sc = sceneOf(D.wrap); let far = !sc || !r.stick.parent || excluded(r); if (!far) { const cp = camFor(sc) || camP; D.wrap.getWorldPosition(V1); far = V1.distanceTo(cp) > 95; }
+    if (far) { undress(D); DR.list.splice(i, 1); continue; } if (r.stick.visible) r.stick.visible = false; const c = r.bodyMat.color.getHex(); if (c !== D.col && D.sm) { D.col = c; D.sm.color.setHex(c).lerp(new T.Color(0xffffff), .4); } }
+}
+function undressAll() { for (const D of DR.list) undress(D); DR.list.length = 0; }
+
+/* ---------- 🤸 denge fiziği: sendeleme, kolları açıp toparlanma, düşüp kalkma ---------- */
+const OUCH = ['Hey! Dikkat! 😠', 'Pardon!', 'Ay, az kalsın düşüyordum! 😅', 'Önüne baksana!', 'Oha! 😲', 'Yavaş ol biraz!'];
+const TRIP = ['Ay! 😅', 'Hoppala!', 'Az kalsın düşüyordum!', 'Kaldırım taşı! 😤'];
+function balHit(n, wx, wz, f, fall) {
+  if (!n || n.dead || n.state === 'down' || n.state === 'held' || n.state === 'thrown' || n.follow) return; const B = n.bal || (n.bal = { x: 0, z: 0, vx: 0, vz: 0, t: 0 }); const l = Math.hypot(wx, wz) || 1; B.vx += wx / l * f; B.vz += wz / l * f; B.t = 2.5;
+  if (n.rtxHit && f > .9) { try { n.rtxHit.reset(); n.rtxHit.setEffectiveWeight(.8); n.rtxHit.fadeIn(.1).play(); } catch (e) {} }
+  if (fall) knock(n, wx / l, wz / l);
+}
+function knock(n, dx, dz) { n.state = 'down'; n.downT = 0; n.facing = Math.atan2(-dx, -dz); n.holder.rotation.y = n.facing; n.vel.set(dx * 2.5, 0, dz * 2.5); n.vy = 1.5; if (n.bal) { n.bal.x = n.bal.z = n.bal.vx = n.bal.vz = 0; n.bal.t = 0; } if (n.body) n.body.rotation.z = 0; }
+function balTick(dt) {
+  const P = G.player.position, vel = G.vel, sp = Math.hypot(vel.x, vel.z), gs = G.giant ? Math.max(1, G.giantS || 1) : 1, L = G.npcs || [];
+  RX.bumpT -= dt;
+  // 👣 dev adımları: yer sarsılır, yakındakiler sendeler / düşer
+  if (G.giant && gs > 2) { if (!RX.lastP) RX.lastP = P.clone(); RX.stepD += Math.hypot(P.x - RX.lastP.x, P.z - RX.lastP.z); RX.lastP.copy(P);
+    if (RX.stepD > 1.3 * gs && P.y - G.groundAt(P.x, P.z, P.y + 1) < 1) { RX.stepD = 0; const Rr = 4 + gs * 3; for (const n of L) { if (!n.holder.visible) continue; const h = n.holder.position, dx = h.x - P.x, dz = h.z - P.z, d = Math.hypot(dx, dz); if (d > Rr || d < .01) continue; const f = (1 - d / Rr) * 3.2; balHit(n, dx, dz, f, d < Rr * .3 && Math.random() < .7); } } }
+  else RX.lastP = null;
+  // 🚶 rastgele takılma
+  RX.tripT -= dt; if (RX.tripT <= 0) { RX.tripT = R(8, 16); const C = L.filter(n => n.holder.visible && n.state !== 'down' && n.vel && Math.hypot(n.vel.x, n.vel.z) > .8 && n.holder.position.distanceTo(P) < 35); if (C.length) { const n = pick(C), f = n.holder.rotation.y, fall = Math.random() < .2; balHit(n, Math.sin(f), Math.cos(f), 1.5, fall); try { G.cySay(n, adT(fall ? 'Düştüm… iyiyim, iyiyim! 😅' : pick(TRIP)), 2.2); } catch (e) {} } }
+  for (const n of L) {
+    if (!n.holder.visible || n.dead) continue; const h = n.holder.position;
+    // 🫸 sen çarpınca
+    if (sp > 1.5 && n.state !== 'down' && n.state !== 'held' && n.state !== 'thrown' && !n.follow) { const dx = h.x - P.x, dz = h.z - P.z, d = Math.hypot(dx, dz), rr = .95 * gs; if (d < rr && Math.abs(h.y - P.y) < 1.5 * gs) { const into = (dx * vel.x + dz * vel.z) / (d || 1); if (into > .5 && (!n.bumpT || G.elapsed - n.bumpT > .8)) { n.bumpT = G.elapsed; const f = Math.min(2.6, sp * .28), fall = sp > 7.5 && gs < 2; balHit(n, vel.x, vel.z, f, fall); if (RX.bumpT <= 0) { RX.bumpT = 1.5; try { G.cySay(n, adT(pick(OUCH)), 2); } catch (e) {} } } } }
+    const B = n.bal; if (!B || B.t <= 0) continue;
+    if (n.state === 'down' || n.state === 'held' || n.state === 'thrown') { B.t = 0; B.x = B.z = B.vx = B.vz = 0; continue; }
+    B.t -= dt; const kS = 38, cD = 6.5; B.vx += (-kS * B.x - cD * B.vx) * dt; B.vz += (-kS * B.z - cD * B.vz) * dt; B.x += B.vx * dt; B.z += B.vz * dt; const mag = Math.hypot(B.x, B.z);
+    if (mag > .62) { knock(n, B.x / mag, B.z / mag); continue; }
+    if (mag > .2) { h.x += B.x * dt * 2.2; h.z += B.z * dt * 2.2; }   // ayak atıp dengesini toplar
+    const f = n.holder.rotation.y, fx = Math.sin(f), fz = Math.cos(f), rx = -fz, rz = fx, lf = B.x * fx + B.z * fz, ls = B.x * rx + B.z * rz;
+    if (n.body) { n.body.rotation.x = lf; n.body.rotation.z = ls; }
+    const fl = Math.min(1.4, Math.hypot(B.vx, B.vz) * .9 + mag * 2.2); if (!n.anim && n.rig && n.rig.armL) { n.rig.armL.sh.rotation.z = .3 + fl; n.rig.armR.sh.rotation.z = -.3 - fl; n.rig.armL.sh.rotation.x = n.rig.armR.sh.rotation.x = -.4 * fl + Math.sin(G.elapsed * 18) * .25 * fl; }
+    if (B.t <= 0 || (mag < .01 && Math.hypot(B.vx, B.vz) < .02)) { B.t = 0; B.x = B.z = B.vx = B.vz = 0; if (n.body) { n.body.rotation.x = 0; n.body.rotation.z = 0; } }
+  }
+}
+function blast(x, y, z, r) { if (!RX.on) return; for (const n of G.npcs || []) { if (!n.holder.visible) continue; const h = n.holder.position, dx = h.x - x, dz = h.z - z, d = Math.hypot(dx, dz), Rr = r * 2.2 + 4; if (d > Rr || d < .01) continue; balHit(n, dx, dz, (1 - d / Rr) * 3, d < r * 1.2); } }
+
+/* ---------- 🐦 kuş sürüleri ---------- */
+function birdsMake() {
+  const geo = new T.BufferGeometry(), v = [0, 0, .35, -.9, .05, -.1, 0, 0, -.25, 0, 0, .35, 0, 0, -.25, .9, .05, -.1, 0, 0, .35, 0, -.1, -.1, 0, 0, -.45]; geo.setAttribute('position', new T.Float32BufferAttribute(v, 3)); geo.computeVertexNormals();
+  const N = 42, ph = new Float32Array(N); for (let i = 0; i < N; i++) ph[i] = Math.random() * 6.28; geo.setAttribute('aPh', new T.InstancedBufferAttribute(ph, 1));
+  const mat = new T.MeshBasicMaterial({ color: 0x2b2b2b, side: T.DoubleSide, fog: true }); const U = { uT: { value: 0 } };
+  mat.onBeforeCompile = sh => { sh.uniforms.uT = U.uT; sh.vertexShader = 'uniform float uT; attribute float aPh;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y += sin(uT * 13.0 + aPh) * abs(transformed.x) * 0.75;'); };
+  const m = new T.InstancedMesh(geo, mat, N); m.frustumCulled = false; G.scene.add(m);
+  const fl = []; for (let f = 0; f < 3; f++) { const b = []; for (let i = 0; i < 14; i++) b.push({ ox: R(-6, 6), oy: R(-2, 2), oz: R(-6, 6), w: R(.3, .9), p: R(0, 6) }); fl.push({ r: R(50, 120), h: R(28, 55), w: R(.06, .12) * (Math.random() < .5 ? -1 : 1), a: R(0, 6.28), b, cx: R(-40, 40), cz: R(-40, 40) }); }
+  RX.birds = { m, U, fl };
+}
+function birdsTick(dt, show) {
+  if (!RX.birds) birdsMake(); const B = RX.birds; B.m.visible = show; if (!show) return; B.U.uT.value = G.elapsed; const P = G.player.position, t = G.elapsed; let k = 0;
+  for (const f of B.fl) { f.a += f.w * dt; const cx = P.x + f.cx + Math.cos(f.a) * f.r, cz = P.z + f.cz + Math.sin(f.a) * f.r, yaw = Math.atan2(-Math.sin(f.a) * Math.sign(f.w), Math.cos(f.a) * Math.sign(f.w));
+    for (const b of f.b) { const x = cx + b.ox + Math.sin(t * b.w + b.p) * 2, y = f.h + b.oy + Math.sin(t * b.w * 1.3 + b.p) * 1.2, z = cz + b.oz + Math.cos(t * b.w + b.p) * 2; E1.set(Math.sin(t * 2 + b.p) * .15, yaw, 0); Q1.setFromEuler(E1); B.m.setMatrixAt(k++, M4.compose(V1.set(x, y, z), Q1, S1.set(1.3, 1.3, 1.3))); } }
+  B.m.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- 🍂 rüzgârda uçuşan yapraklar ---------- */
+function leavesMake() {
+  const N = 160, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), C = [new T.Color(0x7cb342), new T.Color(0xc0a050), new T.Color(0x8d6e63), new T.Color(0xd4a017)];
+  for (let i = 0; i < N; i++) { pos.set([R(-25, 25), R(0, 12), R(-25, 25)], i * 3); const c = pick(C); col.set([c.r, c.g, c.b], i * 3); }
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+  const p = new T.Points(geo, new T.PointsMaterial({ size: .16, vertexColors: true, transparent: true, opacity: .9, depthWrite: false })); p.frustumCulled = false; G.scene.add(p); RX.leaves = { p, pos, v: Array.from({ length: N }, () => [R(-.4, .4), R(-.6, -.15), R(-.4, .4), R(0, 6)]) };
+}
+function leavesTick(dt, show) {
+  if (!RX.leaves) leavesMake(); const L = RX.leaves; L.p.visible = show; if (!show) return; const c = G.camera.position, t = G.elapsed, a = L.pos;
+  L.p.position.set(0, 0, 0);
+  for (let i = 0; i < L.v.length; i++) { const v = L.v[i], j = i * 3; a[j] += (v[0] + Math.sin(t * .7 + v[3]) * .9 + 1.1) * dt; a[j + 1] += (v[1] + Math.sin(t * 2.3 + v[3]) * .35) * dt; a[j + 2] += (v[2] + Math.cos(t * .9 + v[3]) * .8) * dt;
+    if (a[j] - c.x > 25) a[j] -= 50; if (a[j] - c.x < -25) a[j] += 50; if (a[j + 2] - c.z > 25) a[j + 2] -= 50; if (a[j + 2] - c.z < -25) a[j + 2] += 50; const gy = c.y - 6; if (a[j + 1] < gy || a[j + 1] > c.y + 14) a[j + 1] = c.y + R(4, 12); }
+  L.p.geometry.attributes.position.needsUpdate = true;
+}
+
+/* ---------- ♨️ şehirde rögarlardan buhar ---------- */
+const steamTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+function steamTick(dt, show) {
+  for (let i = RX.steam.length - 1; i >= 0; i--) { const s = RX.steam[i]; s.t += dt; s.m.position.y += dt * (1.2 + s.t * .3); s.m.position.x += dt * .4; const k = s.t / 4; s.m.scale.setScalar(1 + k * 4); s.m.material.opacity = Math.max(0, .5 * (1 - k)) * (show ? 1 : 0); if (k >= 1 || !show) { G.scene.remove(s.m); s.m.material.dispose(); RX.steam.splice(i, 1); } }
+  if (!show) return; RX.steamT -= dt; if (RX.steamT > 0) return; RX.steamT = .25;
+  if (!RX.vents || RX.ventsAt.distanceTo(G.player.position) > 50) { RX.ventsAt = G.player.position.clone(); RX.vents = []; const A = G.AREAS.city; for (let k = 0; k < 5; k++) { const ax = Math.random() < .5, rk = Math.round((((ax ? RX.ventsAt.z : RX.ventsAt.x) - (ax ? A.cz : A.cx)) + 280) / 70 + R(-1, 1)), road = -280 + 70 * Math.max(0, Math.min(8, rk)), al = (ax ? RX.ventsAt.x - A.cx : RX.ventsAt.z - A.cz) + R(-45, 45); RX.vents.push(ax ? [A.cx + al, A.cz + road + R(-1.5, 1.5)] : [A.cx + road + R(-1.5, 1.5), A.cz + al]); } }
+  if (RX.steam.length > 40) return; const [x, z] = pick(RX.vents), m = new T.Sprite(new T.SpriteMaterial({ map: steamTex, transparent: true, opacity: .5, depthWrite: false, color: 0xeeeeee })); m.position.set(x + R(-.3, .3), .2, z + R(-.3, .3)); m.scale.setScalar(1); G.scene.add(m); RX.steam.push({ m, t: 0 });
+}
+
+/* ---------- ⏱️ her kare ---------- */
+function mode(on) {
+  on = !!on; if (on === RX.on) return; RX.on = on;
+  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: gerçekçi ışık, yansımalar, 3D insanlar, denge fiziği'), 3.2); loadModels(); }
+  else { envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.bal) { n.bal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
+}
+function tick(dt, ic) {
+  if (!RX.on) return; const cam = G.camera, key = G.curKey, out = key === 'city' || key === 'hub', N = (G.DAY && G.DAY.N) || 0;
+  cam.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() > 1e-6) V2.normalize(); const gs = G.giant ? Math.max(1, G.giantS || 1) : 1; G.SHF.set(V2.x * 18 * gs, 0, V2.z * 18 * gs);
+  const c = cam.position; for (const n of G.npcs || []) { const h = n.holder.position, dx = h.x - c.x, dz = h.z - c.z, d = Math.hypot(dx, dz); n.behind = d > 12 && (dx * V2.x + dz * V2.z) / (d || 1) < -.3; }
+  try { envTick(dt); } catch (e) { console.warn('rtx env', e); } if (ic) groundOn();
+  try { peopleTick(dt); dressTick(dt); } catch (e) { console.warn('rtx insan', e); } try { balTick(dt); } catch (e) { console.warn('rtx denge', e); }
+  try { birdsTick(dt, out && N < .55); leavesTick(dt, out && N < .7); steamTick(dt, ic); } catch (e) { console.warn('rtx anim', e); }
+}
+(window.__sx = window.__sx || []).push({ tick: (dt, ic) => tick(dt, ic), blast });
+window.__rtx = { RX, build, mode, loadModels, balHit, knock, applyBody, peopleTick, dressTick, DR, balTick, tick };
+try { if (G.GFX && G.GFX.rtx) G.gfxBuild(); } catch (e) { console.warn('rtx başlat', e); }
+})(window.__sftG);

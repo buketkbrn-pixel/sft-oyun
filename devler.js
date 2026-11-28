@@ -18,7 +18,7 @@ function hpTex(g) { const c = document.createElement('canvas'); c.width = 256; c
 function hpDraw(g) { const c = g.hpC, x = c.getContext('2d'), k = Math.max(0, g.hp / g.max); x.clearRect(0, 0, 256, 48); x.fillStyle = '#000a'; x.fillRect(0, 0, 256, 48); x.fillStyle = '#fff'; x.font = 'bold 18px system-ui'; x.textAlign = 'center'; x.fillText(adT(g.nm), 128, 18); x.fillStyle = '#3338'; x.fillRect(8, 26, 240, 14); x.fillStyle = k > .5 ? '#ff5252' : k > .25 ? '#ffab40' : '#ffee58'; x.fillRect(8, 26, 240 * k, 14); g.hpT.needsUpdate = true; }
 function spawn(i, n) {
   const C = A(), [nm, col, head] = pick(KINDS), S = R(10, 13.5), a = (i / n) * Math.PI * 2 + R(-.4, .4) + EG.wave, r = 320;
-  const rig = G.createStickman(col, head), h = new T.Group(); h.add(rig.stick); h.scale.setScalar(S); h.position.set(C.cx + Math.cos(a) * r, 0, C.cz + Math.sin(a) * r); G.scene.add(h);
+  const rig = G.createStickman(col, head), h = new T.Group(); rig.noRtx = true; h.add(rig.stick); h.scale.setScalar(S); h.position.set(C.cx + Math.cos(a) * r, 0, C.cz + Math.sin(a) * r); G.scene.add(h);
   h.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
   for (const e of rig.head.children) { e.material = new T.MeshBasicMaterial({ color: 0xff1744, toneMapped: false }); e.scale.setScalar(1.7); }
   const hm = new T.MeshStandardMaterial({ color: 0x212121, roughness: .4 }); for (const s of [-1, 1]) { const hn = new T.Mesh(new T.ConeGeometry(.045, .2, 8), hm); hn.position.set(s * .09, .13, 0); hn.rotation.z = -s * .45; rig.head.add(hn); }
@@ -93,7 +93,7 @@ function giantTick(g, dt, t) {
   if (g.carry) { S(r.armL.sh, 'x', -2.6); S(r.armL.el, 'x', -.4); const hp = handPos(g, 1, V3); g.carry.position.set(hp.x, hp.y + 1, hp.z); g.carry.rotation.y = g.yaw; }
   g.h.rotation.y = g.yaw; if (g.hurtT > 0) g.rig.bodyMat.emissive.setHex(0x661111); else g.rig.bodyMat.emissive.setHex(0);
   // 🔊 uzaktan gürleme
-  if (g.say && Math.random() < dt * .4) { try { G.showMsg('👹 ' + adT(g.nm) + ': ' + adT(g.say), 1.8); } catch (e) {} g.say = null; }
+  if (g.say && Math.random() < dt * .4) { try { G.showMsg('👹 ' + adT(g.nm) + ': ' + adT(g.say), 1.8); if (window.__sesSay) __sesSay(adT(g.say), { pitch: .2, rate: .8, pri: 1 }); } catch (e) {} g.say = null; }
 }
 function tick(dt, ic) {
   if (!ic) { if (EG.list.length) stop(false); return; }

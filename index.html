@@ -347,7 +347,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.45</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.46</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -556,7 +556,7 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
     <div class="hint">Karakterin tüm vücudu birlikte büyür ya da küçülür. 1× normal boy · sağa çekince doğal büyüme (iri, uzun adımlı) · 1×'in altı doğaüstü küçülme: karınca kadar olup çimenlerin arasında gezebilirsin.</div>
   </details>
   <details class="sec"><summary>🖼️ Grafik</summary>
-    <div class="setRow"><span>Kalite</span><select id="sGfx"><option value="ultra">💎 Ultra (en keskin görüntü, en sık çimen, çiçek / taş / böcek ayrıntıları, uzak görüş)</option><option value="high">✨ Yüksek (parlama, güneş ışınları, sık çimen, kenar yumuşatma)</option><option value="mid">🙂 Orta (parlama)</option><option value="low">⚡ Düşük (en hızlı: çimen, rüzgâr, gölge yok; arkası çizilmez)</option></select></div>
+    <div class="setRow"><span>Kalite</span><select id="sGfx"><option value="rtx">🚀 RTX 5000 (en gerçekçi: gölgeli köşeler, yansımalar, yüzey dokuları, 3D insanlar, denge fiziği, bol animasyon · güçlü bilgisayar)</option><option value="ultra">💎 Ultra (en keskin görüntü, en sık çimen, çiçek / taş / böcek ayrıntıları, uzak görüş)</option><option value="high">✨ Yüksek (parlama, güneş ışınları, sık çimen, kenar yumuşatma)</option><option value="mid">🙂 Orta (parlama)</option><option value="low">⚡ Düşük (en hızlı: çimen, rüzgâr, gölge yok; arkası çizilmez)</option></select></div>
     <div class="sl"><span>👁️ Görüş mesafesi</span><input type="range" id="sView" min="300" max="4000" step="100" aria-label="Görüş mesafesi"><b id="sViewV"></b></div>
     <div class="sl"><span>Keskinlik (çözünürlük)</span><input type="range" id="sRes" min="0.7" max="1.5" step="0.05" aria-label="Keskinlik"><b id="sResV"></b></div>
     <label class="ck"><input type="checkbox" id="sDyn"> Oyun takılırsa keskinliği biraz düşür</label>
@@ -1309,7 +1309,7 @@ const softTex = softTexture();
 
 // Güneş ışığının oyuncuya göre geldiği yön
 const SUN_OFFSET = new THREE.Vector3(40, 20, 22);
-let SH_K = 1;   // dev büyüdükçe gölge alanı çarpanı
+let SH_K = 1; const SHF = new THREE.Vector3(), STK = [];   // 🚀 RTX: gölge alanı kameranın önüne kayar   // dev büyüdükçe gölge alanı çarpanı
 const SH_Z = SUN_OFFSET.clone().normalize(), SH_X = new THREE.Vector3(0, 1, 0).cross(SH_Z).normalize(), SH_Y = SH_Z.clone().cross(SH_X);
 
 // Zemin dokuları (canvas ile üretilir)
@@ -3396,8 +3396,9 @@ function createStickman(bodyColor, headColor = 0xf4f4f4) {
     const kn = pivot(hip, 0, -.47); kn.add(limb(.47, .06));
     return { hip, kn };
   };
-  return { stick, hips, torso, neck, look, head, armL: makeArm(1), armR: makeArm(-1), legL: makeLeg(1), legR: makeLeg(-1),
+  const R0 = { stick, hips, torso, neck, look, head, armL: makeArm(1), armR: makeArm(-1), legL: makeLeg(1), legR: makeLeg(-1),
            phase: 0, idleT: Math.random() * 10, breathW: 0, punch: null, recoil: 0, kickT: 0, bodyMat: mat, headMat };
+  STK.push(R0); return R0;   // 🚀 RTX: 3D model giydirilebilsin
 }
 
 const pose = {}; // yumuşak geçiş için mevcut açılar
@@ -3424,6 +3425,7 @@ function applyArms(r, a, dt, base) {
 }
 // o = { speed, running, airborne, vy, sliding, down, shield, gun, aimPitch, fly: null | 'hover' | 'super', slamT, carry, sit, arms }
 function animateStick(r, dt, o) {
+  if (r.rtx && r.rtx(dt, o)) return;   // 🚀 RTX: 3D model kendi animasyonunu oynatır
   const { hips, torso, neck, armL, armR, legL, legR } = r;
   const armBase = o.arms ? snapArms(r) : null;
   r.lastO = o; r.armsOn = !!(o.arms || o.gun || o.shield || o.carry || o.slamT != null || o.reach);
@@ -5839,7 +5841,7 @@ function placeTeaProps(dt) {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const bubNpcEl = $('bubNpc'), bubMeEl = $('bubMe'), chatAnsEl = $('chatAns');
 const BUB = { npc: { text: '', t: 0 }, me: { text: '', t: 0 } };
-function npcSay(text, dur = 3, src = houseNpc) { play(/ha(ha)+|😂|🤣|😆/i.test(text) ? 'laugh' : 'talk', { gap: .2 }); BUB.npc.text = text; BUB.npc.t = dur; BUB.npc.src = src; bubNpcEl.textContent = text; }
+function npcSay(text, dur = 3, src = houseNpc) { play(/ha(ha)+|😂|🤣|😆/i.test(text) ? 'laugh' : 'talk', { gap: .2 }); BUB.npc.text = text; BUB.npc.t = dur; BUB.npc.src = src; bubNpcEl.textContent = text; if (window.__sesSay) __sesSay(text, { pitch: 1.15 }); }
 function meSay(text, dur = 1.6) { play(/ha(ha)+|😂|🤣|😆/i.test(text) ? 'laugh' : 'talk', { gap: .2, base: 230 }); BUB.me.text = text; BUB.me.t = dur; bubMeEl.textContent = text; }
 const scoreTxt = () => { const s = STADIUM_FIELD.score; return `${s[0]}-${s[1]}`; };
 const leaderTxt = () => { const s = STADIUM_FIELD.score; return s[0] > s[1] ? 'kırmızılar' : s[1] > s[0] ? 'maviler' : 'kırmızılar'; };
@@ -8642,7 +8644,7 @@ $('sAll1').addEventListener('click', () => { for (const [id] of SFX_DEFS) AU.vol
   });
 }
 // Hava durumu
-SETSYNC.push(() => { $('sWeather').value = WX.mode; $('sGfx').value = GFX.q; for (const b of document.querySelectorAll('.charPick button')) b.classList.toggle('on', b.dataset.char === (BIZ && BIZ.on ? BIZ.on : HERO.on ? (HERO.kind === 'roach' ? 'roach' : 'pati') : ANIME.on ? (ANIME.kind === 'girl' ? 'anime' : ANIME.kind) : SIGMA.on ? 'sigma' : 'stick')); });
+SETSYNC.push(() => { $('sWeather').value = WX.mode; $('sGfx').value = GFX.rtx ? 'rtx' : GFX.q; for (const b of document.querySelectorAll('.charPick button')) b.classList.toggle('on', b.dataset.char === (BIZ && BIZ.on ? BIZ.on : HERO.on ? (HERO.kind === 'roach' ? 'roach' : 'pati') : ANIME.on ? (ANIME.kind === 'girl' ? 'anime' : ANIME.kind) : SIGMA.on ? 'sigma' : 'stick')); });
 document.querySelector('.charPick').addEventListener('click', e => { const b = e.target.closest('button[data-char]'); if (b) pickChar(b.dataset.char); });   // sonradan eklenen 'Anime kız' düğmesi de çalışsın
 /* ---------- 🗿 Sigma: çöp adamın kaslı hâli — belirgin kas hatları (kontur), sert bakış (çatık kaş, yarı kapalı göz kapakları, köşeli çene),
    kasılmış yürüyüş (göğüs önde, kollar yana açık, sert dizler) ve durunca sinematik poz (kollar kavuşuk, sinema şeritleri, bass).
@@ -9877,7 +9879,7 @@ function updateNPC(n, dt) {
   n.rig.look.rotation.y = n.lookYaw;
 
   if (n.anim) {
-    n.anim.mixer.update(dt);
+    if (n.behind) n.anim.dtAcc = (n.anim.dtAcc || 0) + dt; else { n.anim.mixer.update(dt + (n.anim.dtAcc || 0)); n.anim.dtAcc = 0; }   // 🚀 kameranın arkasındakiler canlandırılmaz
     playAnim(n.anim, n.state === 'down' ? 'idle' : airborne ? 'jump' : speed > .3 ? (speed > 4.5 ? 'run' : 'walk') : 'idle');
   } else {
     animateStick(n.rig, dt, { speed, running: speed > 4.5, airborne: airborne && n.state !== 'down', vy: n.vy, sliding: false, down: n.state === 'down' });
@@ -11502,7 +11504,7 @@ function update(dt) {
 
   // Güneş ışığı oyuncuyu takip etsin (uçarken de gölgeler yerde kalsın diye zemin hizasında)
   // Gölge kamerası texel ızgarasına oturur: yürürken keskin gölge kenarları titremez
-  sun.target.position.set(pos.x, 0, pos.z);
+  sun.target.position.set(pos.x + SHF.x, 0, pos.z + SHF.z);
   { const T = sun.target.position, tx = SH_X.dot(T), ty = SH_Y.dot(T), q = SHADOW_EXT * SH_K * 2 / SHADOW_RES;
     T.addScaledVector(SH_X, Math.round(tx / q) * q - tx).addScaledVector(SH_Y, Math.round(ty / q) * q - ty); }
   sun.position.copy(sun.target.position).addScaledVector(SUN_OFFSET, SH_K);
@@ -11767,8 +11769,8 @@ const GradeShader = {
       gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
     }`,
 };
-const GFX = { q: IS_COARSE ? 'mid' : 'high', composer: null, bloom: null, grade: null, rt: null };
-try { const s = localStorage.getItem('copAdamGrafik'); if (s === 'low' || s === 'mid' || s === 'high' || s === 'ultra') GFX.q = s; } catch (e) {}
+const GFX = { q: IS_COARSE ? 'mid' : 'high', composer: null, bloom: null, grade: null, rt: null, rtx: false };
+try { const s = localStorage.getItem('copAdamGrafik'); if (s === 'rtx') { GFX.q = 'ultra'; GFX.rtx = true; } else if (s === 'low' || s === 'mid' || s === 'high' || s === 'ultra') GFX.q = s; } catch (e) {}
 // Bozuk piksel temizliği: bazı ekran kartlarında çok parlak / geçersiz (NaN, sonsuz) pikseller çıkabiliyor; parlama bunları kare kare yaymasın
 const SafeShader = {
   uniforms: { tDiffuse: { value: null } },
@@ -11808,11 +11810,13 @@ function gfxBuild() {
   { const sr = q === 'ultra' ? 4096 : SHADOW_RES; if (sun.shadow.mapSize.x !== sr) { sun.shadow.mapSize.set(sr, sr); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
   { const an = q === 'ultra' ? renderer.capabilities.getMaxAnisotropy() : q === 'high' ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1;   // eğik bakınca zemin dokuları bulanıklaşmasın
     if (GFX.aniso !== an) { GFX.aniso = an; scene.traverse(o => { const m = o.material; if (!m) return; for (const mm of Array.isArray(m) ? m : [m]) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = mm[k]; if (t && t.isTexture && !t.isDataTexture && !t.isCanvasTexture && t.anisotropy !== an) { t.anisotropy = an; t.needsUpdate = true; } } }); } }
+  try { if (window.__rtx) __rtx.mode(GFX.rtx); } catch (e) { sftErr(e); }   // 🚀 RTX 5000
   if (q === 'low') return;
   try {
     // Not: çoklu örneklemeli (MSAA) çizim bazı telefonlarda ekranı bozuyordu; yerine hafif FXAA kenar yumuşatma kullanılır
     const ext = renderer.extensions, hf = renderer.capabilities.isWebGL2 && (ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float'));
     const rt = new THREE.WebGLRenderTarget(innerWidth * pr, innerHeight * pr, { type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: 0 });
+    if (GFX.rtx) { rt.depthTexture = new THREE.DepthTexture(innerWidth * pr, innerHeight * pr); rt.depthTexture.type = THREE.UnsignedIntType; }   // 🚀 gölgeli köşeler için derinlik
     const c = new EffectComposer(renderer, rt);
     c.setSize(innerWidth, innerHeight);
     c.addPass(new RenderPass(scene, camera));
@@ -11823,16 +11827,17 @@ function gfxBuild() {
     c.addPass(new OutputPass());
     const grade = new ShaderPass(GradeShader); c.addPass(grade);
     if (q === 'high' || q === 'ultra') { GFX.fxaa = new ShaderPass(FXAAShader); c.addPass(GFX.fxaa); }
+    if (GFX.rtx && window.__rtx) try { __rtx.build(c); } catch (e) { sftErr(e); }
     GFX.composer = c; GFX.bloom = bloom; GFX.grade = grade;
     gfxResize();
-  } catch (e) { GFX.q = 'low'; renderer.setPixelRatio(gfxPR()); }
+  } catch (e) { GFX.q = 'low'; GFX.rtx = false; renderer.setPixelRatio(gfxPR()); }
 }
 function gfxResize() {
   if (!GFX.composer) return;
   GFX.composer.setSize(innerWidth, innerHeight);
   if (GFX.fxaa) { const pr = renderer.getPixelRatio(); GFX.fxaa.material.uniforms.resolution.value.set(1 / (innerWidth * pr), 1 / (innerHeight * pr)); }
 }
-function setGfx(q) { GFX.q = q; try { localStorage.setItem('copAdamGrafik', q); } catch (e) {} gfxBuild(); }
+function setGfx(q) { GFX.rtx = q === 'rtx'; GFX.q = GFX.rtx ? 'ultra' : q; try { localStorage.setItem('copAdamGrafik', q); } catch (e) {} gfxBuild(); }
 function updateGfx() {
   if (!GFX.composer) return;
   const a = curArea, hub = a === AREAS.hub, N = hub ? DAY.N : a === AREAS.arena ? .22 : a === AREAS.parkour ? 0 : .3;
@@ -22313,7 +22318,7 @@ function cySay(n, text, dur = 2.6) {
   const g = b.c.getContext('2d'); g.clearRect(0, 0, 512, 100); g.font = 'bold 30px system-ui, sans-serif'; const w = Math.min(500, g.measureText(text).width + 40);
   g.fillStyle = 'rgba(255,255,255,.94)'; g.beginPath(); g.roundRect((512 - w) / 2, 8, w, 64, 24); g.fill(); g.beginPath(); g.moveTo(244, 70); g.lineTo(256, 94); g.lineTo(268, 70); g.fill();
   g.fillStyle = '#1b1b1b'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 41, 480); b.s.material.map.needsUpdate = true;
-  b.on = true; b.n = n; b.t = dur; b.s.visible = true; n.say = 4 + Math.random() * 6; play('talk', { at: n.holder.position, gain: .45, gap: .3 });
+  b.on = true; b.n = n; b.t = dur; b.s.visible = true; n.say = 4 + Math.random() * 6; play('talk', { at: n.holder.position, gain: .45, gap: .3 }); if (window.__ses) __ses(n, text);
 }
 const CY_LINES = {
   giant: [['Dev!!! Kaçın!', 'Giant!!! Run!'], ['Bu ne boy böyle?!', 'How is that so big?!'], ['Ezme beni, ne olur!', "Please don't squash me!"]],
@@ -22847,7 +22852,8 @@ function cityUpdate(dt) {
       if (CITY.wanted > 0) { k = 'wanted'; n.state = 'flee'; n.timer = 3; } else if (flyingNow) k = 'fly'; else if (HR.on) k = 'hands'; else if (ROBO.open) k = 'robo';
       else if (n.role === 'thug') { k = 'thug'; if (n.mood > .75 && !giant && Math.random() < .5) { n.angry = true; n.atkT = 1.2; } }
       else if (S.fame > 60 && Math.random() < .6) k = 'fan'; else if (S.fame < 12 && Math.random() < .6) k = 'bad';
-      if (k) cySay(n, cyLine(k)); else if (n.atWork && CY_LINES.work[n.role]) cySay(n, CY_LINES.work[n.role]); else cySay(n, n.friend >= 3 ? `${adT('Selam')}! 😊` : cyLine('small'));
+      const SO = window.__sohbet;   // 💬 çeşitli cümleler (sohbet.js)
+      if (k) cySay(n, cyLine(k)); else if (n.atWork && CY_LINES.work[n.role]) cySay(n, (SO && SO.role(n)) || CY_LINES.work[n.role]); else cySay(n, n.friend >= 3 && Math.random() < .5 ? `${adT('Selam')}! 😊` : SO && Math.random() < .85 ? SO.line(n) : cyLine('small'));
     }
   }
   // NPC'ler arası: sohbet ve kavga
@@ -31304,7 +31310,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('speckleTexture', () => speckleTexture); d('started', () => started, v => { started = v; }); d('staticPH', () => staticPH); d('teleportTo', () => teleportTo);
   d('teleporting', () => teleporting, v => { teleporting = v; }); d('touchMode', () => touchMode, v => { touchMode = v; }); d('tryLock', () => tryLock); d('vel', () => vel);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
-  d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
+  d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);   // 🔮
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   return G; })();

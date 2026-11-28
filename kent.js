@@ -520,12 +520,13 @@ function metro() {
     for (const k of [0, 1]) { const o = k ? .72 : -.72; railM.setMatrixAt(i * 2 + k, Mx.compose(p3.set(mx + c * o, Y + .08, mz - s * o), q, S3.set(1, 1, ln))); const e = k ? 1.72 : -1.72; ledM.setMatrixAt(i * 2 + k, Mx.compose(p3.set(mx + c * e, Y - .5, mz - s * e), q, S3.set(1, 1, ln))); } }
   beam.receiveShadow = true; g.add(beam, railM, ledM); MT.led = led;
   const NAMES = [['SFT Plaza', 140, -35, 'z', 1], ['SFT Otopark', 35, 140, 'x', 1], ['SFT Market', -140, 35, 'z', -1], ['Belediye', -35, -140, 'x', -1]]; MT.stXY = NAMES.map(a => [a[1], a[2]]);
-  const pil = [], pole = []; for (let i = 0; i < n; i += 10) { const [x, z] = P[i]; if (Math.abs(x + 210) < 9) continue; pil.push([x, z]); obsCyl(x, z, .8, Y - 1); } for (let i = 5; i < n; i += 15) if (!MT.stXY.some(([x, z]) => Math.hypot(P[i][0] - x, P[i][1] - z) < 20)) pole.push(i);
+  const pil = [], pole = []; for (let i = 0; i < n; i += 10) { const [x, z] = P[i]; if (Math.abs(x + 210) < 9) continue; pil.push([x, z, i, obsCyl(x, z, .8, Y - 1)]); } for (let i = 5; i < n; i += 15) if (!MT.stXY.some(([x, z]) => Math.hypot(P[i][0] - x, P[i][1] - z) < 20)) pole.push(i);
   const pm = new T.InstancedMesh(new T.CylinderGeometry(.75, .9, Y - 1.1, 10), conc, pil.length), cap = new T.InstancedMesh(new T.BoxGeometry(3.6, .6, 2.2), conc, pil.length);
   pil.forEach(([x, z], i) => { pm.setMatrixAt(i, Mx.makeTranslation(x, (Y - 1.1) / 2, z)); cap.setMatrixAt(i, Mx.makeTranslation(x, Y - 1.3, z)); }); pm.castShadow = true; g.add(pm, cap);
   const po = new T.InstancedMesh(new T.BoxGeometry(.14, 4.8, .14), steel, pole.length), arm = new T.InstancedMesh(new T.BoxGeometry(2.2, .1, .1), steel, pole.length);
   pole.forEach((pi, i) => { const [x, z] = P[pi], b = P[(pi + 1) % n], ry = Math.atan2(b[0] - x, b[1] - z); const c = Math.cos(ry), s = Math.sin(ry); po.setMatrixAt(i, Mx.makeTranslation(x + c * 2.1, Y + 2.4, z - s * 2.1)); arm.setMatrixAt(i, Mx.compose(p3.set(x + c * 1.05, Y + 4.75, z - s * 1.05), q.setFromAxisAngle(UP, ry), S3.set(1, 1, 1))); }); g.add(po, arm);
-  { const wp = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; wp.set([a[0], Y + 4.62, a[1], b[0], Y + 4.62, b[1]], i * 6); } const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.BufferAttribute(wp, 3)); const w = new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x263238 })); g.add(w); }
+  { const wp = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; wp.set([a[0], Y + 4.62, a[1], b[0], Y + 4.62, b[1]], i * 6); } const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.BufferAttribute(wp, 3)); const w = new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x263238 })); g.add(w); MT.wire = w; }
+  MT.I = { beam, railM, ledM, pm, cap, po, arm }; MT.pil = pil; MT.poleI = pole; MT.brk = new Uint8Array(n); MT.m0 = {}; for (const k in MT.I) MT.m0[k] = MT.I[k].instanceMatrix.array.slice(); MT.w0 = MT.wire.geometry.attributes.position.array.slice();
   // 🚉 duraklar
   const glass = new T.MeshStandardMaterial({ color: 0xa5d8ff, transparent: true, opacity: .3, roughness: .05, depthWrite: false }), pf = M(0xd7d3cb, { roughness: .6 }), yel = M(0xffd600), roofM = M(0x37474f, { metalness: .4 });
   for (const [nm, x, z, ax, sg] of NAMES) { const S = { nm, x, z, ax, sg }, along = ax === 'z', sx = along ? 1 : 0, sz = along ? 0 : 1; S.s = (() => { let bi = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; bi = i; } }); return MT.cum[bi]; })();
@@ -556,10 +557,41 @@ function metro() {
   MT.s = MT.st[0].s - 2; MT.dw = 4; MT.at = 0;
 }
 function mtStation(s) { for (let i = 0; i < MT.st.length; i++) { let d = MT.st[i].s - s; if (d < -MT.len / 2) d += MT.len; if (Math.abs(d) < 1.5) return i; } return -1; }
+/* ---------- 💥 dev metroyu yıkabilir (ayaklarına çarpan kolonlar, boyu yetiyorsa rayın kendisi) ---------- */
+const MD = { deb: [], chkT: 0, repT: 0, list: [] }, debGeo = new T.BoxGeometry(1, 1, 1), debM = M(0xa8a59d, { roughness: .9 }), ZM = new T.Matrix4().makeScale(0, 0, 0);
+function mtProtect(i) { const L = MT.len, s = MT.cum[i]; for (let c = 0; c < 3; c++) { const d = Math.abs((((s - (MT.s - c * 14.2)) % L) + L * 1.5) % L - L / 2); if (d < 13) return true; } return false; }
+function debris(x, y, z, k) { for (let q = 0; q < (k > 1 ? 4 : 2); q++) { if (MD.deb.length > 70) { const o = MD.deb.shift(); K.g.remove(o.m); } const m = new T.Mesh(debGeo, debM), sc = RR(.8, 2.4); m.scale.set(sc, sc * RR(.4, .9), sc * RR(.6, 1.4)); m.position.set(x + RR(-1.5, 1.5), y, z + RR(-1.5, 1.5)); m.castShadow = true; K.g.add(m); MD.deb.push({ m, v: new T.Vector3(RR(-3, 3), RR(0, 3), RR(-3, 3)), w: new T.Vector3(RR(-3, 3), RR(-3, 3), RR(-3, 3)), rest: false }); } }
+function debTick(dt) { const A = CA(); for (const o of MD.deb) { if (o.rest) continue; o.v.y -= 22 * dt; o.m.position.addScaledVector(o.v, dt); o.m.rotation.x += o.w.x * dt; o.m.rotation.y += o.w.y * dt; o.m.rotation.z += o.w.z * dt; const hy = o.m.scale.y / 2;
+  if (o.m.position.y < hy) { o.m.position.y = hy; o.rest = true; o.m.rotation.x = o.m.rotation.z = 0; try { G.spawnDust(A.cx + o.m.position.x, .2, A.cz + o.m.position.z, 1, 1.6, 0, 0, 0x9e9e9e); } catch (e) {} } } }
+function mtBreak(cx, cz, r) {
+  const P = MT.pts, n = P.length, I = MT.I, wa = MT.wire.geometry.attributes.position.array, dead = []; let cnt = 0;
+  for (let i = 0; i < n; i++) { if (MT.brk[i] || Math.hypot(P[i][0] - cx, P[i][1] - cz) > r || mtProtect(i)) continue; MT.brk[i] = 1; MD.list.push(MT.cum[i]); cnt++;
+    I.beam.setMatrixAt(i, ZM); for (const k of [0, 1]) { I.railM.setMatrixAt(i * 2 + k, ZM); I.ledM.setMatrixAt(i * 2 + k, ZM); } for (let q = 0; q < 6; q++) wa[i * 6 + q] = 0; if (i % 2 === 0) debris(P[i][0], MT.Y - .5, P[i][1], 1); }
+  MT.pil.forEach((pp, j) => { if (pp.dead || Math.hypot(pp[0] - cx, pp[1] - cz) > r * .8 || mtProtect(pp[2])) return; pp.dead = true; I.pm.setMatrixAt(j, ZM); I.cap.setMatrixAt(j, ZM); if (pp[3]) pp[3].pass = true; debris(pp[0], MT.Y * .5, pp[1], 2); dead.push(pp); cnt++; });
+  MT.poleI.forEach((pi, j) => { if (MT.brk[pi]) { I.po.setMatrixAt(j, ZM); I.arm.setMatrixAt(j, ZM); } });
+  if (!cnt) return false; for (const k in I) I[k].instanceMatrix.needsUpdate = true; MT.wire.geometry.attributes.position.needsUpdate = true;
+  for (const pp of dead) mtBreak(pp[0], pp[1], 10);   // kolonu giden ray parçası da çöker
+  const A = CA(), wx = A.cx + cx, wz = A.cz + cz; MD.repT = 100;
+  try { G.shake = Math.max(G.shake, .9); G.play('slam', { gain: 1 }); } catch (e) {}
+  if (!MD.said) { MD.said = true; try { G.cyNews(adT('🚇 Bir dev metro hattını yıktı! Seferler durdu, ekipler yolda.')); } catch (e) {} }
+  for (const q of G.npcs || []) { if (!q.holder.visible || q.state === 'down' || q.state === 'held') continue; if (Math.hypot(q.holder.position.x - wx, q.holder.position.z - wz) < 35) { q.state = 'flee'; q.timer = 4; } }
+  return true;
+}
+function mtRepair() { const I = MT.I; for (const k in I) { I[k].instanceMatrix.array.set(MT.m0[k]); I[k].instanceMatrix.needsUpdate = true; } MT.wire.geometry.attributes.position.array.set(MT.w0); MT.wire.geometry.attributes.position.needsUpdate = true; MT.brk.fill(0); MD.list.length = 0; for (const pp of MT.pil) { pp.dead = false; if (pp[3]) pp[3].pass = false; } for (const o of MD.deb) K.g.remove(o.m); MD.deb.length = 0; MT.halt = false; MD.said = false; try { G.cyNews(adT('🚧 Metro hattı onarıldı, seferler yeniden başladı.')); } catch (e) {} }
+function mtBrkAhead() { let m = 1e9; for (const s of MD.list) { let d = s - MT.s; if (d < 0) d += MT.len; if (d < m) m = d; } return m; }
+function mtGiant(dt, lx, lz) {
+  debTick(dt); const gs = G.giantS || 1, py = G.player.position.y;
+  if (G.giant && gs >= 3 && !MT.ride) { MD.chkT -= dt; if (MD.chkT <= 0) { MD.chkT = .12;
+      for (const pp of MT.pil) if (!pp.dead && py < MT.Y && Math.hypot(pp[0] - lx, pp[1] - lz) < .45 * gs + 1.2) mtBreak(pp[0], pp[1], 10);
+      if (py + 1.8 * gs > MT.Y - 1 && py < MT.Y + 2) { let bd = 1e9; const P = MT.pts; for (let i = 0; i < P.length; i += 2) { const d = Math.hypot(P[i][0] - lx, P[i][1] - lz); if (d < bd) bd = d; } if (bd < .35 * gs + 2.5) mtBreak(lx, lz, 4 + gs * .3); } } }
+  if (MD.repT > 0) { MD.repT -= dt; if (MD.repT <= 0) { if (G.giant && Math.min(Math.abs(Math.abs(lx) - 140), Math.abs(Math.abs(lz) - 140)) < 30) MD.repT = 10; else mtRepair(); } }
+}
 function mtTick(dt, t, lit, P, lx, lz) {
-  if (!MT.g) return; const near = Math.min(Math.abs(Math.abs(lx) - 140), Math.abs(Math.abs(lz) - 140)) < 80 || MT.ride; MT.g.visible = true;
+  if (!MT.g) return; try { mtGiant(dt, lx, lz); } catch (e) { console.warn('metro yıkım', e); } const near = Math.min(Math.abs(Math.abs(lx) - 140), Math.abs(Math.abs(lz) - 140)) < 80 || MT.ride; MT.g.visible = true;
   if (MT.dw > 0) { MT.dw -= dt; MT.v = 0; if (MT.dw <= 0) { MT.nextI = (MT.at + 1) % MT.st.length; MT.at = -1; try { if (MT.ride) G.showMsg('🚇 ' + adT('Kapılar kapanıyor') + ' · ' + adT('Sonraki durak') + ': ' + MT.st[MT.nextI].nm, 2.4); } catch (e) {} } }
-  else { const S = MT.st[MT.nextI]; let d = S.s - MT.s; if (d < 0) d += MT.len; const tv = Math.min(17, Math.sqrt(2 * 1.4 * Math.max(0, d)) + .4); MT.v += Math.max(-3, Math.min(1.3, (tv - MT.v) * 2)) * dt; MT.s += MT.v * dt; if (d < .3) { MT.s = S.s; MT.at = MT.nextI; MT.dw = 9; try { G.play('ui'); if (MT.ride) G.showMsg('🚉 ' + S.nm + ' · ' + adT('V: in'), 3); } catch (e) {} } }
+  else { const S = MT.st[MT.nextI]; let d = S.s - MT.s; if (d < 0) d += MT.len; const bk = mtBrkAhead(), hold = bk < d + 1, dd = hold ? Math.max(0, bk - 9) : d, tv = hold && dd < .4 ? 0 : Math.min(17, Math.sqrt(2 * 1.4 * Math.max(0, dd)) + (hold ? 0 : .4)); MT.v += Math.max(-3, Math.min(1.3, (tv - MT.v) * 2)) * dt; if (MT.v < 0) MT.v = 0; MT.s += MT.v * dt;
+    if (hold) { if (dd < .6 && !MT.halt) { MT.halt = true; try { if (MT.ride) G.showMsg('⚠️ ' + adT('Hat hasarlı! Tren durdu, onarım bekleniyor'), 3); } catch (e) {} } } else MT.halt = false;
+    if (!hold && d < .3) { MT.s = S.s; MT.at = MT.nextI; MT.dw = 9; try { G.play('ui'); if (MT.ride) G.showMsg('🚉 ' + S.nm + ' · ' + adT('V: in'), 3); } catch (e) {} } }
   const o = {}; MT.cars.forEach((c, i) => { mtAt(MT.s - i * 14.2, o); c.g.position.set(o.x, MT.Y + .15, o.z); c.g.rotation.y = o.ry; c.roof.visible = !(MT.ride && i === 1); });
   MT.win.emissiveIntensity = .2 + lit * 1.4; MT.led.color.setHSL(.55 + .05 * Math.sin(t * .7), 1, .45 + lit * .2);
   if (MT.spark) MT.spark.material.opacity = MT.v > 4 && Math.random() < .08 + lit * .15 ? 1 : MT.spark.material.opacity * .8;
@@ -573,6 +605,7 @@ function mtGround(x, z, y, g) {
 function mtGo(S, up) { const A = CA(), P = G.player.position; if (up) P.set(A.cx + S.px, MT.Y + 1, A.cz + S.pz); else P.set(A.cx + S.kx - (S.ax === 'z' ? S.sg * 2.2 : 0), .1, A.cz + S.kz - (S.ax === 'x' ? S.sg * 2.2 : 0)); try { G.vel.set(0, 0, 0); G.play('ui'); } catch (e) {} }
 function mtPrompt() {
   if (!MT.g || G.curKey !== 'city') return null; const A = CA(), P = G.player.position, lx = P.x - A.cx, lz = P.z - A.cz, V = G.touchMode ? '👆 ' : 'V — ';
+  if (MT.ride && MT.halt && MT.at < 0) return [V + '🪜 ' + adT('Acil çıkış: aşağı in'), () => { MT.ride = false; const c = MT.cars[1].g.position, A2 = CA(); G.player.position.set(A2.cx + c.x + 4, .1, A2.cz + c.z); try { G.vel.set(0, 0, 0); } catch (e) {} G.showMsg('🪜 ' + adT('Acil çıkıştan indin'), 1.6); }];
   if (MT.ride) return MT.at >= 0 ? [V + '🚪 ' + MT.st[MT.at].nm + ' ' + adT('durağında in'), () => { const S = MT.st[MT.at]; MT.ride = false; mtGo(S, true); G.showMsg('🚉 ' + S.nm, 1.4); }] : ['🚇 ' + adT('Sonraki durak') + ': ' + MT.st[MT.nextI].nm, () => {}];
   if (G.giant) return null;
   for (const S of MT.st) { if (Math.hypot(lx - S.kx, lz - S.kz) < 3.4 && P.y < 3) return [V + '🛗 ' + adT('Metro asansörü') + ' · ' + S.nm, () => mtGo(S, true)];
@@ -641,7 +674,7 @@ function tick(dt) {
   let k = 0; for (const n of K.npcs) { const wp = n.h.getWorldPosition(V2); if (Math.hypot(wp.x - P.x, wp.z - P.z) > 90) continue; npcTick(n, dt, t); if (++k > 70) break; }
   if (K.zzz && K.zzzN) { const wp = K.zzzN.h.position; K.zzz.position.set(wp.x + .3, wp.y + 1.9 + Math.sin(t * 2) * .1, wp.z); K.zzz.material.opacity = .5 + .5 * Math.sin(t * 2); }
 }
-window.__kent = { tick, ground, K, mh, makeCar, TUN, PL, GP, MT, BK, upCars: upgradeCityCars };
+window.__kent = { tick, ground, K, mh, makeCar, TUN, PL, GP, MT, BK, upCars: upgradeCityCars, mtBreak, mtRepair, MD };
 function mtCam(c) { if (!MT.ride || !MT.g) return null; const car = MT.cars[1].g, A = CA(), ry = car.rotation.y, f = V1.set(Math.sin(ry), 0, Math.cos(ry)), p = V2.set(A.cx + car.position.x - f.x * 13 + f.z * 6, MT.Y + 8.5, A.cz + car.position.z - f.z * 13 - f.x * 6);
   if (!K.camP) K.camP = p.clone(); K.camP.lerp(p, .12); c.position.copy(K.camP); const l = (K.camL = K.camL || new T.Vector3()).set(A.cx + car.position.x, MT.Y + 1.6, A.cz + car.position.z); c.lookAt(l); return l; }
 (window.__sx = window.__sx || []).push({ prompt: mtPrompt, cam: mtCam });
