@@ -404,7 +404,7 @@ function desert() {
   sign(660, -150, Math.PI / 2, '➡ ' + adT('Sahil Yolu') + ' · 🌉 ' + adT('Köprüler') + ' · ' + adT('İkinci Şehir'), 6, 8.6); sign(650, 0, Math.PI / 2, '🌊 ' + adT('Denizaltı Tüneli') + ' → ' + adT('İkinci Şehir'), 6, 7.8); sign(800, -380, Math.PI, '⬆ 🌉 ' + adT('Kızıl Köprü') + ' · ⬇ ' + adT('Beyaz Köprü'), 6, 6.8);
   sign(330, 230, Math.PI / 2, '➡ ' + adT('Sahil') + ' · ⛽', 6, 6.2); sign(70, -340, 0, '⬆ ' + adT('Kuzey Köyü'), 6, 6.2); sign(-330, 0, -Math.PI / 2, '⬅ ' + adT('Çevre Yolu') + ' · ' + adT('Dağlar'), 6, 6.2);
   // ⛽ benzinlikler: çevre yolunda üç tane, sahil yolunda, kuzey köyünde, güney sahilinde ve tünelin ötesinde
-  const ST = DS.st = [];
+  const ST = DS.st = []; DS.stG = [];
   const fuelAt = (cx, cz, ry) => { const g = new T.Group(); g.position.set(cx, 0, cz); g.rotation.y = ry; K.g.add(g);
     const W = (lx, lz) => [cx + Math.cos(ry) * lx + Math.sin(ry) * lz, cz - Math.sin(ry) * lx + Math.cos(ry) * lz];
     box(44, .14, 30, M(0x45484d, { roughness: .9 }), 0, .07, 0, g);
@@ -416,8 +416,8 @@ function desert() {
     box(.5, 9, .5, M(0x546e7a), -18, 4.5, -12, g); const pr = label('⛽ 52,40  🛢️ 54,10', '#1a237e', '#ffeb3b', 3.4, 2.2); pr.position.set(-18, 8.6, -11.7); g.add(pr);
     box(1.6, 1.2, 1.6, M(0x90a4ae, { metalness: .5 }), 17, .6, 11, g); box(3, 2.6, .1, M(0x1565c0), 19, 1.3, -8, g);   // hava-su direği, araç yıkama tabelası
     for (let k = 0; k < 2; k++) { const c = makeCar(viv(), pick(['sedan', 'hatch', 'suv']), true); c.position.set(-6 + k * 12, 0, -2.1); g.add(c); K.parked.push({ g: c, o: null }); }
-    { const w = W(9, 6); stick(viv(), w[0], 0, w[1], ry, null, 'stand'); }
-    const c0 = W(0, -2); ST.push(c0); return c0;
+    { const w = W(9, 6); stick(viv(), w[0], 0, w[1], ry, null, 'stand').r.noTalk = true; }
+    const c0 = W(0, -2); ST.push(c0); DS.stG.push({ g }); return c0;
   };
   const fuel = deg => { const a = deg * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a); return fuelAt(ux * (R + 34), uz * (R + 34), Math.atan2(ux, uz)); };
   for (const d of [4, 186, 300]) { fuel(d); const a = at(d); mk(dense([{ x: a.x * 1.012, z: a.z * 1.012, y: 0 }, { x: a.x * (R + 22) / R, z: a.z * (R + 22) / R, y: 0 }], 3), 8, 'F' + d, { noEdge: true, noPost: true }); }
@@ -434,6 +434,7 @@ function desert() {
   mk(dense([{ x: 690, z: 500, y: 0 }, { x: 797, z: 500, y: 0 }], 4), 6, 'k1', { noPost: true }); mk(dense([{ x: 690, z: 640, y: 0 }, { x: 797, z: 640, y: 0 }], 4), 6, 'k2', { noPost: true }); mk(dense([{ x: -430, z: 1253, y: 0 }, { x: -430, z: 1390, y: 0 }], 4), 6, 'k3', { noPost: true }); mk(dense([{ x: 400, z: 1253, y: 0 }, { x: 400, z: 1390, y: 0 }], 4), 6, 'k4', { noPost: true }); mk(dense([{ x: TE, z: -297, y: 0 }, { x: TE, z: -420, y: 0 }], 4), 6, 'k5', { noPost: true });
   village(70, -662, 120, 30, 24, 0); village(738, 560, 55, 175, 55, Math.PI / 2); village(745, 990, 45, 200, 45, Math.PI / 2); village(-430, 1325, 240, 72, 85, 0); village(400, 1325, 210, 72, 72, 0); village(TE + 60, -300, 160, 140, 70, 0); village(664, -400, 38, 120, 22, Math.PI / 2); village(300, -700, 40, 40, 6, 0); village(-60, 1560, 300, 90, 60, 0);
   tinyHouses(HS);
+  try { workers(HS, onRoad, ST); } catch (e) { console.warn('kent işçi', e); }
   // 🌴 palmiyeler: bütün yollar boyunca, şehrin kenarında, benzinliklerde, köylerde ve vahalarda
   const PS = [], free = (x, z) => { const r = Math.hypot(x, z); if (r < 470 || mh(x, z) > 1.5 || inSea(x, z)) return false; if (Math.abs(z + 300) < 12 && x > 330) return false; if (nearSt(x, z, 27)) return false; if (HS.some(h => Math.abs(h[0] - x) < h[2] / 2 + 2 && Math.abs(h[1] - z) < h[3] / 2 + 2)) return false; return !onRoad(x, z, 2.2); };
   for (let d = 0; d < 360; d += 2.4) { const a = d * Math.PI / 180, y = ringY(d); if (y > 1.5) continue; for (const rr2 of [R - 13, R + 13]) { const x = Math.cos(a) * rr2, z = Math.sin(a) * rr2; if (free(x, z)) PS.push([x, z]); } }
@@ -468,6 +469,63 @@ function desert() {
   ['sedan', 'suv', 'sport'].forEach((k, i) => addV(vR, i % 2 ? -2.3 : 2.3, i % 2 ? -1 : 1, (i / 3) * vR.len, k, true));
   ['suv', 'hatch'].forEach((k, i) => addV(tA, i % 2 ? -3.4 : 3.4, i % 2 ? -1 : 1, rr() * tA.len, k, true));
   ['sedan', 'hatch'].forEach((k, i) => addV(nC, i % 2 ? -2.3 : 2.3, i % 2 ? -1 : 1, rr() * nC.len, k, true));
+}
+// 👷 çalışan çöp adamlar: köylerde (çapa, sulama, süpürge, çamaşır, odun, boya, tamir, kasa taşıma), benzinlikte pompacı, yolda yol işçileri, boğaz kıyısında balıkçılar · konuşmazlar, dik dururlar
+function mergeC(list) { let n = 0; const G2 = list.map(([geo, m, c]) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(m); g.computeVertexNormals(); n += g.attributes.position.count; return [g, c]; });
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), cc = new T.Color(); let o = 0;
+  for (const [g, c] of G2) { const p = g.attributes.position.array, q = g.attributes.normal.array; cc.setHex(c); pos.set(p, o * 3); nor.set(q, o * 3); for (let i = 0; i < p.length / 3; i++) { col[(o + i) * 3] = cc.r; col[(o + i) * 3 + 1] = cc.g; col[(o + i) * 3 + 2] = cc.b; } o += p.length / 3; g.dispose(); }
+  const out = new T.BufferGeometry(); out.setAttribute('position', new T.BufferAttribute(pos, 3)); out.setAttribute('normal', new T.BufferAttribute(nor, 3)); out.setAttribute('color', new T.BufferAttribute(col, 3)); return out; }
+function workers(HS, onRoad, ST) {
+  const PR = [], mx = (x, y, z, ry = 0, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(1, 1, 1));
+  const box = (w, h, d) => new T.BoxGeometry(w, h, d), cyl = (r1, r2, h, s = 8) => new T.CylinderGeometry(r1, r2, h, s);
+  const wood = 0x8d6e4f, soil = 0x6b4a32, leaf = 0x5f9e3a, metal = 0x9aa3ab, CLOTH = [0xe53935, 0x1e88e5, 0xfdd835, 0xffffff, 0x43a047, 0xab47bc, 0xff8f00];
+  const hat = (n, k) => { const h = n.r.head, mk = (geo, c, y, z = 0) => { const m = new T.Mesh(geo, M(c, { roughness: .7 })); m.position.set(0, y, z); h.add(m); return m; };
+    if (k === 'straw') { mk(cyl(.34, .34, .025, 16), 0xe8c872, .12); mk(cyl(.15, .18, .13, 12), 0xdcb860, .19); mk(cyl(.185, .185, .03, 12), 0x8d2f1f, .14); }
+    else if (k === 'hard') { mk(new T.SphereGeometry(.2, 12, 6, 0, 6.283, 0, 1.45), 0xfacc15, .06); mk(cyl(.25, .25, .02, 14), 0xfacc15, .07); }
+    else if (k === 'cap') { mk(new T.SphereGeometry(.19, 12, 6, 0, 6.283, 0, 1.4), 0xd32f2f, .07); mk(box(.26, .02, .16), 0xd32f2f, .08, .16); }
+    else if (k === 'scarf') mk(new T.SphereGeometry(.205, 12, 8, 0, 6.283, 0, 1.75), CLOTH[(rr() * 7) | 0], .02); };
+  const tool = (n, k) => { const e = n.r.armR.el, g = new T.Group(); g.position.set(0, -.36, 0); e.add(g); const wm = M(wood, { roughness: .85 }), mm = M(metal, { metalness: .7, roughness: .35 }), add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
+    if (k === 'hoe') { add(cyl(.025, .025, 1.5, 6), wm, 0, -.5, 0); add(box(.26, .03, .17), mm, 0, -1.25, .08); }
+    else if (k === 'shovel') { add(cyl(.025, .025, 1.3, 6), wm, 0, -.42, 0); add(box(.24, .32, .02), mm, 0, -1.2, .02, .35); }
+    else if (k === 'broom') { add(cyl(.022, .022, 1.3, 6), wm, 0, -.45, 0); add(box(.36, .14, .07), M(0xc9a35a, { roughness: 1 }), 0, -1.15, 0); }
+    else if (k === 'axe') { add(cyl(.025, .025, .85, 6), wm, 0, -.3, 0); add(box(.04, .14, .22), mm, 0, -.68, .08); }
+    else if (k === 'can') { add(box(.2, .2, .14), M(0x2e7d32), 0, -.12, .02); add(cyl(.018, .025, .3, 6), M(0x2e7d32), 0, -.1, .22, 1.1); }
+    else if (k === 'roller') { add(cyl(.02, .02, .5, 6), wm, 0, -.2, 0); add(cyl(.05, .05, .3, 10), M(0xffffff, { roughness: .9 }), 0, -.46, 0, 0, 0, Math.PI / 2); }
+    else if (k === 'hammer') { add(cyl(.02, .02, .32, 6), wm, 0, -.1, 0); add(box(.05, .06, .14), mm, 0, -.26, .03); }
+    else if (k === 'flag') { add(cyl(.018, .018, .9, 6), wm, 0, -.3, 0); add(box(.02, .32, .44), M(0xff6d00, { side: T.DoubleSide }), 0, -.62, .22); }
+    else if (k === 'nozzle') { add(box(.07, .08, .24), M(0x212121), 0, -.04, .08); add(cyl(.015, .015, .2, 6), mm, 0, -.03, .26, Math.PI / 2); }
+    else if (k === 'rod') { add(cyl(.012, .02, 2.6, 6), M(0x37474f), 0, -1.2, .2, .15); add(cyl(.04, .04, .08, 8), mm, 0, -.08, .05, 0, 0, Math.PI / 2); }
+    else if (k === 'crate') { add(box(.55, .32, .38), wm, -.3, -.02, .12); add(box(.5, .06, .34), M(0xff7043), -.3, .17, .12); } };
+  const W = DS.workers = [], put = (x, z, ry, pose, hk, tk, col) => { const n = stick(col != null ? col : viv(), x, 0, z, ry, null, pose); n.r.noTalk = true; n.work = true; n.ph = rr() * 6.28; try { hat(n, hk); tool(n, tk); } catch (e) {} W.push(n); return n; };
+  const free = (x, z, pad) => !onRoad(x, z, pad) && mh(x, z) < .5 && !HS.some(h => Math.abs(h[0] - x) < h[2] / 2 + .6 && Math.abs(h[1] - z) < h[3] / 2 + .6);
+  // 🏡 köy evlerinin önü
+  const JOBS = ['hoe', 'water', 'sweep', 'laundry', 'wood', 'paint', 'fix', 'carry', 'hoe', 'sweep'];
+  HS.forEach((h, i) => { if (i % 5 !== 2) return; const [x, z, w, d, hh, ry] = h, fx = Math.sin(ry), fz = Math.cos(ry), sx = Math.cos(ry), sz = -Math.sin(ry), job = JOBS[(i / 5 | 0) % JOBS.length];
+    const fr = (a, b) => [x + fx * a + sx * b, z + fz * a + sz * b];   // evin önünden a kadar, yanından b kadar
+    if (job === 'hoe' || job === 'water') { const [gx, gz] = fr(d / 2 + 3.4, w / 2 + 1); if (!free(gx, gz, 2.5)) return; PR.push([box(3.6, .12, 2.6), mx(gx, .06, gz, ry), soil]); for (let r2 = -1; r2 <= 1; r2++) for (let c = -3; c <= 3; c++) PR.push([new T.ConeGeometry(.16, .34, 5), mx(gx + sx * c * .45 + fx * r2 * .8, .27, gz + sz * c * .45 + fz * r2 * .8, rr() * 3), leaf]);
+      const [wx, wz] = fr(d / 2 + 3.4 - 1.9, w / 2 + 1); put(wx, wz, ry, job, rr() < .6 ? 'straw' : 'scarf', job === 'hoe' ? 'hoe' : 'can'); }
+    else if (job === 'laundry') { const [lx, lz] = fr(-(d / 2 + 2.6), 0); if (!free(lx, lz, 2.5)) return; for (const s of [-1.9, 1.9]) PR.push([cyl(.05, .05, 2.2, 6), mx(lx + sx * s, 1.1, lz + sz * s), wood]); PR.push([cyl(.008, .008, 3.8, 4), mx(lx, 2.1, lz, ry, 0, Math.PI / 2), 0xeeeeee]);
+      for (let c = -1.3; c <= 1.31; c += .65) PR.push([box(.48, .62 + rr() * .2, .015), mx(lx + sx * c, 1.74, lz + sz * c, ry), CLOTH[(rr() * 7) | 0]]); put(lx + fx * -.85, lz + fz * -.85, ry, 'laundry', 'scarf', null); }
+    else if (job === 'wood') { const [ox, oz] = fr(0, w / 2 + 2.6); if (!free(ox, oz, 2)) return; PR.push([cyl(.36, .4, .48, 10), mx(ox, .24, oz), wood]); for (let k = 0; k < 6; k++) PR.push([cyl(.13, .13, 1.2, 7), mx(ox + sx * 1.3 + fx * (k % 3 - 1) * .27, .14 + (k / 3 | 0) * .25, oz + sz * 1.3 + fz * (k % 3 - 1) * .27, ry, 0, Math.PI / 2), 0x9c7a55]);
+      put(ox - sx * -.0 - fx * 1.05, oz - fz * 1.05, ry, 'wood', 'straw', 'axe'); }
+    else if (job === 'sweep') { const [sx2, sz2] = fr(d / 2 + 1.6, .8); if (!free(sx2, sz2, 1.2)) return; put(sx2, sz2, ry + Math.PI / 2, 'sweep', 'scarf', 'broom'); }
+    else if (job === 'paint' || job === 'fix') { const [px, pz] = fr(d / 2 + .9, -.6); if (!free(px, pz, 1)) return; put(px, pz, ry + Math.PI, job, job === 'fix' ? 'cap' : 'scarf', job === 'paint' ? 'roller' : 'hammer'); if (job === 'paint') PR.push([cyl(.13, .12, .22, 10), mx(px + sx * .5, .11, pz + sz * .5), 0xffffff]); }
+    else if (job === 'carry') { const [cx, cz] = fr(d / 2 + 2.2, w / 2 - .5); if (!free(cx, cz, 1.2)) return; put(cx, cz, ry + 1.2, 'carry', 'straw', 'crate'); for (let k = 0; k < 3; k++) PR.push([box(.55, .32, .38), mx(cx + sx * 1.2, .16 + k * .33, cz + sz * 1.2, ry + k * .2), wood]); } });
+  // ⛽ pompacı: her benzinlikte, pompanın önünde arabaya yakıt koyar
+  for (const s of DS.stG || []) { const g = s.g, ry = g.rotation.y, wl = (lx, lz) => [g.position.x + Math.cos(ry) * lx + Math.sin(ry) * lz, g.position.z - Math.sin(ry) * lx + Math.cos(ry) * lz]; const [ax, az] = wl(-3.2, -3.3); put(ax, az, ry - Math.PI / 2, 'pump', 'cap', 'nozzle', 0x1565c0); }
+  // 🚧 yol çalışması: sahil yolunda ve doğu bağlantısında koniler, bariyer, işçiler (bayrakçı, kürekçi)
+  const CONE = [], site = (rd, s, side) => { const p = roadAt(rd, s, V1.clone()), nx = Math.cos(p.dir), nz = -Math.sin(p.dir), tx = Math.sin(p.dir), tz = Math.cos(p.dir), o = side * (rd.w / 2 + 2.6);
+      for (let k = -4; k <= 4; k++) CONE.push([p.x + nx * side * (rd.w / 2 - .4) + tx * k * 3, p.z + nz * side * (rd.w / 2 - .4) + tz * k * 3]);
+      PR.push([box(3.2, .9, .12), mx(p.x + nx * o + tx * -9, .7, p.z + nz * o + tz * -9, p.dir + Math.PI / 2), 0xff6f00]); PR.push([box(3.2, .18, .13), mx(p.x + nx * o + tx * -9, .78, p.z + nz * o + tz * -9, p.dir + Math.PI / 2), 0xffffff]);
+      PR.push([box(2.6, 1, 1.8), mx(p.x + nx * (o + 2.5), .5, p.z + nz * (o + 2.5), p.dir), 0x8d8f91]);   // malzeme yığını
+      put(p.x + nx * o + tx * -12, p.z + nz * o + tz * -12, p.dir + (side > 0 ? -Math.PI / 2 : Math.PI / 2), 'flag', 'hard', 'flag', 0xff8f00);
+      for (const k of [2, 6]) put(p.x + nx * (o - .6) + tx * k, p.z + nz * (o - .6) + tz * k, p.dir + (side > 0 ? Math.PI / 2 : -Math.PI / 2), 'shovel', 'hard', 'shovel', 0xff8f00); };
+  if (DS.S) { site(DS.S, 900, 1); site(DS.S, 2350, -1); } const ec = DS.roads.find(r => r.name === 'EC'); if (ec) site(ec, 140, -1);
+  if (CONE.length) { const cm = new T.InstancedMesh(new T.ConeGeometry(.22, .7, 10).translate(0, .35, 0), M(0xff6d00, { roughness: .6 }), CONE.length), cb = new T.InstancedMesh(new T.CylinderGeometry(.13, .16, .12, 10), M(0xffffff, { roughness: .5 }), CONE.length);
+    CONE.forEach(([x, z], i) => { dmy.position.set(x, 0, z); dmy.rotation.set(0, 0, 0); dmy.scale.setScalar(1); dmy.updateMatrix(); cm.setMatrixAt(i, dmy.matrix); dmy.position.y = .4; dmy.updateMatrix(); cb.setMatrixAt(i, dmy.matrix); }); K.g.add(cm, cb); }
+  // 🎣 boğaz kıyısında balıkçılar (karşı kıyıda da aynası)
+  for (const z of [-330, -180, 120, 300, 620]) { const x = HX0 - 3; put(x, z, Math.PI / 2, 'fish', 'straw', 'rod'); PR.push([cyl(.18, .15, .32, 10), mx(x - .1, .16, z + .6), 0x607d8b]); }
+  if (PR.length) { const m = new T.Mesh(mergeC(PR), new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 })); m.castShadow = m.receiveShadow = true; K.g.add(m); }
 }
 // 🏘️ minik evler (tek seferde çizilen yüzlerce ev): sıvalı duvar, pencereler, kapı; kiremit çatılı ya da düz damlı (su deposu)
 function tinyHouses(HS) {
@@ -1075,6 +1133,17 @@ function npcTick(n, dt, t) {
   else if (p === 'talk' || p === 'meet' || p === 'desk' || p === 'cashier' || p === 'barista') { S(r.armR.sh, 'x', -.5 + Math.sin(w * .8) * .45); S(r.armL.sh, 'x', -.3 + Math.sin(w * .6 + 1) * .3); if (p === 'barista' || p === 'cashier') S(r.armL.sh, 'x', -1 + Math.sin(w) * .2); }
   else if (p === 'pong') { S(r.armR.sh, 'x', -1.2 + Math.sin(t * 3 + n.ph) * .5); S(r.armR.sh, 'z', -.3); }
   else if (p === 'stock') { S(r.armL.sh, 'x', -1.6 + Math.sin(w * .5) * .4); S(r.armR.sh, 'x', -1.6 - Math.sin(w * .5) * .4); }
+  else if (p === 'hoe' || p === 'shovel') { const k = (Math.sin(w * .42) + 1) / 2; S(r.armR.sh, 'x', -.55 - k * 1.25); S(r.armL.sh, 'x', -.45 - k * 1.15); S(r.armR.el, 'x', -.35); S(r.armL.el, 'x', -.5); }
+  else if (p === 'sweep') { const k = Math.sin(w * .5); S(r.armR.sh, 'x', -.5); S(r.armL.sh, 'x', -.65); S(r.armR.sh, 'z', k * .35); S(r.armL.sh, 'z', k * .3); S(r.armR.el, 'x', -.2); S(r.armL.el, 'x', -.4); }
+  else if (p === 'water') { S(r.armR.sh, 'x', -.8); S(r.armR.el, 'x', -.2 - (Math.sin(w * .3) + 1) * .22); }
+  else if (p === 'laundry') { S(r.armR.sh, 'x', -2.75 + Math.sin(w * .4) * .15); S(r.armL.sh, 'x', -2.65 - Math.sin(w * .4) * .15); S(r.armR.el, 'x', -.15); S(r.armL.el, 'x', -.15); }
+  else if (p === 'wood') { const c = (w * .35) % (Math.PI * 2), k = c < 3 ? c / 3 : c < 5.4 ? 1 : 1 - (c - 5.4) / .88; S(r.armR.sh, 'x', -.65 - k * 2.35); S(r.armL.sh, 'x', -.65 - k * 2.25); S(r.armR.el, 'x', -.2); S(r.armL.el, 'x', -.3); }
+  else if (p === 'paint') { S(r.armR.sh, 'x', -1.4 + Math.sin(w * .5) * .55); S(r.armR.el, 'x', -.3); S(r.armL.sh, 'x', -.15); }
+  else if (p === 'fix') { S(r.armR.sh, 'x', -1.05 - Math.abs(Math.sin(w * .9)) * .6); S(r.armR.el, 'x', -.6); S(r.armL.sh, 'x', -.9); S(r.armL.el, 'x', -.4); }
+  else if (p === 'carry') { S(r.armR.sh, 'x', -1.1); S(r.armL.sh, 'x', -1.1); S(r.armR.el, 'x', -.85); S(r.armL.el, 'x', -.85); }
+  else if (p === 'flag') { S(r.armR.sh, 'x', -2.5); S(r.armR.sh, 'z', Math.sin(w * .6) * .45); S(r.armR.el, 'x', -.1); }
+  else if (p === 'pump') { S(r.armR.sh, 'x', -1.05); S(r.armR.el, 'x', -.3); S(r.armL.sh, 'x', -.12); }
+  else if (p === 'fish') { S(r.armR.sh, 'x', -1.0 + Math.sin(w * .2) * .06); S(r.armL.sh, 'x', -.9); S(r.armR.el, 'x', -.35); S(r.armL.el, 'x', -.45); }
   else if (p === 'walk') { h.position.x = n.home.x + Math.sin(t * .2 + n.ph) * 6; h.position.z = n.home.z + Math.cos(t * .2 + n.ph) * 6; h.rotation.y = t * .2 + n.ph + Math.PI; }
 }
 function tick(dt) {
@@ -1083,6 +1152,7 @@ function tick(dt) {
   if (!K.built) { try { build(); } catch (e) { console.warn('kent build', e); } }
   K.g.visible = true; if (!dt) return; const t = (K.U.t.value += dt), A = CA(), P0 = G.player.position, P = H2B.built && P0.x - A.cx > HMID ? V3m.set(2 * A.cx + HD - P0.x, P0.y, 2 * A.cz - P0.z) : P0, lx = P.x - A.cx, lz = P.z - A.cz;
   for (const f of K.anim) f(t);
+  if (DS.workers && (K.wkF = (K.wkF || 0) + 1) % 12 === 0) for (const n of DS.workers) n.h.visible = Math.hypot(n.h.position.x - lx, n.h.position.z - lz) < 150;   // 👷 uzaktaki işçiler çizilmez
   { let lit = 0; try { const N = G.CITY.uNight ? (G.CITY.uNight.value - .08) / .95 : (G.DAY.N || 0); lit = Math.max(0, Math.min(1, N)); } catch (e) {} nightTick(t, lit); detailTick(t, lit); mtTick(dt, t, lit, P, lx, lz); }
   // 🚗 otoyol / dağ yolu trafiği
   for (const c of K.cars) { c.s += c.dir * c.sp * dt; if (c.s > c.r.len) c.s -= c.r.len; if (c.s < 0) c.s += c.r.len; const p = roadAt(c.r, c.s, V1); const a = p.dir + (c.dir < 0 ? Math.PI : 0), nx = Math.cos(p.dir), nz = -Math.sin(p.dir); c.g.position.set(p.x + nx * c.off, p.y + (c.ground ? .22 : .05), p.z + nz * c.off); c.g.rotation.y = a; }
