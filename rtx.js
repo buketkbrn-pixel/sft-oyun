@@ -227,7 +227,7 @@ function kenneyLoad(cb) {
 function kenneySet(on) { try { if (!window.__kent || !__kent.kenney) return; if (on) kenneyLoad(M => { try { __kent.kenney(RX.on, M); } catch (e) {} }); else __kent.kenney(false); } catch (e) {} }
 function mode(on) {
   on = !!on; if (on === RX.on) return; RX.on = on; kenneySet(on);
-  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: gerçekçi ışık, derinliği olan pencereler, 3D modeller, 3D insanlar, denge fiziği'), 3.2); loadModels(); }
+  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: gerçekçi ışık, derinliği olan pencereler, 3D modeller, denge fiziği · insanlar hep çöp adam'), 3.2); }
   else { envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.rbal) { n.rbal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
 }
 function tick(dt, ic) {
@@ -235,7 +235,8 @@ function tick(dt, ic) {
   cam.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() > 1e-6) V2.normalize(); const gs = G.giant ? Math.max(1, G.giantS || 1) : 1; G.SHF.set(V2.x * 18 * gs, 0, V2.z * 18 * gs);
   const c = cam.position; for (const n of G.npcs || []) { const h = n.holder.position, dx = h.x - c.x, dz = h.z - c.z, d = Math.hypot(dx, dz); n.behind = d > 12 && (dx * V2.x + dz * V2.z) / (d || 1) < -.3; }
   try { envTick(dt); } catch (e) { console.warn('rtx env', e); } if (ic) groundOn();
-  try { peopleTick(dt); dressTick(dt); } catch (e) { console.warn('rtx insan', e); } try { balTick(dt); } catch (e) { console.warn('rtx denge', e); }
+  if (DR.list.length || RX.models) { try { revertAll(); undressAll(); } catch (e) {} RX.models = null; }   // 🧍 3D insan modelleri kaldırıldı: herkes çöp adam kalır
+  try { balTick(dt); } catch (e) { console.warn('rtx denge', e); }
   try { birdsTick(dt, out && N < .55); leavesTick(dt, out && N < .7); steamTick(dt, ic); } catch (e) { console.warn('rtx anim', e); }
 }
 (window.__sx = window.__sx || []).push({ tick: (dt, ic) => tick(dt, ic), blast });
