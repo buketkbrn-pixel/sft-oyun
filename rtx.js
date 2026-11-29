@@ -217,9 +217,17 @@ function steamTick(dt, show) {
 }
 
 /* ---------- ⏱️ her kare ---------- */
+/* 🧱 GitHub'dan ücretsiz (CC0) Kenney modelleri: çöl kasabası, tamirciler, çadırlar, kamyonetler (kent.js yerleştirir) */
+function kenneyLoad(cb) {
+  if (RX.ken) return cb(RX.ken); if (RX.kenL) return; RX.kenL = true;
+  const go = () => { const B = window.SFT_KENNEY; if (!B || !G.gltfLoader) return; const out = {}, keys = Object.keys(B); let n = keys.length; const done = () => { if (--n === 0) { RX.ken = out; window.SFT_KENNEY = null; cb(out); } };
+    for (const k of keys) { try { const bin = atob(B[k]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); G.gltfLoader.parse(u.buffer, '', g => { out[k] = g.scene; done(); }, () => done()); } catch (e) { done(); } } };
+  if (window.SFT_KENNEY) go(); else { const sc = document.createElement('script'); sc.src = 'kenney.js'; sc.onload = go; sc.onerror = () => { RX.kenL = false; }; document.head.appendChild(sc); }
+}
+function kenneySet(on) { try { if (!window.__kent || !__kent.kenney) return; if (on) kenneyLoad(M => { try { __kent.kenney(RX.on, M); } catch (e) {} }); else __kent.kenney(false); } catch (e) {} }
 function mode(on) {
-  on = !!on; if (on === RX.on) return; RX.on = on;
-  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: gerçekçi ışık, yansımalar, 3D insanlar, denge fiziği'), 3.2); loadModels(); }
+  on = !!on; if (on === RX.on) return; RX.on = on; kenneySet(on);
+  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: gerçekçi ışık, derinliği olan pencereler, 3D modeller, 3D insanlar, denge fiziği'), 3.2); loadModels(); }
   else { envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.bal) { n.bal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
 }
 function tick(dt, ic) {
