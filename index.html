@@ -347,7 +347,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.47</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.48</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -577,7 +577,7 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
 <div id="mode">🥊 Dövüş</div>
 <div id="score"></div>
 <div id="giant"><div class="gtop">🦖 Dev <input type="range" id="gSize" min="0" max="1000" step="1" value="135" aria-label="Dev boyu"><b id="gSizeTxt">5x</b></div>
-  <div id="gHelp">Sol tık: elle ez · C: ayakla ez (tepin) · Y: yürürken ez <b id="gWalk">açık</b> · G / sağ tık: yere uzan, al-bırak (ağaç da) · elindeyken sol tık: fırlat · <b>R: avucuna al</b> (sol tık: evir · Q: çevir) · V: yere otur · L: sırtüstü uzan · + / −: boy · B: küçül · <b>U: dev güçleri menüsü</b> (T kükre · J alkış · H ateş · K deprem · N süper zıpla · binaya yürü: tırman) · avuçtayken: fareyle bak = el gider · tekerlek/Z/X yaklaştır-uzaklaştır · C iki el · J konuş · arabadayken T: içindekini sol avuca çek</div></div>
+  <div id="gHelp">Sol tık: elle ez · C: ayakla ez (tepin) · Y: yürürken ez <b id="gWalk">açık</b> · G / sağ tık: yere uzan, al-bırak (ağaç da) · elindeyken sol tık: fırlat · <b>R: avucuna al</b> (sol tık: evir · Q: çevir) · <b>V: 💥 yok et</b> (elindekini — boşsa bina tepesini / asfaltı — nişan aldığın yere fırlat, çarptığı kısım yıkılır) · çatıda yürü: bina çöker / devrilir · L: sırtüstü uzan · + / −: boy · B: küçül · <b>U: dev güçleri menüsü</b> (T kükre · J alkış · H ateş · K deprem · N süper zıpla · binaya yürü: tırman) · avuçtayken: fareyle bak = el gider · tekerlek/Z/X yaklaştır-uzaklaştır · C iki el · J konuş · arabadayken T: içindekini sol avuca çek</div></div>
 <div id="boost">⚡ Hızlanma — E: çok hızlı · Shift: kapat</div>
 <div id="hpWrap"><div id="hpBar"></div><div id="hpTxt">100</div></div>
 <div id="kills"></div>
@@ -786,7 +786,7 @@ const SFX_DEFS = [
   ['rain', 'Yağmur', 'Doğa'], ['wind', 'Fırtına / kar rüzgârı', 'Doğa'], ['thunder', 'Gök gürültüsü', 'Doğa'],
   ['birds', 'Kuş cıvıltıları', 'Doğa'], ['bark', 'Köpek havlaması', 'Doğa'], ['meow', 'Kedi miyavlaması', 'Doğa'], ['purr', 'Kedi mırlaması', 'Doğa'], ['ambDay', 'Gündüz rüzgârı', 'Doğa'], ['ambNight', 'Gece cırcır böcekleri', 'Doğa'],
   ['crowd', 'Stadyum kalabalığı', 'Stadyum ve AVM'], ['goal', 'Gol sevinci', 'Stadyum ve AVM'], ['kick', 'Topa vuruş', 'Stadyum ve AVM'], ['whistle', 'Hakem düdüğü', 'Stadyum ve AVM'], ['mall', 'AVM uğultusu', 'Stadyum ve AVM'],
-  ['talk', 'Konuşma sesi', 'Sohbet'], ['laugh', 'Gülme', 'Sohbet'],
+  ['talk', 'Konuşma sesi', 'Sohbet'], ['laugh', 'Gülme', 'Sohbet'], ['breath', 'Nefes alıp verme (konuşurken)', 'Sohbet'], ['scream', 'Çığlık (şehirde dev olunca)', 'Dev'], ['creak', 'Bina inlemesi / devrilme', 'Dev'], ['crack', 'Beton çatlaması', 'Dev'], ['glass', 'Cam kırılması', 'Dev'],
   ['luna', 'Lunapark müziği', 'Lunapark'], ['ding', 'Güç ölçer zili', 'Lunapark'],
   ['meerkat', 'Mirket cıvıltısı', 'Çöl'], ['desertWind', 'Çöl rüzgârı', 'Çöl'], ['penguin', 'Penguen sesleri', 'Buzullar'], ['seal', 'Fok sesleri', 'Buzullar'], ['iceWind', 'Kutup rüzgârı', 'Buzullar'], ['planeEng', 'Uçak motoru', 'Buzullar'],
   ['epic', 'Savaş müziği (canavar arenası / battle royale)', 'Müzik'], ['dressMus', 'Kıyafet odası müziği', 'Müzik'], ['dungeonMus', 'Zindan müziği', 'Müzik'], ['birdsAmb', 'Köyde sürekli kuş cıvıltısı', 'Müzik'],
@@ -813,7 +813,7 @@ function audioInit() {
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     AU.noise = b;
   } catch (e) { AU.ctx = null; }
-  if (AU.ctx) musLoadBuiltin();   // oyunla gelen sesler (kendi şarkıların <audio> ile, açılışta yüklenir)
+  if (AU.ctx) { musLoadBuiltin(); smpLoad(); }   // oyunla gelen sesler (kendi şarkıların <audio> ile, açılışta yüklenir)
 }
 addEventListener('pointerdown', audioInit, true); addEventListener('keydown', audioInit, true);
 addEventListener('touchstart', audioInit, { capture: true, passive: true });
@@ -1094,6 +1094,22 @@ LOOPS.birdsAmb = (g, ctx) => {
 const MUS_SLOTS = [['epic', '⚔️ Canavar arenası ve battle royale'], ['dressMus', '👗 Kıyafet odası'], ['dungeonMus', '🗝️ Zindan'], ['birdsAmb', '🐦 Köy kuş sesleri']];
 LOOPS.dungeonMus = (g, ctx) => { const s = noiseLoop(ctx), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260; const k = ctx.createGain(); k.gain.value = .6; s.connect(f).connect(k).connect(g); for (const fr of [55, 82.4]) { const o = ctx.createOscillator(); o.frequency.value = fr; const og = ctx.createGain(); og.gain.value = .12; o.connect(og).connect(g); o.start(); } return s; };   // dosya yoksa: koyu uğultu
 AU.userName = {}; AU.builtin = {};
+// 🎧 kısa ses örnekleri: 😱 çığlık (şehirde dev olunca) · 😂 kalabalık kahkahası (gülmeler) — internetsiz sürümde gömülü
+AU.smp = {}; const SMP_SRC = Object.assign({ ciglik: 'audio/ciglik.mp3', gulme: 'audio/gulme.mp3' }, window.SFT_SMP || {});
+async function smpLoad() { await Promise.all(Object.entries(SMP_SRC).map(async ([id, url]) => { try { let ab; if (url.startsWith('data:')) { const bin = atob(url.slice(url.indexOf(',') + 1)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); ab = u.buffer; } else { const r = await fetch(url); if (!r.ok) return; ab = await r.arrayBuffer(); }
+  AU.smp[id] = await new Promise((res, rej) => AU.ctx.decodeAudioData(ab, res, rej)); } catch (e) {} })); }
+function smpPlay(d, t, buf, rate = 1, off = 0, dur = 0) { const s = AU.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(d); if (dur) s.start(t, off, dur); else s.start(t, off); return s; }
+{ const laughSyn = SFX.laugh;
+  SFX.laugh = (d, t, o) => { const b = AU.smp.gulme; if (!b) return laughSyn(d, t, o); const r = o.base ? THREE.MathUtils.clamp(o.base / 320, .8, 1.45) : rr(.9, 1.12); smpPlay(d, t, b, r); };
+  SFX.scream = (d, t, o) => { const b = AU.smp.ciglik; if (b) smpPlay(d, t, b, o.rate || 1); };
+  SFX.crack = (d, t) => { noiseB(d, 'bandpass', 2400, 500, 1.6, t, .14, .55); tone(d, 'sawtooth', 85, 38, t, .4, .22); noiseB(d, 'lowpass', 300, 120, .7, t + .02, .5, .35); };   // 🧱 beton çatlaması
+  SFX.creak = (d, t) => { tone(d, 'sawtooth', 58, 36, t, 1.3, .16, .35); tone(d, 'square', 41, 30, t + .1, 1.2, .07, .4); noiseB(d, 'lowpass', 420, 160, 1.2, t, 1.3, .25, .3); };   // 🏚️ bina inler
+  SFX.glass = (d, t) => { for (let i = 0; i < 7; i++) noiseB(d, 'highpass', 4200 + Math.random() * 3000, 2600, 2.5, t + i * .035 + Math.random() * .02, .14, .22); tone(d, 'triangle', 3200, 2600, t, .25, .05); };   // 🪟 cam kırılır
+  SFX.breath = (d, t, o) => {   // 🌬️ konuşmadan önce nefes alma (o.out: nefes verme / iç çekme)
+    const f = o.fem ? 1.3 : 1, k = o.kid ? 1.5 : 1;
+    if (o.out) { noiseB(d, 'bandpass', 1500 * f * k, 650 * f, .8, t, .5, .085, .03); noiseB(d, 'lowpass', 700 * f, 400, .6, t, .45, .05, .03); return; }
+    noiseB(d, 'bandpass', 950 * f * k, 1900 * f * k, 1.1, t, .34, .075, .24); noiseB(d, 'highpass', 2600 * f, 3400 * f, .5, t + .04, .26, .03, .18); };
+}
 // Oyunla gelen ses dosyaları (köy kuşları; internetsiz sürümde savaş ve kıyafet odası müzikleri de gömülü)
 const MUS_BUILTIN = Object.assign({ birdsAmb: 'audio/kuslar.mp3', dungeonMus: 'audio/zindan.mp3' }, window.SFT_MUSIC || {});
 async function musLoadBuiltin() {
@@ -8844,7 +8860,7 @@ const CONTROLS = [
   ['💥 Şehri ez ve sök (dev)', [['Yürü / tepin (C) / yere vur', 'Ağaçlar, lambalar, banklar, duraklar, park etmiş arabalar ezilir · binalar hasar alır ve yıkılır'], ['Çok büyükken', 'Altında kalan binalar ezilir'], ['G (binanın önünde)', 'En üst katı söküp eline al, fırlat · VR: çatıya dokun'], ['VR ✊ yumruk + duvara dokun', 'Binaya yumruk at'], ['Admin → 🏙️ Şehir', 'Şehri onar']]],
   ['🦶 Ayak modu (dev · U menüsü)', [['İki joystick / WASD + oklar', 'Sol ve sağ ayak ayrı: oynatırken havada, bırakınca basar'], ['Ezme', 'Arabalar ezildiği yerden yassılır, kenarları şişer · insanlar kaçar'], ['Yürüyerek ez', 'Normal yürürken her adım altındaki arabayı ezer']]],
   ['🚨 Şehir olayları', [['Kaza / bayılan', 'V basılı tut: ilk yardım'], ['Çatıda mahsur', 'Devken alıp yere koy ya da çatıya çık: V'], ['Kavga', 'V: ayır'], ['Protesto / ünlü', 'V: katıl / selfie'], ['Su borusu', 'V basılı tut: vanayı kapat'], ['Yarış', 'Yarışan arabaları durdur']]],
-  ['🦖 Dev etkileşimleri', [['Fare / parmak', 'Avuç baktığın yere gider (VR gibi)'], ['Tekerlek · Z / X', 'Yüzüne yaklaştır / kolunu uzat'], ['C', 'İki elinin arasına al'], ['J', 'Avucundakiyle konuş (korku göstergesi)'], ['T', 'Okşa · arabayı tutarken: içindekini sol avucuna çek'], ['U', 'Omzuna oturt, baş aşağı salla, dans ettir, selfie, fiske, alay et, “Önümde eğilin!”, şehre seslen']]],
+  ['🦖 Dev etkileşimleri', [['V', '💥 Yok et: elindekini (boşsa bina tepesini ya da asfaltı) nişan aldığın yere fırlat — çarptığı kısım yıkılır, bina devrilir'], ['Çatıda yürü', 'Bina ağırlığını taşıyamaz: çatlar, kat kat çöker, kenara basarsan devrilir'], ['Fare / parmak', 'Avuç baktığın yere gider (VR gibi)'], ['Tekerlek · Z / X', 'Yüzüne yaklaştır / kolunu uzat'], ['C', 'İki elinin arasına al'], ['J', 'Avucundakiyle konuş (korku göstergesi)'], ['T', 'Okşa · arabayı tutarken: içindekini sol avucuna çek'], ['U', 'Omzuna oturt, baş aşağı salla, dans ettir, selfie, fiske, alay et, “Önümde eğilin!”, şehre seslen']]],
   ['🤲 Dev avucu (B ile dev ol)', [['R', 'Yakındaki insanı / kayayı avucuna al · tekrar R: avucu kapat'], ['Sol tık', 'Avucundakini evir (parmaklarla takla attır)'], ['Q', 'Çevir (işaret parmağıyla döndür)'], ['G / sağ tık', 'Bırak']]],
   ['👹 Taş Dev (Görev dünyası)', [['Yaklaş', 'Uyanır: tepinir, kolunu savurur, kaya fırlatır'], ['Her saldırı', 'Yumruk, silah, el bombası, robot kollar, dev ezmesi ve fırlatılan eşyalar hasar verir · yenince +500 para']]],
   ['✋ Tut ve fırlat', [['G', 'Yakındaki kaya, kasa, çalı ya da bowling topunu kaldır · tekrar G: baktığın yöne fırlat']]],
@@ -10424,9 +10440,11 @@ function updateFlyers(dt) {
     f.vy -= 20 * dt;
     o.position.x += f.vel.x * dt; o.position.z += f.vel.z * dt; o.position.y += f.vy * dt;
     if (f.type === 'obj' && isTreeObj(o)) o.rotation.x += dt * (f.strong ? 2.6 : .4);
+    else if (f.spin && f.type === 'obj') { o.rotation.x += f.spin * dt; o.rotation.z += f.spin * .4 * dt; o.userData.pendTilt = true; }   // 💥 yok et: takla atarak uçar
     const gb = terrH(o.position.x, o.position.z);
     if (o.position.y > gb) continue;
     o.position.y = gb;
+    if (f.yk && !f.ykDone) try { fzImpact(o.position.clone(), f, f.type === 'obj' ? o : null); } catch (e) { sftErr(e); }
     if (f.type === 'obj' && isTreeObj(o)) { o.rotation.x = 0; o.rotation.z = 0; }   // düştüğü yere dikilir
     else if (f.type === 'obj') pendUpright(o);
     const dirH = f.vel.lengthSq() > .01 ? f.vel.clone().normalize() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
@@ -10437,7 +10455,7 @@ function updateFlyers(dt) {
       if (f.strong) squashAt(o.position.x, o.position.z, Math.max(1.2, 1.4 * o.scale.x));   // fırlatılan şey düştüğü yeri ezer
       const obs = o.userData.obs; obs.x = o.position.x; obs.z = o.position.z; obs.pass = false; o.userData.flying = false;
       obsRebase(obs, gb); updateObsHeight(o);
-      if (f.strong && !inArena) for (const n of npcs) if (npcSolid(n) && Math.hypot(n.holder.position.x - o.position.x, n.holder.position.z - o.position.z) < 2.5) hitNPC(n, dirH);
+      if (f.strong && !inArena && !f.yk) for (const n of npcs) if (npcSolid(n) && Math.hypot(n.holder.position.x - o.position.x, n.holder.position.z - o.position.z) < 2.5) hitNPC(n, dirH);
       shake = Math.max(shake, .15);
     }
     flyers.splice(i, 1);
@@ -11385,7 +11403,7 @@ function update(dt) {
     else if (sitting && !inHouse) { promptText = 'V — Kalk'; vAction = () => { sitting = null; }; }
     else if (curArea === AREAS.hub && !giant && !flying && (lunaP = nearPet())) { const pt = lunaP; promptText = pt.kind === 'dog' ? 'V — Köpeği sev 🐶' : 'V — Kediyi sev 🐱'; vAction = () => petPet(pt); }
     else if (bn) { promptText = 'V — Banka otur'; vAction = () => { sitting = bn; punch = null; }; }
-    else if (giant && onGround && giantS > 1.6) { promptText = 'V — Yere otur  ·  L — Uzan (altındakiler ezilir)'; vAction = toggleGroundSit; }
+    else if (giant && giantS > 1.6) { promptText = 'V — 💥 Yok et (nişan al, fırlat)  ·  L — Uzan'; vAction = fzThrow; }
     else if (!giant && !HERO.on && onGround && !flying && !inHouse && !inCloset && !sitting && !slide) { vAction = toggleGroundSit; if (stillT > 1.3) promptText = 'V — Yere otur  ·  L — Uzan'; }
   }
   const promptEl = $('prompt');
@@ -22318,7 +22336,7 @@ function cySay(n, text, dur = 2.6) {
   const g = b.c.getContext('2d'); g.clearRect(0, 0, 512, 100); g.font = 'bold 30px system-ui, sans-serif'; const w = Math.min(500, g.measureText(text).width + 40);
   g.fillStyle = 'rgba(255,255,255,.94)'; g.beginPath(); g.roundRect((512 - w) / 2, 8, w, 64, 24); g.fill(); g.beginPath(); g.moveTo(244, 70); g.lineTo(256, 94); g.lineTo(268, 70); g.fill();
   g.fillStyle = '#1b1b1b'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 41, 480); b.s.material.map.needsUpdate = true;
-  b.on = true; b.n = n; b.t = dur; b.s.visible = true; n.say = 4 + Math.random() * 6; play('talk', { at: n.holder.position, gain: .45, gap: .3 }); if (window.__ses) __ses(n, text);
+  b.on = true; b.n = n; b.t = dur; b.s.visible = true; n.say = 4 + Math.random() * 6; if (/ha(ha)+|hah|😂|🤣|😆/i.test(text)) play('laugh', { at: n.holder.position, gain: .55, gap: .6 }); else play('talk', { at: n.holder.position, gain: .45, gap: .3 }); if (window.__ses) __ses(n, text);
 }
 const CY_LINES = {
   giant: [['Dev!!! Kaçın!', 'Giant!!! Run!'], ['Bu ne boy böyle?!', 'How is that so big?!'], ['Ezme beni, ne olur!', "Please don't squash me!"]],
@@ -22506,9 +22524,9 @@ const CY_HOBBY = { gym: ['🏋️', 'Spor', 'Spor Salonu'], hoop: ['🏀', 'Bask
 function cyMenuOpen(kind) {
   const el = $('cyMenu'); if (!el) return; CITY.menu = kind; CITY.menuDown = false; el.style.display = 'block'; if (document.pointerLockElement) document.exitPointerLock(); play('ui');
   let items = [];
-  if (kind === 'giant') items = gnMenuItems().concat([['👊', adT('Elle ez'), adT('Sol tık'), () => { leftReq = true; }], ['🦶', adT('Tepin'), 'C', () => { stompReq = true; }], ['✋', adT('Al / bırak'), 'G', () => { grabReq = true; }], ['🤲', adT('Avucuna al'), 'R', () => gpToggle()],
+  if (kind === 'giant') items = gnMenuItems().concat([['💥', adT('Yok et'), adT('V: nişan al, fırlat — çarptığı yer yıkılır'), () => fzThrow()], ['👊', adT('Elle ez'), adT('Sol tık'), () => { leftReq = true; }], ['🦶', adT('Tepin'), 'C', () => { stompReq = true; }], ['✋', adT('Al / bırak'), 'G', () => { grabReq = true; }], ['🤲', adT('Avucuna al'), 'R', () => gpToggle()],
     ['🦁', adT('Kükre'), 'T', () => gnRoar()], ['👏', adT('Dev alkış'), 'J', () => gnClap()], ['🔥', adT('Ateş nefesi'), 'H', () => gnFire(2.2)], ['🌋', adT('Deprem'), 'K', () => gnQuake()], ['🚀', adT('Süper zıplama'), 'N', () => gnJump()],
-    ['🚗', adT('Araba sök'), adT('elindeyken T: önce içindekiler sol avuca'), () => gnRip()], ['🧗', adT('Binaya tırman'), adT('binaya doğru yürü'), () => showMsg(adT('🧗 Binaya doğru yürü, kendiliğinden tırmanırsın'), 2)], ['🪑', adT('Otur / uzan'), 'V / L', () => toggleGroundSit()], ['➕', adT('Büyü'), '+', () => setGiantSize(giantTarget + 2)], ['➖', adT('Küçül'), '−', () => setGiantSize(giantTarget - 2)]]);
+    ['🚗', adT('Araba sök'), adT('elindeyken T: önce içindekiler sol avuca'), () => gnRip()], ['🧗', adT('Binaya tırman'), adT('binaya doğru yürü'), () => showMsg(adT('🧗 Binaya doğru yürü, kendiliğinden tırmanırsın'), 2)], ['🪑', adT('Otur / uzan'), 'L', () => toggleGroundSit()], ['➕', adT('Büyü'), '+', () => setGiantSize(giantTarget + 2)], ['➖', adT('Küçül'), '−', () => setGiantSize(giantTarget - 2)]]);
   else {
     const S = CITY.sav, sk = k => S.skills[k] || 0;
     if (!inCity) items.push(['🏙️', adT('Şehre git'), adT('ışınlan'), () => cityGo()]);
@@ -22878,7 +22896,7 @@ function cityUpdate(dt) {
     ob.pass = !g.visible || held; if (c.wreck) { ob.x = g.position.x; ob.z = g.position.z; }
   }
   // olaylar, iş, hobi, arkadaş
-  cyEvTick(dt); cyIncTick(dt); cyJobTick(dt); cyActTick(dt); cyLoveTick(dt); cyBeachTick(dt); cyBldTick(dt); cyFlyHits();
+  cyEvTick(dt); cyIncTick(dt); cyJobTick(dt); cyActTick(dt); cyLoveTick(dt); cyBeachTick(dt); cyBldTick(dt); cyFlyHits(); try { fzTick(dt); } catch (e) { sftErr(e); }
   const fw = CITY.follow; if (fw && (fw.dead || !fw.follow)) CITY.follow = null;
   // hedef işareti
   if (CITY.mk) { if (!CITY.marker) { CITY.marker = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 70, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide, fog: false })); scene.add(CITY.marker); } CITY.marker.visible = true; CITY.marker.position.set(A.cx + CITY.mk.x, 35, A.cz + CITY.mk.z); CITY.marker.material.opacity = .22 + Math.sin(t * 4) * .1; }
@@ -23271,6 +23289,7 @@ function gnAnimTick(dt) {
   else if (k === 'quake') { const x = u < .45 ? -2.9 : -.5; set(r.armL.sh, x, 0, .3); if (arms) set(r.armR.sh, x, 0, -.3); set(r.torso, u < .45 ? -.15 : .35, 0, 0); }
   else if (k === 'laugh') { const s = Math.sin(A.t * 16) * .08; set(r.torso, -.2 + s, 0, 0); set(r.neck, -.35 + s, 0, 0); set(r.armL.sh, -.45, 0, .25); set(r.armL.el, -1.7, 0, 0); if (arms) { set(r.armR.sh, -1.9, 0, -.35); set(r.armR.el, -1.9, 0, 0); } }
   else if (k === 'point') { set(r.torso, .2, 0, 0); set(r.neck, .3, 0, 0); if (arms) { set(r.armR.sh, -1.1, 0, -.15); set(r.armR.el, -.05, 0, 0); } set(r.armL.sh, 0, 0, .55); set(r.armL.el, -1.6, 0, 0); }
+  else if (k === 'hurl') { const w = u < .42; if (arms) { set(r.armR.sh, w ? -2.9 : -.7, 0, w ? -.35 : -.1); set(r.armR.el, w ? -1.5 : -.1, 0, 0); } set(r.armL.sh, w ? -.9 : -.3, 0, .5); set(r.torso, w ? -.22 : .38, w ? .25 : -.2, 0); }
   else if (k === 'flick') { if (arms) { set(r.armR.sh, -1.5, 0, -.1); set(r.armR.el, u < .5 ? -.9 : 0, 0, 0); } set(r.torso, .15, 0, 0); }
   else if (k === 'shout') { set(r.torso, -.12, 0, 0); set(r.neck, -.25, 0, 0); set(r.armL.sh, -2.1, 0, .35); set(r.armL.el, -2.3, 0, 0); if (arms) { set(r.armR.sh, -2.1, 0, -.35); set(r.armR.el, -2.3, 0, 0); } }
   else if (k === 'pull') { set(r.torso, .18, 0, 0); set(r.neck, .25, 0, 0); }
@@ -24246,7 +24265,9 @@ function cyBlast(x, y, z, r, dmg) {   // patlama, tepinme, deprem, ateş: binala
 }
 function cyStepCrush(fp) {   // dev adımı: altındaki küçük binalar ezilir, süsler yassılır · 🌍 büyüdükçe sarsıntı çevreye yayılır
   if (!inCity || !giant || giantS < 2.5) return; const S = giantS;
+  try { if (fzRoofStep(fp)) return; } catch (e) { sftErr(e); }   // 🏢 çatıdaysan: bina çatlar, çöker ya da devrilir
   cyCrushProps(fp.x, fp.z, .2 * S + .5, 9);
+  try { const r0 = .2 * S + .5, r1 = r0 + S * .35 + 2.5; fzKnock(fp.x, fp.z, r0, r1, .8); if (Math.hypot(vel.x, vel.z) > 1.5) for (const c of CITY.cars) { const q = c.g.position, d = Math.hypot(q.x - fp.x, q.z - fp.z); if (d > r0 + 1.2 && d < r1 && !c.wreck) fzCarKnock(c, (q.x - fp.x) / d, (q.z - fp.z) / d, .5); } } catch (e) { sftErr(e); }   // 🌳 ayağın çevresi: devrilir, savrulur
   for (const k of cyBldAt(fp.x, fp.z, .1 * S)) { const b = CITY.bld[k]; if (b[4] < S * .62) cyBldCollapse(k); else cyBldDamage(k, 40 + S * 4, new THREE.Vector3(fp.x, 2, fp.z)); }
   try { cyGreenCrush(fp.x, fp.z, .16 * S + 3); if (S > 12) { cyQuake(fp, .1 * S + .3 * S, S); shake = Math.max(shake, Math.min(1.3, .3 + S * .0035)); } } catch (e) { sftErr(e); }
 }
@@ -24275,7 +24296,7 @@ function cyRipNear(x, z) {   // önündeki binanın tepesi elinin yetişeceği y
   return cyRipFloor(ks[0], new THREE.Vector3(x, 0, z));
 }
 function cyRepairAll() {   // admin: şehri onar
-  if (!CITY.built) return; for (const f of CYD.falling) CITY.bld[f.k].falling = false; CYD.falling.length = 0;
+  if (!CITY.built) return; try { fzReset(); } catch (e) {} for (const f of CYD.falling) CITY.bld[f.k].falling = false; CYD.falling.length = 0;
   CITY.bld.forEach((b, k) => { if (b.h0 != null) { b[4] = b.h0; b.dead = false; b.hp = null; cyBldSet(k, b[4]); } });
   const M4 = new THREE.Matrix4(), V = new THREE.Vector3(); for (const C of cyPropsCache()) { let ch = false; for (const e of C.list) if (e.dead) { e.dead = false; ch = true; M4.compose(V.set(e.x, e.y, e.z), e.q, e.s); C.m.setMatrixAt(e.i, M4); } if (ch) C.m.instanceMatrix.needsUpdate = true; }
   for (const m of CITY.g.children) if (m.isMesh || m.isSprite) m.visible = true; for (const o of CITY.chunks) scene.remove(o); CITY.chunks.length = 0;
@@ -24286,9 +24307,300 @@ function cyRepairAll() {   // admin: şehri onar
 function cyFlyHits() {   // fırlatılan araba / parça binaya çarparsa
   if (!flyers.length) return; const A = AREAS.city;
   for (const f of flyers) { if (f.type !== 'obj' || f.hitB) continue; const o = carriedObj(f), ks = cyBldAt(o.position.x, o.position.z, .5); if (!ks.length) continue; const b = CITY.bld[ks[0]]; if (o.position.y > b[4]) continue;
-    f.hitB = true; cyBldDamage(ks[0], 90 + o.scale.x * 20, o.position.clone()); play('boom', { at: o.position, gain: .6 }); shake = Math.max(shake, .25);
+    f.hitB = true; if (f.yk && !f.ykDone) fzImpact(o.position.clone(), f, o, ks[0]); else { cyBldDamage(ks[0], 90 + o.scale.x * 20, o.position.clone()); play('boom', { at: o.position, gain: .6 }); } shake = Math.max(shake, .25);
     const lx = o.position.x - A.cx - b[0], lz = o.position.z - A.cz - b[1], ex = b[2] / 2 - Math.abs(lx), ez = b[3] / 2 - Math.abs(lz);
     if (ex < ez) o.position.x = A.cx + b[0] + Math.sign(lx || 1) * (b[2] / 2 + 1.2); else o.position.z = A.cz + b[1] + Math.sign(lz || 1) * (b[3] / 2 + 1.2); f.vel.multiplyScalar(-.15); }
+}
+/* =====================================================================
+   🧱 GERÇEKÇİ ŞEHİR FİZİĞİ
+   🏢 Dev çatıda yürürse bina ağırlığı taşıyamaz: bastığın yer çatlar, kat kat çöker; kenara yakın basarsan bina o yöne devrilir,
+      yere çarpınca parçalanır, yolundaki binaya çarparsa onu da yıkar ya da devirir (domino). İnsanlar önceden kaçar, altında kimse kalmaz.
+   💥 Yok et (V): elindekini — elin boşsa önündeki binanın tepesini ya da yoldan kopardığın asfalt kütlesini — nişan aldığın yere fırlatırsın.
+      Çarptığı kısım yıkılır: geniş binanın o dilimi kopar, yüksekten vurursan üst katları kopup devrilir, ince uzun binalar devrilir, küçükler dağılır.
+   🌳 Ağaçlar, lambalar, tabelalar, trafik ışıkları devrilir ya da eğilir; banklar, çöp kutuları savrulup takla atar; arabalar takla atıp ters döner.
+   🚰 Yola çarpan şey krater açar, bazen su borusu patlar.
+   ===================================================================== */
+const FZ = { top: [], props: [], cars: [], rub: [], geys: [], crat: [], slabs: [], wasG: false, thT: 0, M: new THREE.Matrix4(), M2: new THREE.Matrix4(), Q: new THREE.Quaternion(), V: new THREE.Vector3(), V2: new THREE.Vector3(), S: new THREE.Vector3(), B: new THREE.Box3(), up: new THREE.Vector3(0, 1, 0), dirty: new Set() };
+function fzWallTex() { return FZ.tex || (FZ.tex = canvasTex(128, 128, c => { c.fillStyle = '#dcd6ca'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#a19b90'; for (let j = 0; j < 4; j++) c.fillRect(0, j * 32 + 29, 128, 3);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i * 7 + j * 3) % 5 ? '#34485b' : '#5f7a93'; c.fillRect(6 + i * 32, 6 + j * 32, 20, 18); c.fillStyle = '#efebe3'; c.fillRect(5 + i * 32, 24 + j * 32, 22, 2); } })); }
+function fzMats(w, h, d, col) {
+  const mk = fw => { const t = fzWallTex().clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.max(1, fw / 12), Math.max(1, h / 13.6)); return new THREE.MeshStandardMaterial({ map: t, color: col, roughness: .85 }); };
+  const mx = mk(d), mz = mk(w), roof = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.62), roughness: .95 });
+  return [mx, mx, roof, roof, mz, mz];
+}
+function fzHideTop(k) { if (CITY.varG) for (const m of CITY.varG.children) if (!m.isInstancedMesh && m.userData.kk === k) m.visible = false; }
+function fzCol(k) { const c = new THREE.Color(0xbdb6aa), bm = cyBldMesh(); if (bm && bm.instanceColor) bm.getColorAt(k, c); return c; }
+function fzSay(x, z, L, n = 2) { for (let i = 0; i < n; i++) setTimeout(() => { const q = cyWitness(x + (Math.random() - .5) * 30, z + (Math.random() - .5) * 30, 90); if (q) cySay(q, adT(cyPick(L)), 2); }, 150 + i * 450); }
+// 👟 insanlar: tehlike bölgesinden kaçar; son anda hâlâ içindeyse kenara atlar (düşer, kalkar) — kimse ezilmez
+function fzPeopleOut(x, z, R, warnOnly = false) {
+  const L = inCity ? CITY.peds : npcs;
+  for (const n of L) { if (!n || n.dead || !n.holder.visible || n.state === 'held' || n.state === 'thrown') continue; const q = n.holder.position, dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz);
+    if (d < R && !warnOnly) { const ux = d > .01 ? dx / d : Math.random() - .5, uz = d > .01 ? dz / d : Math.random() - .5, ul = Math.hypot(ux, uz) || 1; q.x = x + ux / ul * (R + 1.5); q.z = z + uz / ul * (R + 1.5); n.stuck = false; n.state = 'down'; n.downT = 0; n.vy = 0; if (n.vel) n.vel.set(0, 0, 0); }
+    else if (d < R * 3 + 10) { n.state = 'flee'; n.timer = 4 + Math.random() * 2; n.flee = 4; } }
+}
+function fzPeopleOutBox(x0, x1, z0, z1, warnOnly = false) {   // dikdörtgen bölge (devrilen binanın düşeceği şerit)
+  const L = inCity ? CITY.peds : npcs;
+  for (const n of L) { if (!n || n.dead || !n.holder.visible || n.state === 'held' || n.state === 'thrown') continue; const q = n.holder.position;
+    if (q.x < x0 - 12 || q.x > x1 + 12 || q.z < z0 - 12 || q.z > z1 + 12) { if (Math.hypot(q.x - (x0 + x1) / 2, q.z - (z0 + z1) / 2) < 60) { n.state = 'flee'; n.timer = 4; } continue; }
+    if (warnOnly || q.x < x0 || q.x > x1 || q.z < z0 || q.z > z1) { n.state = 'flee'; n.timer = 5; n.flee = 5; continue; }
+    const e = [q.x - x0, x1 - q.x, q.z - z0, z1 - q.z], m = Math.min(...e), i = e.indexOf(m);   // en yakın kenardan dışarı atlar
+    if (i === 0) q.x = x0 - 1.6; else if (i === 1) q.x = x1 + 1.6; else if (i === 2) q.z = z0 - 1.6; else q.z = z1 + 1.6;
+    n.stuck = false; n.state = 'down'; n.downT = 0; n.vy = 0; if (n.vel) n.vel.set(0, 0, 0); }
+}
+// 🕳️ krater (çatlak asfalt) · 🚰 patlayan su borusu
+function fzCraterTex() { return FZ.ctex || (FZ.ctex = canvasTex(128, 128, c => { const g = c.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(20,18,16,.95)'); g.addColorStop(.45, 'rgba(45,40,36,.85)'); g.addColorStop(.8, 'rgba(70,64,58,.4)'); g.addColorStop(1, 'rgba(70,64,58,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+  c.strokeStyle = 'rgba(15,13,12,.9)'; c.lineWidth = 2; for (let i = 0; i < 11; i++) { let a = i / 11 * 6.283 + Math.random() * .4, r = 14; c.beginPath(); c.moveTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); while (r < 62) { r += 6 + Math.random() * 8; a += (Math.random() - .5) * .5; c.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } c.stroke(); } })); }
+function fzCrater(x, z, r) {
+  if (!FZ.cmat) FZ.cmat = new THREE.MeshStandardMaterial({ map: fzCraterTex(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 });
+  const m = new THREE.Mesh(new THREE.CircleGeometry(Math.max(1.5, r), 24), FZ.cmat); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * 6.283; m.position.set(x, terrH(x, z) + .07, z); m.renderOrder = 2; scene.add(m);
+  FZ.crat.push(m); if (FZ.crat.length > 24) { const o = FZ.crat.shift(); scene.remove(o); o.geometry.dispose(); }
+}
+function fzGeyser(x, z) { FZ.geys.push({ x, z, t: 0, dur: 7 + Math.random() * 5 }); play('splash', { at: new THREE.Vector3(x, 0, z), gain: .9 }); fzSay(x, z, ['Su borusu patladı!', 'Her yer su oldu!', 'Biri vanayı kapatsın!'], 1); }
+// 🧱 enkaz yığını (devrilen binanın yattığı yerde kalır)
+function fzRubble(x0, x1, z0, z1, col, hMax) {
+  if (!FZ.rm) FZ.rm = [new THREE.MeshStandardMaterial({ color: 0x8d8577, roughness: 1 }), new THREE.MeshStandardMaterial({ color: 0x5f5850, roughness: 1 })];
+  const g = new THREE.Group(), box = FZ.rbox || (FZ.rbox = new THREE.BoxGeometry(1, 1, 1)), w = x1 - x0, d = z1 - z0, n = Math.min(16, 5 + Math.round(w * d / 120)), mc = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.8), roughness: .95 });
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(box, i % 3 === 0 ? mc : FZ.rm[i % 2]), sx = Math.min(w, 2 + Math.random() * Math.min(9, w * .4)), sz = Math.min(d, 2 + Math.random() * Math.min(9, d * .4)), sy = .6 + Math.random() * Math.min(hMax, 3.2);
+    m.scale.set(sx, sy, sz); m.position.set(x0 + sx / 2 + Math.random() * Math.max(0, w - sx), sy * .35, z0 + sz / 2 + Math.random() * Math.max(0, d - sz)); m.rotation.set((Math.random() - .5) * .5, Math.random() * 3, (Math.random() - .5) * .5); m.castShadow = m.receiveShadow = true; g.add(m); }
+  scene.add(g); FZ.rub.push(g); if (FZ.rub.length > 14) { const o = FZ.rub.shift(); scene.remove(o); }
+}
+function fzDebris(mw, w, h, d, col, dir, n, spd = 1) {   // kutunun hacminden savrulan parçalar
+  const D = ankDebris(), dk = col.clone().multiplyScalar(.6), gl = new THREE.Color(0x3d5a73), P = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const j = D.i++ % D.N, s = THREE.MathUtils.clamp(Math.min(w, d, h) * (.16 + Math.random() * .2), .8, 6.5);
+    P.set((Math.random() - .5) * w, (Math.random() - .5) * h, (Math.random() - .5) * d); if (mw) P.applyMatrix4(mw);
+    D.list[j] = { p: P.clone(), v: new THREE.Vector3((Math.random() - .5) * 9 * spd + dir.x * 6 * spd, (2 + Math.random() * 7) * spd, (Math.random() - .5) * 9 * spd + dir.z * 6 * spd), r: new THREE.Vector3(Math.random() * 3, Math.random() * 3, Math.random() * 3), rv: new THREE.Vector3((Math.random() - .5) * 5, (Math.random() - .5) * 5, (Math.random() - .5) * 5), s: new THREE.Vector3(s, s * (.45 + Math.random() * .6), s * (.6 + Math.random() * .6)), t: 0 };
+    D.m.setColorAt(j, i % 5 === 0 ? gl : i % 3 ? col : dk); D.m.count = Math.max(D.m.count, j + 1); }
+  if (D.m.instanceColor) D.m.instanceColor.needsUpdate = true;
+}
+function fzGlass(x, y, z, n = 40) { const F = admFxInit(); for (let i = 0; i < n; i++) admEmit(F.sp, x + (Math.random() - .5) * 4, y + (Math.random() - .5) * 4, z + (Math.random() - .5) * 4, (Math.random() - .5) * 12, Math.random() * 7, (Math.random() - .5) * 12, 1.4, 1.9, 2.3, 1.3, 18, .25); play('glass', { at: new THREE.Vector3(x, y, z), gain: .7, gap: .15 }); }
+// 🏢 bina devrilir: tabanının kenarından döner (önce gıcırdar), yere çarpınca parçalanır · o.from: yalnızca o yükseklikten yukarısı kopar
+function fzTopple(k, dx, dz, o = {}) {
+  const b = CITY.bld[k]; if (!CITY.built || !b || b.dead || b.falling || b.fz || (b[5] && !b.office)) return false;
+  const y0 = Math.max(0, o.from || 0), h = b[4]; if (h - y0 < 5) { cyFragment(k, o.at); return true; }
+  if (b.h0 == null) b.h0 = h; if (b.hp == null) b.hp = h * 12;
+  const ax = Math.abs(dx) >= Math.abs(dz), sx = ax ? (Math.sign(dx) || 1) : 0, sz = ax ? 0 : (Math.sign(dz) || 1);
+  const A = AREAS.city, cx = A.cx + b[0], cz = A.cz + b[1], w = b[2], d = b[3], hs = h - y0, col = fzCol(k);
+  const g = new THREE.Group(); g.position.set(cx + sx * w / 2, y0, cz + sz * d / 2);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, hs, d), fzMats(w, hs, d, col)); mesh.position.set(-sx * w / 2, hs / 2, -sz * d / 2); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); scene.add(g);
+  cyHideOnRoof(k); fzHideTop(k);
+  if (y0 > 0) { b[4] = y0; cyBldSet(k, y0); cyBldTint(k, .2); b.hp = Math.min(b.hp, y0 * 10); }   // üstü koptu, alt katlar ayakta
+  else { b.dead = true; b[4] = 1.4; cyBldSet(k, 1.4, 0, .12); cyBldTint(k, .5); }
+  const T = { g, mesh, k, ax: ax ? new THREE.Vector3(0, 0, -sx) : new THREE.Vector3(sz, 0, 0), dir: new THREE.Vector3(sx, 0, sz), th: 0, th0: o.th0 ?? .06, w: 0, hs, w0: w, d0: d, y0, col, t: 0, wob: o.wob ?? (y0 > 0 ? .25 : .6), free: false, pv: null, cT: 0 };
+  FZ.top.push(T);
+  // düşeceği şerit: insanlar kaçar
+  const L = hs + y0 * .6 + 4, ex = ax ? [Math.min(g.position.x, g.position.x + sx * L), Math.max(g.position.x, g.position.x + sx * L)] : [cx - w / 2 - 3, cx + w / 2 + 3], ez = ax ? [cz - d / 2 - 3, cz + d / 2 + 3] : [Math.min(g.position.z, g.position.z + sz * L), Math.max(g.position.z, g.position.z + sz * L)];
+  T.zone = [ex[0], ex[1], ez[0], ez[1]]; fzPeopleOutBox(ex[0], ex[1], ez[0], ez[1], true);
+  play('creak', { at: new THREE.Vector3(cx, y0 + hs * .5, cz), gain: 1, range: 220 }); play('crack', { at: new THREE.Vector3(g.position.x, y0, g.position.z), gain: .9, range: 160 });
+  fzSay(cx, cz, y0 > 0 ? ['Binanın tepesi kopuyor!!', 'Yukarı bakın! Düşüyor!', 'Kaçın!'] : ['Bina devriliyor!!', 'Kaçın! Kaçın!', 'Bu tarafa düşüyor!'], 2);
+  cyCrime(2, y0 > 0 ? adT('Dev bir yaratık binanın üst katlarını kopardı! 🏚️') : adT('Dev bir yaratık koca bir binayı devirdi! 🏚️'));
+  return true;
+}
+function fzLowY(T) { T.g.updateMatrixWorld(true); FZ.B.setFromObject(T.mesh); return FZ.B.min.y; }
+function fzSweep(T) {   // devrilirken yolundaki binaya çarpıyor mu (domino)
+  T.g.updateMatrixWorld(true); const P = FZ.V;
+  for (const f of [.35, .6, .85, 1]) { P.set(T.dir.x * T.w0 / 2, -T.hs / 2 + f * T.hs, T.dir.z * T.d0 / 2); T.mesh.localToWorld(P); if (P.y < .6) continue;
+    for (const k2 of cyBldAt(P.x, P.z, 0)) { if (k2 === T.k) continue; const b2 = CITY.bld[k2]; if (!b2.dead && !b2.falling && P.y < b2[4]) return { k: k2, p: P.clone() }; } }
+  return null;
+}
+function fzLand(T, hit) {
+  T.g.updateMatrixWorld(true); const mw = T.mesh.matrixWorld, bx = FZ.B.setFromObject(T.mesh).clone(), c = bx.getCenter(new THREE.Vector3()), P = player.position, near = Math.hypot(c.x - P.x, c.z - P.z);
+  fzPeopleOutBox(bx.min.x - 1, bx.max.x + 1, bx.min.z - 1, bx.max.z + 1);
+  fzDebris(mw, T.w0, T.hs, T.d0, T.col, T.dir, Math.min(34, 12 + Math.round(T.hs / 3)), 1);
+  fzRubble(bx.min.x, bx.max.x, bx.min.z, bx.max.z, T.col, Math.min(3.5, (bx.max.y - bx.min.y) * .3));
+  for (let i = 0; i < 60; i++) spawnDust(bx.min.x + Math.random() * (bx.max.x - bx.min.x), Math.random() * 5, bx.min.z + Math.random() * (bx.max.z - bx.min.z), 3 + T.hs * .05, 3.2, (Math.random() - .5) * 10, (Math.random() - .5) * 10, 0x9a8f80);
+  fzGlass(c.x, Math.max(2, c.y), c.z, 50);
+  play('boom', { at: c, gain: 1, range: 260 }); play('thunder', { gain: .55 }); setTimeout(() => play('squash', { at: c, gain: .8 }), 260); shake = Math.max(shake, Math.max(.25, 1.3 - near / 170));
+  // altında kalan süsler ezilir, çevresindekiler savrulur, arabalar ezilir
+  const n = Math.max(2, Math.round(Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) / 10)), rr2 = Math.min(bx.max.x - bx.min.x, bx.max.z - bx.min.z) / 2 + 1;
+  for (let i = 0; i <= n; i++) { const u = i / n, x = THREE.MathUtils.lerp(bx.min.x, bx.max.x, bx.max.x - bx.min.x > bx.max.z - bx.min.z ? u : .5), z = THREE.MathUtils.lerp(bx.min.z, bx.max.z, bx.max.x - bx.min.x > bx.max.z - bx.min.z ? .5 : u); cyCrushProps(x, z, rr2, 9); fzKnock(x, z, rr2, rr2 + 9, 1); }
+  for (const cc of CITY.cars) { if (!cc.g.visible || cc.held || cc.g.userData.flying) continue; const q = cc.g.position; if (q.x > bx.min.x - 1 && q.x < bx.max.x + 1 && q.z > bx.min.z - 1 && q.z < bx.max.z + 1) cyDeformCar(cc, new THREE.Vector3(q.x, 0, q.z), 2.6); else { const dd = Math.hypot(q.x - c.x, q.z - c.z); if (dd < 26 + T.hs * .3) fzCarKnock(cc, (q.x - c.x) / (dd || 1), (q.z - c.z) / (dd || 1), .6); } }
+  // üstüne düştüğü alçak binalar ezilir · çarptığı yüksek bina yıkılır ya da o da devrilir
+  const A = AREAS.city; CITY.bld.forEach((b2, k2) => { if (k2 === T.k || b2.dead || b2.falling) return; const x2 = A.cx + b2[0], z2 = A.cz + b2[1]; if (x2 + b2[2] / 2 < bx.min.x || x2 - b2[2] / 2 > bx.max.x || z2 + b2[3] / 2 < bx.min.z || z2 - b2[3] / 2 > bx.max.z) return; if (b2[4] <= bx.max.y + 2) cyFragment(k2, c.clone()); });
+  if (hit) fzHitBld(hit.k, hit.p, T.dir, Math.max(7, Math.min(T.w0, T.d0) * .8), true, T.hs * T.w0);
+  if (Math.random() < .3) fzGeyser(c.x + (Math.random() - .5) * 8, c.z + (Math.random() - .5) * 8);
+  cyNews(T.y0 > 0 ? adT('Binanın üst katları koptu, yola düştü!') : adT('Koca bir bina devrildi! Bölge boşaltılıyor.'));
+  scene.remove(T.g); T.mesh.geometry.dispose(); for (const m of new Set(T.mesh.material)) { if (m.map) m.map.dispose(); m.dispose(); }
+}
+// ✂️ geniş binada vurulan dilim kopar (bina kalan kısmıyla ayakta durur)
+function fzSlice(k, p, R, dir) {
+  const b = CITY.bld[k]; if (!b || b.dead) return; const A = AREAS.city, cx = A.cx + b[0], cz = A.cz + b[1], w = b[2], d = b[3], h = b[4];
+  const lx = THREE.MathUtils.clamp(p.x - cx, -w / 2, w / 2), lz = THREE.MathUtils.clamp(p.z - cz, -d / 2, d / 2), cut = Math.max(4, R * 1.2);
+  const alongX = w >= d;   // uzun kenar boyunca kes
+  const L = alongX ? w : d, c0 = alongX ? lx : lz, side = c0 >= 0 ? 1 : -1;
+  const keepL = THREE.MathUtils.clamp(L / 2 + side * c0 - cut * .5, 0, L);   // kalan parça: vurulan noktadan uzak uca kadar
+  if (keepL < 5) { cyFragment(k, p.clone()); return; }
+  b.o4 ||= [b[0], b[1], b[2], b[3]]; if (b.h0 == null) b.h0 = h;
+  const remC = -side * (L / 2 - keepL / 2), gone = L - keepL, goneC = side * (L / 2 - gone / 2), col = fzCol(k);
+  cyHideOnRoof(k); fzHideTop(k);
+  if (alongX) { b[0] += remC; b[2] = keepL; } else { b[1] += remC; b[3] = keepL; }
+  cyBldSet(k, h); cyBldTint(k, .12); if (CITY.ulH) CITY.ulH[k] = -1; if (CITY.vaH) CITY.vaH[k] = -1;
+  const o = CITY.obs[k]; if (o) { o.x = A.cx + b[0]; o.z = A.cz + b[1]; o.hx = b[2] / 2; o.hz = b[3] / 2; o.r = Math.hypot(o.hx, o.hz); }
+  // kopan dilim: parçalar savrulur, cam kırılır, toz
+  const gx = alongX ? cx + goneC : cx, gz = alongX ? cz : cz + goneC, gw = alongX ? gone : w, gd = alongX ? d : gone;
+  FZ.M.compose(FZ.V.set(gx, h / 2, gz), FZ.Q.identity(), FZ.S.set(1, 1, 1));
+  fzDebris(FZ.M, gw, h, gd, col, dir || FZ.V2.set(Math.sign(gx - p.x) || 1, 0, 0), Math.min(30, 10 + Math.round(h / 4)), 1.1);
+  fzRubble(gx - gw / 2, gx + gw / 2, gz - gd / 2, gz + gd / 2, col, 2.6); fzGlass(gx, Math.min(h * .5, Math.max(3, p.y)), gz, 45);
+  for (let i = 0; i < 40; i++) spawnDust(gx + (Math.random() - .5) * gw, Math.random() * h * .7, gz + (Math.random() - .5) * gd, 3 + h * .04, 3, (Math.random() - .5) * 8, (Math.random() - .5) * 8, 0x9a8f80);
+  fzPeopleOutBox(gx - gw / 2 - 2, gx + gw / 2 + 2, gz - gd / 2 - 2, gz + gd / 2 + 2);
+  play('boom', { at: p, gain: 1 }); play('crack', { at: p, gain: .9 }); setTimeout(() => play('squash', { at: p, gain: .7 }), 220);
+  fzSay(gx, gz, ['Binanın yarısı gitti!', 'Duvar çöktü!', 'Herkes dışarı!'], 2); cyCrime(2, adT('Dev bir yaratık binanın bir kısmını yok etti! 💥'));
+}
+// 🎯 bir şey binaya çarptı: çarptığı kısım yıkılır
+function fzHitBld(k, p, dir, R, direct, energy = 0) {
+  const b = CITY.bld[k]; if (!b || b.dead || b.falling || (b[5] && !b.office)) return;
+  const A = AREAS.city, cx = A.cx + b[0], cz = A.cz + b[1], w = b[2], d = b[3], h = b[4];
+  const qx = THREE.MathUtils.clamp(p.x, cx - w / 2, cx + w / 2), qz = THREE.MathUtils.clamp(p.z, cz - d / 2, cz + d / 2), dist = Math.hypot(p.x - qx, p.z - qz);
+  if (dist > R || p.y > h + R * .6) return; if (b.h0 == null) b.h0 = h;
+  const hy = THREE.MathUtils.clamp(p.y, 0, h), big = Math.max(w, d), slim = h > Math.min(w, d) * 1.6;
+  if (h < 9 || (big < R * 1.2 && h < R * 2.4)) { cyFragment(k, p.clone()); return; }   // küçük bina: tamamen dağılır
+  if (hy > h * .45 && h - hy > 5) { const cut = Math.max(3.4, Math.floor(Math.max(3.4, hy - R * .35) / 3.4) * 3.4); fzTopple(k, dir.x, dir.z, { from: cut, at: p.clone() }); return; }   // yüksekten vurulur: üstü kopar, devrilir
+  if (slim && (dist < R * .7 || energy > 600)) { fzTopple(k, dir.x, dir.z, { at: p.clone(), th0: .1, wob: .35 }); return; }   // ince uzun: devrilir (domino)
+  fzSlice(k, p, R, dir);   // geniş bina: vurulan dilim kopar
+}
+// 🦶 çatıda yürüyen dev: bina ağırlığı taşıyamaz
+function fzRoofStep(fp) {
+  const S = giantS; if (!CITY.built || S < 2.5) return false;
+  const ks = cyBldAt(fp.x, fp.z, 0); if (!ks.length) return false; const k = ks[0], b = CITY.bld[k];
+  if (b.dead || b.falling || (b[5] && !b.office) || b[4] < S * .62 || fp.y < b[4] - Math.max(1.4, S * .16)) return false;
+  const A = AREAS.city, cx = A.cx + b[0], cz = A.cz + b[1], need = THREE.MathUtils.clamp(b[2] * b[3] * (1 + b[4] / 60) / (S * S * 1.5), 1, 30);
+  b.st = (b.st || 0) + 1; if (b.h0 == null) b.h0 = b[4];
+  // bastığın yer çatlar: beton parçaları sıçrar, toz kalkar
+  const F = admFxInit(); for (let i = 0; i < 26; i++) admEmit(F.sp, fp.x, b[4] + .3, fp.z, (Math.random() - .5) * 9, Math.random() * 6, (Math.random() - .5) * 9, 1.5, 1.4, 1.25, 1, 16, .4);
+  for (let i = 0; i < 10; i++) spawnDust(fp.x + (Math.random() - .5) * S * .4, b[4] + .2, fp.z + (Math.random() - .5) * S * .4, .8 + S * .05, 1.6, 0, 0, 0x9e9e9e);
+  play('crack', { at: fp, gain: Math.min(1, .45 + S * .03) }); cyBldTint(k, .04);
+  if (b.st / need > .55 && !b.crk) { b.crk = true; play('creak', { at: fp, gain: .8 }); fzSay(cx, cz, ['Bina sallanıyor!', 'Çatıda dev var!!', 'Tavan çatlıyor!'], 1); }
+  if (b.st < need) return true;
+  b.st = 0; b.crk = false;
+  const ex = (fp.x - cx) / (b[2] / 2), ez = (fp.z - cz) / (b[3] / 2), edge = Math.max(Math.abs(ex), Math.abs(ez));
+  if (edge > .42 && b[4] > Math.min(b[2], b[3]) * .75) { const xd = Math.abs(ex) >= Math.abs(ez); fzTopple(k, xd ? Math.sign(ex) : 0, xd ? 0 : Math.sign(ez), { at: fp.clone() }); return true; }   // kenara bastın: o yöne devrilir
+  const nh = b[4] - 3.4 * Math.max(1, Math.round(S / 7));   // ortada: kat kat çöker
+  if (nh < 4) { cyFragment(k, fp.clone()); return true; }
+  const col = fzCol(k); FZ.M.compose(FZ.V.set(cx, nh + 1.7, cz), FZ.Q.identity(), FZ.S.set(1, 1, 1)); fzDebris(FZ.M, b[2], 3.4, b[3], col, FZ.V2.set(0, 0, 0), 12, .8);
+  b[4] = nh; cyBldSet(k, nh); cyHideOnRoof(k); fzHideTop(k); b.hp = Math.min(b.hp ?? nh * 12, nh * 12);
+  for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283; spawnDust(cx + Math.cos(a) * b[2] * .55, nh + Math.random() * 2, cz + Math.sin(a) * b[3] * .55, 2.5 + S * .08, 2.6, Math.cos(a) * 6, Math.sin(a) * 6, 0x9a8f80); }
+  fzGlass(cx, nh, cz, 30); play('squash', { at: fp, gain: .9 }); play('boom', { at: fp, gain: .6 }); shake = Math.max(shake, .5);
+  fzSay(cx, cz, ['Bina çöküyor!!', 'Üst katlar gitti!'], 1); cyCrime(1, adT('Dev bir yaratık binanın üstünde tepindi, katlar çöktü!'));
+  return true;
+}
+// 🌳 süsler: uzun incesi devrilir / eğilir, kısaları savrulup takla atar
+function fzKnock(x, z, R0, R1, pw = 1) {
+  if (!inCity || !CITY.built) return 0; const A = AREAS.city, lx = x - A.cx, lz = z - A.cz; let n = 0;
+  for (const C of cyPropsCache()) { if (C.balc) continue; if (!C.bb) { C.m.geometry.computeBoundingBox(); C.bb = C.m.geometry.boundingBox.clone(); }
+    for (const e of C.list) { if (e.dead) continue; const dx = e.x - lx, dz = e.z - lz; if (Math.abs(dx) > R1 || Math.abs(dz) > R1) continue; const d = Math.hypot(dx, dz); if (d > R1 || d < R0) continue;
+      const yb = e.y + C.bb.min.y * e.s.y, ht = (C.bb.max.y - C.bb.min.y) * e.s.y, wd = Math.max(C.bb.max.x - C.bb.min.x, C.bb.max.z - C.bb.min.z) * Math.max(e.s.x, e.s.z); if (yb > 2.5 || ht < .35 || wd > 9) continue;   // çatıdakiler, yerdeki çizgiler, büyük yapılar değil
+      if (FZ.props.length > 220) return n;
+      e.dead = true; n++; const ux = dx / (d || 1), uz = dz / (d || 1), k = 1 - (d - R0) / Math.max(.1, R1 - R0), M0 = new THREE.Matrix4().compose(new THREE.Vector3(e.x, e.y, e.z), e.q, e.s);
+      if (ht > 2.2 && ht > wd * 1.25) FZ.props.push({ C, e, M0, kind: 't', piv: new THREE.Vector3(e.x, yb, e.z), ax: new THREE.Vector3(uz, 0, -ux), th: 0, w: .5 + k * 1.8 * pw, max: Math.random() < .35 ? .5 + Math.random() * .55 : 1.47 + Math.random() * .08, ht, b: 0, t: 0 });
+      else FZ.props.push({ C, e, M0, kind: 'f', c: new THREE.Vector3(e.x, yb + ht / 2, e.z), p: new THREE.Vector3(), v: new THREE.Vector3(ux * (4 + 9 * k * pw) + (Math.random() - .5) * 2, 3 + 6 * k * pw, uz * (4 + 9 * k * pw) + (Math.random() - .5) * 2), rax: new THREE.Vector3(uz + (Math.random() - .5) * .6, (Math.random() - .5) * .6, -ux + (Math.random() - .5) * .6).normalize(), rw: 4 + Math.random() * 6 * pw, ang: 0, hh: ht / 2, b: 0, t: 0 }); } }
+  if (n) play('hit', { at: new THREE.Vector3(x, 1, z), gain: .6, gap: .1 });
+  return n;
+}
+// 🚗 araba takla atar (içindekiler önce iner), ters ya da yan yatar, çarptığı yerden göçer
+function fzCarKnock(c, ux, uz, pw = 1) {
+  const g = c.g; if (!g.visible || c.held || g.userData.flying || (carried && carried.ref === g) || FZ.cars.some(q => q.c === c)) return;
+  if (c.occ) try { cyCarOut(c, g.position); } catch (e) {}
+  c.wreck = true; c.wreckT = 0; g.userData.flying = true; const s = 6 + 12 * pw;
+  FZ.cars.push({ c, v: new THREE.Vector3(ux * s, 4 + 7 * pw, uz * s), ax: new THREE.Vector3(uz, (Math.random() - .5) * .4, -ux).normalize(), w: 3 + 6 * pw, b: 0, t: 0 });
+  play('hit', { at: g.position, gain: .7, gap: .08 });
+}
+function fzCarRest(q) {
+  const c = q.c, g = c.g, e = new THREE.Euler().setFromQuaternion(g.quaternion, 'YXZ'), up = FZ.V.set(0, 1, 0).applyQuaternion(g.quaternion), top = (g.userData.obs && g.userData.obs.top) || 1.5;
+  let roll = 0, y = 0; if (up.y < -.5) { roll = Math.PI; y = top; } else if (up.y < .5) { roll = Math.sign(e.z || 1) * Math.PI / 2; y = .98; }
+  g.rotation.order = 'YXZ'; g.rotation.set(0, e.y, roll); g.position.y = terrH(g.position.x, g.position.z) + y;
+  try { cyDeformCar(c, new THREE.Vector3(g.position.x + (Math.random() - .5), terrH(g.position.x, g.position.z) + (roll ? top : 1.2), g.position.z + (Math.random() - .5)), 1.1); } catch (e2) {}
+  const o = g.userData.obs; if (o) { o.x = g.position.x; o.z = g.position.z; }
+  g.userData.flying = false; c.wreck = true; c.wreckT = 0; play('squash', { at: g.position, gain: .5, gap: .1 });
+}
+// 💥 YOK ET (V): nişan aldığın yere fırlat
+function fzSlab(x, z, S) {   // yoldan koparılan asfalt kütlesi
+  if (!FZ.smat) FZ.smat = [new THREE.MeshStandardMaterial({ color: 0x6b5a46, roughness: 1 }), new THREE.MeshStandardMaterial({ color: 0x34373c, roughness: .9 })];
+  const w = Math.max(1.6, S * .55), h = Math.max(.6, S * .22), d = Math.max(1.4, S * .45), y = terrH(x, z);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [FZ.smat[0], FZ.smat[0], FZ.smat[1], FZ.smat[0], FZ.smat[0], FZ.smat[0]]); m.castShadow = true; m.position.set(x, y + h / 2, z);
+  m.userData.obs = { x, z, r: Math.max(w, d) / 2, h: Infinity, top: h, tb: 0, y0: 0, stand: false, pass: true }; m.userData.chunk = true; scene.add(m);
+  const L = inCity ? CITY.chunks : FZ.slabs; L.push(m); if (L.length > 24) { const i = L.findIndex(q => !(carried && carried.ref === q) && !flyers.some(f => f.ref === q)); if (i >= 0) scene.remove(L.splice(i, 1)[0]); }
+  fzCrater(x, z, Math.max(w, d) * .75); for (let i = 0; i < 18; i++) spawnDust(x + (Math.random() - .5) * w, y, z + (Math.random() - .5) * d, 1 + S * .05, 2, 0, 0, groundDust());
+  play('uproot', {}); play('crack', { at: m.position, gain: .7 }); return m;
+}
+function fzThrow() {
+  if (!giant) { showMsg(adT('💥 Yok et için önce B ile dev ol'), 1.6); return; }
+  if (carried && (carried.type === 'npc' || carried.type === 'mp')) { showMsg(adT('💥 Yok et yalnızca eşyayla yapılır — elindekini önce yere bırak (G)'), 2.2); return; }
+  if (FZ.thT > elapsed || FZ.pend) return; FZ.thT = elapsed + .75;
+  const S = giantS, P = player.position, fx = Math.sin(facing), fz = Math.cos(facing); let o = null, typ = 'obj';
+  if (carried) { typ = carried.type; o = carried.ref; if (GP.on) gpOff(); carried = null; }
+  else { if (inCity) try { o = cyRipNear(P.x + fx * S * .9, P.z + fz * S * .9); } catch (e) {} if (!o) o = fzSlab(P.x + fx * S * .75, P.z + fz * S * .75, S); }
+  if (!o) return; const ob = typ === 'obj' ? o : o.holder; if (typ === 'obj') { o.userData.flying = true; if (o.userData.obs) o.userData.obs.pass = true; }
+  GN.anim = { k: 'hurl', t: 0, dur: .62 }; play('swing', { gain: .9 }); FZ.pend = true; const H = new THREE.Vector3();
+  const hold = () => { if (!FZ.pend) return; try { charHolder.updateMatrixWorld(true); playerRig.armR.el.localToWorld(H.set(0, -.36, 0)); ob.position.copy(H).y -= typ === 'obj' ? .3 * ob.scale.y : 1; } catch (e) {} if (FZ.pend) requestAnimationFrame(hold); }; hold();
+  setTimeout(() => { FZ.pend = false; if (!giant || !ob.parent) return; const sp = 30 + S * 2.4, aim = fzAim(ob.position, sp);
+    if (typ !== 'obj') o.state = 'thrown';
+    flyers.push({ type: typ, ref: o, vel: new THREE.Vector3(aim.x, 0, aim.z), vy: aim.y, strong: true, yk: true, spin: 2 + Math.random() * 3 }); play('uproot', { throw: true }); shake = Math.max(shake, .2);
+    showMsg('💥 ' + adT('YOK ET!'), .9); }, 260);
+}
+function fzAim(H, sp) {   // 🎯 ekranın ortasının gösterdiği yer (yer / bina) — oraya düşecek yay hesaplanır
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir); const c = camera.getWorldPosition(new THREE.Vector3()), P = new THREE.Vector3(); let T = null;
+  for (let d = 6; d < 700; d += 3) { P.copy(c).addScaledVector(dir, d); if (P.y <= terrH(P.x, P.z)) { T = P.clone(); break; }
+    if (inCity && CITY.built) { const ks = cyBldAt(P.x, P.z, 0); if (ks.length && P.y < CITY.bld[ks[0]][4]) { T = P.clone(); break; } } }
+  if (T && Math.hypot(T.x - H.x, T.z - H.z) > 4) { const dx = T.x - H.x, dz = T.z - H.z, L = Math.hypot(dx, dz), t = Math.max(.35, L / sp); return new THREE.Vector3(dx / t, (T.y - H.y + 10 * t * t) / t, dz / t); }
+  dir.y = THREE.MathUtils.clamp(dir.y + .14, -.7, .8); dir.normalize(); return new THREE.Vector3(dir.x * sp, dir.y * sp + 3, dir.z * sp);
+}
+function fzImpact(p, f, o, kHit) {
+  f.ykDone = true; const S = Math.max(1, giantS), R = 5 + S * .9, P = player.position, near = Math.hypot(p.x - P.x, p.z - P.z);
+  const dir = f.vel.lengthSq() > .01 ? new THREE.Vector3(f.vel.x, 0, f.vel.z).normalize() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
+  play('boom', { at: p, gain: 1, range: 260 }); play('thunder', { gain: .45 }); setTimeout(() => play('squash', { at: p, gain: .7 }), 180); shake = Math.max(shake, Math.max(.25, 1.25 - near / 160));
+  const F = admFxInit(); for (let i = 0; i < 70; i++) admEmit(F.sp, p.x, p.y + 1, p.z, (Math.random() - .5) * 24, Math.random() * 15, (Math.random() - .5) * 24, 1.6, 1.4, 1.1, 1.4, 16, .35);
+  for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, r = Math.random() * R; spawnDust(p.x + Math.cos(a) * r, Math.max(0, p.y - 1) + Math.random() * 3, p.z + Math.sin(a) * r, 2 + S * .12, 2.6, Math.cos(a) * 9, Math.sin(a) * 9, 0x9a8f80); }
+  fzPeopleOut(p.x, p.z, R * 1.15);   // önce insanlar kenara atlar
+  if (inCity && CITY.built) {
+    const ks = new Set(cyBldAt(p.x, p.z, R)); if (kHit != null) ks.add(kHit);
+    for (const k of ks) fzHitBld(k, p, dir, R, k === kHit);
+    cyCrushProps(p.x, p.z, R * .45, 9); fzKnock(p.x, p.z, R * .45, R * 1.8, 1.2);
+    for (const c of CITY.cars) { if (!c.g.visible || c.held || c.g.userData.flying || (carried && carried.ref === c.g) || (o && c.g === o)) continue; const q = c.g.position, d = Math.hypot(q.x - p.x, q.z - p.z); if (d < R * .45) cyDeformCar(c, new THREE.Vector3(p.x, Math.max(0, p.y - 1), p.z), R * .45); else if (d < R * 1.7) fzCarKnock(c, (q.x - p.x) / d, (q.z - p.z) / d, 1.1 - d / (R * 1.7)); }
+    if (p.y < 2.5) { fzCrater(p.x, p.z, R * .6); if (Math.random() < .45) fzGeyser(p.x, p.z); }
+    fzSay(p.x, p.z, ['Neydi o?!', 'Gökten bina parçası düştü!', 'Kaçın, yine atacak!', 'Yer sallandı!'], 2); cyCrime(2, adT('Dev bir yaratık şehri yok ediyor! 💥'));
+  } else {
+    try { if (ankIn()) ankBlast(p.x, p.z, R * .7); } catch (e) {}
+    try { squashAt(p.x, p.z, R * .6); } catch (e) {}
+    try { bossBlast(p.x, p.y, p.z, R, 160); } catch (e) {}
+    fzCrater(p.x, p.z, R * .5);
+  }
+}
+// 🔁 her kare (şehirde)
+function fzTick(dt) {
+  if (giant !== FZ.wasG) { if (giant && inCity && started) setTimeout(() => { if (giant) play('scream', { gain: .9 }); }, 350); FZ.wasG = giant; }   // 😱 şehirde dev olunca çığlık
+  dt = Math.min(dt, .05);
+  for (let i = FZ.top.length - 1; i >= 0; i--) { const T = FZ.top[i]; T.t += dt;
+    if (T.t < T.wob) { const s = Math.sin(T.t * 40) * .007 * (1 - T.t / T.wob); T.g.quaternion.setFromAxisAngle(T.ax, T.th0 * T.t / T.wob + s); if (Math.random() < dt * 20) spawnDust(T.g.position.x - T.dir.x * T.w0 * Math.random(), T.y0 + .5, T.g.position.z - T.dir.z * T.d0 * Math.random(), 1.5, 2, 0, 0, 0x9a8f80); continue; }
+    if (!T.th) { T.th = T.th0; T.w = Math.max(T.w, .1); }
+    if (!T.free) { T.w += 45 / Math.max(6, T.hs) * Math.sin(T.th) * dt; T.th += T.w * dt; if (T.y0 > 0 && T.th > .72) { T.free = true; T.pv = new THREE.Vector3(T.dir.x * T.w * T.hs * .45, T.w * T.hs * .08, T.dir.z * T.w * T.hs * .45); } }
+    else { T.th = Math.min(Math.PI / 2 + .18, T.th + T.w * dt); T.pv.y -= 30 * dt; T.g.position.addScaledVector(T.pv, dt); }
+    T.g.quaternion.setFromAxisAngle(T.ax, Math.min(T.th, Math.PI / 2 + .18));
+    if (Math.random() < dt * 25) { T.g.updateMatrixWorld(true); FZ.V.set((Math.random() - .5) * T.w0, (Math.random() - .5) * T.hs, (Math.random() - .5) * T.d0); T.mesh.localToWorld(FZ.V); spawnDust(FZ.V.x, FZ.V.y, FZ.V.z, 2, 1.6, 0, -1, 0x9a8f80); }
+    T.cT -= dt; if (T.cT <= 0) { T.cT = .05; const hit = fzSweep(T); if (hit) { FZ.top.splice(i, 1); fzLand(T, hit); continue; } }
+    if ((!T.free && T.th >= Math.PI / 2 - .03) || (T.free && fzLowY(T) <= .4) || T.t > 14) { FZ.top.splice(i, 1); fzLand(T); }
+  }
+  const D = FZ.dirty; D.clear();
+  for (let i = FZ.props.length - 1; i >= 0; i--) { const q = FZ.props[i]; q.t += dt; let done = false;
+    if (q.kind === 't') { q.w += (45 / Math.max(1.5, q.ht)) * Math.sin(Math.max(.05, q.th)) * dt; q.th += q.w * dt;
+      if (q.th >= q.max) { q.th = q.max; if (q.max > 1.4 && q.b < 1 && q.w > 1.2) { q.w = -q.w * .22; q.b++; play('hit', { at: FZ.V.set(q.piv.x + AREAS.city.cx, 0, q.piv.z + AREAS.city.cz), gain: .35, gap: .05 }); } else done = true; }
+      FZ.Q.setFromAxisAngle(q.ax, q.th); FZ.M.makeTranslation(q.piv.x, q.piv.y, q.piv.z).multiply(FZ.M2.makeRotationFromQuaternion(FZ.Q)).multiply(FZ.M2.makeTranslation(-q.piv.x, -q.piv.y, -q.piv.z)).multiply(q.M0); }
+    else { q.v.y -= 22 * dt; q.p.addScaledVector(q.v, dt); q.ang += q.rw * dt;
+      if (q.c.y + q.p.y - q.hh * .6 <= 0 && q.v.y < 0) { q.p.y = q.hh * .6 - q.c.y; q.v.y = -q.v.y * .3; q.v.x *= .5; q.v.z *= .5; q.rw *= .5; q.b++; if (q.b > 2 || Math.abs(q.v.y) < 1.2) done = true; }
+      FZ.Q.setFromAxisAngle(q.rax, q.ang); FZ.M.makeTranslation(q.c.x + q.p.x, q.c.y + q.p.y, q.c.z + q.p.z).multiply(FZ.M2.makeRotationFromQuaternion(FZ.Q)).multiply(FZ.M2.makeTranslation(-q.c.x, -q.c.y, -q.c.z)).multiply(q.M0); }
+    q.C.m.setMatrixAt(q.e.i, FZ.M); D.add(q.C.m); if (done || q.t > 8) FZ.props.splice(i, 1); }
+  for (const m of D) m.instanceMatrix.needsUpdate = true;
+  for (let i = FZ.cars.length - 1; i >= 0; i--) { const q = FZ.cars[i], g = q.c.g; q.t += dt; q.v.y -= 22 * dt; g.position.addScaledVector(q.v, dt); g.quaternion.premultiply(FZ.Q.setFromAxisAngle(q.ax, q.w * dt));
+    const gy = terrH(g.position.x, g.position.z); if (g.position.y <= gy && q.v.y < 0) { g.position.y = gy; q.v.y = -q.v.y * .3; q.v.x *= .55; q.v.z *= .55; q.w *= .55; q.b++; spawnDust(g.position.x, gy, g.position.z, 1.2, 1.6, 0, 0, groundDust()); play('hit', { at: g.position, gain: .45, gap: .06 }); }
+    if (q.b >= 3 || q.t > 6 || (q.b && Math.abs(q.v.y) < 1)) { FZ.cars.splice(i, 1); fzCarRest(q); } }
+  if (FZ.geys.length) { const F = admFxInit(); for (let i = FZ.geys.length - 1; i >= 0; i--) { const q = FZ.geys[i]; q.t += dt; const k = Math.min(1, q.t * 2) * Math.max(0, Math.min(1, (q.dur - q.t) / 1.5)), y0 = terrH(q.x, q.z);
+    for (let j = 0; j < 14 * k; j++) admEmit(F.sp, q.x + (Math.random() - .5) * .6, y0 + .3, q.z + (Math.random() - .5) * .6, (Math.random() - .5) * 3.5, 14 + Math.random() * 7, (Math.random() - .5) * 3.5, 1.5, 1.9, 2.4, 1.4, 16, .2);
+    if (Math.random() < dt * 3) play('splash', { at: FZ.V.set(q.x, 1, q.z), gain: .45 * k }); if (q.t > q.dur) FZ.geys.splice(i, 1); } }
+}
+function fzReset() {   // şehri onar: kopan dilimler geri gelir, enkaz kalkar
+  for (const T of FZ.top) scene.remove(T.g); FZ.top.length = 0; FZ.props.length = 0; FZ.geys.length = 0;
+  for (const q of FZ.cars) { q.c.g.userData.flying = false; } FZ.cars.length = 0;
+  for (const g of FZ.rub) scene.remove(g); FZ.rub.length = 0; for (const m of FZ.crat) { scene.remove(m); m.geometry.dispose(); } FZ.crat.length = 0; for (const m of FZ.slabs) scene.remove(m); FZ.slabs.length = 0;
+  if (!CITY.bld) return; const A = AREAS.city;
+  CITY.bld.forEach((b, k) => { b.st = 0; b.crk = false; if (!b.o4) return; [b[0], b[1], b[2], b[3]] = b.o4; b.o4 = null; const o = CITY.obs[k]; if (o) { o.x = A.cx + b[0]; o.z = A.cz + b[1]; o.hx = b[2] / 2; o.hz = b[3] / 2; o.r = Math.hypot(o.hx, o.hz); } });
 }
 { const cat = ADM_LIST.find(c => c[0] === '🏙️ Şehir'); if (cat) { const items = [A_('cy_repair', '🏗️', 'Şehri onar (binalar, eşyalar)', 'Repair the city', () => cyRepairAll()), A_('cy_demo', '🏚️', 'En yakın binayı yık', 'Demolish nearest building', () => { if (!inCity) return adT('🏙️ Önce şehre git'); const P = player.position, A = AREAS.city; let bk = -1, bd = 1e9; CITY.bld.forEach((b, k) => { if (b.dead || b[5]) return; const d = Math.hypot(A.cx + b[0] - P.x, A.cz + b[1] - P.z); if (d < bd) { bd = d; bk = k; } }); if (bk >= 0) cyBldCollapse(bk); return '🏚️'; })]; for (const it of items) { cat[2].push(it); ADM_F[it[0]] = { id: it[0], ic: it[1], tr: it[2], en: it[3], fn: it[4] }; } } }
 
@@ -26891,7 +27203,7 @@ function mpObjOut() {
 }
 function mpObjIn(list) { for (const q of list) { const o = mpObjById(q[0]); if (!o || (carried && carried.ref === o)) continue; o.position.set(q[1], q[2], q[3]); o.quaternion.set(q[4], q[5], q[6], q[7]).normalize(); if (o.userData.obs) { o.userData.obs.x = q[1]; o.userData.obs.z = q[3]; } } }
 function mpRestoreWorld() {   // yıkılan her şey eski haline
-  if (CITY.built && CITY.bld) {
+  if (CITY.built && CITY.bld) { try { fzReset(); } catch (e) {}
     const bm = cyBldMesh();
     CITY.bld.forEach((b, k) => { if (b.h0 != null && (b.dead || b[4] !== b.h0)) { b.dead = false; b.falling = false; b[4] = b.h0; cyBldSet(k, b.h0); const o = CITY.obs[k]; if (o) { o.top = o.h = b.h0; o.pass = false; } } });
     if (bm && CITY.col0 && bm.instanceColor) { bm.instanceColor.array.set(CITY.col0); bm.instanceColor.needsUpdate = true; }
@@ -28171,6 +28483,7 @@ function cityRebuild() {
   for (const d of CITY.deb || []) if (d && d.m && d.m.parent) d.m.parent.remove(d.m);
   if (CITY.marker && CITY.marker.parent) CITY.marker.parent.remove(CITY.marker);
   for (const I of CITY.inc || []) if (I.lab && I.lab.parent) I.lab.parent.remove(I.lab);
+  try { fzReset(); } catch (e) {}
   for (const k of ['varG', 'gfix', 'ultraG', 'ulQ', 'ulT', 'ulH', 'det', 'chunks', 'bsty', 'col0', 'balc', 'sea', 'lampM', 'tower', 'stops', 'tlX', 'tlZ', 'beachOn', 'ball', 'vaH', 'vaT', 'obsIn', 'bld', 'marker', 'mk', 'rad']) delete CITY[k];
   Object.assign(CITY, { built: false, g: null, obs: [], lots: {}, nodes: [], ev: null, act: null, job: null, pr: null, deb: [], inc: [], incT: 12, tl: 'x', tlT: 0 }); CITY.uBlk.value.set(0, 0, 0);
   Object.assign(CYD, { bm: null, cache: null }); CYD.falling.length = 0; CYQ.q.length = 0;

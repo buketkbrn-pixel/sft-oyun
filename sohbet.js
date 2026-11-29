@@ -102,7 +102,8 @@ function voiceOf(sp) { const k = sp.n || sp.r; if (k.voice) return k.voice; cons
 function say(sp, text, dur = 2.8) {
   if (!text) return; text = adT(fill(text, sp)); SB.recent.push(text); if (SB.recent.length > 40) SB.recent.shift(); sp.r.talkT = G.elapsed + dur + 1.5;
   if (sp.city && sp.n && G.curKey === 'city' && G.CITY && G.CITY.built) { try { G.cySay(sp.n, text, dur); } catch (e) {} return; }   // şehir baloncuğu + ses (oyun kancası)
-  bubble(sp.a, text, dur, sp.h);   // 🔇 eskiden baloncuğu olmayanlar sessiz kalır (yalnızca yazı)
+  bubble(sp.a, text, dur, sp.h);   // 🔇 eskiden baloncuğu olmayanlar sessiz kalır (yalnızca yazı) · 😂 gülünce kahkaha sesi
+  if (/ha(ha)+|hah|😂|🤣|😆/i.test(text)) try { G.play('laugh', { gain: Math.max(.12, .5 - (sp.d || 0) / 60), gap: .8 }); } catch (e) {}
 }
 
 /* ---------- ⏱️ her kare ---------- */

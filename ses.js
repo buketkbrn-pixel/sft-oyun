@@ -34,9 +34,16 @@ function bankPlay(text, o) {
   if (!BK.idx) return false; const g = gOf(o), B = bankPick(g, o.vid); if (!B) return false; const seg = BK.idx[B.k][norm(text)]; if (!seg) return false;
   if (BK.playing && !o.pri && performance.now() < BK.until) return true;   // biri konuşuyor: üst üste binmesin
   if (BK.playing && BK.playing !== B) BK.playing.a.pause();
-  const a = B.a, kid = g === 'k', r = kid ? 1.12 : Math.max(.94, Math.min(1.08, o.rate ?? 1));
-  try { a.pause(); a.preservesPitch = !kid; a.webkitPreservesPitch = !kid; a.mozPreservesPitch = !kid; a.currentTime = Math.max(0, seg[0] - .02); a.playbackRate = r; a.volume = Math.max(0, Math.min(1, o.vol ?? 1));
-    BK.playing = B; B.stopAt = seg[0] + seg[1] + .05; BK.until = performance.now() + (seg[1] / r + .3) * 1000; const p = a.play(); if (p && p.catch) p.catch(() => { if (BK.playing === B) BK.playing = null; }); } catch (e) { BK.playing = null; return false; }
+  const a = B.a, kid = g === 'k', tx = String(text), emo = /!\s*$/.test(tx) ? 1.035 : /(…|\.\.\.)\s*$/.test(tx) ? .955 : 1;
+  const tone = Math.max(.93, Math.min(1.07, o.tone ?? 1)), r = (kid ? 1.12 : Math.max(.94, Math.min(1.08, o.rate ?? 1))) * tone * emo;   // 🎚️ herkesin kendi ses tonu (+ ünlemde heyecan, üç noktada yavaşlık)
+  const vol = Math.max(0, Math.min(1, o.vol ?? 1)), br = o.br ?? (Math.random() < (norm(tx).length > 22 ? .8 : .4));   // 🌬️ konuşmadan önce nefes alır
+  try { a.pause(); const pp = kid || tone !== 1; a.preservesPitch = !pp; a.webkitPreservesPitch = !pp; a.mozPreservesPitch = !pp; a.currentTime = Math.max(0, seg[0] - .02); a.playbackRate = r; a.volume = vol;
+    const lead = br ? .24 : 0; BK.playing = B; B.stopAt = seg[0] + seg[1] + .05; BK.until = performance.now() + (seg[1] / r + .3 + lead) * 1000;
+    const go = () => { if (BK.playing !== B) return; const p = a.play(); if (p && p.catch) p.catch(() => { if (BK.playing === B) BK.playing = null; }); };
+    if (br) { try { G.play('breath', { fem: g !== 'm', kid, gain: .55 + vol * .45 }); } catch (e) {} setTimeout(go, lead * 1000); } else go();
+    if (/(…|\.\.\.|^of\b|^off\b|^ah\b|^uf\b|yoruldum|sıkıldım|ne yapalım)/i.test(norm(tx) + (/(…|\.\.\.)\s*$/.test(tx) ? '…' : '')) || (seg[1] > 2.2 && Math.random() < .2))
+      setTimeout(() => { try { if (!document.hidden && !G.paused) G.play('breath', { out: true, fem: g !== 'm', kid, gain: .5 + vol * .4 }); } catch (e) {} }, (lead + seg[1] / r + .08) * 1000);   // 😮‍💨 iç çeker / nefes verir
+  } catch (e) { BK.playing = null; return false; }
   return true;
 }
 const hushAll = () => { for (const k in BK.b) BK.b[k].a.pause(); BK.playing = null; };
@@ -50,8 +57,8 @@ function speak(text, o = {}) {
   try { SS.speak(u); } catch (e) {}
 }
 let vid = 0; function voiceOf(n) { if (n.voice) return n.voice; const k = hash(++vid * 7 + 3), kid = !!(n.isKid || n.kid), fem = n.girl != null ? !!n.girl : n.fem != null ? !!n.fem : hash(vid * 13) < .5;
-  n.voice = { g: kid ? 'k' : fem ? 'f' : 'm', vid, pitch: kid ? 1.7 + k * .2 : fem ? 1.25 + k * .3 : .7 + k * .25, rate: kid ? 1.15 : .96 + k * .1 }; return n.voice; }
-window.__ses = (n, text) => { try { const h = n && n.holder; if (!h || !h.position) return; const P = G.player.position, d = Math.hypot(h.position.x - P.x, h.position.z - P.z) / (G.giant ? Math.max(1, (G.giantS || 1) * .5) : 1); if (d > 24) return; const v = voiceOf(n); speak(text, { g: v.g, vid: v.vid, pitch: v.pitch, rate: v.rate, vol: Math.max(.25, 1 - d / 26) }); } catch (e) {} };
+  n.voice = { g: kid ? 'k' : fem ? 'f' : 'm', vid, tone: .945 + hash(vid * 29 + 5) * .11, pitch: kid ? 1.7 + k * .2 : fem ? 1.25 + k * .3 : .7 + k * .25, rate: kid ? 1.15 : .96 + k * .1 }; return n.voice; }
+window.__ses = (n, text) => { try { const h = n && n.holder; if (!h || !h.position) return; const P = G.player.position, d = Math.hypot(h.position.x - P.x, h.position.z - P.z) / (G.giant ? Math.max(1, (G.giantS || 1) * .5) : 1); if (d > 24) return; const v = voiceOf(n); speak(text, { g: v.g, vid: v.vid, tone: v.tone, pitch: v.pitch, rate: v.rate, vol: Math.max(.25, 1 - d / 26) }); } catch (e) {} };
 window.__sesSay = (text, o) => speak(text, o || {});
 addEventListener('pointerdown', () => { if (!BK.loading) bankLoad(); BK.unl = true; for (const k in BK.b) unlock(BK.b[k]); if (S.unlocked || !OK) return; S.unlocked = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; SS.speak(u); } catch (e) {} voices(); }, true);
 addEventListener('keydown', () => { if (!S.unlocked) { S.unlocked = true; voices(); } }, true);
