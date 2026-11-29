@@ -347,7 +347,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.54</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.55</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -11120,7 +11120,7 @@ function update(dt) {
   else if (flying) {
     if (!wasFlying && pos.y - g < .3) for (let i = 0; i < 18; i++) spawnDust(pos.x, pos.y, pos.z, .9, 1.6, 0, 0, groundDust());
     pos.y += vy * dt; onGround = false;
-    { const cap = curArea === AREAS.hub ? 215 : FLY_MAX; if (pos.y > cap) { pos.y = cap; vy = Math.min(vy, 0); } }   // ☁️ köyde uçan adalara kadar
+    { const cap = curArea === AREAS.hub ? 215 : curArea === AREAS.city ? 660 : FLY_MAX; if (pos.y > cap) { pos.y = cap; vy = Math.min(vy, 0); } }   // ☁️ köyde uçan adalara kadar
   } else {
     if (onGround && vy <= 0 && pos.y > g + .02 && g > -10 && pos.y - g < Math.max(.09, Math.hypot(vel.x, vel.z) * dt * .5)) pos.y = g;   // yokuş aşağı: zemine yapışık yürü
     if (onGround && pos.y > g + .02) onGround = false; // kenardan düştü
@@ -19364,7 +19364,7 @@ function nvAir(V, D, dt) {
   if (V.launchT > 0) { V.launchT -= dt; V.vy = Math.max(V.vy, 26); V.sp = Math.max(V.sp, D.max * 1.4 * tk); }
   P.x += Math.sin(V.h) * V.sp * dt; P.z += Math.cos(V.h) * V.sp * dt; P.y += V.vy * dt;
   nvClampArea(P);
-  const g = groundAt(P.x, P.z, P.y + 2), ceil = terrH(P.x, P.z) + (V.kind === 'jet' || V.kind === 'rocket' ? 260 : 170);
+  const g = groundAt(P.x, P.z, P.y + 2), ceil = terrH(P.x, P.z) + (curArea === AREAS.city ? 660 : V.kind === 'jet' || V.kind === 'rocket' ? 260 : 170);   // 🏙️ şehirde gökdelenlerin ve dağların üstüne çıkılabilsin (görünmez tavan yok)
   if (P.y > ceil) { P.y = ceil; V.vy = Math.min(V.vy, 0); }
   if (P.y <= g) { P.y = g; if (V.vy < 0) V.vy = 0; if (V.sp < 7 && !(drive && up > 0)) V.landed = true; }
   if (V.landed) { P.y = g; V.vy = 0; V.sp *= Math.exp(-3 * dt); }

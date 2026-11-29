@@ -87,8 +87,10 @@ const SB = { t: 2, rt: 0, recent: [], conv: [], greetT: 0, giantT: 0 };
 let kentMap = null, kentN = -1;
 function visible(o) { let p = o; while (p) { if (!p.visible) return false; if (p === G.scene) return true; p = p.parent; } return false; }
 function speakers() {
-  const L = G.STK || [], P = G.player.position, out = []; if (window.__kent && __kent.K && __kent.K.npcs && __kent.K.npcs.length !== kentN) { kentN = __kent.K.npcs.length; kentMap = new Map(__kent.K.npcs.map(n => [n.r, n])); }
-  for (const r of L) { if (r.noRtx || r.noTalk || !r.stick) continue; const a = r.stick.parent; if (!a || !visible(a)) continue; let p = a, mine = false; while (p) { if (p === G.player) { mine = true; break; } p = p.parent; } if (mine) continue; if (r.bodyMat && r.bodyMat.transparent) continue;
+  const L = G.STK || [], P = G.player.position, out = []; const cl = document.body.classList; if (cl.contains('cine') || cl.contains('shCine') || (G.curKey !== 'city' && G.curKey !== 'hub')) return out;   // 🎬 ara sahnede ve başka bölgelerde kimse kendiliğinden konuşmaz
+  if (window.__kent && __kent.K && __kent.K.npcs && __kent.K.npcs.length !== kentN) { kentN = __kent.K.npcs.length; kentMap = new Map(__kent.K.npcs.map(n => [n.r, n])); }
+  for (const r of L) { if (r.noRtx || r.noTalk || !r.stick || !r.stick.visible) continue; const a = r.stick.parent; if (!a || !visible(a)) continue; const n0 = a.userData && a.userData.actor; if (!n0 || n0.noTalk || n0.silent || n0.dead) continue;   // 🔇 yalnızca eskiden de konuşan halk (sahne kalabalığı, başkan, gölgeler, pencere arkasındakiler, köy işçileri konuşmaz)
+    const bm = r.bodyMat; if (bm && (bm.visible === false || bm.colorWrite === false || bm.opacity < .95)) continue; let p = a, mine = false; while (p) { if (p === G.player) { mine = true; break; } p = p.parent; } if (mine) continue; if (r.bodyMat && r.bodyMat.transparent) continue;
     a.getWorldPosition(V1); const d = Math.hypot(V1.x - P.x, V1.z - P.z); if (d > 32 || Math.abs(V1.y - P.y) > 12) continue; r.stick.getWorldScale(V2); if (V2.x > 2.5) continue;
     const n = a.userData && a.userData.actor || null; out.push({ r, a, n, d, p: V1.clone(), kid: !!(n && (n.isKid || n.kid)) || V2.x < .85, city: !!(n && n.city), kn: kentMap && kentMap.get(r), h: 2.35 * V2.x }); }
   return out;

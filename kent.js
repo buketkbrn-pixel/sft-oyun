@@ -436,7 +436,7 @@ function desert() {
   tinyHouses(HS);
   try { workers(HS, onRoad, ST); } catch (e) { console.warn('kent işçi', e); }
   // 🌴 palmiyeler: bütün yollar boyunca, şehrin kenarında, benzinliklerde, köylerde ve vahalarda
-  const PS = [], free = (x, z) => { const r = Math.hypot(x, z); if (r < 470 || mh(x, z) > 1.5 || inSea(x, z)) return false; if (Math.abs(z + 300) < 12 && x > 330) return false; if (nearSt(x, z, 27)) return false; if (HS.some(h => Math.abs(h[0] - x) < h[2] / 2 + 2 && Math.abs(h[1] - z) < h[3] / 2 + 2)) return false; return !onRoad(x, z, 2.2); };
+  const PS = [], free = (x, z) => { const r = Math.hypot(x, z); if (r < 470 || mh(x, z) > 1.5 || inSea(x, z)) return false; if (x > 730 && (Math.abs(z) < 13 || Math.abs(Math.abs(z) - 450) < 11)) return false; /* tünel çukuru ve köprü rampaları */ if (Math.abs(z + 300) < 12 && x > 330) return false; if (nearSt(x, z, 27)) return false; if (HS.some(h => Math.abs(h[0] - x) < h[2] / 2 + 2 && Math.abs(h[1] - z) < h[3] / 2 + 2)) return false; return !onRoad(x, z, 2.2); };
   for (let d = 0; d < 360; d += 2.4) { const a = d * Math.PI / 180, y = ringY(d); if (y > 1.5) continue; for (const rr2 of [R - 13, R + 13]) { const x = Math.cos(a) * rr2, z = Math.sin(a) * rr2; if (free(x, z)) PS.push([x, z]); } }
   for (const [rd, st, o] of [[eR, 26, 11], [sR, 28, 9], [eC, 26, 8], [tA, 24, 10], [nC, 30, 8], [wC, 30, 8], [vR, 26, 8], [nB, 34, 9]]) for (let s = 20; s < rd.len - 10; s += st) { const p = roadAt(rd, s, V1.clone()); if (p.y > .5) continue; const nx = Math.cos(p.dir), nz = -Math.sin(p.dir); for (const sd of [-o, o]) { const x = p.x + nx * sd + RR(-1, 1), z = p.z + nz * sd + RR(-1, 1); if (free(x, z)) PS.push([x, z]); } }
   for (let d = 0; d < 360; d += 4.2) { const a = d * Math.PI / 180, x = Math.cos(a) * 458, z = Math.sin(a) * 458; if (z > 280 || (x > 310 && Math.abs(z) < 130) || Math.abs(z + 300) < 14 || Math.abs(x + 210) < 12 || Math.abs(x - 40) < 9 || Math.abs(x - 70) < 9 || Math.abs(z) < 9 || Math.abs(z - 230) < 9) continue; PS.push([x, z]); }   // şehrin kenarında palmiye bulvarı
@@ -952,7 +952,7 @@ function hubSign() {   // 🏞️ köyün tepesinde kocaman S.F.T yazısı
 /* ---------- 👣 yürünebilir zemin: dağlar, otoyollar, katlar, rampalar ---------- */
 function roadGround(r, x, z, y, g) {
   if (r.bb && (x < r.bb[0] || x > r.bb[1] || z < r.bb[2] || z > r.bb[3])) return g;
-  const P = r.pts, hw = r.w / 2 + .3; let best = -1;
+  const P = r.pts, hw = r.w / 2 + .3; let best = -Infinity;   // yol yoksa zemine dokunmaz (çukur / su altı da olabilir)
   for (let i = 0; i < P.length - 1; i += 1) { const a = P[i], b = P[i + 1]; if (Math.abs(a.x - x) > 12 && Math.abs(b.x - x) > 12) continue; if (Math.abs(a.z - z) > 12 && Math.abs(b.z - z) > 12) continue;
     if (r.bad && r.bad[i]) continue; const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), px = a.x + dx * u, pz = a.z + dz * u; if (Math.hypot(x - px, z - pz) > hw) continue; const yy = a.y + (b.y - a.y) * u; if (yy <= y + 1.3 && yy > best) best = yy; }
   return best > g ? best : g;
