@@ -144,11 +144,11 @@ function undressAll() { for (const D of DR.list) undress(D); DR.list.length = 0;
 const OUCH = ['Hey! Dikkat! 😠', 'Pardon!', 'Ay, az kalsın düşüyordum! 😅', 'Önüne baksana!', 'Oha! 😲', 'Yavaş ol biraz!'];
 const TRIP = ['Ay! 😅', 'Hoppala!', 'Az kalsın düşüyordum!', 'Kaldırım taşı! 😤'];
 function balHit(n, wx, wz, f, fall) {
-  if (!n || n.dead || n.state === 'down' || n.state === 'held' || n.state === 'thrown' || n.follow) return; const B = n.bal || (n.bal = { x: 0, z: 0, vx: 0, vz: 0, t: 0 }); const l = Math.hypot(wx, wz) || 1; B.vx += wx / l * f; B.vz += wz / l * f; B.t = 2.5;
+  if (!n || n.dead || n.state === 'down' || n.state === 'held' || n.state === 'thrown' || n.follow) return; const B = n.rbal || (n.rbal = { x: 0, z: 0, vx: 0, vz: 0, t: 0 }); const l = Math.hypot(wx, wz) || 1; B.vx += wx / l * f; B.vz += wz / l * f; B.t = 2.5;
   if (n.rtxHit && f > .9) { try { n.rtxHit.reset(); n.rtxHit.setEffectiveWeight(.8); n.rtxHit.fadeIn(.1).play(); } catch (e) {} }
   if (fall) knock(n, wx / l, wz / l);
 }
-function knock(n, dx, dz) { n.state = 'down'; n.downT = 0; n.facing = Math.atan2(-dx, -dz); n.holder.rotation.y = n.facing; n.vel.set(dx * 2.5, 0, dz * 2.5); n.vy = 1.5; if (n.bal) { n.bal.x = n.bal.z = n.bal.vx = n.bal.vz = 0; n.bal.t = 0; } if (n.body) n.body.rotation.z = 0; }
+function knock(n, dx, dz) { n.state = 'down'; n.downT = 0; n.facing = Math.atan2(-dx, -dz); n.holder.rotation.y = n.facing; n.vel.set(dx * 2.5, 0, dz * 2.5); n.vy = 1.5; if (n.rbal) { n.rbal.x = n.rbal.z = n.rbal.vx = n.rbal.vz = 0; n.rbal.t = 0; } if (n.body) n.body.rotation.z = 0; }
 function balTick(dt) {
   const P = G.player.position, vel = G.vel, sp = Math.hypot(vel.x, vel.z), gs = G.giant ? Math.max(1, G.giantS || 1) : 1, L = G.npcs || [];
   RX.bumpT -= dt;
@@ -162,7 +162,7 @@ function balTick(dt) {
     if (!n.holder.visible || n.dead) continue; const h = n.holder.position;
     // 🫸 sen çarpınca
     if (sp > 1.5 && n.state !== 'down' && n.state !== 'held' && n.state !== 'thrown' && !n.follow) { const dx = h.x - P.x, dz = h.z - P.z, d = Math.hypot(dx, dz), rr = .95 * gs; if (d < rr && Math.abs(h.y - P.y) < 1.5 * gs) { const into = (dx * vel.x + dz * vel.z) / (d || 1); if (into > .5 && (!n.bumpT || G.elapsed - n.bumpT > .8)) { n.bumpT = G.elapsed; const f = Math.min(2.6, sp * .28), fall = sp > 7.5 && gs < 2; balHit(n, vel.x, vel.z, f, fall); if (RX.bumpT <= 0) { RX.bumpT = 1.5; try { G.cySay(n, adT(pick(OUCH)), 2); } catch (e) {} } } } }
-    const B = n.bal; if (!B || B.t <= 0) continue;
+    const B = n.rbal; if (!B || B.t <= 0) continue;
     if (n.state === 'down' || n.state === 'held' || n.state === 'thrown') { B.t = 0; B.x = B.z = B.vx = B.vz = 0; continue; }
     B.t -= dt; const kS = 38, cD = 6.5; B.vx += (-kS * B.x - cD * B.vx) * dt; B.vz += (-kS * B.z - cD * B.vz) * dt; B.x += B.vx * dt; B.z += B.vz * dt; const mag = Math.hypot(B.x, B.z);
     if (mag > .62) { knock(n, B.x / mag, B.z / mag); continue; }
@@ -228,7 +228,7 @@ function kenneySet(on) { try { if (!window.__kent || !__kent.kenney) return; if 
 function mode(on) {
   on = !!on; if (on === RX.on) return; RX.on = on; kenneySet(on);
   if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: gerçekçi ışık, derinliği olan pencereler, 3D modeller, 3D insanlar, denge fiziği'), 3.2); loadModels(); }
-  else { envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.bal) { n.bal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
+  else { envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.rbal) { n.rbal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
 }
 function tick(dt, ic) {
   if (!RX.on) return; const cam = G.camera, key = G.curKey, out = key === 'city' || key === 'hub', N = (G.DAY && G.DAY.N) || 0;
