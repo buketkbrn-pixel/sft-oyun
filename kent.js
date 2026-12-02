@@ -789,6 +789,18 @@ function lifePlaces() {
     const gl = box(36, 4.4, .2, glass, x0, 2.3, z0 - .1); B.ms.push(gl); const sb = box(40.4, 1.6, .5, red, x0, 6.4, z0 - .2); B.ms.push(sb); B.ms.push(sign('🛒 SFT MARKET · 7/24', '#ffd600', '#c62828', 18, 1.5, x0, 6.4, z0 - .5));
     for (let k = 0; k < 6; k++) { const c = makeCar(viv(), pick(['sedan', 'hatch', 'suv']), true); c.position.set(x0 - 17.5 + k * 7, 0, z0 - 18); c.rotation.y = Math.PI; K.g.add(c); K.parked.push({ g: c, o: obsBox(x0 - 17.5 + k * 7, z0 - 18, 1.1, 2.3, 1.6) }); }
     for (let k = 0; k < 5; k++) { const cg = new T.Group(); cg.position.set(x0 + 14 + k * .7, 0, z0 - 3); K.g.add(cg); box(.6, .5, .9, metal, 0, .7, 0, cg); box(.04, .45, .04, metal, -.25, .25, .4, cg); box(.04, .45, .04, metal, .25, .25, .4, cg); }
+    { const IN = new T.Group(); IN.visible = false; K.g.add(IN); const W = 40, D = 24, H = 7, cx = x0, cz = z0 + 12, wm = new T.MeshStandardMaterial({ map: t, roughness: .8 });   // 🦖 çatısı sökülünce görünen iç: raflar, ürünler, dolaplar, kasalar
+      box(W, H, .4, wm, cx, H / 2, cz + D / 2 - .2, IN); box(.4, H, D, wm, cx - W / 2 + .2, H / 2, cz, IN); box(.4, H, D, wm, cx + W / 2 - .2, H / 2, cz, IN); box(W, H - 4.4, .4, wm, cx, H - (H - 4.4) / 2, cz - D / 2 + .2, IN);
+      box(W - .8, .1, D - .8, M(0xe8e4dc, { roughness: .5 }), cx, .08, cz, IN); const sh = M(0xb0bec5, { metalness: .4, roughness: .5 }), N = 6 * 2 * 3 * 24, pg = new T.BoxGeometry(.34, .42, .3), pm = new T.MeshStandardMaterial({ roughness: .6 }), PI2 = new T.InstancedMesh(pg, pm, N); PI2.castShadow = true; IN.add(PI2);
+      const q = new T.Matrix4(), pc = [0xe53935, 0xfdd835, 0x43a047, 0x1e88e5, 0xfb8c00, 0x8e24aa, 0xffffff, 0x6d4c41, 0x00acc1, 0xf06292], cc = new T.Color(); let ii = 0;
+      for (let r = 0; r < 6; r++) { const sx = cx - 15 + r * 6; box(1.3, 2.3, 13, sh, sx, 1.15, cz + 1.5, IN); for (let lv = 0; lv < 3; lv++) box(1.7, .05, 13, sh, sx, .45 + lv * .72, cz + 1.5, IN);
+        for (const sd of [-1, 1]) for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 24; k++) { q.makeTranslation(sx + sd * .62, .7 + lv * .72, cz - 4.2 + k * .5); PI2.setMatrixAt(ii, q); PI2.setColorAt(ii, cc.setHex(pc[(r * 3 + lv + (k >> 2)) % pc.length])); ii++; } }
+      PI2.instanceMatrix.needsUpdate = true; if (PI2.instanceColor) PI2.instanceColor.needsUpdate = true;
+      box(36, 2.4, 1, new T.MeshStandardMaterial({ color: 0xbbdefb, roughness: .1, metalness: .3, transparent: true, opacity: .75 }), cx, 1.2, cz + D / 2 - 1, IN); box(36, .3, 1.1, M(0x1565c0), cx, 2.5, cz + D / 2 - 1, IN);
+      for (let k = 0; k < 3; k++) { box(2.6, 1, 1, M(0x37474f), cx - 10 + k * 6, .5, cz - D / 2 + 3, IN); box(.5, .4, .1, M(0x212121), cx - 10 + k * 6, 1.25, cz - D / 2 + 3, IN); }
+      const cs = stick(0xc62828, cx - 10, 0, cz - D / 2 + 4.2, Math.PI, IN, 'cashier'); cs.r.noTalk = true;
+      const RF = box(W + .3, .45, D + .3, M(0x9e9e9e, { roughness: .9 }), cx, H + .22, cz); RF.visible = false; for (const [a, b] of [[-12, 4], [6, -5], [14, 6]]) box(3, 1.2, 2, metal, a, .8, b, RF);
+      LIFE.mk = { B, IN, RF, PI: PI2, N, cx, cz, H, D, st: 0, k: 0, taken: [] }; K.anim.push(() => mkRoofTick()); }
     for (let k = 0; k < 6; k++) { const n = ppl(x0 - 12 + k * 5, z0 - 6 - rr() * 6, rr() * 6.28, 'shop'); n.bag = true; try { for (const s of [1, -1]) { const b = new T.Mesh(new T.BoxGeometry(.32, .38, .16), M(0xffffff, { roughness: .8 })); b.position.set(0, -.55, 0); (s > 0 ? n.r.armR : n.r.armL).el.add(b); } } catch (e) {} } }
   // 🛍️ AVM: cam atriyum, dev tabela, mağaza afişleri, fıskiye
   { const S = LIFE.avm, x0 = S.x, z0 = S.z; LIFE.R.push([x0 - 30, x0 + 30, z0 - 30, z0 + 30]);
@@ -843,6 +855,22 @@ function lifeBoatTick() {   // tekne: iskelede bekle → turu at → geri dön
   B.s += dt * 10 / B.len; if (B.s >= 1) { B.state = 'dock'; B.wait = 22; return; }
   const p = B.cv.getPointAt(B.s), q = B.cv.getTangentAt(B.s); B.g.position.set(p.x, Math.sin(K.U.t.value * 1.4) * .12, p.z); B.g.rotation.set(Math.sin(K.U.t.value * .9) * .02, Math.atan2(q.x, q.z), Math.sin(K.U.t.value * 1.1) * .03);
 }
+// 🏪 dev markete gelince çatıyı söker (yana yaslar), alışveriş bitip uzaklaşınca çatı yerine konur
+function mkRoofTick() {
+  const R = LIFE.mk; if (!R || R.st === 0) return; const dt = Math.min(.05, K.dtL || .016);
+  if (R.B.broken) { R.st = 0; R.k = 0; R.IN.visible = false; R.RF.visible = false; return; }
+  if (R.st === 1) { R.k = Math.min(1, R.k + dt / 1.5); if (R.k >= 1) R.st = 2; } else if (R.st === 3) { R.k = Math.max(0, R.k - dt / 1.5); if (R.k <= 0) { R.st = 0; R.B.ms[0].visible = true; R.IN.visible = false; R.RF.visible = false; mkRestock(); return; } }
+  const k = R.k, e = k * k * (3 - 2 * k), a = -1.22 * e, hz = R.D / 2 + .25;
+  R.RF.rotation.set(a, 0, Math.sin(k * Math.PI) * .08); R.RF.position.set(R.cx, (R.H + .22) * (1 - e) + Math.sin(k * Math.PI) * 15 + e * (Math.sin(-a) * hz + .3), R.cz + e * (hz + 1.2 - Math.cos(-a) * hz));
+}
+function mkRoof(open) {
+  const R = LIFE.mk; if (!R || R.B.broken) return false;
+  if (open) { if (R.st === 1 || R.st === 2) return false; R.B.ms[0].visible = false; R.IN.visible = true; R.RF.visible = true; R.st = 1; try { G.play('uproot', { gain: .8 }); G.shake = Math.max(G.shake || 0, .25); } catch (e) {}
+    try { const A = CA(); for (let i = 0; i < 26; i++) G.spawnDust(A.cx + R.cx + RR(-20, 20), R.H + .5, A.cz + R.cz + RR(-12, 12), .8, 1.4, 0, 0, 0xbdbdbd); } catch (e) {} return true; }
+  if (R.st === 0 || R.st === 3) return false; R.st = 3; try { G.play('land', { gain: .6 }); } catch (e) {} return true;
+}
+function mkTake(n) { const R = LIFE.mk; if (!R) return; const Z = new T.Matrix4().makeScale(0, 0, 0), q = new T.Matrix4(); for (let c = 0; c < n; c++) { const i = (Math.random() * R.N) | 0; if (R.taken.some(x => x[0] === i)) continue; R.PI.getMatrixAt(i, q); R.taken.push([i, q.clone()]); R.PI.setMatrixAt(i, Z); } R.PI.instanceMatrix.needsUpdate = true; }
+function mkRestock() { const R = LIFE.mk; if (!R || !R.taken.length) return; for (const [i, q] of R.taken) R.PI.setMatrixAt(i, q); R.taken.length = 0; R.PI.instanceMatrix.needsUpdate = true; }
 // 💥 kent binası yıkımı: parça parça kopar, beton blokları düşer, toz kalkar; yakındaki işçiler kaçmış sayılır (kimse ezilmez)
 function brkBld(B, at) {
   if (B.broken) return; B.broken = true; for (const m of B.ms) m.visible = false; if (B.inst) { const Z = new T.Matrix4().makeScale(0, 0, 0); B.sv = B.inst.map(([m, i]) => { const q = new T.Matrix4(); m.getMatrixAt(i, q); m.setMatrixAt(i, Z); m.instanceMatrix.needsUpdate = true; return q; }); } for (const o of B.obs) { if (!o) continue; o.pass = true; o._top = o.top; o.top = 0; o._h = o.h; o.h = 0; }
@@ -856,7 +884,7 @@ function brkBld(B, at) {
   try { for (let k = 0; k < 22; k++) G.spawnDust(wx + RR(-B.hx, B.hx), RR(0, B.h * .6), wz + RR(-B.hz, B.hz), 4 + rr() * 3, 3, RR(-4, 4), RR(-4, 4), 0xb0a796); G.play('boom', { gain: 1 }); setTimeout(() => G.play('crack', { gain: .9 }), 160); setTimeout(() => G.play('creak', { gain: .7 }), 420); G.shake = Math.max(G.shake || 0, .7); } catch (e) {}
   if (B.onBreak) try { B.onBreak(); } catch (e) {}
 }
-function brkBldRepair() { for (const B of K.brkB) { if (!B.broken) continue; B.broken = false; for (const m of B.ms) m.visible = true; if (B.inst && B.sv) B.inst.forEach(([m, i], k) => { m.setMatrixAt(i, B.sv[k]); m.instanceMatrix.needsUpdate = true; }); B.hp = B.inst ? .5 : null; for (const o of B.obs) if (o) { o.pass = false; o.top = o._top != null ? o._top : o.top; o.h = o._h != null ? o._h : o.h; } if (B.rub) { K.g.remove(B.rub); B.rub = null; } }
+function brkBldRepair() { try { const R = LIFE.mk; if (R && R.st) { R.st = 0; R.k = 0; R.IN.visible = false; R.RF.visible = false; mkRestock(); } } catch (e) {} for (const B of K.brkB) { if (!B.broken) continue; B.broken = false; for (const m of B.ms) m.visible = true; if (B.inst && B.sv) B.inst.forEach(([m, i], k) => { m.setMatrixAt(i, B.sv[k]); m.instanceMatrix.needsUpdate = true; }); B.hp = B.inst ? .5 : null; for (const o of B.obs) if (o) { o.pass = false; o.top = o._top != null ? o._top : o.top; o.h = o._h != null ? o._h : o.h; } if (B.rub) { K.g.remove(B.rub); B.rub = null; } }
   for (const w of K.npcs) if (w.fled) { w.fled = false; w.h.visible = true; } }
 
 /* ---------- 🚀 RTX modu: GitHub'daki ücretsiz (CC0) Kenney 3B modelleri — çöl yol üstü köyü, oto tamirciler, kamp çadırları, kamyonetler ---------- */
@@ -1240,7 +1268,18 @@ function detailTick(t, lit) { if (K.vit) K.vit.emissiveIntensity = lit * .9; if 
 
 /* ---------- ⏱️ her kare ---------- */
 let doorT = 0, cutT = 0;
+// 🏃 kaçış: dev yaklaşınca ya da biri silah çekince kent insanları koşarak uzaklaşır, sakinleşince yerlerine döner (kimse ezilmez)
+function fleeTick(n, dt) {
+  const h = n.h, F = K.flee; if (h.parent !== K.g && !(LIFE.mk && h.parent === LIFE.mk.IN)) return false; if (!n.flee && h.position.y > 1.2) return false;
+  if (F) { const dx = h.position.x - F.x, dz = h.position.z - F.z, d = Math.hypot(dx, dz) || 1;
+    if (d < F.r) { if (!n.flee) n.flee = { x: h.position.x, y: h.position.y, z: h.position.z }; const sp = n.kid ? 6 : 7.2; h.position.x += dx / d * sp * dt; h.position.z += dz / d * sp * dt; h.position.y = 0; h.rotation.y = Math.atan2(dx, dz);
+      try { G.animateStick(n.r, dt, { speed: sp, running: true }); } catch (e) {} n.r.armL.sh.rotation.x = n.r.armR.sh.rotation.x = -2.6 + Math.sin(K.U.t.value * 14 + n.ph) * .3; return true; }
+    if (n.flee) { try { G.animateStick(n.r, dt, { speed: 0 }); } catch (e) {} h.rotation.y = Math.atan2(F.x - h.position.x, F.z - h.position.z); return true; } return false; }
+  if (!n.flee) return false; const dx = n.flee.x - h.position.x, dz = n.flee.z - h.position.z, d = Math.hypot(dx, dz);
+  if (d < .3) { h.position.set(n.flee.x, n.flee.y, n.flee.z); n.flee = null; return false; } const m = Math.min(d, 1.9 * dt); h.position.x += dx / d * m; h.position.z += dz / d * m; h.rotation.y = Math.atan2(dx, dz); try { G.animateStick(n.r, dt, { speed: 1.9 }); } catch (e) {} return true;
+}
 function npcTick(n, dt, t) {
+  if ((K.flee || n.flee) && fleeTick(n, dt)) return;
   const r = n.r, h = n.h, p = n.pose, w = t * 8 + n.ph, S = (o, ax, v) => { o.rotation[ax] = v; };
   if (n.path) { const tp = n.path[n.pi], dx = tp[0] - h.position.x, dz = tp[1] - h.position.z, d = Math.hypot(dx, dz); if (d < .3) n.pi = (n.pi + 1) % n.path.length; else { h.position.x += dx / d * n.sp * dt; h.position.z += dz / d * n.sp * dt; h.rotation.y = Math.atan2(dx, dz); } try { G.animateStick(r, dt, { speed: n.sp }); } catch (e) {}
     if (n.cart) { n.cart.position.set(h.position.x + Math.sin(h.rotation.y) * .8, 0, h.position.z + Math.cos(h.rotation.y) * .8); n.cart.rotation.y = h.rotation.y; r.armL.sh.rotation.x = r.armR.sh.rotation.x = -1.2; } return; }
@@ -1272,6 +1311,7 @@ function tick(dt) {
   if (!ic) { K.g.visible = false; if (H2B.built) { H2B.g.visible = false; if (H2B.c2c) H2B.c2c.dst.visible = false; if (H2B.c2k) H2B.c2k.dst.visible = false; for (const v of H2B.cc.values()) v.d.visible = false; } return; }
   if (!K.built) { try { build(); } catch (e) { console.warn('kent build', e); } }
   K.g.visible = true; if (!dt) return; K.dtL = dt; const t = (K.U.t.value += dt), A = CA(), P0 = G.player.position, P = H2B.built && P0.x - A.cx > HMID ? V3m.set(2 * A.cx + HD - P0.x, P0.y, 2 * A.cz - P0.z) : P0, lx = P.x - A.cx, lz = P.z - A.cz;
+  { const S = G.giantS || 1, gi = G.giant && S >= 1.8; K.panicT = Math.max(0, (K.panicT || 0) - dt); const r = Math.min(80, Math.max(gi ? 9 + 5.5 * S : 0, K.panicT > 0 ? K.panicR || 0 : 0)); K.flee = r ? { x: lx, z: lz, r } : null; }   // 🏃 dev / silah: herkes kaçar
   for (const f of K.anim) f(t);
   if (DS.workers && (K.wkF = (K.wkF || 0) + 1) % 12 === 0) for (const n of DS.workers) n.h.visible = Math.hypot(n.h.position.x - lx, n.h.position.z - lz) < 150;   // 👷 uzaktaki işçiler çizilmez
   { let lit = 0; try { const N = G.CITY.uNight ? (G.CITY.uNight.value - .08) / .95 : (G.DAY.N || 0); lit = Math.max(0, Math.min(1, N)); } catch (e) {} nightTick(t, lit); detailTick(t, lit); mtTick(dt, t, lit, P, lx, lz); }
@@ -1290,7 +1330,7 @@ function tick(dt) {
   let k = 0; for (const n of K.npcs) { const wp = n.h.getWorldPosition(V2); if (Math.hypot(wp.x - P.x, wp.z - P.z) > 90) continue; npcTick(n, dt, t); if (++k > 70) break; }
   if (K.zzz && K.zzzN) { const wp = K.zzzN.h.position; K.zzz.position.set(wp.x + .3, wp.y + 1.9 + Math.sin(t * 2) * .1, wp.z); K.zzz.material.opacity = .5 + .5 * Math.sin(t * 2); }
 }
-window.__kent = { tick, ground, K, mh, makeCar, TUN, PL, GP, MT, BK, upCars: upgradeCityCars, mtBreak, mtRepair, MD, DS, kenney, parkNear, parkTake, parkPut, H2B, brkAt, brkRepair, chDepth, twFloor, LIFE, brkB: () => K.brkB, brkBld };
+window.__kent = { tick, ground, K, mh, makeCar, TUN, PL, GP, MT, BK, upCars: upgradeCityCars, mtBreak, mtRepair, MD, DS, kenney, parkNear, parkTake, parkPut, H2B, brkAt, brkRepair, chDepth, twFloor, LIFE, brkB: () => K.brkB, brkBld, mkRoof, mkTake, panic: (r, t) => { K.panicR = r; K.panicT = Math.max(K.panicT || 0, t); } };
 function mtCam(c) { if (!MT.ride || !MT.g) return null; const car = MT.cars[1].g, A = CA(), ry = car.rotation.y, f = V1.set(Math.sin(ry), 0, Math.cos(ry)), p = V2.set(A.cx + car.position.x - f.x * 13 + f.z * 6, MT.Y + 8.5, A.cz + car.position.z - f.z * 13 - f.x * 6);
   if (!K.camP) K.camP = p.clone(); K.camP.lerp(p, .12); c.position.copy(K.camP); const l = (K.camL = K.camL || new T.Vector3()).set(A.cx + car.position.x, MT.Y + 1.6, A.cz + car.position.z); c.lookAt(l); return l; }
 (window.__sx = window.__sx || []).push({ prompt: mtPrompt, cam: mtCam });
