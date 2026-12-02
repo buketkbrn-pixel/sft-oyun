@@ -347,7 +347,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.55</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.56</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -22730,6 +22730,7 @@ function cyMenuOpen(kind) {
     ['🚗', adT('Araba sök'), adT('elindeyken T: önce içindekiler sol avuca'), () => gnRip()], ['🧗', adT('Binaya tırman'), adT('binaya doğru yürü'), () => showMsg(adT('🧗 Binaya doğru yürü, kendiliğinden tırmanırsın'), 2)], ['🪑', adT('Otur / uzan'), 'L', () => toggleGroundSit()], ['➕', adT('Büyü'), '+', () => setGiantSize(giantTarget + 2)], ['➖', adT('Küçül'), '−', () => setGiantSize(giantTarget - 2)]]);
   else {
     const S = CITY.sav, sk = k => S.skills[k] || 0;
+    try { if (window.__yasam) items.push(...window.__yasam.menu()); } catch (e) {}   // 🧬 hayat modu
     if (!inCity) items.push(['🏙️', adT('Şehre git'), adT('ışınlan'), () => cityGo()]);
     else items.push(['🏠', adT('Daireme git'), '', () => cyTp('home')], ['🏖️', adT('Plaja git'), '', () => cyTp('beach')], ['🚕', adT('Araba çağır'), '30 🪙', () => { if (cySpend(30)) { vehSpawn('car'); showMsg(adT('🚗 Araba geldi! V ile bin'), 1.6); } }], ['🏡', adT('Köye dön'), '', () => cityGo()], ['🗺️', adT('Ankara\'ya git (gerçek harita)'), 'OSM', () => ankGo('kizilay')]);
     if (CITY.sav.partner && inCity) items.push(['📞', `${adT('Sevgilini ara')}: ${CITY.sav.partner.name}`, CITY.sav.partner.married ? '💍' : '💑', () => cyCallPartner()]);
@@ -24474,6 +24475,7 @@ function cyStepCrush(fp) {   // dev adımı: altındaki küçük binalar ezilir,
   if (!inCity || !giant || giantS < 2.5) return; const S = giantS;
   try { if (fzRoofStep(fp)) return; } catch (e) { sftErr(e); }   // 🏢 çatıdaysan: bina çatlar, çöker ya da devrilir
   cyCrushProps(fp.x, fp.z, .2 * S + .5, 9);
+  try { if (window.__kent && __kent.brkAt) __kent.brkAt(fp, .25 * S + 1, .9); } catch (e) {}   // 🏚️ köy evi, okul, market, otel… ayağının altında kalırsa yıkılır
   try { const r0 = .2 * S + .5, r1 = r0 + S * .35 + 2.5; fzKnock(fp.x, fp.z, r0, r1, .8); if (Math.hypot(vel.x, vel.z) > 1.5) for (const c of CITY.cars) { const q = c.g.position, d = Math.hypot(q.x - fp.x, q.z - fp.z); if (d > r0 + 1.2 && d < r1 && !c.wreck) fzCarKnock(c, (q.x - fp.x) / d, (q.z - fp.z) / d, .5); } } catch (e) { sftErr(e); }   // 🌳 ayağın çevresi: devrilir, savrulur
   for (const k of cyBldAt(fp.x, fp.z, .1 * S)) { const b = CITY.bld[k]; if (b[4] < S * .62) cyBldCollapse(k); else cyBldDamage(k, 40 + S * 4, new THREE.Vector3(fp.x, 2, fp.z)); }
   try { cyGreenCrush(fp.x, fp.z, .16 * S + 3); if (S > 12) { cyQuake(fp, .1 * S + .3 * S, S); shake = Math.max(shake, Math.min(1.3, .3 + S * .0035)); } } catch (e) { sftErr(e); }
@@ -31845,7 +31847,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
   d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);   // 🔮
-  d('obgBuild', () => obgBuild); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
+  d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('BODYSZ', () => BODYSZ); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }
