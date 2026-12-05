@@ -7,7 +7,8 @@
 (function (G) {
 'use strict';
 const T = G.THREE, $ = id => document.getElementById(id), adT = s => (G.adT ? G.adT(s) : s), R = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const inCity = () => G.curKey === 'city' && G.CITY && G.CITY.built, AC = () => G.AREAS.city, KN = () => window.__kent;
+const YKM = () => window.__yk, inCity = () => G.curKey === 'yasam' && !!YKM() && YKM().YK.built, AC = () => G.AREAS.yasam, KN = () => window.__yk;
+const ykMark = (p, label) => { try { YKM().mark(p, label); } catch (e) {} };
 const fmt = n => Math.round(n).toLocaleString('tr-TR'), hhmm = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor((h % 1) * 60)).padStart(2, '0');
 const msg = (t, d = 2.4) => { try { G.showMsg(t, d); } catch (e) {} }, snd = (k, o) => { try { G.play(k, o || { gain: .5 }); } catch (e) {} };
 const KEY = 'sftYasam';
@@ -59,8 +60,7 @@ const WQ = {   // 💼 iş başında görevler
   garson: [['Masaya önce ne gelir?', ['Menü ve su', 'Hesap', 'Tatlı', 'Kahve'], 0], ['Müşteri soğuk yemek dedi:', ['Özür dileyip ısıtırım', 'Tartışırım', 'Gülerim', 'Giderim'], 0], ['4 çay × 10 ₺ = ?', ['30', '40', '44', '14'], 1]] };
 
 /* ---------- 🗺️ yerler ---------- */
-function lot(k) { const C = G.CITY, L0 = C && C.lots && C.lots[k]; return L0 && L0.spot ? { x: L0.spot.x, z: L0.spot.z } : L0 ? { x: L0.x, z: L0.z } : null; }
-function place(k) { const LI = KN() && KN().LIFE; if (LI && LI[k] && LI[k].door) return LI[k].door; if (k === 'pier') return LI && LI.pier ? { x: LI.pier.x, z: LI.pier.z + 2 } : null; if (k === 'track') return LI && LI.track ? { x: LI.track.x, z: LI.track.z - 30 } : null; if (k === 'beach') { const b = G.CITY && G.CITY.lots && G.CITY.lots.beach; return b ? { x: b.spot.x, z: b.spot.z } : null; } return lot(k); }
+function place(k) { const P = YKM() && YKM().YK.P[k]; return P ? P.door : null; }
 const PN = { home: '🏠 Ev', school: '🏫 Okul', uni: '🎓 Kampüs', market: '🛒 Market', avm: '🛍️ AVM', hotel: '🏨 Otel', pier: '🛥️ İskele', beach: '🏖️ Plaj', court: '🏀 Basket sahası', gym: '🏋️ Spor salonu', plaza: '⛲ Meydan', rest1: '☕ Kafe', rest2: '🍕 Pizzacı', hospital: '🏥 Hastane', jobs: '🏢 İş merkezi', bank: '🏦 Banka', police: '👮 Karakol', track: '🏃 Koşu pisti' };
 function dist(p) { if (!p) return 1e9; const A = AC(), P = G.player.position; return Math.hypot(A.cx + p.x - P.x, A.cz + p.z - P.z); }
 
@@ -88,7 +88,7 @@ function useItem(k) {
   if (k === 'pasta') { take(k); L.st.mutlu = clamp(L.st.mutlu + 6, 0, 100); msg(adT('🎂 Afiyet olsun! 😋'), 1.8); save(); refresh(); return; }
   msg(`${ITEMS[k][0]} ${adT(ITEMS[k][2] || ITEMS[k][1])}`, 2);
 }
-function tp(k) { const p = place(k); if (!p || !inCity()) return; const A = AC(); try { G.teleportTo('city', A.cx + p.x, A.cz + p.z + 2, Math.PI, PN[k] ? adT(PN[k]) : null); } catch (e) {} }
+function tp(k) { const p = place(k); if (!p) return; const A = AC(); try { G.teleportTo('yasam', A.cx + p.x, A.cz + p.z + 1, Math.PI, PN[k] ? adT(PN[k]) : null); } catch (e) {} }
 
 /* ---------- 🖼️ arayüz ---------- */
 function css() {
@@ -120,13 +120,14 @@ function modal(o) {
 function relock() { setTimeout(() => { if (!Y.modal && G.started && !G.touchMode && !G.paused && !G.lockFailed) try { G.tryLock(); } catch (e) {} }, 90); }
 function closeModal() { Y.modal = false; $('yaModal').style.display = 'none'; if (Y.qTimer) { clearInterval(Y.qTimer); Y.qTimer = null; } relock(); }
 // ❓ sınav penceresi: n soru, sonunda cb(doğru, toplam)
-function quiz(level, n, title, cb, timed) {
+function quiz(level, n, title, cb, timed, help) {
+  let used = false;
   const bank = (QB[level] || WQ[level] || QB.ilk).slice(), qs = []; while (qs.length < n && bank.length) qs.push(bank.splice((Math.random() * bank.length) | 0, 1)[0]); if (qs.length < n) qs.push(...(QB[level] || QB.ilk).slice(0, n - qs.length));
   let i = 0, ok = 0; const ask = () => {
     if (i >= qs.length) { closeModal(); snd(ok >= qs.length * .6 ? 'coin' : 'pop'); cb(ok, qs.length); return; }
-    const [q, opts, c] = qs[i], tl = timed ? 15 : 0;
-    modal({ title: `${title} · ${i + 1}/${qs.length}`, html: (tl ? '<div class="yaTm"><b style="width:100%"></b></div>' : '') + `<div class="yaQ">${q}</div>`, opts: opts.map((t, k) => [`${k + 1}) ${t}`, '', () => { if (k === c) { ok++; snd('coin', { gain: .25 }); } else snd('ui'); i++; setTimeout(ask, 60); }]),
-      after: box => { if (!tl) return; const bar = box.querySelector('.yaTm b'), t0 = Date.now(); Y.qTimer = setInterval(() => { const f = 1 - (Date.now() - t0) / (tl * 1000); if (bar) bar.style.width = Math.max(0, f * 100) + '%'; if (f <= 0) { clearInterval(Y.qTimer); Y.qTimer = null; i++; ask(); } }, 100); } });
+    const [q, opts, c] = qs[i], tl = timed ? 15 : 0, hide = new Set(); const draw = () =>
+    modal({ title: `${title} · ${i + 1}/${qs.length}`, html: (tl ? '<div class="yaTm"><b style="width:100%"></b></div>' : '') + `<div class="yaQ">${q}</div>`, opts: opts.map((t, k) => hide.has(k) ? [`<s style="opacity:.45">${k + 1}) ${t}</s>`, '', null, 'dim', true] : [`${k + 1}) ${t}`, '', () => { if (k === c) { ok++; snd('coin', { gain: .25 }); } else snd('ui'); i++; setTimeout(ask, 60); }]).concat(help && !used ? [[`💡 ${adT(help.who)} ${adT('yardım iste')}`, adT('iki yanlış şık elenir'), () => { used = true; [0, 1, 2, 3].filter(x => x !== c && x < opts.length).sort(() => Math.random() - .5).slice(0, 2).forEach(x => hide.add(x)); say(help.f, help.f === Y.fam.mom ? pick(['Bak canım, şu ikisi kesin yanlış 😉', 'Bir düşün bakalım, ben ipucu verdim 🤗']) : pick(['Hımm, ben olsam şu ikisini elerdim 🤓', 'Kolay gelsin şampiyon, ikisini çizdim!'])); draw(); }, 'ok', true]] : []),
+      after: box => { if (!tl || Y.qTimer) return; const bar = box.querySelector('.yaTm b'), t0 = Date.now(); Y.qTimer = setInterval(() => { const f = 1 - (Date.now() - t0) / (tl * 1000); if (bar) bar.style.width = Math.max(0, f * 100) + '%'; if (f <= 0) { clearInterval(Y.qTimer); Y.qTimer = null; i++; ask(); } }, 100); } }); draw();
   }; ask();
 }
 function stBar(k, ic, ad) { const v = Math.round(L.st[k]); return `<div>${ic} ${ad} <b style="float:right">${v}</b><i><b style="width:${v}%"></b></i></div>`; }
@@ -137,7 +138,7 @@ function openPanel(tab) {
   if (Y.tab === 'bugun') {
     body = `<div style="margin-bottom:6px">${SIC[seas]} <b>${mon}</b> · ${adT(DNAME[L.kind] || '')} · 🕐 ${hhmm(G.DAY.t)} · 💰 ${fmt(L.para)} ₺</div>` + Y.tasks.map((t, i) => `<button class="yaB ${t.done ? 'ok' : t.opt ? 'dim' : ''}" data-t="${i}">${t.done ? '✅' : t.ic} ${adT(t.t)}${t.opt ? ' <small style="display:inline">(' + adT('isteğe bağlı') + ')</small>' : ''}<small>${t.at ? PN[t.at] + ' · ' + (inCity() ? Math.round(dist(place(t.at))) + ' m · ' + adT('dokun: oraya ışınlan') : '') : adT('dokun: hemen yap')}</small></button>`).join('')
       + `<div class="yaR"><button class="yaB go" data-a="sleep">😴 ${adT('Uyu (günü bitir)')}</button><button class="yaB go" data-a="skip" style="background:#6a1b9a">⏭️ ${adT('Günü hızlı geç')}</button></div>`
-      + (L.love && L.love.married ? `<button class="yaB" data-a="fol">${Y.follow ? '🚶 ' + adT('Eşin evde kalsın') : '🤝 ' + adT('Eşini yanına çağır')}</button>` : '') + (L.love && L.love.married ? `<button class="yaB" data-a="gr">${Y.spGrow ? '📏 ' + adT('Eşin seninle büyür: açık') : '📏 ' + adT('Eşin seninle büyür: kapalı')}<small>${adT('dev olunca eşin de boyuna uyum sağlar, yanında yürür')}</small></button>` : '') + (G.giant && Y.fam.sp ? `<button class="yaB" data-a="sh">${Y.shoulder ? '⬇️ ' + adT('Eşini omzundan indir') : '🧍 ' + adT('Eşini omzuna al')}</button>` : '') + (Y.bags.length ? `<button class="yaB" data-a="drop">🛍️ ${adT('Poşetleri bırak')}</button>` : '');
+      + (L.love && L.love.married ? `<button class="yaB" data-a="fol">${Y.follow ? '🚶 ' + adT('Eşin evde kalsın') : '🤝 ' + adT('Eşini yanına çağır')}</button>` : '') + (L.age < 18 && (Y.fam.mom || Y.fam.dad) ? `<button class="yaB" data-a="call">📞 ${adT('Annemi / babamı ara')}<small>${adT('yol gösterirler, gelip alırlar')}</small></button>` : '') + (inCity() && YKM() ? `<button class="yaB" data-a="cat">📖 ${adT('Hayat Kataloğu')}<small>${adT('bütün yerler, harita, yol göster')}</small></button>` : '') + (L.love && L.love.married ? `<button class="yaB" data-a="gr">${Y.spGrow ? '📏 ' + adT('Eşin seninle büyür: açık') : '📏 ' + adT('Eşin seninle büyür: kapalı')}<small>${adT('dev olunca eşin de boyuna uyum sağlar, yanında yürür')}</small></button>` : '') + (G.giant && Y.fam.sp ? `<button class="yaB" data-a="sh">${Y.shoulder ? '⬇️ ' + adT('Eşini omzundan indir') : '🧍 ' + adT('Eşini omzuna al')}</button>` : '') + (Y.bags.length ? `<button class="yaB" data-a="drop">🛍️ ${adT('Poşetleri bırak')}</button>` : '');
   } else if (Y.tab === 'durum') {
     body = `<div class="yaH">${L.name} · ${L.age} ${adT('yaş')}</div><div style="margin-bottom:8px">${adT(stName())} · 💰 ${fmt(L.para)} ₺</div><div class="yaS">` + stBar('ders', '📚', adT('Ders')) + stBar('saglik', '❤️', adT('Sağlık')) + stBar('mutlu', '😊', adT('Mutluluk')) + stBar('kond', '💪', adT('Kondisyon')) + stBar('sosyal', '🤝', adT('Sosyal')) + stBar('kariyer', '💼', adT('Kariyer')) + '</div>'
       + `<div style="margin-top:10px;font-size:13px;color:#555">${(L.log || []).slice(-8).reverse().map(x => '• ' + x).join('<br>')}</div>`;
@@ -173,7 +174,7 @@ function closePanel() { Y.modal = false; const p = $('yaPanel'); if (p) p.style.
 function act(a) {
   if (a === 'x') return closePanel(); if (a === 'sleep') { closePanel(); return sleep(true); } if (a === 'skip') { closePanel(); return skipDay(); }
   if (a === 'h-1' || a === 'h+1') { G.DAY.t = (G.DAY.t + (a === 'h+1' ? 1 : 23)) % 24; Y.lastT = G.DAY.t; return openPanel('ayar'); }
-  if (a === 'fol') { Y.follow = !Y.follow; return openPanel('bugun'); } if (a === 'gr') { Y.spGrow = !Y.spGrow; return openPanel('bugun'); } if (a === 'sh') { Y.shoulder = !Y.shoulder; if (Y.shoulder && Y.fam.sp) say(Y.fam.sp, pick(['Vay be, şehir ayaklarımın altında! 😍', 'Sıkı tut beni! 😄', 'Buradan her yer görünüyor!'])); closePanel(); return; }
+  if (a === 'call') { closePanel(); return callParent(); } if (a === 'cat') { closePanel(); try { YKM().catOpen(); } catch (e) {} return; } if (a === 'fol') { Y.follow = !Y.follow; return openPanel('bugun'); } if (a === 'gr') { Y.spGrow = !Y.spGrow; return openPanel('bugun'); } if (a === 'sh') { Y.shoulder = !Y.shoulder; if (Y.shoulder && Y.fam.sp) say(Y.fam.sp, pick(['Vay be, şehir ayaklarımın altında! 😍', 'Sıkı tut beni! 😄', 'Buradan her yer görünüyor!'])); closePanel(); return; }
   if (a === 'drop') { dropBags(); return openPanel('bugun'); } if (a === 'jobs') { closePanel(); return jobHunt(); } if (a === 'love') { closePanel(); return loveStart(); } if (a === 'propose') { closePanel(); return propose(); }
   if (a === 'yr') { closePanel(); return skipYear(); } if (a === 'stop') { closePanel(); return stop(); }
   if (a === 'reset') { closePanel(); return modal({ title: '🗑️ ' + adT('Yeni hayat'), text: adT('Bu hayat silinsin mi?'), opts: [[adT('Evet, yeniden başla'), '', () => { stop(); L = null; save(); setup(); }, 'no'], [adT('Vazgeç'), '', null]] }); }
@@ -181,7 +182,7 @@ function act(a) {
 
 /* ---------- 🚀 başlangıç ---------- */
 function setup() {
-  css(); if (!inCity()) { msg(adT('🧬 Hayat modu şehirde oynanır: önce şehre git'), 2.4); return; }
+  css(); if (!inCity()) { if (YKM()) { msg(adT('🏘️ Hayat Kasabası\'na gidiyorsun...'), 2); YKM().open('home', () => setTimeout(setup, 700)); } return; }
   let nm = ''; try { nm = (G.MP && G.MP.name) || localStorage.getItem('sftName') || ''; } catch (e) {}
   modal({ title: '🧬 ' + adT('Hayat Modu'), text: adT('Seçtiğin karakterle 6 yaşından 60 yaşına kadar bir hayat yaşa: okul, LGS, YKS, iş, aşk, aile, tatil. Hepsi dev uyumlu!'),
     html: `<div>${adT('Adın')}</div><input id="yaNm" class="yaSel" maxlength="16" value="${(nm || '').replace(/"/g, '')}" placeholder="${adT('Adını yaz')}">`
@@ -196,7 +197,7 @@ function begin(o) {
   modal({ title: '🎒 ' + adT('İlk okul günün!'), text: `${adT('Merhaba')} ${L.name}! ${adT('6 yaşındasın ve bugün 1. sınıfa başlıyorsun. Annen ve baban kapıda. Yapacakların sağ üstte, ayrıntılar 🧬 panelinde.')}`, opts: [['👍 ' + adT('Hadi başlayalım'), '', null, 'go']] });
 }
 function start() { css(); L.on = true; if (!Y.oldDay) Y.oldDay = { len: G.DAY.len, auto: G.DAY.auto }; G.DAY.len = L.dayLen; G.DAY.auto = true; Y.lastT = G.DAY.t; save(); refresh(); }
-function stop() { if (!L) return; L.on = false; save(); if (Y.oldDay) { G.DAY.len = Y.oldDay.len; G.DAY.auto = Y.oldDay.auto; Y.oldDay = null; } try { G.cyMark(null); } catch (e) {} famClear(); dropBags(); copEnd(); if (Y.jail) jailOut(true); if (Y.bully && Y.bully.f) G.scene.remove(Y.bully.f.h); Y.bully = null; Y.drill = null; $('yaHud').style.display = 'none'; if (Y.snow) Y.snow.visible = false; msg(adT('⏸️ Hayat modu durdu · telefondan kaldığın yerden devam edersin'), 2.4); }
+function stop() { if (!L) return; L.on = false; save(); if (Y.oldDay) { G.DAY.len = Y.oldDay.len; G.DAY.auto = Y.oldDay.auto; Y.oldDay = null; } try { ykMark(null); } catch (e) {} famClear(); dropBags(); copEnd(); if (Y.jail) jailOut(true); if (Y.bully && Y.bully.f) G.scene.remove(Y.bully.f.h); Y.bully = null; Y.drill = null; $('yaHud').style.display = 'none'; if (Y.snow) Y.snow.visible = false; msg(adT('⏸️ Hayat modu durdu · telefondan kaldığın yerden devam edersin'), 2.4); }
 const logp = t => { L.log.push(t); if (L.log.length > 40) L.log.shift(); };
 
 /* ---------- 🌅 gün ---------- */
@@ -222,10 +223,10 @@ function startDay(first) {
   if (L.age === 18 && !L.flags.kimlik) { L.flags.kimlik = 1; give('kimlik'); give('ehliyet'); }
   Y.tasks = TT; markNext(); save(); refresh();
   const [mon] = slotOf(); msg(`🌅 ${L.age} ${adT('yaş')} · ${mon} · ${adT(DNAME[k] || '')} ${SIC[SEAS[mon]]}`, 3);
-  if (!first) setTimeout(morningEvent, 1600);
+  if (!first) { setTimeout(morningEvent, 4200); setTimeout(parentMorning, 900); } try { YKM().repair(); } catch (e) {}
 }
-function markNext() { const t = Y.tasks.find(t => !t.done && !t.opt && t.at) || Y.tasks.find(t => !t.done && t.at); try { G.cyMark(t ? place(t.at) : null, t ? `${t.ic} ${adT(t.t)}` : ''); } catch (e) {} }
-function done(id, extra) { const t = Y.tasks.find(t => t.id === id); if (t) t.done = true; L.dayDone[id] = 1; if (extra) logp(extra); markNext(); save(); refresh(); }
+function markNext() { const t = Y.tasks.find(t => !t.done && !t.opt && t.at) || Y.tasks.find(t => !t.done && t.at); try { ykMark(t ? place(t.at) : null, t ? `${t.ic} ${adT(t.t)}` : ''); } catch (e) {} }
+function done(id, extra) { const t = Y.tasks.find(t => t.id === id); if (t) t.done = true; if (id === 'okul' && L.age <= 10 && Y.fam.dad) setTimeout(() => escortStart('home', 'Okul nasıldı? Hadi eve gidelim, ödevine yardım ederim 😊', 'Geldik! Ödev masan hazır ✏️', true, Y.fam.dad), 2600); L.dayDone[id] = 1; if (extra) logp(extra); markNext(); save(); refresh(); }
 function run(t) { if (!t || t.done) return; if (t.fn) t.fn(); }
 function endDay(why) {
   const D = L.dayDone, k = L.kind, s = L.st, ch = [];
@@ -235,7 +236,7 @@ function endDay(why) {
   if (why === 'late') d('saglik', -4, 'geç yattın'); else if (why === 'bed') d('saglik', 2, 'iyi uyku');
   d('kond', D.spor || D.park || D.kos || D.kamp ? 0 : -1); d('mutlu', (k === 'tatil' || k === 'izin' || k === 'bayram' || k === 'haftasonu') ? 4 : -1); if (L.age >= 18 && L.st.sosyal > 70) d('mutlu', 1);
   // 💰 para: çocuken harçlık; çalışınca maaş (aylık maaşın günlük payı), yetişkinken geçim gideri
-  let money = 0; if (L.age < 18) money += 60 + L.age * 8; else if (L.uni && stage() === 'uni') money += 900;
+  let money = 0; if (L.age >= 18 && L.uni && stage() === 'uni') money += 900;
   if (k === 'is' && D.is) money += L.salary * 12 / Math.max(1, workDays()); if (L.age >= 18) money -= ((L.love && L.love.married ? 22000 : 15000) + (L.love && L.love.kids ? L.love.kids.length * 6000 : 0)) * 12 / daysPerYear() * (stage() === 'uni' ? .2 : 1);
   L.para = Math.round(L.para + money); if (money) ch.push(`💰 ${money > 0 ? '+' : ''}${fmt(money)} ₺`);
   if (L.para < 0 && L.age >= 18) { d('mutlu', -4, 'borç'); }
@@ -246,7 +247,7 @@ function endDay(why) {
   modal({ title: `🌙 ${adT('Gün bitti')} · ${L.age} ${adT('yaş')}`, text: ch.length ? ch.join('<br>') : adT('Sakin bir gündü.'), opts: [['☀️ ' + adT('Yeni güne başla'), '', () => { if (yearEnd) newYear(); else startDay(); }, 'go']] });
 }
 function sleep(force) {
-  if (!force && dist(place('home')) > 20 && !L.dayDone.otel) { msg(adT('😴 Uyumak için eve git'), 2); return; }
+  if (!force && dist(place('home')) > 26 && !L.dayDone.otel) { msg(adT('😴 Uyumak için eve git'), 2); return; }
   const h = G.DAY.t; if (h > 6 && h < 19 && !force) return modal({ title: '😴 ' + adT('Erken değil mi?'), text: adT('Henüz akşam olmadı. Yine de uyuyup günü bitirelim mi?'), opts: [[adT('Evet, uyu'), '', () => endDay('bed'), 'go'], [adT('Hayır'), '', null]] });
   snd('pop'); done('uyu'); endDay(h >= 1 && h < 6 ? 'late' : 'bed');
 }
@@ -285,7 +286,8 @@ function lesson(lv) {
     done(lv === 'uni' ? 'ders' : 'okul', `📖 ${adT('Ders')}: ${ok}/${n}`); msg(`🔔 ${adT('Ders bitti')} · ${ok}/${n} ${adT('doğru')} · 📚 ${g >= 0 ? '+' : ''}${g.toFixed(1)}`, 2.6);
   });
 }
-function homework() { if (dist(place('home')) > 20) return msg(adT('✏️ Ödev evde yapılır'), 1.8); const level = stage() === 'orta' ? 'orta' : stage() === 'lise' ? 'lise' : 'ilk'; quiz(level, 2, '✏️ ' + adT('Ödev'), (ok, n) => { L.st.ders = clamp(L.st.ders + ok * 1.5, 0, 100); done('odev', `✏️ ${adT('Ödev')} ${ok}/${n}`); if (Y.fam.mom && L.age < 18) say(Y.fam.mom, ok === n ? 'Aferin benim çalışkanım! 🥰' : 'Yarın daha iyi olur, canım.'); }); }
+function parentHelp() { if (!L || L.age >= 14) return null; const P = G.player.position; for (const [f, who] of [[Y.fam.mom, 'Annemden'], [Y.fam.dad, 'Babamdan']]) if (f && Math.hypot(f.h.position.x - P.x, f.h.position.z - P.z) < 28) return { f, who }; return null; }
+function homework() { if (dist(place('home')) > 26) return msg(adT('✏️ Ödev evde yapılır'), 1.8); const level = stage() === 'orta' ? 'orta' : stage() === 'lise' ? 'lise' : 'ilk'; quiz(level, 2, '✏️ ' + adT('Ödev'), (ok, n) => { L.st.ders = clamp(L.st.ders + ok * 1.5, 0, 100); done('odev', `✏️ ${adT('Ödev')} ${ok}/${n}`); if (Y.fam.mom && L.age < 18) say(Y.fam.mom, ok === n ? 'Aferin benim çalışkanım! 🥰' : 'Yarın daha iyi olur, canım.'); }, false, parentHelp()); }
 function exam(n, title, lv) { const level = lv || (stage() === 'orta' ? 'orta' : stage() === 'lise' ? 'lise' : stage() === 'uni' ? 'uni' : 'ilk'); quiz(level, n, '📝 ' + adT(title), (ok, m) => { const sc = Math.round(ok / m * 100 * .6 + L.st.ders * .4); L.st.ders = clamp(L.st.ders + (sc - 60) / 12, 0, 100); L.exams = (L.exams || []).concat(sc).slice(-6); done(lv === 'uni' ? 'vize' : 'sinav', `📝 ${adT(title)}: ${sc}`); modal({ title: '📝 ' + adT('Sınav sonucu'), text: `${adT('Notun')}: <b>${sc}</b>/100`, opts: [[sc >= 85 ? '🌟 ' + adT('Süper!') : sc >= 50 ? '👍 ' + adT('Geçtin') : '😕 ' + adT('Biraz daha çalışmalısın'), '', null, 'go']] }); }); }
 function kurs() { L.st.ders = clamp(L.st.ders + 2.5, 0, 100); L.para -= 150; done('kurs', '📚 ' + adT('Kurs')); msg(adT('📚 Kursta deneme sınavı çözdün · 📚 +2,5 · −150 ₺'), 2.4); if (G.DAY.t < 19) G.DAY.t = 19; Y.lastT = G.DAY.t; }
 function playFriends() { L.st.sosyal = clamp(L.st.sosyal + 4, 0, 100); L.st.mutlu = clamp(L.st.mutlu + 3, 0, 100); L.st.kond = clamp(L.st.kond + 2, 0, 100); done('oyna'); msg(adT('🏀 Arkadaşlarınla maç yaptınız: 3 sayılık atış senden! 🤝 +4 😊 +3'), 2.6); snd('clap', { gain: .4 }); }
@@ -336,35 +338,35 @@ function shopUI(where) {
   if (G.giant && !(where === 'market' && Y.roofOpen)) msg(gnt, 2.6); const list = SHOP[where], sel = new Set();
   const draw = () => modal({ title: where === 'market' ? '🛒 SFT Market' : '🛍️ SFT AVM', text: (L.love && L.love.married && Y.follow && Y.fam.sp ? `${L.love.name}: ${where === 'market' ? '“Domates almayı unutma!”' : '“Şu vitrine bir bakalım mı? 😍”'}<br>` : '') + `💰 ${fmt(L.para)} ₺`,
     opts: list.map(([ic, nm, p], i) => [`${sel.has(i) ? '✅' : ic} ${adT(nm)} · ${fmt(p)} ₺`, '', () => { if (sel.has(i)) sel.delete(i); else sel.add(i); draw(); }, sel.has(i) ? 'ok' : '', true]).concat([['💳 ' + adT('Öde ve çık'), '', () => pay(), 'go', true], [adT('Vazgeç'), '', null]]) });
-  const pay = () => { let tot = 0; for (const i of sel) tot += list[i][2]; if (!sel.size) { closeModal(); return; } if (tot > L.para && L.age >= 18) return msg(adT('💸 Paran yetmiyor'), 1.6); if (L.age < 18 && tot > L.para) tot = L.para;
+  const pay = () => { let tot = 0; for (const i of sel) tot += list[i][2]; if (!sel.size) { closeModal(); return; } const pf = L.age < 14 && (Y.fam.mom || Y.fam.dad); if (pf) tot = 0; if (tot > L.para && L.age >= 18) return msg(adT('💸 Paran yetmiyor'), 1.6); if (L.age < 18 && tot > L.para) tot = L.para;
     L.para -= tot; closeModal(); for (const i of sel) { const nm = list[i][1]; if (nm.startsWith('Alyans')) give('alyans'); else if (nm.startsWith('Mayo')) give('mayo'); else if (nm.startsWith('Spor ç')) give('spor'); else if (nm.startsWith('Sinema')) L.st.mutlu = clamp(L.st.mutlu + 5, 0, 100); }
-    L.st.mutlu = clamp(L.st.mutlu + Math.min(6, sel.size), 0, 100); if (where === 'avm' && L.love && L.love.married) L.love.rel = clamp(L.love.rel + 4, 0, 100); bagsOn(Math.min(4, sel.size)); give('poset'); showCard(); if (where === 'market' && Y.roofOpen) try { KN().mkTake(sel.size * 8); } catch (e) {} if (Y.fam.sp && Y.follow && L.love && L.love.married) spBag(); done(where, `${where === 'market' ? '🛒' : '🛍️'} −${fmt(tot)} ₺`);
+    L.st.mutlu = clamp(L.st.mutlu + Math.min(6, sel.size), 0, 100); if (where === 'avm' && L.love && L.love.married) L.love.rel = clamp(L.love.rel + 4, 0, 100); bagsOn(Math.min(4, sel.size)); give('poset'); showCard(); if (where === 'market' && Y.roofOpen) try { KN().mkTake(sel.size * 8); } catch (e) {} if (Y.fam.sp && Y.follow && L.love && L.love.married) spBag(); if (pf) { spBag(pf); setTimeout(() => say(pf, pick(['Ben ödedim canım, poşetleri birlikte taşıyalım 🛍️', 'Kartla ödedim, sen de şu hafif poşeti al 😊'])), 600); } done(where, `${where === 'market' ? '🛒' : '🛍️'} −${fmt(tot)} ₺`);
     if (!Y.tasks.find(t => t.id === 'eve')) Y.tasks.splice(Y.tasks.length - 1, 0, { id: 'eve', ic: '🛍️', t: 'Poşetleri eve götür', at: 'home', opt: false, fn: () => { dropBags(); L.st.mutlu = clamp(L.st.mutlu + 2, 0, 100); done('eve'); msg(adT('🏠 Poşetler eve geldi, dolap doldu!'), 2); }, done: false });
     markNext(); refresh(); snd('coin'); msg(G.giant ? adT('💳 Minicik kartını kasiyerin POS cihazına dokundurdun · bip! ✅ Poşetler parmaklarının ucunda, eve götür.') : adT('💳 Kartla ödedin · bip! 🛍️ Poşetler elinde, eve götür.'), 2.8); };
   draw();
 }
 function bagsOn(n) { dropBags(true); const R0 = G.playerRig; if (!R0) return; const cols = [0xffffff, 0xffd54f, 0xef5350, 0x66bb6a]; for (let i = 0; i < Math.max(1, n); i++) { const arm = i % 2 ? R0.armL : R0.armR, g = new T.Group(), m = new T.Mesh(new T.BoxGeometry(.3, .36, .16), new T.MeshStandardMaterial({ color: cols[i % 4], roughness: .8 })); m.position.y = -.2; g.add(m); const hd = new T.Mesh(new T.TorusGeometry(.07, .012, 4, 10, Math.PI), new T.MeshStandardMaterial({ color: 0xeeeeee })); hd.position.y = -.01; g.add(hd); g.position.set((i > 1 ? .06 : 0), -.42, (i > 1 ? .06 : 0)); arm.el.add(g); g.userData.own = G.charHolder; g.userData.k = 1.7; Y.bags.push(g); } }
 function dropBags(silent) { for (const b of Y.bags) if (b.parent) b.parent.remove(b); Y.bags.length = 0; if (L && L.inv.poset) delete L.inv.poset; }
-function spBag() { const f = Y.fam.sp; if (!f) return; const g = new T.Group(), m = new T.Mesh(new T.BoxGeometry(.3, .36, .16), new T.MeshStandardMaterial({ color: 0xf06292, roughness: .8 })); m.position.y = -.2; g.add(m); g.position.set(0, -.42, 0); f.r.armR.el.add(g); g.userData.own = f.h; g.userData.k = 1.7; Y.bags.push(g); }
+function spBag(who) { const f = who || Y.fam.sp; if (!f) return; const g = new T.Group(), m = new T.Mesh(new T.BoxGeometry(.3, .36, .16), new T.MeshStandardMaterial({ color: 0xf06292, roughness: .8 })); m.position.y = -.2; g.add(m); g.position.set(0, -.42, 0); f.r.armR.el.add(g); g.userData.own = f.h; g.userData.k = 1.7; Y.bags.push(g); }
 function showCard() { const R0 = G.playerRig; if (!R0) return; if (Y.card && Y.card.parent) Y.card.parent.remove(Y.card); const g = new T.Group(), c = new T.Mesh(new T.BoxGeometry(.086, .054, .005), new T.MeshStandardMaterial({ color: 0x1e88e5, metalness: .5, roughness: .3 })), ch = new T.Mesh(new T.BoxGeometry(.014, .011, .006), new T.MeshStandardMaterial({ color: 0xffd54f, metalness: .8, roughness: .3 }));
   ch.position.set(-.025, .006, .001); g.add(c, ch); g.position.set(0, -.45, .05); R0.armR.el.add(g); g.userData.own = G.charHolder; g.userData.k = 2.4; Y.card = g; Y.bags.push(g); snd('ui'); setTimeout(() => { if (g.parent) g.parent.remove(g); const i = Y.bags.indexOf(g); if (i >= 0) Y.bags.splice(i, 1); if (Y.card === g) Y.card = null; }, 2600); }
 function bagScale() { for (const b of Y.bags) { const o = b.userData.own, s = o ? o.scale.x : 1; b.scale.setScalar(s > 1.4 ? Math.max(.01, b.userData.k / s) : 1); } }
 
 /* ---------- 🏃 spor, bayram, tatil ---------- */
 function gym() { if (G.giant) msg(adT('🏋️ Halterler sana oyuncak gibi geliyor! 😄'), 2.2); L.st.kond = clamp(L.st.kond + 5, 0, 100); L.st.saglik = clamp(L.st.saglik + 2, 0, 100); done('spor', '🏋️ ' + adT('Spor')); msg(adT('🏋️ Antrenman tamam! 💪 +5 ❤️ +2'), 2.4); if (G.DAY.t < 20) G.DAY.t = Math.max(G.DAY.t, G.DAY.t + 1.5) % 24; }
-function run3() { const LI = KN() && KN().LIFE; if (!LI || !LI.track) return; const T0 = LI.track; Y.runCP = [0, 1, 2, 3].map(i => { const a = i / 4 * Math.PI * 2 - Math.PI / 2; return { x: T0.x + Math.cos(a) * 52, z: T0.z + Math.sin(a) * 30 }; }); Y.runI = 0; Y.runLap = 0; Y.runLaps = 3; Y.runDone = null; Y.runId = L.kind === 'tatil' || L.kind === 'izin' ? 'kamp' : L.kind === 'kampus' ? 'kos' : 'park'; try { G.cyMark(Y.runCP[0], adT('🏃 Pist işareti')); } catch (e) {} msg(adT('🏃 Pistteki işaretlerden geçerek 3 tur koş!'), 2.4); }
-function runTick() { if (!Y.runCP) return; const p = Y.runCP[Y.runI]; if (dist(p) < 9 * Math.max(1, G.giantS || 1)) { Y.runI++; snd('coin', { gain: .2 }); if (Y.runI >= Y.runCP.length) { Y.runI = 0; Y.runLap++; msg(`🏃 ${Y.runLap}/${Y.runLaps} ${adT('tur')}`, 1.2); } if (Y.runLap >= Y.runLaps && Y.runDone) { Y.runCP = null; Y.runDone(); return; } if (Y.runLap >= Y.runLaps) { Y.runCP = null; L.st.kond = clamp(L.st.kond + 6, 0, 100); L.st.saglik = clamp(L.st.saglik + 3, 0, 100); done(Y.runId, '🏃 3 ' + adT('tur')); msg(adT('🏃 3 tur tamam! 💪 +6 ❤️ +3'), 2.4); return; } try { G.cyMark(Y.runCP[Y.runI], `🏃 ${Y.runLap + 1}/${Y.runLaps}`); } catch (e) {} } }
+function run3() { const P0 = YKM() && YKM().YK.P.track; if (!P0 || !P0.loop) return; Y.runCP = P0.loop.map(q => ({ x: q.x, z: q.z })); Y.runI = 0; Y.runLap = 0; Y.runLaps = 3; Y.runDone = null; Y.runId = L.kind === 'tatil' || L.kind === 'izin' ? 'kamp' : L.kind === 'kampus' ? 'kos' : 'park'; try { ykMark(Y.runCP[0], adT('🏃 Pist işareti')); } catch (e) {} msg(adT('🏃 Pistteki işaretlerden geçerek 3 tur koş!'), 2.4); }
+function runTick() { if (!Y.runCP) return; const p = Y.runCP[Y.runI]; if (dist(p) < 9 * Math.max(1, G.giantS || 1)) { Y.runI++; snd('coin', { gain: .2 }); if (Y.runI >= Y.runCP.length) { Y.runI = 0; Y.runLap++; msg(`🏃 ${Y.runLap}/${Y.runLaps} ${adT('tur')}`, 1.2); } if (Y.runLap >= Y.runLaps && Y.runDone) { Y.runCP = null; Y.runDone(); return; } if (Y.runLap >= Y.runLaps) { Y.runCP = null; L.st.kond = clamp(L.st.kond + 6, 0, 100); L.st.saglik = clamp(L.st.saglik + 3, 0, 100); done(Y.runId, '🏃 3 ' + adT('tur')); msg(adT('🏃 3 tur tamam! 💪 +6 ❤️ +3'), 2.4); return; } try { ykMark(Y.runCP[Y.runI], `🏃 ${Y.runLap + 1}/${Y.runLaps}`); } catch (e) {} } }
 function ceremony() { L.st.mutlu = clamp(L.st.mutlu + 6, 0, 100); L.st.sosyal = clamp(L.st.sosyal + 3, 0, 100); done('toren', '🇹🇷 ' + adT('Bayram')); msg(slotOf()[1] === 'b29' ? adT('🇹🇷 İstiklal Marşı okundu, havai fişekler patladı! Cumhuriyet Bayramın kutlu olsun!') : adT('🎈 23 Nisan: şiirler okundu, halk oyunları oynandı! Bayramın kutlu olsun!'), 3.2); snd('clap', { gain: .7 });
   try { const P = G.player.position; for (let k = 0; k < 5; k++) setTimeout(() => { for (let i = 0; i < 30; i++) G.spawnDust(P.x + R(-25, 25), 30 + R(0, 15), P.z + R(-25, 25), .6, 1.8, R(-4, 4), R(-4, 4), pick([0xef5350, 0xffffff, 0xffd54f, 0x42a5f5])); snd('boom', { gain: .25 }); }, k * 600); } catch (e) {} }
 function swim() { Y.swimT = 0; msg(adT('🏊 Plajdan denize gir ve biraz yüz!'), 2.4); Y.swimWait = true; }
-function swimTick(dt) { if (!Y.swimWait) return; const A = AC(), P = G.player.position, d = G.cyLakeDepth ? G.cyLakeDepth(P.x - A.cx, P.z - A.cz) : 0; if (d > .2 || P.y < -.3) { Y.swimT += dt; if (Y.swimT > 6) { Y.swimWait = false; L.st.mutlu = clamp(L.st.mutlu + 6, 0, 100); L.st.kond = clamp(L.st.kond + 2, 0, 100); done('deniz', '🏊 ' + adT('Deniz')); msg(adT('🏊 Deniz buz gibi, tam tatil! 😊 +6'), 2.4); } } }
+function swimTick(dt) { if (!Y.swimWait) return; const A = AC(), P = G.player.position, d = YKM() ? -YKM().seaY(P.x - A.cx, P.z - A.cz) : 0; if (d > .35 || P.y < -.35) { Y.swimT += dt; if (Y.swimT > 6) { Y.swimWait = false; L.st.mutlu = clamp(L.st.mutlu + 6, 0, 100); L.st.kond = clamp(L.st.kond + 2, 0, 100); done('deniz', '🏊 ' + adT('Deniz')); msg(adT('🏊 Deniz buz gibi, tam tatil! 😊 +6'), 2.4); } } }
 function boatTour() {
-  if (G.giant) return msg(adT('🛥️ Kaptan: “Tekneye sığmazsınız, batarız!” 😂 Önce küçül.'), 2.6); const B = KN() && KN().LIFE && KN().LIFE.boat; if (!B) return;
+  if (G.giant) return msg(adT('🛥️ Kaptan: “Tekneye sığmazsınız, batarız!” 😂 Önce küçül.'), 2.6); const B = KN() && KN().YK.boat; if (!B) return;
   if (B.state !== 'dock') return msg(adT('🛥️ Tekne turda, iskelede bekle (birazdan döner)'), 2.2); if (L.para < 300 && L.age >= 18) return msg(adT('💸 Bilet 300 ₺'), 1.6);
   if (L.age >= 18) L.para -= 300; give('tekne'); Y.boat = true; B.wait = Math.min(B.wait, 2); msg(adT('🛥️ Tekneye bindin! Koyda tur başlıyor · iskeleye dönünce inersin'), 2.6); snd('pop');
 }
-function boatTick() { if (!Y.boat) return; const B = KN().LIFE.boat, A = AC(); if (!B) { Y.boat = false; return; } const g = B.g, q = new T.Vector3(0, 1.7, 3.6).applyQuaternion(g.quaternion).add(g.position); G.player.position.set(A.cx + q.x, q.y, A.cz + q.z); try { G.vy = 0; } catch (e) {}
-  if (B.state === 'tour') Y.boatTour = true; if (B.state === 'dock' && Y.boatTour) { Y.boat = false; Y.boatTour = false; take('tekne'); L.st.mutlu = clamp(L.st.mutlu + 8, 0, 100); done('tekne', '🛥️ ' + adT('Tekne turu')); G.player.position.set(A.cx + 335, .8, A.cz + 418); msg(adT('🛥️ Harika bir turdu! Martılar, deniz, güneş 😊 +8'), 2.6); } }
+function boatTick() { if (!Y.boat) return; const B = KN() && KN().YK.boat, A = AC(); if (!B) { Y.boat = false; return; } const g = B.g, q = new T.Vector3(0, 1.7, 3.6).applyQuaternion(g.quaternion).add(g.position); G.player.position.set(A.cx + q.x, q.y, A.cz + q.z); try { G.vy = 0; } catch (e) {}
+  if (B.state === 'tour') Y.boatTour = true; if (B.state === 'dock' && Y.boatTour) { Y.boat = false; Y.boatTour = false; take('tekne'); L.st.mutlu = clamp(L.st.mutlu + 8, 0, 100); done('tekne', '🛥️ ' + adT('Tekne turu')); { const pq = place('pier'); G.player.position.set(A.cx + pq.x, .5, A.cz + pq.z + 92); } msg(adT('🛥️ Harika bir turdu! Martılar, deniz, güneş 😊 +8'), 2.6); } }
 function hotel() { if (L.para < 2500) return msg(adT('💸 Bir gece 2.500 ₺'), 1.6); modal({ title: '🏨 SFT Otel', text: G.giant ? adT('Resepsiyon: “Odalarımız size küçük gelir, çatı katını ayarladık!” 😅') : adT('Deniz manzaralı oda, açık büfe kahvaltı, havuz. Bir gece 2.500 ₺.'), opts: [['🛎️ ' + adT('Oda tut ve uyu'), '', () => { L.para -= 2500; give('otel'); L.st.mutlu = clamp(L.st.mutlu + 8, 0, 100); done('otel', '🏨 ' + adT('Otel')); L.dayDone.otel = 1; endDay('bed'); }, 'go'], [adT('Vazgeç'), '', null]] }); }
 
 /* ---------- 💘 aşk (18+), evlilik, çocuk ---------- */
@@ -385,6 +387,7 @@ function propose() {
 function wedding() { tp('plaza'); setTimeout(() => { msg(adT('💒 Düğünün başladı! Halaylar çekildi, pasta kesildi, gelin-damat dansı! 💃🕺'), 3.4); snd('clap', { gain: .8 }); try { const P = G.player.position; for (let k = 0; k < 6; k++) setTimeout(() => { for (let i = 0; i < 34; i++) G.spawnDust(P.x + R(-6, 6), P.y + 3 + R(0, 4), P.z + R(-6, 6), .45, 2, R(-2, 2), R(-2, 2), pick([0xffffff, 0xf8bbd0, 0xffd54f])); }, k * 500); } catch (e) {} L.st.mutlu = clamp(L.st.mutlu + 15, 0, 100); Y.follow = true; famEnsure(); }, 1800); }
 function morningEvent() {
   if (!L || !L.on || Y.modal) return; const lv = L.love, ev = [];
+  if (L.age < 14 && L.kind === 'okul' && (Y.fam.mom || Y.fam.dad)) ev.push(['🤒', 'Sabah ateşin çıktı!', [['🛌 Evde dinlenirim, annem çorba yapsın', () => { L.st.saglik += 8; L.st.mutlu += 2; const t = Y.tasks.find(t => t.id === 'okul'); if (t) { t.done = true; L.dayDone.okul = 1; } Y.escort = null; if (Y.fam.mom) say(Y.fam.mom, 'Geçmiş olsun yavrum, çorban hazır 🍲 Öğretmenine haber verdim.'); markNext(); }], ['💪 Yine de okula giderim', () => { L.st.saglik -= 3; }]]]);
   if (L.age < 12) ev.push(['🐱', 'Okul yolunda bir sokak kedisi seni takip ediyor!', [['🏠 Eve götür', () => { give('kedi'); L.st.mutlu += 6; }], ['🥺 Sevip bırak', () => { L.st.mutlu += 2; }]]]);
   ev.push(['🎉', 'Arkadaşın doğum günü partisine çağırdı!', [['🎁 Hediye alıp giderim (−100 ₺)', () => { L.para -= 100; L.st.sosyal += 6; L.st.mutlu += 4; }], ['📚 Ders çalışacağım', () => { L.st.ders += 2; L.st.sosyal -= 2; }]]]);
   ev.push(['🌧️', 'Sabah yağmur yağıyor, şemsiyen yok!', [['🏃 Koşarak giderim', () => { L.st.kond += 1; L.st.saglik -= 2; }], ['🚕 Taksiye binerim (−80 ₺)', () => { L.para -= 80; }]]]);
@@ -401,14 +404,39 @@ function mkFam(col, female, sc) { const r = G.createStickman(col), h = new T.Gro
     else { const hs = new T.Mesh(new T.SphereGeometry(.195, 12, 6, 0, 6.283, 0, 1.15), hair); hs.position.y = .04; r.head.add(hs); } } catch (e) {}
   h.scale.setScalar(sc || 1); G.scene.add(h); const f = { r, h, home: null, sp: 0 }; f.spk = { holder: h, body: h, rig: r, fem: !!female, kid: (sc || 1) < .8 }; return f; }
 function famEnsure() {
-  if (!L || !L.on || !inCity()) return; const F = Y.fam, A = AC(), hm = place('home') || { x: 0, z: 0 };
-  const put = (f, dx) => { f.h.position.set(A.cx + hm.x + dx, 0, A.cz + hm.z + 3); f.home = { x: A.cx + hm.x + dx, z: A.cz + hm.z + 3 }; };
+  if (!L || !L.on || !inCity()) return; const F = Y.fam, A = AC(), hp = YKM() && YKM().YK.P.home, hm = hp && hp.inside ? { x: hp.inside.x, z: hp.inside.z - 9 } : (place('home') || { x: 0, z: 0 });
+  const put = (f, dx) => { f.h.position.set(A.cx + hm.x + dx, 0, A.cz + hm.z); f.home = { x: A.cx + hm.x + dx, z: A.cz + hm.z }; };
   if (L.age < 18) { if (!F.mom) { F.mom = mkFam(0xe91e63, true); put(F.mom, -1.4); } if (!F.dad) { F.dad = mkFam(0x1e88e5, false); put(F.dad, 1.4); } }
   else { for (const k of ['mom', 'dad']) if (F[k]) { G.scene.remove(F[k].h); F[k] = null; } }
   const lv = L.love; if (lv && lv.name && lv.married && !F.sp) { F.sp = mkFam(lv.g === 'k' ? 0xab47bc : 0x00897b, lv.g === 'k'); put(F.sp, 0); }
   if (lv && lv.kids) { while (F.kids.length < lv.kids.length) { const c = lv.kids[F.kids.length], k = mkFam(pick([0xffca28, 0x66bb6a, 0x29b6f6]), Math.random() < .5, .55); put(k, 2 + F.kids.length); F.kids.push(k); } F.kids.forEach((k, i) => k.h.scale.setScalar(clamp(.45 + (lv.kids[i] ? lv.kids[i].age : 0) * .03, .45, 1))); }
 }
-function famClear() { const F = Y.fam; for (const k of ['mom', 'dad', 'sp']) if (F[k]) { G.scene.remove(F[k].h); F[k] = null; } for (const k of F.kids) G.scene.remove(k.h); F.kids = []; Y.shoulder = false; }
+/* ---------- 👨‍👩‍👧 küçükken anne-baba yardım eder: okula götürür, okuldan alır, harçlık verir, ödevde ipucu verir, telefonla yol gösterir ---------- */
+function escortStart(key, hello, bye, near, who) {
+  const F = Y.fam, f = who || (F.mom && Math.random() < .55 ? F.mom : F.dad || F.mom); if (!f || !place(key) || !YKM() || !inCity()) return; const A = AC(), P = G.player.position;
+  if (near || Math.hypot(f.h.position.x - P.x, f.h.position.z - P.z) > 45) { f.h.position.set(P.x - Math.sin(G.facing) * 3 + 1.5, 0, P.z - Math.cos(G.facing) * 3); }
+  const b = place(key), R0 = YKM().route(f.h.position.x - A.cx, f.h.position.z - A.cz, b.x, b.z).map(q => ({ x: A.cx + q.x, z: A.cz + q.z })); Y.escort = { f, path: R0.slice(1), i: 0, bye, waitT: 3, key }; say(f, hello, 3);
+}
+function escortStep(f, dt, d0) {
+  const E = Y.escort, p = E.path[E.i], P = G.player.position; if (!p || G.giant) { Y.escort = null; return; } const fin = E.path[E.path.length - 1], dP = Math.hypot(P.x - fin.x, P.z - fin.z), dF = Math.hypot(f.h.position.x - fin.x, f.h.position.z - fin.z);
+  if (Math.hypot(f.h.position.x - p.x, f.h.position.z - p.z) < 1.3) { E.i++; if (E.i >= E.path.length) { say(f, E.bye, 3); Y.escort = null; } return; }
+  if (d0 > 11 && dP > dF) { walkTo(f, f.h.position.x, f.h.position.z, 0, dt); f.h.rotation.y = Math.atan2(P.x - f.h.position.x, P.z - f.h.position.z); if ((E.waitT -= dt) <= 0) { E.waitT = 7; say(f, pick(['Gel canım, bu taraftan! 👋', 'Bekliyorum, hadi gel!', 'Beni takip et, yolu ben biliyorum 😊', 'Elimi tut, karşıdan karşıya birlikte geçelim 🚸'])); } return; }
+  if (d0 > 45) f.h.position.set(P.x + 2, 0, P.z + 2); walkTo(f, p.x, p.z, dP < dF ? 5.2 : 2.7, dt);
+}
+function callParent() {
+  const F = Y.fam, f = F.mom || F.dad; if (!f) return; const t = Y.tasks.find(t => !t.done && !t.opt && t.at) || Y.tasks.find(t => !t.done && t.at), who = f === F.mom ? adT('Annem') : adT('Babam');
+  modal({ title: `📞 ${who}`, text: adT('“Alo canım? Bir şey mi oldu? 😊”'), opts: [
+    ['🗺️ ' + adT('Nereye gitmem gerek?'), adT('yolu gösterir, küçüksen gelip götürür'), () => { if (!t) { ykMark(place('home'), '🏠 ' + adT('Ev')); msg(adT('📞 “Bugünkü işlerin bitti, hadi eve gel! Haritada yolu gösterdim 🏠”'), 3); return; } markNext(); msg(`📞 “${adT('Şimdi sırada')}: ${adT(t.t)}. ${adT('Haritada yolu gösterdim!')}”`, 3.2); if (L.age <= 12) escortStart(t.at, 'Geldim! Hadi beraber gidelim 🤗', 'İşte geldik! Kolay gelsin 👋', true, f); }],
+    ['🚗 ' + adT('Gelip beni alır mısın?'), adT('eve dönersin'), () => { msg(adT('🚗 Baban arabayla geldi, eve döndünüz! “Emniyet kemerini tak bakalım” 😄'), 3); bump('mutlu', 2); tp('home'); }],
+    ['❤️ ' + adT('Seni seviyorum!'), '', () => { bump('mutlu', 3); msg(`📞 ${who}: “${adT('Ben de seni çok seviyorum canım! ❤️')}”`, 2.6); }], [adT('Kapat'), '', null]] });
+}
+function parentMorning() {
+  if (!L || L.age >= 18 || !inCity()) return; const F = Y.fam, k = L.kind, pocket = 40 + L.age * 6; L.para += pocket; const g = F.dad || F.mom; if (g) say(g, `Al bakalım harçlığın: ${pocket} ₺ 👛`); msg(`👛 ${adT('Harçlık')}: +${pocket} ₺`, 2);
+  if (L.age <= 12 && ['okul', 'sinav', 'lgs', 'karne', 'karne1'].includes(k)) setTimeout(() => escortStart('school', 'Hadi canım, okula birlikte gidelim! 🎒', 'İyi dersler! Okul çıkışı görüşürüz 👋', false, F.mom || F.dad), 1600);
+  else if (L.age <= 12 && k === 'haftasonu') setTimeout(() => escortStart('market', 'Hadi markete gidelim, poşetleri birlikte taşırız 🛒', 'Geldik! Ne almak istersin? 😊', false, F.mom || F.dad), 1600);
+  else if (L.age <= 12 && k === 'bayram') setTimeout(() => escortStart('plaza', 'Bayram törenine gidiyoruz, bayrağını aldın mı? 🇹🇷', 'Tören başlıyor! 🎉', false, F.dad || F.mom), 1600);
+}
+function famClear() { Y.escort = null; const F = Y.fam; for (const k of ['mom', 'dad', 'sp']) if (F[k]) { G.scene.remove(F[k].h); F[k] = null; } for (const k of F.kids) G.scene.remove(k.h); F.kids = []; Y.shoulder = false; }
 function say(f, t, d = 2.6) { if (!f) return; try { G.cySay(f.spk, adT(t), d); } catch (e) {} }
 function walkTo(f, x, z, sp, dt) { const p = f.h.position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > .3) { const m = Math.min(d, sp * dt); p.x += dx / d * m; p.z += dz / d * m; f.h.rotation.y = Math.atan2(dx, dz); } try { G.animateStick(f.r, dt, { speed: d > .3 ? sp : 0, running: sp > 4 }); } catch (e) {} p.y = (() => { try { return G.groundAt(p.x, p.z, p.y + 1.5); } catch (e) { return 0; } })(); return d; }
 function famTick(dt) {
@@ -424,13 +452,14 @@ function famTick(dt) {
     if (f === F.sp && Y.shoulder && gi) { if (f.sc !== 1) { f.sc = 1; f.h.scale.setScalar(1); } const W = new T.Vector3(); try { G.playerRig.armR.sh.getWorldPosition(W); } catch (e) { W.copy(P).setY(P.y + 1.5 * S); } f.h.position.set(W.x, W.y + .05 * S - .62, W.z); f.h.rotation.y = G.facing; try { G.animateStick(f.r, dt, { speed: 0, sit: true }); } catch (e) {} continue; }
     const d0 = Math.hypot(f.h.position.x - P.x, f.h.position.z - P.z), grow = f === F.sp && gi && Y.follow && Y.spGrow; f.sc = f.sc || 1; const tS = grow ? S : 1; if (Math.abs(f.sc - tS) > .002) { f.sc += (tS - f.sc) * (1 - Math.exp(-2.6 * dt)); f.h.scale.setScalar(f.sc); }
     if (gi && !grow) { const safe = 5 + 4 * S; if (d0 < safe) { const ax = f.h.position.x - P.x, az = f.h.position.z - P.z, n = Math.hypot(ax, az) || 1; walkTo(f, f.h.position.x + ax / n * 6, f.h.position.z + az / n * 6, 6.5, dt); } else walkTo(f, f.h.position.x, f.h.position.z, 0, dt); continue; }
+    if (Y.escort && Y.escort.f === f) { escortStep(f, dt, d0); continue; }
     const followMe = (f === F.sp && Y.follow) || (F.kids.includes(f) && Y.follow);
     if (followMe) { const k = all.indexOf(f), q = f.sc, bx = P.x - Math.sin(G.facing) * (2.2 + k * .9) * q + Math.cos(G.facing) * (k % 2 ? 1 : -1) * q, bz = P.z - Math.cos(G.facing) * (2.2 + k * .9) * q - Math.sin(G.facing) * (k % 2 ? 1 : -1) * q; if (d0 > 60 * q) { f.h.position.set(bx, 0, bz); } else walkTo(f, bx, bz, (d0 > 6 * q ? 5.5 : 1.8) * q, dt); }
     else if (f.home) { const dh = Math.hypot(f.h.position.x - f.home.x, f.h.position.z - f.home.z); if (dh > 80) f.h.position.set(f.home.x, 0, f.home.z); else walkTo(f, f.home.x, f.home.z, 2.2, dt); if (dh < 1 && d0 < 8) f.h.rotation.y = Math.atan2(P.x - f.h.position.x, P.z - f.h.position.z); }
   }
   // 💬 ara sıra konuşurlar
   if ((Y.sayT -= dt) <= 0) { Y.sayT = R(14, 26); const near = all.filter(f => Math.hypot(f.h.position.x - P.x, f.h.position.z - P.z) < 10 * S);
-    if (near.length && !gi) { const f = pick(near), h = G.DAY.t; say(f, f === F.mom || f === F.dad ? (h < 9 ? pick(['İyi dersler canım! 🎒', 'Kahvaltını yaptın mı?', 'Beslenmeni unutma!']) : pick(['Ödevini yaptın mı?', 'Yemek hazır, gel bakalım 🍲', 'Erken yat, yarın okul var!'])) : f === F.sp ? pick(['Seni seviyorum 💕', 'Akşam ne yesek?', 'Hafta sonu tatile mi gitsek? 🏖️', 'Bugün çok yakışıklı/güzel olmuşsun 😊']) : pick(['Bana dondurma alır mısın? 🍦', 'Parka gidelim mi?', 'Oyun oynayalım!'])); } }
+    if (near.length && !gi) { const f = pick(near), h = G.DAY.t; say(f, f === F.mom || f === F.dad ? (L.age >= 13 ? pick(grade() === 8 ? ['LGS\'ye hazırlık nasıl gidiyor? Sana güveniyoruz 💪', 'Deneme sınavın nasıl geçti?', 'Telefonu biraz bırak da ders çalış 😅'] : grade() === 12 ? ['YKS yaklaşıyor, dershaneni ayarladım 📚', 'Hangi bölümü istiyorsun? Biz hep arkandayız ❤️', 'Uykuna dikkat et, sınav maratonu bu!'] : ['Arkadaşların nasıl, iyi misin? 🙂', 'Akşam yemeğe yetiş, mantı var 🥟', 'Bir derdin olursa hep buradayız.']) : h < 9 ? pick(['İyi dersler canım! 🎒', 'Kahvaltını yaptın mı?', 'Beslenmeni çantana koydum 🥪', 'Dişlerini fırçaladın mı? 🪥']) : pick(['Ödevine yardım edeyim mi? ✏️', 'Yemek hazır, gel bakalım 🍲', 'Erken yat, yarın okul var!', 'Bugün okulda ne öğrendin? 🤗'])) : f === F.sp ? pick(['Seni seviyorum 💕', 'Akşam ne yesek?', 'Hafta sonu tatile mi gitsek? 🏖️', 'Bugün çok yakışıklı/güzel olmuşsun 😊']) : pick(['Bana dondurma alır mısın? 🍦', 'Parka gidelim mi?', 'Oyun oynayalım!'])); } }
 }
 
 /* ---------- 🏫 okul günleri: her gün farklı — ders, beden (boy sırası), resim, müzik, tatbikat, kantin, seçim, bilim fuarı, gezi, nöbet ---------- */
@@ -451,9 +480,9 @@ function pe() {
 }
 function peDo(k) {
   const gi = G.giant, bs = G.BODYSZ ? G.BODYSZ.v : 1, tall = gi ? 3 : bs;
-  if (k === 'kos') { const LI = KN() && KN().LIFE, s0 = LI && LI.school; if (!s0) return schoolEnd('🏃'); Y.runCP = [[-22, -8], [-22, 22], [6, 22], [6, -8]].map(([a, b]) => ({ x: s0.x + a, z: s0.z + b })); Y.runI = 0; Y.runLap = 0; Y.runLaps = 2; Y.runId = 'okul';
+  if (k === 'kos') { const s0 = YKM() && YKM().YK.P.school; if (!s0) return schoolEnd('🏃'); Y.runCP = s0.yard.map(q => ({ x: q.x, z: q.z })); Y.runI = 0; Y.runLap = 0; Y.runLaps = 2; Y.runId = 'okul';
     Y.runDone = () => { bump('kond', 5); bump('mutlu', 3); const place1 = gi || L.st.kond > 60 || Math.random() < .3; schoolEnd('🏃 ' + adT('Koşu yarışı'), place1 ? adT('🥇 Yarışı birinci bitirdin! Beden öğretmeni alkışladı 👏 💪 +5') : adT('🏃 Yarışı bitirdin, nefes nefese ama mutlusun! 💪 +5'), 3); snd('clap', { gain: .5 }); };
-    try { G.cyMark(Y.runCP[0], '🏃 1/2'); } catch (e) {} msg(adT('🏃 Okul bahçesindeki işaretlerden geçerek 2 tur koş!'), 2.4); return; }
+    try { ykMark(Y.runCP[0], '🏃 1/2'); } catch (e) {} msg(adT('🏃 Okul bahçesindeki işaretlerden geçerek 2 tur koş!'), 2.4); return; }
   const p = clamp(.35 + (tall - 1) * .45 + L.st.kond / 250 + (k === 'halat' ? L.st.sosyal / 300 : 0), .1, .97), win = gi || Math.random() < p;
   const T0 = { basket: gi ? '🏀 Topu potaya elinle bıraktın, smaç! Pota parmağın kadar kalıyor 😄' : win ? (bs > 1.2 ? '🏀 Boyun sayesinde bütün ribaundları sen aldın, bir de üçlük attın!' : '🏀 Son saniye basketi senden, takımın kazandı!') : '🏀 Top çembere çarpıp döndü... Bir dahakine!',
     voley: gi ? '🏐 Fileyi adım atar gibi geçtin, smacın topu bulutlara gönderdi 😂' : win ? (bs > 1.2 ? '🏐 Uzun boyunla filede duvar ördün, blok üstüne blok!' : '🏐 Servislerin karşıya düştü, maç senin!') : '🏐 Top fileye takıldı ama eğlenceliydi.',
@@ -471,7 +500,7 @@ function drill() {
   const ok = fire ? 'Islak bezle ağzımı kapatıp eğilerek, sırayla çıkarım' : 'Çök - kapan - tutun!', bad = fire ? ['Sırama saklanırım', 'Asansöre binerim', 'Önce eşyalarımı toplarım'] : ['Pencereden atlarım', 'Asansöre koşarım', 'Merdivenlere koşarım'], all = [ok, ...bad].sort(() => Math.random() - .5);
   modal({ title: fire ? '🔥 ' + adT('Yangın tatbikatı!') : '🚨 ' + adT('Deprem tatbikatı!'), text: adT('Alarm çalıyor! İlk ne yapmalısın?'), opts: all.map(t => [adT(t), '', () => {
     const right = t === ok; if (right) { bump('ders', 1); msg(adT('✅ Doğru! Şimdi sakince sınıfınla toplanma alanına git!'), 2.6); } else msg(`❌ ${adT('Yanlış! Doğrusu')}: ${adT(ok)}. ${adT('Şimdi toplanma alanına git!')}`, 3.4);
-    const s0 = KN() && KN().LIFE && KN().LIFE.school; if (!s0) return schoolEnd('🚨'); Y.drill = { p: { x: s0.x - 14, z: s0.z + 16 }, t: 50, right }; try { G.cyMark(Y.drill.p, '🚨 ' + adT('Toplanma alanı')); } catch (e) {} }]) });
+    const s0 = YKM() && YKM().YK.P.school; if (!s0) return schoolEnd('🚨'); Y.drill = { p: { x: s0.toplanma.x, z: s0.toplanma.z }, t: 50, right }; try { ykMark(Y.drill.p, '🚨 ' + adT('Toplanma alanı')); } catch (e) {} }]) });
 }
 function drillTick(dt) { const D = Y.drill; if (!D) return; D.t -= dt; if (dist(D.p) < 7 * Math.max(1, G.giantS || 1)) { Y.drill = null; bump('sosyal', 2); schoolEnd('🚨 ' + adT('Tatbikat'), adT('👏 Herkes toplanma alanında! Tatbikat başarıyla bitti, müdür teşekkür etti.'), 3); snd('clap', { gain: .5 }); } else if (D.t <= 0) { Y.drill = null; schoolEnd('🚨 ' + adT('Tatbikat'), adT('⏱️ Toplanma alanına biraz geç kaldın ama olsun, bir dahakine daha hızlı!'), 3); } }
 function canteen() {
@@ -496,7 +525,7 @@ function principal(why) {
 
 /* ---------- 😠 okul zorbası (nadiren): kapıda yolunu keser; doğrusu bir büyüğe anlatmak. Devsen çığlık atıp kaçar ---------- */
 function bullyTick(dt) {
-  const B = Y.bully; if (!B || !L || stage() === 'is') return; const LI = KN() && KN().LIFE, s0 = LI && LI.school; if (!s0 || !inCity()) return; const A = AC(), dp = { x: s0.door.x - 4, z: s0.door.z };
+  const B = Y.bully; if (!B || !L || stage() === 'is') return; const s0 = YKM() && YKM().YK.P.school; if (!s0 || !inCity()) return; const A = AC(), dp = { x: s0.door.x - 4, z: s0.door.z + 1 };
   if (B.st === 0) { if (dist(dp) > 70) return; const f = mkFam(0xb71c1c, false, .82); try { const cap = new T.Mesh(new T.CylinderGeometry(.21, .21, .1, 12), new T.MeshStandardMaterial({ color: 0x212121 })); cap.position.y = .17; f.r.head.add(cap); const vz = new T.Mesh(new T.BoxGeometry(.24, .03, .16), cap.material); vz.position.set(0, .14, -.2); f.r.head.add(vz); } catch (e) {} f.h.position.set(A.cx + dp.x, 0, A.cz + dp.z); f.spk.kid = true; B.f = f; B.st = 1; return; }
   const f = B.f, P = G.player.position; if (!f) return;
   if (B.st === 1) { f.h.rotation.y = Math.atan2(P.x - f.h.position.x, P.z - f.h.position.z); try { G.animateStick(f.r, dt, { speed: 0 }); } catch (e) {} if (Math.hypot(P.x - f.h.position.x, P.z - f.h.position.z) < 6 * Math.max(1, G.giantS || 1) && !Y.modal) { B.st = 2; bullyTalk(); } return; }
@@ -516,15 +545,15 @@ function bullyTalk() {
 /* ---------- 🚨 silah çekersen: insanlar kaçar, polis gelir; yakalanırsan nezarethaneye atılırsın, kolayca kaçıp hiçbir şey olmamış gibi devam edersin ---------- */
 const WEAP = ['pistol', 'rifle', 'sword', 'bat'];
 const armed = () => { const e = G.INV && G.INV.eq; return WEAP.includes(e); };
-function onCampus() { const LI = KN() && KN().LIFE; if (!LI) return false; const A = AC(), P = G.player.position, x = P.x - A.cx, z = P.z - A.cz, s = LI.school, u = LI.uni; return (s && Math.abs(x - s.x) < 36 && Math.abs(z - s.z) < 36) || (u && Math.abs(x - u.x) < 125 && z > u.z - 110 && z < u.z + 120); }
+function onCampus() { const Y0 = YKM() && YKM().YK; if (!Y0) return false; const A = AC(), P = G.player.position, x = P.x - A.cx, z = P.z - A.cz; for (const k of ['school', 'uni']) { const b = Y0.P[k] && Y0.P[k].box; if (b && x > b[0] - 4 && x < b[2] + 4 && z > b[1] - 4 && z < b[3] + 6) return true; } return false; }
 function mkCop() { const f = mkFam(0x1a237e, false); try { const hm = new T.MeshStandardMaterial({ color: 0x0d1b4a, roughness: .6 }), cap = new T.Mesh(new T.CylinderGeometry(.2, .22, .14, 14), hm); cap.position.y = .17; f.r.head.add(cap); const vz = new T.Mesh(new T.BoxGeometry(.26, .03, .14), new T.MeshStandardMaterial({ color: 0x111111 })); vz.position.set(0, .11, .17); f.r.head.add(vz); const bd = new T.Mesh(new T.BoxGeometry(.08, .08, .02), new T.MeshStandardMaterial({ color: 0xffd54f, metalness: .8 })); bd.position.set(.08, .1, .1); (f.r.torso || f.r.hips).add(bd); } catch (e) {} return f; }
 function copEnd(m) { const C = Y.cop; if (!C) return; for (const c of C.cops) G.scene.remove(c.h); Y.cop = null; if (m) msg(m, 2.6); }
 function copTick(dt) {
   if (Y.jail) return jailTick(dt); if (!inCity() || Y.boat) return; const P = G.player.position, S = G.giantS || 1, a = armed();
   if (a && onCampus()) { try { G.equip('fist'); } catch (e) {} msg(adT('🏫 Okulda silah olmaz — çantana kaldırdın.'), 2.4); return; }
-  if (a && !Y.cop) { Y.cop = { t: 0, cops: [], lost: 0, megT: 0 }; try { KN().panic(46, 14); } catch (e) {} let w = null, wd = 46; for (const n of (G.CITY && G.CITY.peds) || []) { if (!n.holder || !n.holder.visible || n.dead) continue; const d = n.holder.position.distanceTo(P); if (d < 46) { n.state = 'flee'; n.timer = 6; if (d < wd) { wd = d; w = n; } } } if (w) try { G.cySay(w, adT(pick(['Silah! Kaçın!!', 'Polis! Polis!', 'Herkes uzaklaşsın!'])), 2.4); } catch (e) {}
+  if (a && !Y.cop) { Y.cop = { t: 0, cops: [], lost: 0, megT: 0 }; try { KN().panic(46, 14); } catch (e) {} let w = null, wd = 46; for (const n of (YKM() ? YKM().YK.peds : [])) { if (!n.h.visible) continue; const d = n.h.position.distanceTo(P); if (d < wd) { wd = d; w = n.spk; } } if (w) try { G.cySay(w, adT(pick(['Silah! Kaçın!!', 'Polis! Polis!', 'Herkes uzaklaşsın!'])), 2.4); } catch (e) {}
     msg(adT('🚨 Silah çektin! İnsanlar kaçışıyor, biri polisi aradı!'), 2.6); snd('whistle', { gain: .7 }); try { G.cyNews(adT('Şehirde silah çeken biri ihbar edildi, polis yolda')); } catch (e) {} }
-  const C = Y.cop; if (!C) return; C.t += dt; if (a) { try { KN().panic(46, 2); } catch (e) {} if ((C.pf = (C.pf || 0) - dt) <= 0) { C.pf = 1.5; for (const n of (G.CITY && G.CITY.peds) || []) if (n.holder && n.holder.visible && !n.dead && n.holder.position.distanceTo(P) < 40) { n.state = 'flee'; n.timer = 4; } } }
+  const C = Y.cop; if (!C) return; C.t += dt; if (a) { try { KN().panic(46, 2); } catch (e) {}  }
   if (C.t > 4 && !C.cops.length) { const pl = place('police'), A = AC(); let dx = pl ? A.cx + pl.x - P.x : 1, dz = pl ? A.cz + pl.z - P.z : 0; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; for (const s of [-1, 1]) { const c = mkCop(); c.h.position.set(P.x + dx * 30 * Math.max(1, S * .6) + dz * s * 2, 0, P.z + dz * 30 * Math.max(1, S * .6) - dx * s * 2); C.cops.push(c); } say(C.cops[0], G.giant ? '📢 Dev vatandaş! Lütfen silahı bırakın!' : 'Polis! Silahını bırak!', 2.6); snd('whistle', { gain: .8 }); }
   let far = true; for (const c of C.cops) { const d = Math.hypot(c.h.position.x - P.x, c.h.position.z - P.z); if (d < 90 * Math.max(1, S * .5)) far = false;
     if (G.giant) { const keep = 14 + 5 * S; if (d < keep) { const ax = c.h.position.x - P.x, az = c.h.position.z - P.z, dd = d || 1; walkTo(c, c.h.position.x + ax / dd * 4, c.h.position.z + az / dd * 4, 6, dt); } else { walkTo(c, c.h.position.x, c.h.position.z, 0, dt); c.h.rotation.y = Math.atan2(P.x - c.h.position.x, P.z - c.h.position.z); } if ((C.megT -= dt) <= 0) { C.megT = 6; say(c, pick(['📢 Lütfen silahı bırakın, dev bey/hanım!', '📢 Küçülün ve teslim olun!', '📢 Sakin olun, kimse zarar görmesin!']), 2.6); } continue; }
@@ -538,7 +567,7 @@ function arrest() {
   setTimeout(() => { jailIn(); fd.style.opacity = '0'; setTimeout(() => fd.remove(), 600); setTimeout(jailMenu, 1400); }, 600);
 }
 function jailBuild() {
-  const pl = G.CITY.lots.police, A = AC(), cx = A.cx + pl.x, cz = A.cz + pl.z, y0 = 320; if (Y.J && Y.J.cx === cx) return Y.J;
+  const pl = place('police') || { x: 0, z: 0 }, A = AC(), cx = A.cx + pl.x, cz = A.cz + pl.z - 20, y0 = 320; if (Y.J && Y.J.cx === cx) return Y.J;
   const g = new T.Group(); g.position.set(cx, y0, cz); G.scene.add(g); const M2 = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o || {})), conc = M2(0x9e9e9e), wall = M2(0xcfd8dc), iron = M2(0x37474f, { metalness: .7, roughness: .35 });
   const bx = (w, h, d, m, x, y, z, p) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; (p || g).add(o); return o; };
   const room = new T.Mesh(new T.BoxGeometry(40, 14, 40), M2(0x455a64, { side: T.BackSide })); room.position.y = 6; g.add(room);   // koridor ve dış oda (içten görünür)
@@ -582,14 +611,14 @@ function jailTick(dt) {
 }
 function jailOut(stay) {
   const J = Y.J; if (!J) return; Y.jail = null; J.g.visible = false; J.guard.h.visible = false; for (const o of J.obs) { o.pass = true; const i = G.obstacles.indexOf(o); if (i >= 0) G.obstacles.splice(i, 1); }
-  const pl = place('police'), A = AC(); try { G.teleportTo('city', A.cx + (pl ? pl.x + 7 : 0), A.cz + (pl ? pl.z - 6 : 0), Math.PI, stay ? adT('😇 Serbest bırakıldın') : adT('🏃 Kaçtın!')); } catch (e) {}
+  const pl = place('police'), A = AC(); try { G.teleportTo('yasam', A.cx + (pl ? pl.x + 7 : 0), A.cz + (pl ? pl.z + 6 : 0), 0, stay ? adT('😇 Serbest bırakıldın') : adT('🏃 Kaçtın!')); } catch (e) {}
   if (!stay) { logp('🏃 ' + adT('Nezarethaneden kaçtın')); setTimeout(() => msg(adT('😎 Kimse fark etmedi bile. Hiçbir şey olmamış gibi hayatına devam!'), 3), 2200); } save();
 }
 /* ---------- 📏 uzunsan laf atarlar ---------- */
 const TALL = ['Çok uzunsun! 😮', 'Hava nasıl orada yukarıda?', 'Basketbol oynuyor musun?', 'Kapıdan eğilerek mi giriyorsun?', 'Bir ampulü değiştirir misin? 😄', 'Boyun kaç senin?!', 'Vay, devasa birisin!'];
 function tallTick(dt) {
   const S = G.giantS || 1; if (S < 1.15 || (G.giant && S > 2.6)) return; if ((Y.tallT -= dt) > 0) return; Y.tallT = R(9, 16);
-  const P = G.player.position; let best = null, bd = 9 * S; for (const n of G.npcs || []) { if (!n.holder || !n.holder.visible || n.dead || n.isKid) continue; const d = Math.hypot(n.holder.position.x - P.x, n.holder.position.z - P.z); if (d < bd) { bd = d; best = n; } }
+  const P = G.player.position; let best = null, bd = 9 * S; for (const n of (YKM() ? YKM().YK.peds : [])) { if (!n.h.visible || n.kid || n.flee) continue; const d = Math.hypot(n.h.position.x - P.x, n.h.position.z - P.z); if (d < bd) { bd = d; best = n.spk; } }
   if (best) try { G.cySay(best, adT(pick(TALL)), 2.6); } catch (e) {}
 }
 
@@ -612,7 +641,8 @@ function prompt() {
   if (dist(place('home')) < 7 * Math.max(1, S * .6) && G.DAY.t >= 19) return [`V — 😴 ${adT('Uyu (günü bitir)')}`, () => sleep()];
   return null;
 }
-function tick(dt, ic) {
+function tick(dt) {
+  const ic = inCity();
   if (!L || !L.on) { const el = $('yaHud'); if (el && el.style.display !== 'none') el.style.display = 'none'; return; }
   if (!ic) { const el = $('yaHud'); if (el) el.style.display = 'none'; famTick(dt); return; }
   if (Y.oldDay == null) start();   // sayfa yeniden açıldı
@@ -623,12 +653,14 @@ function tick(dt, ic) {
   if ((Y.uiT -= dt) <= 0) { Y.uiT = .5; refresh(); if (!Y.tasks.length && !Y.modal) startDay(true); }
 }
 function menu() {
-  if (!L) return [['🧬', adT('Hayat Modu'), adT('6 → 60 yaş: okul, LGS, iş, aşk, aile'), () => { try { G.cyMenuClose(); } catch (e) {} setup(); }]];
-  if (!L.on) return [['🧬', adT('Hayat moduna devam et'), `${L.name} · ${L.age} ${adT('yaş')}`, () => { try { G.cyMenuClose(); } catch (e) {} if (!inCity()) return msg(adT('🧬 Önce şehre git'), 2); start(); if (!Y.tasks.length) startDay(true); }]];
-  return [['🧬', adT('Hayat paneli'), `${L.age} ${adT('yaş')} · ${adT(DNAME[L.kind] || '')}`, () => { try { G.cyMenuClose(); } catch (e) {} openPanel('bugun'); }], ['⏭️', adT('Günü hızlı geç'), adT('işler ortalama sonuçla biter'), () => { try { G.cyMenuClose(); } catch (e) {} skipDay(); }]];
+  const cl = () => { try { G.cyMenuClose(); } catch (e) {} }, town = ['🏘️', adT('Hayat Kasabası'), adT('yeni harita · 📖 katalog'), () => { cl(); try { YKM().open(); } catch (e) {} }], cat = ['📖', adT('Hayat Kataloğu'), adT('yerler, harita, yol göster'), () => { cl(); try { YKM().catOpen(); } catch (e) {} }];
+  if (!L) return [['🧬', adT('Hayat Modu'), adT('6 → 60 yaş: okul, LGS, iş, aşk, aile'), () => { cl(); setup(); }], inCity() ? cat : town];
+  if (!L.on) return [['🧬', adT('Hayat moduna devam et'), `${L.name} · ${L.age} ${adT('yaş')}`, () => { cl(); const go = () => { start(); if (!Y.tasks.length) startDay(true); }; if (!inCity()) { try { YKM().open('home', () => setTimeout(go, 700)); } catch (e) {} return; } go(); }], inCity() ? cat : town];
+  return [['🧬', adT('Hayat paneli'), `${L.age} ${adT('yaş')} · ${adT(DNAME[L.kind] || '')}`, () => { cl(); openPanel('bugun'); }], inCity() ? cat : town, ['⏭️', adT('Günü hızlı geç'), adT('işler ortalama sonuçla biter'), () => { cl(); skipDay(); }]];
 }
+
 // ⌨️ pencere açıkken 1-4 tuşları cevap seçer, oyun tuşları basılmaz
 window.addEventListener('keydown', e => { if (!Y.modal) return; const box = $('yaModal').style.display === 'flex' ? $('yaModal') : $('yaPanel'); if (/^Digit[1-9]$/.test(e.code)) { const b = box.querySelectorAll('button[data-i]')[+e.code.slice(5) - 1]; if (b) b.click(); } if (e.code === 'Escape' && $('yaPanel').style.display === 'flex') closePanel(); e.stopImmediatePropagation(); }, true);
 (window.__sx = window.__sx || []).push({ tick, prompt });
-window.__yasam = { ui: () => Y.modal, menu, open: openPanel, setup, get L() { return L; }, Y, startDay, endDay, skipDay, skipYear, quiz, T: { shop, schoolDay, pe, peDo, drill, bullyTalk, arrest, jailOpen, jailOut, principal, canteen, music, art, fair, election, duty } };
+window.__yasam = { ui: () => Y.modal, prompt, menu, open: openPanel, setup, get L() { return L; }, Y, startDay, endDay, skipDay, skipYear, quiz, T: { shop, schoolDay, pe, peDo, drill, bullyTalk, arrest, jailOpen, jailOut, principal, canteen, music, art, fair, election, duty } };
 })(window.__sftG);
