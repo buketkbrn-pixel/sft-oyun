@@ -351,7 +351,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.70</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.71</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -17114,6 +17114,7 @@ function admFilter() {
 function admToggle(on = !ADM.open) {
   if (on && !ADM_UNLOCK) { showMsg(adT('🔒 Admin kilitli — Ayarlar → 🔐 Admin bölümüne kodu yaz'), 2.6); return; }
   ADM.open = on; $('admin').classList.toggle('on', on); $('btnAdmin').classList.toggle('on', on);
+  if (on && ADM._n !== ADM_LIST.length) { ADM._n = ADM_LIST.length; admRender(); }   // modüllerin sonradan eklediği bölümler (🤖 Mekalar, 🏘️ Hayat Kasabası) görünsün
   if (on) { if (isLocked()) document.exitPointerLock(); clearInputs(); const ab = $('admBody'); ab.classList.remove('play'); void ab.offsetWidth; ab.classList.add('play'); clearTimeout(ADM.playT); ADM.playT = setTimeout(() => ab.classList.remove('play'), 1400); play('magic', { gain: .35 }); }
   else { $('admQ').blur(); if (started && !paused && !touchMode && !lockFailed) tryLock(); }
 }
