@@ -22,6 +22,7 @@ const dust = (x, y, z, sp, up, vx, vz, c) => { try { G.spawnDust(x, y, z, sp, up
 /* ---------- tipler (hepsi özgün tasarım) ---------- */
 const TYPES = {
   meta:   { tr: 'Meta Meka', en: 'Meta Mecha', ic: '💠', H: 44, fem: true, ti: 0xd4dae2, dark: 0x1b2130, neon: 0x00e5ff, neon2: 0xff3fd8, eye: 0xff3fd8, spd: 1.1, hp: 1600, desc: 'Titanyum + neon, kablo saçlı, topuklu iticiler' },
+  mia:    { tr: 'Meta Meka · Mia', en: 'Meta Mecha · Mia', ic: '🌸', H: 44, fem: true, mia: true, ti: 0xf4f2ef, dark: 0x1f1d24, neon: 0xffb27a, neon2: 0xff8fb8, eye: 0xd08a4a, hair: [0x3e2222, 0x6e4236], lower: 0x2a2a35, boot: 0x141416, spd: 1.1, hp: 1600, desc: 'Karakterimiz Mia: kahve uzun saç, kehribar gözler, beyaz üst, koyu alt, siyah bot' },
   kale:   { tr: 'Demir Kale', en: 'Iron Bastion', ic: '🛡️', H: 36, bulk: 1.38, ti: 0x8d939b, dark: 0x262626, neon: 0xff8a00, neon2: 0xffd000, eye: 0xffb000, spd: .8, hp: 2400, desc: 'Ağır zırh, yavaş ama çok sağlam' },
   simsek: { tr: 'Şimşek', en: 'Bolt', ic: '⚡', H: 32, bulk: .86, ti: 0xeef3f9, dark: 0x16345e, neon: 0x4cc9ff, neon2: 0xffffff, eye: 0x9ff3ff, spd: 1.45, hp: 1100, desc: 'İnce ve çok hızlı' },
   kurt:   { tr: 'Kızıl Kurt', en: 'Red Wolf', ic: '🐺', H: 38, bulk: 1.06, ti: 0xa3262a, dark: 0x181818, neon: 0xff2a2a, neon2: 0xffb000, eye: 0xffe600, spd: 1.15, hp: 1700, desc: 'Saldırgan, güçlü yumruklar' },
@@ -46,7 +47,7 @@ function mkMats(t) {
   const neon = c => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 2.4, roughness: .35, metalness: .1 });
   const add = (c, op) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false });
   return { ti: std(new T.Color(t.ti).multiplyScalar(.95), env ? .82 : .5, .22), ti2: std(new T.Color(t.ti).multiplyScalar(.62), env ? .8 : .45, .3), mus: std(new T.Color(t.ti).multiplyScalar(.3).lerp(new T.Color(t.dark), .35), env ? .7 : .4, .42), dk: std(t.dark, env ? .7 : .4, .48), jt: std(0x14171d, .6, .55),
-    ne: neon(t.neon), ne2: neon(t.neon2), eye: neon(t.eye), glass: std(0x04070d, .95, .06, { emissive: t.neon, emissiveIntensity: .06 }),
+    ne: neon(t.neon), ne2: neon(t.neon2), eye: neon(t.eye), low: std(t.lower || new T.Color(t.ti).multiplyScalar(.62), env ? .75 : .4, .34), boot: std(t.boot || t.ti, env ? .8 : .45, .25), glass: std(0x04070d, .95, .06, { emissive: t.neon, emissiveIntensity: .06 }),
     fl: add(0xfff4e0, .95), fl2: add(t.neon, .6), beam: add(t.neon, .55), beamC: add(0xffffff, .95), ring: add(t.neon, .8) };
 }
 
@@ -61,7 +62,7 @@ function mesh(g, m, par, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, sh = false
 const joint = (par, x = 0, y = 0, z = 0) => { const o = new T.Object3D(); o.position.set(x, y, z); par.add(o); return o; };
 
 /* ---------- 🦾 gövde (model boyu ≈ 10 birim; sahnede H/10 ile büyütülür) ---------- */
-function lathe(key, pts, seg = 22, ps = 0, pl = TAU) {   // kas hattı profili (yarıçap, y) → pürüzsüz dönel gövde
+function lathe(key, pts, seg = 32, ps = 0, pl = TAU) {   // kas hattı profili (yarıçap, y) → pürüzsüz dönel gövde
   return geo('L' + key + '_' + seg + '_' + ps.toFixed(2) + '_' + pl.toFixed(2), () => {
     const c = new T.SplineCurve(pts.map(([r, y]) => new T.Vector2(r, y))), P = c.getPoints(Math.max(16, pts.length * 5)).map(v => new T.Vector2(Math.max(.002, v.x), v.y));
     const g = new T.LatheGeometry(P, seg, ps, pl); g.computeVertexNormals(); return g; });
@@ -81,20 +82,23 @@ const slice = (pts, y0, y1, k = 1.035) => { const o = pts.filter(([, y]) => y >=
 const rAt = (pts, y) => { for (let i = 1; i < pts.length; i++) if (y <= pts[i][1]) { const [r0, y0] = pts[i - 1], [r1, y1] = pts[i]; return r0 + (r1 - r0) * (y - y0) / ((y1 - y0) || 1); } return pts[pts.length - 1][0]; };
 const dome = () => geo('dome', () => new T.SphereGeometry(.5, 22, 10, 0, TAU, 0, 1.25));
 const hex = () => geo('hex', () => new T.CylinderGeometry(.5, .5, 1, 6));
-function mus(par, mt, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0, sh = false) { const o = mesh(gSph(), mt, par, x, y, z, sx, sy, sz, sh); o.rotation.set(rx, ry, rz); return o; }
+const gSphH = () => geo('sH', () => new T.SphereGeometry(.5, 30, 22));
+function mus(par, mt, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0, sh = false) { const o = mesh(gSphH(), mt, par, x, y, z, sx, sy, sz, sh); o.rotation.set(rx, ry, rz); return o; }
 function band(par, mt, y, rad, th, sx = 1, sz = 1, x = 0, z = 0) { const q = Math.max(.01, Math.round(th / (2 * rad) * 1000) / 1000), o = mesh(tor(.5, q), mt, par, x, y, z, 2 * rad * sx, 2 * rad * sz, 2 * rad); o.rotation.x = PI / 2; return o; }
-function plate(par, mt, prof, k, y0, y1, ph0, phL, sx, sz, grow = 1.07, sh = true) { return mesh(lathe(`pl${prof.length}_${k.toFixed(3)}_${y0}_${y1}_${grow}`, slice(sc(prof, k), y0, y1, grow), 16, ph0, phL), mt, par, 0, 0, 0, sx, 1, sz, sh); }
+function plate(par, mt, prof, k, y0, y1, ph0, phL, sx, sz, grow = 1.07, sh = true, trim = null) { const o = mesh(lathe(`pl${prof.length}_${k.toFixed(3)}_${y0}_${y1}_${grow}`, slice(sc(prof, k), y0, y1, grow), 24, ph0, phL), mt, par, 0, 0, 0, sx, 1, sz, sh);
+  if (trim && phL < 6) for (const ph of [ph0 + .025, ph0 + phL - .025]) mesh(lathe(`tr${prof.length}_${k.toFixed(3)}_${y0}_${y1}_${grow}`, slice(sc(prof, k), y0 + .04, y1 - .04, grow + .025), 2, ph - .022, .044), trim, par, 0, 0, 0, sx, 1, sz);
+  return o; }
 function nline(par, mt, prof, k, y0, y1, ph, sx, sz, grow = 1.11, w = .075) { return mesh(lathe(`nl${prof.length}_${k.toFixed(3)}_${y0}_${y1}_${grow}`, slice(sc(prof, k), y0, y1, grow), 2, ph - w / 2, w), mt, par, 0, 0, 0, sx, 1, sz); }
 function build(type) {
   const t = TYPES[type], fem = !!t.fem, b = t.bulk || 1, m = mkMats(t), sb = Math.sqrt(b);
   const HIP = fem ? 5.58 : 5.38, root = new T.Group(), tilt = joint(root, 0, HIP, 0), hips = joint(tilt);
-  const J = { root, tilt, hips, arm: [], leg: [], HIP }, SW = [], VIS = {}, mu = m.mus, A = m.ti, A2 = m.ti2, N = m.ne, N2 = m.ne2;
+  const J = { root, tilt, hips, arm: [], leg: [], HIP }, SW = [], VIS = {}, mu = m.mus, A = m.ti, A2 = m.ti2, N = m.ne, N2 = m.ne2, LA = t.mia ? m.low : A, LA2 = t.mia ? m.low : A2, BT = t.boot ? m.boot : A;
   /* ---- kalça ---- */
   const pw = fem ? 1.6 : 1.48 * b, pz = pw * .62;
   mesh(lathe('pel', PROF.pel), mu, hips, 0, 0, 0, pw, 1, pz, true);
-  for (const s of [-1, 1]) { plate(hips, A, PROF.pel, 1, -.3, .3, s > 0 ? .55 : -1.65, 1.1, pw, pz, 1.06); const ts = mesh(dome(), A2, hips, s * pw * .45, -.32, .02, .5, .55, .7); ts.rotation.set(PI, 0, s * -.35); }   // yan plakalar + kalça zırhı (tasset)
-  plate(hips, A, PROF.pel, 1, -.12, .3, -.4, .8, pw, pz, 1.07);   // ön kemer
-  plate(hips, A2, PROF.pel, 1, -.25, .28, PI - .9, 1.8, pw, pz, 1.06);
+  for (const s of [-1, 1]) { plate(hips, LA, PROF.pel, 1, -.3, .3, s > 0 ? .55 : -1.65, 1.1, pw, pz, 1.06); const ts = mesh(dome(), LA2, hips, s * pw * .45, -.32, .02, .5, .55, .7); ts.rotation.set(PI, 0, s * -.35); }   // yan plakalar + kalça zırhı (tasset)
+  plate(hips, LA, PROF.pel, 1, -.12, .3, -.4, .8, pw, pz, 1.07);   // ön kemer
+  plate(hips, LA2, PROF.pel, 1, -.25, .28, PI - .9, 1.8, pw, pz, 1.06);
   nline(hips, N, PROF.pel, 1, .12, .3, 0, pw, pz, 1.1); for (const s of [-1, 1]) nline(hips, N2, PROF.pel, 1, -.2, .28, s * 1.15, pw, pz, 1.09);
   band(hips, N, .24, .41, .02, pw, pz * 1.02);
   for (const s of [-1, 1]) mus(hips, mu, s * pw * .2, -.18, -pz * .38, pw * .32, .55, pz * .55);   // kalça kası
@@ -151,8 +155,14 @@ function build(type) {
   }
   const vis = joint(hg, 0, .82, .24); J.visor = vis;
   mesh(gSph(), A, vis, 0, -.4, .08, fem ? .54 : .62, fem ? .64 : .6, .44);
-  mesh(gSph(), m.glass, vis, 0, -.3, .2, fem ? .5 : .58, .17, .26);
-  const eyes = mesh(gBox(), m.eye, vis, 0, -.3, .33, fem ? .38 : .48, .035, .02); VIS.eyes = eyes;
+  if (t.mia) {   // 🌸 Mia: saç kapağı (kahve), iki ayrı kehribar göz, kaş çizgisi
+    const hm = new T.MeshStandardMaterial({ color: t.hair[0], roughness: .55, metalness: .15, envMap: envMap(), envMapIntensity: .5 }); m.hairCap = hm;
+    mesh(dome(), hm, hg, 0, .5, -.07, .8, .74, .92, true); const bk = mesh(gSph(), hm, hg, 0, .44, -.16, .76, .86, .78); bk.scale.set(.77, .9, .8);
+    for (const s of [-1, 1]) { mesh(gSph(), m.glass, vis, s * .11, -.31, .27, .13, .09, .07); VIS.eyes = mesh(gSph(), m.eye, vis, s * .11, -.31, .3, .085, .07, .03); mesh(gSph(), m.jt, vis, s * .11, -.31, .315, .035, .045, .01); const br = mesh(gBox(), m.ne2, vis, s * .12, -.23, .3, .12, .014, .01); br.rotation.z = s * -.12; }
+  } else {
+    mesh(gSph(), m.glass, vis, 0, -.3, .2, fem ? .5 : .58, .17, .26);
+    VIS.eyes = mesh(gBox(), m.eye, vis, 0, -.3, .33, fem ? .38 : .48, .035, .02);
+  }
   mesh(gSph(), A2, vis, 0, -.66, .14, fem ? .26 : .34, .2, .26);
   for (const s of [-1, 1]) mesh(gBox(), N, vis, s * .2, -.5, .26, .02, .14, .01).rotation.z = s * .4;   // yanak neonu
   const cock = joint(hg, 0, .42, .05); mesh(gSph(), m.dk, cock, 0, 0, 0, .5, .5, .5); mesh(gBox(), N, cock, 0, -.12, .12, .3, .02, .1); J.cockpit = cock;
@@ -173,7 +183,7 @@ function build(type) {
     add(mus(sh, mu, sg * -.03, -.72, -.1 * ak, .33 * ak, 1.1, .3 * ak, .05), .55);   // arka kol uzun başı
     add(mus(sh, mu, sg * .11 * ak, -.55, -.06 * ak, .22 * ak, .72, .25 * ak), .55);   // arka kol yan başı
     add(mus(sh, mu, sg * .13 * ak, -1.25, .02, .2 * ak, .6, .22 * ak), .5);   // brakiyalis
-    add(plate(sh, A, PROF.ua, ak * .82, -1.42, -.42, -.75, 1.5, 1, 1.04, 1.3), .6);   // pazı zırhı
+    add(plate(sh, A, PROF.ua, ak * .82, -1.42, -.42, -.75, 1.5, 1, 1.04, 1.3, true, N), .6);   // pazı zırhı
     add(plate(sh, A2, PROF.ua, ak * .82, -1.3, -.3, sg > 0 ? 1.0 : -2.6, 1.6, 1, 1.04, 1.3), .55);   // dış / arka kol plakası
     add(nline(sh, N, PROF.ua, ak * .82, -1.5, -.25, out, 1, 1.04, 1.37), .58); add(band(sh, N, -1.45, rAt(PROF.ua, -1.45) * ak * 1.07, .025), .55);
     const el = joint(sh, 0, -1.75, 0);
@@ -184,7 +194,7 @@ function build(type) {
     add(mus(el, mu, sg * .09 * ak, -.32, .06 * ak, .27 * ak, .72, .26 * ak, 0, 0, sg * .1), .5);   // brakioradyalis
     add(mus(el, mu, sg * -.07 * ak, -.4, 0, .26 * ak, .78, .28 * ak), .5);   // fleksörler
     add(mus(el, mu, sg * .05 * ak, -.48, -.07 * ak, .24 * ak, .76, .24 * ak), .5);   // ekstansörler
-    add(plate(el, A, PROF.fa, ak * .82, -1.38, -.5, -2.6, 5.2, 1.06, .92, 1.3), .5);   // eldiven (ön kol zırhı)
+    add(plate(el, A, PROF.fa, ak * .82, -1.38, -.5, -2.6, 5.2, 1.06, .92, 1.3, true, N), .5);   // eldiven (ön kol zırhı)
     add(nline(el, N, PROF.fa, ak * .82, -1.32, -.55, 0, 1.06, .92, 1.37), .5); add(nline(el, N2, PROF.fa, ak * .82, -1.32, -.55, out, 1.06, .92, 1.37), .5);
     add(band(el, N, -.55, rAt(PROF.fa, -.55) * ak * 1.07, .025, 1.06, .92), .5);
     // bilek manşeti
@@ -225,8 +235,8 @@ function build(type) {
     mus(hip, mu, sg * -.16 * lk, -1.85, .11 * lk, .3 * lk, .7, .32 * lk);   // iç geniş kas (diz üstü damla)
     mus(hip, mu, sg * -.2 * lk, -.6, 0, .3 * lk, 1.05, .4 * lk);   // iç uyluk
     mus(hip, mu, 0, -1.1, -.17 * lk, .4 * lk, 1.6, .32 * lk);   // arka uyluk
-    plate(hip, A, PROF.th, lk * .82, -2.05, -.45, -.95, 1.9, .96, 1.08, 1.3);   // ön uyluk zırhı
-    plate(hip, A2, PROF.th, lk * .82, -1.9, -.3, sg > 0 ? 1.05 : -2.45, 1.4, .96, 1.08, 1.3);   // dış uyluk plakası
+    plate(hip, LA, PROF.th, lk * .82, -2.05, -.45, -.95, 1.9, .96, 1.08, 1.3, true, N);   // ön uyluk zırhı
+    plate(hip, LA2, PROF.th, lk * .82, -1.9, -.3, sg > 0 ? 1.05 : -2.45, 1.4, .96, 1.08, 1.3);   // dış uyluk plakası
     nline(hip, N, PROF.th, lk * .82, -2.15, -.2, out, .96, 1.08, 1.37); nline(hip, N2, PROF.th, lk * .82, -2.0, -.5, -sg * .55, .96, 1.08, 1.37, .05);
     band(hip, N, -.32, rAt(PROF.th, -.32) * lk * 1.07, .025, .96, 1.08);
     const kn = joint(hip, 0, -2.45, 0);
@@ -238,7 +248,7 @@ function build(type) {
     mus(kn, mu, sg * .08 * lk, -.56, -.1 * lk, .26 * lk, .8, .3 * lk);   // baldır dış başı
     mus(kn, mu, 0, -1.25, -.08 * lk, .32 * lk, .9, .26 * lk);   // soleus
     mus(kn, mu, sg * .06 * lk, -.85, .1 * lk, .2 * lk, 1.2, .2 * lk);   // ön kaval kası
-    plate(kn, A, PROF.sh, lk * .82, -2.1, -.18, -.85, 1.7, 1, 1.05, 1.3);   // kaval zırhı
+    plate(kn, t.boot ? BT : A, PROF.sh, lk * .82, t.boot ? -2.25 : -2.1, t.boot ? -1.0 : -.18, -.85, 1.7, 1, 1.05, 1.3, true, N); if (t.boot) plate(kn, A, PROF.sh, lk * .82, -.95, -.18, -.85, 1.7, 1, 1.05, 1.3, true, N);   // kaval zırhı
     plate(kn, A2, PROF.sh, lk * .82, -1.05, -.3, PI - .75, 1.5, 1, 1.05, 1.3);   // baldır plakası
     nline(kn, N, PROF.sh, lk * .82, -2.0, -.25, 0, 1, 1.05, 1.37, .05); nline(kn, N2, PROF.sh, lk * .82, -1.9, -.3, out, 1, 1.05, 1.37);
     band(kn, N, -2.2, rAt(PROF.sh, -2.2) * lk * 1.07, .025);
@@ -247,9 +257,9 @@ function build(type) {
     mesh(gSph(), A2, an, 0, 0, 0, .26 * lk, .24, .3 * lk); band(an, N, .02, .14 * lk, .02);
     if (fem) {
       const fb = joint(an); fb.rotation.x = .42;
-      mesh(gSph(), A, fb, 0, -.19, .28, .3, .17, .74, true); mesh(gBox(), N, fb, 0, -.1, .3, .04, .02, .5);
-      mesh(gSph(), A2, fb, 0, -.2, .6, .26, .14, .22);
-      mesh(cyl(.05, .03, .34, 8), A2, an, 0, -.36, -.12); mesh(cyl(.5, .5, 1, 8), N2, an, 0, -.2, -.12, .1, .04, .1);
+      mesh(gSph(), BT, fb, 0, -.19, .28, .3, .17, .74, true); mesh(gBox(), N, fb, 0, -.1, .3, .04, .02, .5);
+      mesh(gSph(), t.boot ? BT : A2, fb, 0, -.2, .6, .26, .14, .22);
+      mesh(cyl(.05, .03, .34, 8), t.boot ? BT : A2, an, 0, -.36, -.12); mesh(cyl(.5, .5, 1, 8), N2, an, 0, -.2, -.12, .1, .04, .1);
       sole = joint(an, 0, -.52, .12);
     } else {
       mesh(gSph(), A, an, 0, -.18, .16, .44 * b, .32, .95 * sb, true); mesh(gSph(), A2, an, 0, -.15, .52, .36 * b, .22, .34);
@@ -273,16 +283,18 @@ Object.assign(REST, { lsa: .13, rsa: .13, le: .22, re: .22, lc0: .28, lc1: .32, 
 const FAST = new Set(['lsf', 'lsa', 'le', 'rsf', 'rsa', 're', 'cy', 'sy', 'llf', 'rlf', 'llk', 'rlk', 'hy']);
 
 /* ---------- durum ---------- */
-const MK = { tw1: 0, tw2: 1.5, tw3: -1.25, tw4: 0, list: [], pilot: null, cine: null, fp: false, camK: 1, vk: {}, bot: true, prevDist: null, look: new V3(), zoom: 1, beamHeld: false, proj: [], fx: [], prompt: '', pickType: 'meta', pickH: 44, ui: false, aim: null, aimT: 0, lastKey: '' };
+const MK = { debris: [], shots: [], tw1: 0, tw2: 1.5, tw3: -1.25, tw4: 0, list: [], pilot: null, cine: null, fp: false, camK: 1, vk: {}, bot: true, prevDist: null, look: new V3(), zoom: 1, beamHeld: false, proj: [], fx: [], prompt: '', pickType: 'meta', pickH: 44, ui: false, aim: null, aimT: 0, lastKey: '' };
 
 function camFwd(out) { const y = G.yaw; return out.set(-Math.sin(y), 0, -Math.cos(y)); }
 function spawn(type, H, opt = {}) {
   const t = TYPES[type]; if (!t) return null;
   if (MK.list.length >= 6) { const old = MK.list.find(M => M !== MK.pilot); if (old) removeMech(old); }
-  const B = build(type);
-  const M = { id: Math.random().toString(36).slice(2, 7), type, t, H, S: H / 10, B, J: B.J, m: B.m, P: Object.assign({}, REST), tg: Object.assign({}, REST), pos: new V3(), vel: new V3(), vy: 0, h: 0, sp: 0, ph: 0, phPrev: 0,
+  const B = t.kind ? vbuild(type) : build(type);
+  const M = { kind: t.kind || 'hum', tp: new V3(), cd: {}, id: Math.random().toString(36).slice(2, 7), type, t, H, S: H / 10, B, J: B.J, m: B.m, P: Object.assign({}, REST), tg: Object.assign({}, REST), pos: new V3(), vel: new V3(), vy: 0, h: 0, sp: 0, ph: 0, phPrev: 0,
     st: 'arrive', stT: 0, hp: t.hp, hpMax: t.hp, enemy: !!t.enemy, fly: false, act: null, beam: false, beamT: 0, beamTick: 0, sup: 0, supCh: 60, supCd: 0, hold: null, aiT: 0, tgt: null, callT: 0, downT: 0, hitT: 0,
-    look: { y: 0, p: 0, sy: 0, sp: 0, sT: 0 }, punchSide: 0, combo: 0, fleeT: 0, sayT: 4, idleT: 0, bot: !t.enemy, runK: 0, flyK: 0, land: new V3(), from: new V3(), dmgT: 0, offer: !!opt.offer };
+    look: { y: 0, p: 0, sy: 0, sp: 0, sT: 0 }, punchSide: 0, combo: 0, fleeT: 0, sayT: 4, idleT: 0, bot: !t.enemy, runK: 0, flyK: 0, land: new V3(), from: new V3(), dmgT: 0, offer: !!opt.offer && !t.kind };
+  if (opt.enemy) { M.enemy = true; M.bot = false; M.offer = false; M.m.eye.color.setHex(0xff0033); M.m.eye.emissive.setHex(0xff0033); }
+  if (B.J.legG) G.scene.add(B.J.legG);
   B.J.root.scale.setScalar(M.S); G.scene.add(B.J.root);
   const P = G.player.position, f = camFwd(TV[0]);
   const dd = M.enemy ? H * 2.6 : H * 1.0;
@@ -290,7 +302,7 @@ function spawn(type, H, opt = {}) {
   M.h = Math.atan2(P.x - M.land.x, P.z - M.land.z);
   M.from.set(M.land.x - Math.sin(M.h) * H * 2.2 + rnd(-H, H), M.land.y + H * 7.5, M.land.z - Math.cos(M.h) * H * 2.2);
   M.pos.copy(M.from);
-  beamBuild(M); hairInit(M);
+  beamBuild(M); if (M.kind === 'hum') hairInit(M);
   MK.list.push(M);
   if (!opt.noCine && !MK.cine && !MK.pilot) cineStart(M); else M.fast = true;
   snd('jet', { gain: .8 }); hudSync();
@@ -299,7 +311,7 @@ function spawn(type, H, opt = {}) {
 function removeMech(M) {
   if (MK.pilot === M) forceOut(M);
   if (M.hold) dropHold(M, false);
-  G.scene.remove(M.J.root); if (M.hairM) G.scene.remove(M.hairM); if (M.beamG) G.scene.remove(M.beamG);
+  G.scene.remove(M.J.root); if (M.J.legG) G.scene.remove(M.J.legG); if (M.hairM) G.scene.remove(M.hairM); if (M.beamG) G.scene.remove(M.beamG); if (M.beamHit) G.scene.remove(M.beamHit);
   M.J.root.traverse(o => { if (o.isMesh && o.material && o.material.dispose && !o.userData.shared) { /* malzemeler mekaya özel */ } });
   for (const k in M.m) try { M.m[k].dispose(); } catch (e) {}
   MK.list.splice(MK.list.indexOf(M), 1); if (MK.cine && MK.cine.M === M) cineEnd(); hudSync();
@@ -355,7 +367,7 @@ function bldHit(k, dmg, at) {
 function targets(src) {
   const L = [];
   try { for (const t of G.cosTargets()) if (!t.hum) L.push(t); } catch (e) {}
-  for (const M of MK.list) if (M !== src && M.st !== 'dead' && (src ? M.enemy !== src.enemy : true)) L.push({ mech: M, p: M.pos, h: M.H * .9, r: M.H * .16, hit: (d, dir) => mechHurt(M, d, dir, src) });
+  for (const M of MK.list) if (M !== src && M.st !== 'dead' && (src ? M.enemy !== src.enemy : true)) { const h = M.H * (M.t.hgt || .9); M.tp.copy(M.pos); if (M.kind === 'gunship') M.tp.y -= h * .5; L.push({ mech: M, p: M.tp, h, r: M.H * (M.t.rad || .16), hit: (d, dir) => mechHurt(M, d, dir, src) }); }
   return L;
 }
 function blast(p, r, dmg, src, o = {}) {
@@ -392,7 +404,7 @@ function explode(M) {
   snd('boom', { gain: 1 }); snd('thunder', { gain: .7 }); shake(1);
   // parçalar savrulur
   const parts = []; M.J.root.updateMatrixWorld(true);
-  M.J.root.traverse(o => { if (o.isMesh && o.castShadow && Math.random() < .85) parts.push(o); });
+  M.J.root.traverse(o => { if (o.isMesh && o.castShadow && Math.random() < .85) parts.push(o); }); if (M.J.legG) M.J.legG.children.slice().forEach(o => { if (o.isMesh && Math.random() < .7) parts.push(o); });
   for (const o of parts) { const wp = o.getWorldPosition(new V3()), wq = o.getWorldQuaternion(new T.Quaternion()), ws = o.getWorldScale(new V3()); G.scene.add(o); o.position.copy(wp); o.quaternion.copy(wq); o.scale.copy(ws);
     const v = new V3().subVectors(wp, c).normalize().multiplyScalar(rnd(.4, 1.1) * M.H * .7); v.y += rnd(.3, .9) * M.H * .6; MK.fx.push({ k: 'part', o, v, w: new V3(rnd(-3, 3), rnd(-3, 3), rnd(-3, 3)), t: 0, g: M.H * .9 }); }
   for (let i = 0; i < 4; i++) setTimeout(() => { const p = new V3(c.x + rnd(-1, 1) * M.H * .3, c.y + rnd(-.3, .3) * M.H, c.z + rnd(-1, 1) * M.H * .3); blast(p, M.H * .15, 40, M, { quiet: i % 2 }); }, 200 + i * 260);
@@ -402,18 +414,32 @@ function explode(M) {
 /* ---------- 🕸️ saç (neon kablolar, yaylı fizik) ---------- */
 function hairInit(M) {
   if (!M.B.fem) return;
+  const st = hairStrands(M);
+  hairMesh(M, st);
+}
+function hairStrands(M) {
   const st = [];
   const add = (ax, ay, az, len, n, th, dx, dy, dz) => st.push({ a: new V3(ax, ay, az), len, n, th, rd: new V3(dx, dy, dz).normalize(), p: [], q: [] });
+  if (M.t.mia) {   // 🌸 Mia: bele kadar düz uzun saç, yanlar, kâkül
+    for (let i = 0; i < 22; i++) { const u = i / 21 - .5, a = u * 3.0; add(Math.sin(a) * .38, .12 - Math.abs(u) * .2, Math.cos(a) * -.04 + Math.abs(u) * .2, 4.4 - Math.abs(u) * .9, 8, .09, Math.sin(a) * .25, -1, -.2); }
+    for (let i = 0; i < 6; i++) { const u = i / 5 - .5, a = u * 2.2; add(Math.sin(a) * .2, .16, -.04 + Math.abs(u) * .1, 4.0, 8, .085, Math.sin(a) * .25, -1, -.5); }
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) add(s * (.33 + i * .01), .1 - i * .06, .3 + i * .08, 3.0 + i * .2, 7, .08, s * .15, -1, .1);
+    for (let i = 0; i < 9; i++) { const x = (i / 8 - .5) * .52; add(x, .24, .66 - Math.abs(x) * .3, .3 + Math.abs(x) * .2, 3, .075, x * .5, -1, .5); }   // kâkül (gözlerin hemen üstünde biter)
+    return st;
+  }
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = .07; add(Math.cos(a) * r, .02 + Math.sin(a) * r, -.04, 4.3 - (i % 3) * .25, 8, .095 - (i % 2) * .015, Math.cos(a) * .15, -1, -.25); }   // at kuyruğu demeti
   for (let i = 0; i < 16; i++) { const u = i / 15 - .5, a = u * 2.7; add(Math.sin(a) * .36, -.06 - Math.abs(u) * .12, Math.cos(a) * -.06 - .02 + Math.abs(u) * .18, 2.5 + (i % 3) * .35, 6, .085, Math.sin(a) * .35, -1, -.2); }   // ense katmanı
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) add(s * (.28 + i * .025), .06 - i * .05, .2 + i * .06 - (i > 1 ? .12 : 0), 1.55 + i * .3, 5, .07, s * .3, -1, .15 - i * .1);   // yan perçemler
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add(s * (.12 + i * .08), .2 - i * .03, .32 - i * .06, .75 + i * .15, 4, .06, s * .5, -.6, .7);   // alın kenarı perçemleri
   for (let i = 0; i < 6; i++) { const a = (i / 5 - .5) * 1.8; add(Math.sin(a) * .22, .2, -.14 + Math.abs(Math.sin(a)) * .05, 3.4, 7, .08, Math.sin(a) * .3, -1, -.5); }   // tepe katmanı
+  return st;
+}
+function hairMesh(M, st) {
   let cnt = 0; for (const s of st) cnt += s.n;
-  const mat = new T.MeshBasicMaterial({ color: 0xffffff });
+  const mat = M.t.hair ? new T.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .15, envMap: envMap(), envMapIntensity: .6 }) : new T.MeshBasicMaterial({ color: 0xffffff });
   const im = new T.InstancedMesh(geo('hairc', () => new T.CylinderGeometry(.5, .5, 1, 7)), mat, cnt);
-  im.frustumCulled = false; const c0 = new T.Color(M.t.neon), c1 = new T.Color(M.t.neon2), cc = new T.Color(); let k = 0;
-  const cs = new T.Color(M.t.ti); for (const s of st) { s.i0 = k; const v = Math.random() * .25; for (let i = 0; i < s.n; i++) { const u = i / (s.n - 1); cc.copy(c0).lerp(cs, .35 + v).lerp(c1, Math.max(0, u - .55) * 1.6); im.setColorAt(k++, cc); } }
+  im.frustumCulled = false; const c0 = new T.Color(M.t.hair ? M.t.hair[0] : M.t.neon), c1 = new T.Color(M.t.hair ? M.t.hair[1] : M.t.neon2), cc = new T.Color(); let k = 0;
+  const cs = new T.Color(M.t.ti); for (const s of st) { s.i0 = k; const v = Math.random() * .25; for (let i = 0; i < s.n; i++) { const u = i / (s.n - 1); if (M.t.hair) cc.copy(c0).lerp(c1, u * .7 + v * .6); else cc.copy(c0).lerp(cs, .35 + v).lerp(c1, Math.max(0, u - .55) * 1.6); im.setColorAt(k++, cc); } }
   G.scene.add(im); M.hairM = im; M.hair = st; M.hairReset = true;
 }
 const HM4 = new T.Matrix4(), HS = new V3(), HQ = new T.Quaternion();
@@ -459,7 +485,7 @@ function rayHit(o, d, max, src, from = 2) {
 function beamTick(M, dt, aimP) {
   const on = M.beam && M.downT <= 0 && aimP;
   M.beamG.visible = M.beamHit.visible = !!on; if (!on) return;
-  const tip = M.J.arm[1].tip.getWorldPosition(TV[0]);
+  const tip = (M.beamFrom || M.J.arm[1].tip).getWorldPosition(TV[0]);
   const dir = TV[1].subVectors(aimP, tip); const max = Math.min(dir.length() + 4, 1600); dir.normalize();
   M.bfr = (M.bfr || 0) + 1; if (!M.bhit || M.bfr % 3 === 0) M.bhit = rayHit(tip, dir, max, M, M.S * .3); const hit = M.bhit; hit.t = tip.distanceTo(hit.p);
   const len = hit.t, w = M.S * (.11 + Math.sin(G.elapsed * 60) * .015);
@@ -474,60 +500,76 @@ function beamTick(M, dt, aimP) {
   shake(.06);
 }
 
-/* ---------- 🤲 tutma / fırlatma ---------- */
+/* ---------- 🤲 tutma / fırlatma: elin altındaki HER ŞEYİ avuçlar (arabalar, ağaçlar, eşyalar, enkaz, bina parçası, kaya) — insanlar hariç, onlar kaçar ---------- */
 function grabCands(M, at, R) {
   const L = [];
-  try { for (const o of G.handObjsIn(at.x, at.z, R)) { let car = null; if (inCity()) car = G.CITY.cars.find(c => c.g === o) || null; L.push({ o, car }); } } catch (e) {}
-  return L;
+  try { for (const o of G.handObjsIn(at.x, at.z, R)) { if (!o.parent || o.userData.flying) continue; let car = null; if (inCity()) car = G.CITY.cars.find(c => c.g === o) || null; L.push({ o, car }); } } catch (e) {}
+  for (const P of MK.debris) if (P.o.parent && Math.hypot(P.o.position.x - at.x, P.o.position.z - at.z) < R) L.push({ o: P.o, deb: P });
+  return L.slice(0, 12);
 }
 function startGrab(M) {
   if (M.act || M.fly || M.downT > 0) return;
   if (M.hold) { startThrow(M); return; }
-  const f = TV[0].set(Math.sin(M.h), 0, Math.cos(M.h)), at = TV[1].copy(M.pos).addScaledVector(f, M.H * .34);
-  const c = grabCands(M, at, M.H * .3)[0];
-  M.act = { k: 'grab', t: 0, d: 1.45, c, at: c ? c.o.position.clone() : at.clone().setY(gnd(at.x, at.z)), took: false };
+  const f = TV[0].set(Math.sin(M.h), 0, Math.cos(M.h)), at = TV[1].copy(M.pos).addScaledVector(f, M.H * .34); at.y = gnd(at.x, at.z);
+  M.act = { k: 'grab', t: 0, d: 1.45, at: at.clone(), took: false };
   snd('roboarm', { at: M.pos, gain: .7 });
 }
+const CHUNK_TEX = { t: null };
+function chunkMesh(w, h, d, col) {
+  if (!CHUNK_TEX.t) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#b9b2a6'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#3d5a7a'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) x.fillRect(6 + i * 32, 8 + j * 32, 20, 18); CHUNK_TEX.t = new T.CanvasTexture(c); CHUNK_TEX.t.colorSpace = T.SRGBColorSpace; CHUNK_TEX.t.wrapS = CHUNK_TEX.t.wrapT = T.RepeatWrapping; }
+  const m = new T.Mesh(gBox(), new T.MeshStandardMaterial({ map: col ? null : CHUNK_TEX.t, color: col || 0xffffff, roughness: .9 })); m.scale.set(w, h, d); m.castShadow = true; G.scene.add(m); return m;
+}
 function takeNow(M, A) {
-  const c = A.c; let o, kind = 'rock', car = null, sz = 1;
-  if (c && c.o.parent && !c.o.userData.flying) {
-    o = c.o; car = c.car; kind = car ? 'car' : 'obj';
-    if (car) { carEject(car); car.wreck = true; car.wreckT = 0; }
-    try { G.handTakeObj(o); } catch (e) { o.userData.flying = true; }
-    const bb = new T.Box3().setFromObject(o), s = bb.getSize(TV[5]); sz = Math.max(s.x, s.y, s.z, 1);
-  } else {   // tutacak bir şey yoksa yerden kaya söker
-    o = new T.Mesh(geo('rock', () => new T.IcosahedronGeometry(1, 1)), new T.MeshStandardMaterial({ color: 0x7c7268, roughness: .95, flatShading: true }));
-    sz = M.H * .09; o.scale.set(sz, sz * .8, sz * .9); o.castShadow = true; G.scene.add(o); o.position.copy(A.at);
-    for (let i = 0; i < 24; i++) dust(A.at.x, A.at.y + .5, A.at.z, sz * .8, 3, rnd(-5, 5), rnd(-5, 5), 0x7a6a55);
-    crater(A.at, sz * 1.4); snd('uproot', { at: A.at }); shake(.25); clearPeople(A.at.x, A.at.z, sz * 2);
+  const at = A.at, R = M.H * .3, items = [];
+  clearPeople(at.x, at.z, R + 3);
+  for (const c of grabCands(M, at, R)) {
+    const o = c.o; let kind = c.deb ? 'deb' : c.car ? 'car' : 'obj';
+    if (c.car) { carEject(c.car); c.car.wreck = true; c.car.wreckT = 0; }
+    if (c.deb) { MK.debris.splice(MK.debris.indexOf(c.deb), 1); }
+    else try { G.handTakeObj(o); } catch (e) { o.userData.flying = true; }
+    const bb = new T.Box3().setFromObject(o), s = bb.getSize(TV[5]); items.push({ o, kind, car: c.car || null, sz: Math.max(s.x, s.y, s.z, 1) });
   }
-  M.hold = { o, kind, car, sz }; A.took = true;
+  // bina parçası: elin altında bina varsa bir kat koparır
+  try { if (inCity()) for (const k of G.cyBldAt(at.x, at.z, M.H * .12).slice(0, 2)) { const b = G.CITY.bld[k]; if (!b || b.dead || b[5]) continue; const w = Math.min(b[2], M.H * .16), d = Math.min(b[3], M.H * .16), h = Math.min(b[4] * .4, M.H * .12); bldHit(k, h * 14, new V3(at.x, b[4], at.z)); const m = chunkMesh(w, h, d); m.position.set(at.x, b[4] * .7, at.z); items.push({ o: m, kind: 'chunk', sz: Math.max(w, h, d) }); } } catch (e) {}
+  try { if (G.curKey === 'yasam' && window.__yk && __yk.brkAt(at, M.H * .08)) { const s = M.H * .07; const m = chunkMesh(s, s * .7, s, 0xd7ccc8); m.position.copy(at); items.push({ o: m, kind: 'chunk', sz: s }); } } catch (e) {}
+  try { if (window.__kent && __kent.brkAt) __kent.brkAt(TV[6].copy(at).setY(at.y + 2), M.H * .08, 3); } catch (e) {}
+  for (const t of targets(M)) { if (t.mech || items.length >= 14 || !t.id || !t.id.holder || t.boss) continue; if (Math.hypot(t.p.x - at.x, t.p.z - at.z) < R) { const m = t.id; try { m.state = 'hurt'; m.t = -999; } catch (e) {} items.push({ o: m.holder, kind: 'mon', mon: m, hit: t.hit, sz: 2.5 }); } }   // canavarlar da avuçlanır
+  if (!items.length || Math.random() < .35) {   // zemin: kaya / asfalt parçası söker
+    const o = new T.Mesh(geo('rock', () => new T.IcosahedronGeometry(1, 1)), new T.MeshStandardMaterial({ color: inCity() ? 0x5b5d62 : 0x7c7268, roughness: .95, flatShading: true }));
+    const sz = M.H * (items.length ? .05 : .09); o.scale.set(sz, sz * .8, sz * .9); o.castShadow = true; G.scene.add(o); o.position.copy(at); items.push({ o, kind: 'rock', sz });
+    crater(at, sz * 1.4); snd('uproot', { at }); shake(.25);
+  }
+  for (let i = 0; i < 24; i++) dust(at.x, at.y + .5, at.z, R * .5, 3, rnd(-5, 5), rnd(-5, 5), 0x7a6a55);
+  items.forEach((it, i) => { const a = i * 2.4, r = i ? Math.min(.16, .05 + i * .012) : 0; it.off = new V3(Math.cos(a) * r, -.03 + (i % 3) * .02, Math.sin(a) * r); it.spin = rnd(-1, 1); });
+  M.hold = { items }; A.took = true; snd('squash', { gain: .6 });
+  if (MK.pilot === M) say('✋ ' + items.length + adT(' şey avuçlandı · E / sol tık: fırlat'), 1.4);
 }
 function holdTick(M) {
-  const H = M.hold; if (!H) return; const A = M.J.arm[1];
-  const p = A.palm.getWorldPosition(TV[0]), n = TV[1].set(0, 0, 1).transformDirection(A.hb.matrixWorld);
-  H.o.position.copy(p).addScaledVector(n, H.sz * .45); if (H.kind !== 'rock') H.o.quaternion.copy(A.hb.getWorldQuaternion(TQ)); else H.o.rotation.y += .01;
+  const H = M.hold; if (!H) return; for (const it of H.items) if (it.mon) { it.mon.state = 'hurt'; it.mon.t = -999; } const A = M.J.arm[1];
+  const p = A.palm.getWorldPosition(TV[0]), n = TV[1].set(0, 0, 1).transformDirection(A.hb.matrixWorld), q = A.hb.getWorldQuaternion(TQ);
+  for (const it of H.items) { const off = TV[2].copy(it.off).multiplyScalar(M.H).applyQuaternion(q); it.o.position.copy(p).add(off).addScaledVector(n, it.sz * .4); if (it.kind === 'car' || it.kind === 'obj') it.o.quaternion.copy(q); else it.o.rotation.y += .01 * it.spin; }
 }
 function startThrow(M) { if (!M.hold || (M.act && M.act.k !== 'hurt')) return; M.act = { k: 'throw', t: 0, d: .8, rel: false }; snd('swing', { at: M.pos, gain: .9 }); }
 function releaseThrow(M) {
   const H = M.hold; if (!H) return; M.hold = null;
-  const from = H.o.position.clone(), aim = M.aimP ? M.aimP.clone() : from.clone().add(TV[0].set(Math.sin(M.h), .1, Math.cos(M.h)).multiplyScalar(M.H * 3));
-  const d = aim.clone().sub(from), dist = d.length(), sp = 45 + M.H * 1.1; d.normalize(); const v = d.multiplyScalar(sp); v.y += Math.min(60, dist / sp * 22 * .5);
-  MK.proj.push({ o: H.o, kind: H.kind, car: H.car, sz: H.sz, v, w: new V3(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), t: 0, src: M });
+  const from = M.J.arm[1].palm.getWorldPosition(new V3()), aim = M.aimP ? M.aimP.clone() : from.clone().add(TV[0].set(Math.sin(M.h), .1, Math.cos(M.h)).multiplyScalar(M.H * 3));
+  H.items.forEach((it, i) => { const d = aim.clone().sub(from), dist = d.length(), sp = 45 + M.H * 1.1; d.normalize(); const v = d.multiplyScalar(sp * rnd(.9, 1.08)); v.x += rnd(-4, 4) * (i ? 1 : 0); v.z += rnd(-4, 4) * (i ? 1 : 0); v.y += Math.min(60, dist / sp * 22 * .5) + rnd(-2, 3) * (i ? 1 : 0);
+    MK.proj.push(Object.assign({ v, w: new V3(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), t: 0, src: M }, it)); });
   snd('throw', { gain: 1 });
 }
-function dropHold(M, crush) { const H = M.hold; if (!H) return; M.hold = null; MK.proj.push({ o: H.o, kind: H.kind, car: H.car, sz: H.sz, v: new V3(0, -5, 0), w: new V3(), t: 0, src: M, soft: !crush }); }
+function dropHold(M, crush) { const H = M.hold; if (!H) return; M.hold = null; for (const it of H.items) MK.proj.push(Object.assign({ v: new V3(rnd(-2, 2), -5, rnd(-2, 2)), w: new V3(), t: 0, src: M, soft: !crush }, it)); }
 function projTick(dt) {
   for (let i = MK.proj.length - 1; i >= 0; i--) {
     const P = MK.proj[i], o = P.o; P.t += dt; P.v.y -= 22 * dt; o.position.addScaledVector(P.v, dt);
     o.rotation.x += P.w.x * dt; o.rotation.z += P.w.z * dt;
-    if (P.t > .1 && Math.random() < .5) dust(o.position.x, o.position.y, o.position.z, P.sz * .2, 0, 0, 0, 0x8a8a8a);
+    if (P.t > .1 && Math.random() < .4) dust(o.position.x, o.position.y, o.position.z, P.sz * .2, 0, 0, 0, 0x8a8a8a);
     let hit = o.position.y <= solid(o.position.x, o.position.z) + P.sz * .3 || P.t > 12;
-    if (!hit) for (const tg of targets(P.src)) { const c = tg.p; if (o.position.y > c.y - 1 && o.position.y < c.y + tg.h && Math.hypot(o.position.x - c.x, o.position.z - c.z) < tg.r + P.sz * .5) { hit = true; break; } }
+    if (!hit) for (const tg of targets(P.src)) { if (P.mon && tg.id === P.mon) continue; const c = tg.p; if (o.position.y > c.y - 1 && o.position.y < c.y + tg.h && Math.hypot(o.position.x - c.x, o.position.z - c.z) < tg.r + P.sz * .5) { hit = true; break; } }
     if (!hit) continue;
     MK.proj.splice(i, 1); const p = o.position.clone();
-    if (!P.soft) blast(p, P.sz * 1.6 + (P.src ? P.src.S * 1.2 : 4), P.kind === 'rock' ? 260 : 200, P.src, { bld: 700 });
-    if (P.kind === 'rock') { o.position.y = gnd(p.x, p.z) + P.sz * .3; MK.fx.push({ k: 'sink', o, t: 0, d: 14 }); }
+    if (!P.soft) blast(p, P.sz * 1.4 + (P.src ? P.src.S * 1.2 : 4), P.kind === 'rock' || P.kind === 'chunk' ? 260 : 200, P.src, { bld: 700, quiet: i % 2 === 1 });
+    if (P.kind === 'mon') { o.position.y = gnd(p.x, p.z); try { P.mon.t = 0; P.hit(400, TV[3].set(P.v.x, 0, P.v.z).normalize(), 4); } catch (e) {} }
+    else if (P.kind === 'rock' || P.kind === 'chunk' || P.kind === 'deb') { o.position.y = gnd(p.x, p.z) + P.sz * .3; o.rotation.set(rnd(-.3, .3), o.rotation.y, rnd(-.3, .3)); const D = { o, sz: P.sz, t: 0 }; MK.debris.push(D); if (MK.debris.length > 30) { const x = MK.debris.shift(); MK.fx.push({ k: 'sink', o: x.o, t: 0, d: 0 }); } }
     else { try { G.handCrushObj(o); } catch (e) { o.userData.flying = false; o.position.y = gnd(p.x, p.z); } if (P.car && !P.soft) { o.scale.y = Math.max(.3, o.scale.y * .5); o.rotation.z = PI * (Math.random() < .5 ? .5 : 1); } }
   }
 }
@@ -563,8 +605,8 @@ function startStomp(M) { if (M.act || M.fly || M.downT > 0) return; M.act = { k:
 function startSuper(M) {
   if (M.downT > 0) return;
   if (M.sup > 0) { M.sup = 0; return; }
-  if (M.supCh < 100) { if (MK.pilot === M) say(adT('💥 Süper şarj: %') + Math.floor(M.supCh), 1.2); return; }
-  M.sup = 16; M.supCh = 0; M.act = { k: 'superOn', t: 0, d: 1.1 }; snd('grow', { up: true, gain: 1 }); snd('magic', { gain: .8 }); shake(.4);
+  if (M.supCd > 0) return;
+  M.sup = 16; M.act = { k: 'superOn', t: 0, d: 1.1 }; snd('grow', { up: true, gain: 1 }); snd('magic', { gain: .8 }); shake(.4);
   if (MK.pilot === M) say(adT('💥 SÜPER MOD: kollar şişti · boks duruşu · 3× hasar'), 2.2);
 }
 function startLaunch(M) { if (M.fly || M.act || M.downT > 0) return; M.act = { k: 'launch', t: 0, d: .45 }; snd('jet', { gain: 1 }); }
@@ -643,7 +685,7 @@ function botInput(M, dt) {
     if (d > reach) { I.mv.set(tp.x - M.pos.x, 0, tp.z - M.pos.z).normalize(); I.run = d > M.H * 1.4; }
     if (d < M.H * 4 && d > M.H * .7 && M.beamCd <= 0 && !M.act) { M.beamT = 1.3 + Math.random(); M.beamCd = 4 + Math.random() * 3; }
     if (M.beamT > 0) { M.beamT -= dt; M.beam = true; M.aimP = TV[6].copy(tp).setY(tp.y + T0.h * .5).clone(); I.mv.set(0, 0, 0); }
-    else if (d <= reach * 1.15) { if (small) startStomp(M); else { if (M.supCh >= 100 && T0.mech && !M.sup) startSuper(M); startPunch(M); } }
+    else if (d <= reach * 1.15) { if (small) startStomp(M); else { if (!M.supCd && T0.mech && !M.sup) startSuper(M); startPunch(M); } }
     M.beamCd -= dt;
     return I;
   }
@@ -860,10 +902,11 @@ function apply(M) {
 
 /* ---------- 🚶 biniş / iniş ---------- */
 function boardStart(M) {
-  if (MK.pilot || M.enemy || M.downT > 0) return;
+  if (MK.pilot || MK.boarding || M.enemy || M.downT > 0 || M.st === 'arrive' || M.st === 'landing') return;
   try { if (G.RIDE && G.RIDE.on && G.rideExit) G.rideExit(); } catch (e) {}
   if (G.giant) { say(adT('🦖 Önce dev modunu kapat (B), sonra bin'), 2); return; }
-  M.st = 'board'; M.stT = 0; M.bd = { ph: 0, t: 0, s: 0 }; G.RACE_LOCK = true; MK.boarding = M;
+  M.st = 'board'; M.stT = 0; M.bd = { ph: M.kind === 'hum' ? 0 : 'v', t: 0, s: 0, from: G.player.position.clone() }; G.RACE_LOCK = true; MK.boarding = M;
+  if (M.kind !== 'hum') { snd('door', { gain: .8 }); return; }
   say(adT('🤖 Avucuna çıktın — kolundan kafasına yürüyorsun…'), 2.2); snd('roboarm', { open: true, gain: .8 });
 }
 const PATH = [];
@@ -879,6 +922,7 @@ function boardPath(M) {   // avuç → bilek → dirsek → omuz → boyun → k
 }
 function boardTick(M, dt) {
   const b = M.bd; b.t += dt; const pl = G.player;
+  if (b.ph === 'v') { const e = M.J.eye.getWorldPosition(TV[0]), u = Math.min(1, b.t / .9); pl.position.lerpVectors(b.from, e, u); pl.position.y += Math.sin(u * PI) * M.H * .3; G.vel.set(0, 0, 0); G.vy = 0; G.onGround = true; if (u >= 1) { G.charHolder.visible = false; enterPilot(M); } return; }
   if (b.ph === 0) { const pp = M.J.arm[1].palm.getWorldPosition(TV[0]); pl.position.set(pp.x, pp.y + M.S * .05, pp.z); G.vel.set(0, 0, 0); if (b.t > 1.35) { b.ph = 1; b.t = 0; b.s = 0; } }
   else if (b.ph === 1 || b.ph === 2) {
     const L = boardPath(M); let tot = 0; const seg = []; for (let i = 1; i < L.length; i++) { const l = L[i].distanceTo(L[i - 1]); seg.push(l); tot += l; }
@@ -895,10 +939,19 @@ function enterPilot(M) {
   M.st = 'pilot'; M.bd = null; MK.pilot = M; MK.boarding = null; G.RACE_LOCK = true; G.charHolder.visible = false;
   MK.prevDist = G.dist; G.dist = 6; G.yaw = M.h + PI; G.pitch = .22; MK.beamHeld = false;
   snd('magic', { gain: .8 }); snd('robostep', { gain: .6 });
-  say(adT('🤖 Kokpitteyiz! WASD · Shift yıkım koşusu · Sol tık yumruk · Sağ tık parmak lazeri · Q tepin · E al/at · Space uç · G havalı iniş · R süper · ` 1. şahıs · X in'), 6);
+  say(keysText(M), 6);
   hudSync();
 }
+const KEYS = {
+  hum: 'WASD yürü · Shift yıkım koşusu · Sol tık / F yumruk · Sağ tık parmak lazeri · Q tepin · E altındaki her şeyi al / fırlat · Space uç (C alçal) · G havalı iniş · R süper · ` / F4 1. şahıs (tekerlek zoom) · X in',
+  spider: 'WASD yürü · Shift hızlı · Sol tık (basılı) plazma topu · Sağ tık lazer · Q hedefe sıçra-ez · Space zıpla · ` / F4 kokpit · X in',
+  walker: 'WASD yürü · Shift hızlı · Sol tık güdümlü füze yağmuru · Sağ tık (basılı) seri plazma · Q şok dalgası · Space jet zıplama · ` / F4 kokpit · X in',
+  tank: 'WASD sür · Shift hızlı · Sol tık dev top mermisi · Sağ tık (basılı) plazma püskürtme · Q ezerek hücum · ` / F4 kokpit · X in',
+  gunship: 'WASD uç · Space yüksel · C alçal · Shift hızlı · Sol tık roket · Sağ tık karın lazeri · Q bomba halısı · ` / F4 kokpit · X in',
+};
+const keysText = M => '🤖 ' + tn(M.t) + ': ' + adT(KEYS[M.kind] || KEYS.hum);
 function exitMech(M) {
+  if (M.kind !== 'hum' && M.st === 'pilot') { const a = M.h + PI / 2, r = M.H * (M.t.rad || .3) + 4, x = M.pos.x + Math.sin(a) * r, z = M.pos.z + Math.cos(a) * r; forceOut(M); G.player.position.set(x, gnd(x, z) + .5, z); M.st = 'bot'; MK.beamHeld = MK.lmb = false; M.beam = false; say(adT('🤖 İndin · meka seni takip ediyor'), 1.6); return; }
   if (M.st !== 'pilot' || M.fly) { if (M.fly) say(adT('🛬 Önce yere in (C ya da G)'), 1.4); return; }
   M.st = 'exit'; M.stT = 0; M.exK = 0; MK.beamHeld = false; M.beam = false; if (M.sup > 0) M.sup = 0; snd('door', { gain: .8 });
 }
@@ -922,17 +975,265 @@ function arriveTick(M, dt) {
   M.pos.set(lerp(M.land.x, M.from.x, e), M.land.y + (M.from.y - M.land.y) * e * e * (1 + (1 - u) * .2), lerp(M.land.z, M.from.z, e));
   M.fly = true; M.flyK = 1; M.fwdK = u < .55 ? 1.3 : .2; M.bank = 0; M.vel.set(0, 0, 0);
   if (u > .55) M.P.ff = M.tg.ff = 1;
-  if (Math.random() < dt * 30) { const a = M.J.leg[0].sole.getWorldPosition(TV[0]); dust(a.x, a.y, a.z, M.S, -2, 0, 0, u > .55 ? M.t.neon : 0xffa040); }
+  if (Math.random() < dt * 30) { const a = M.kind === 'hum' ? M.J.leg[0].sole.getWorldPosition(TV[0]) : TV[0].copy(M.pos); dust(a.x, a.y, a.z, M.S, -2, 0, 0, u > .55 ? M.t.neon : 0xffa040); }
   if (u >= 1) { M.st = 'landing'; M.fly = false; heroImpact(M); M.act.d = M.fast ? 1.6 : 2.6; }
+}
+
+/* ---------- 🛠️ İNSANSI OLMAYAN SAVAŞ MEKALARI (özgün tasarımlar) ----------
+   🕷️ Örümcek Tank: 6 bacak, plazma topu, lazer, sıçrayıp ezme · 🦿 Topçu Yürüteç: ters dizli 2 bacak, güdümlü füze yağmuru, seri plazma, jet zıplama
+   🛡️ Paletli Kolos: tırtıl + taret, dev mermi, plazma püskürtme, ezerek hücum · 🦅 Kartal Savaş Gemisi: uçar, roket, karın lazeri, bomba halısı */
+const VT = {
+  orumcek: { tr: 'Örümcek Tank', en: 'Spider Tank', ic: '🕷️', H: 26, kind: 'spider', ti: 0x6f7782, dark: 0x16181c, neon: 0x39ff88, neon2: 0xd6ff3a, eye: 0xff2a2a, spd: 1.5, hp: 1500, hgt: .62, rad: .42, camY: .55, desc: '6 bacak · plazma topu · lazer · sıçra-ez' },
+  topcu:   { tr: 'Topçu Yürüteç', en: 'Artillery Walker', ic: '🦿', H: 30, kind: 'walker', ti: 0xb08a4a, dark: 0x2a2620, neon: 0xffa31a, neon2: 0xff4d1a, eye: 0xffe14d, spd: 1.0, hp: 1800, hgt: .95, rad: .26, camY: .8, desc: 'Ters dizli · güdümlü füze yağmuru · seri plazma · jet zıplama' },
+  kolos:   { tr: 'Paletli Kolos', en: 'Tracked Colossus', ic: '🛡️', H: 24, kind: 'tank', ti: 0x55624a, dark: 0x1b1f17, neon: 0x7dff4d, neon2: 0xfff04d, eye: 0x7dff4d, spd: .85, hp: 2600, hgt: .55, rad: .45, camY: .5, desc: 'Tırtıl · dev top mermisi · plazma püskürtme · ezerek hücum' },
+  kartal:  { tr: 'Kartal Savaş Gemisi', en: 'Eagle Gunship', ic: '🦅', H: 22, kind: 'gunship', ti: 0x9aa7b8, dark: 0x1a2230, neon: 0x3ad7ff, neon2: 0xff3a6e, eye: 0x3ad7ff, spd: 1.7, hp: 1300, hgt: .3, rad: .5, camY: .2, desc: 'Uçar · roket · karın lazeri · bomba halısı' },
+};
+Object.assign(TYPES, VT);
+const vseg = () => geo('vseg', () => new T.CylinderGeometry(.5, .42, 1, 14));
+function segAt(o, a, b, r) { const d = TV[7].subVectors(b, a), l = d.length() || 1e-4; o.position.addVectors(a, b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / l)); o.scale.set(r * 2, l, r * 2); }
+function ik2(Hp, Fp, a, b, bend, out) {   // iki kemikli bacak: diz noktası
+  const d = TV[8].subVectors(Fp, Hp), L = clamp(d.length(), .01, a + b - .01); d.normalize();
+  const ca = clamp((a * a + L * L - b * b) / (2 * a * L), -1, 1), sa = Math.sqrt(1 - ca * ca);
+  const n = TV[9].copy(bend).addScaledVector(d, -bend.dot(d)).normalize();
+  return out.copy(Hp).addScaledVector(d, a * ca).addScaledVector(n, a * sa);
+}
+function vbuild(type) {
+  const t = TYPES[type], m = mkMats(t), root = new T.Group(), J = { root, legs: [], muz: [], spin: [] }, A = m.ti, A2 = m.ti2, mu = m.mus, N = m.ne, N2 = m.ne2;
+  const legG = new T.Group(); J.legG = legG;
+  const legMesh = (r1, r2) => { const f = mesh(vseg(), A, legG), s2 = mesh(vseg(), A2, legG), k = mesh(gSph(), m.jt, legG), ft = mesh(gSph(), mu, legG), fr = mesh(tor(.5, .08), N, legG), kn = mesh(tor(.5, .1), N2, legG); f.castShadow = s2.castShadow = true; return { f, s2, k, ft, fr, kn, r1, r2 }; };
+  if (t.kind === 'spider') {
+    const body = joint(root, 0, 4.4, 0); J.body = body;
+    mesh(gSph(), mu, body, 0, 0, -1.8, 4.0, 2.5, 4.8, true); mesh(dome(), A, body, 0, .15, -1.8, 4.3, 2.6, 5.0, true);
+    for (let i = 0; i < 3; i++) band(body, N, -.1, .5, .05, 4.1 - i * .9, 4.9 - i * 1.0, 0, -1.8 - i * .2).rotation.x = PI / 2 + .25;
+    mesh(gSph(), mu, body, 0, .1, 1.9, 3.4, 2.1, 3.0, true); mesh(dome(), A2, body, 0, .3, 1.9, 3.6, 2.1, 3.2, true);
+    for (let i = 0; i < 6; i++) { const a = (i % 3 - 1) * .35, r = i < 3 ? 0 : .35; mesh(gSph(), m.eye, body, Math.sin(a) * 1.2, .2 + r, 3.3 + Math.cos(a) * .05 - r * .3, .32, .32, .32); }
+    const tur = joint(body, 0, 1.3, 1.4); J.tur = tur; mesh(cyl(.5, .6, 1, 18), A2, tur, 0, 0, 0, 2.2, .8, 2.2, true); band(tur, N, .3, 1.05, .05);
+    const gun = joint(tur, 0, .45, .3); J.gun = gun; mesh(gBox(), A, gun, 0, 0, 0, 2.0, .9, 1.6, true);
+    for (const s of [-1, 1]) { const b = mesh(cyl(.5, .5, 1, 14), A2, gun, s * .55, 0, 1.9, .4, 3.2, .4); b.rotation.x = PI / 2; mesh(cyl(.5, .5, 1, 14), N, gun, s * .55, 0, 3.5, .5, .2, .5).rotation.x = PI / 2; J.muz.push(joint(gun, s * .55, 0, 3.6)); }
+    J.eye = joint(body, 0, 1.2, 3.2);
+    for (let i = 0; i < 6; i++) { const sd = i < 3 ? 1 : -1, zk = [2.1, .2, -1.8][i % 3]; J.legs.push(Object.assign(legMesh(.32, .24), { hip: new V3(sd * 2.0, 4.3, zk), rest: new V3(sd * 6.4, 0, zk * 1.55), a: 3.9, b: 5.0, grp: i < 3 ? i % 2 : (i - 2) % 2, sd, foot: null, lift: 0, from: new V3(), to: new V3() })); }
+  } else if (t.kind === 'walker') {
+    const body = joint(root, 0, 7.2, 0); J.body = body;
+    mesh(gBox(), A, body, 0, 0, 0, 4.2, 2.6, 5.0, true); const nose = mesh(gBox(), A2, body, 0, -.3, 2.8, 3.2, 1.8, 1.6, true); nose.rotation.x = .35;
+    mesh(gSph(), m.glass, body, 0, .7, 2.0, 2.4, 1.1, 1.8); mesh(gBox(), N, body, 0, 1.32, .2, .08, .04, 4.6);
+    for (const s of [-1, 1]) { const pod = joint(body, s * 2.9, .4, .2); mesh(gBox(), A2, pod, 0, 0, 0, 1.6, 1.7, 2.8, true); for (let i = 0; i < 6; i++) { mesh(cyl(.5, .5, 1, 10), N2, pod, (i % 3 - 1) * .45, (i < 3 ? .35 : -.35), 1.42, .3, .05, .3).rotation.x = PI / 2; J.muz.push(joint(pod, (i % 3 - 1) * .45, (i < 3 ? .35 : -.35), 1.5)); } band(pod, N, -.9, .6, .04, 1.4, 2.4); }
+    const gun = joint(body, 0, -1.55, 2.4); J.gun = gun; mesh(gSph(), A2, gun, 0, 0, 0, .9, .9, .9, true); for (const s of [-1, 1]) { const b = mesh(cyl(.5, .5, 1, 10), A, gun, s * .25, 0, 1.0, .22, 1.8, .22); b.rotation.x = PI / 2; } J.gmuz = joint(gun, 0, 0, 2.0);
+    mesh(gBox(), mu, body, 0, -1.55, -.2, 3.0, .8, 2.6);   // kalça bloğu
+    J.eye = joint(body, 0, .8, 2.2);
+    for (const sd of [1, -1]) { const L = legMesh(.45, .34); L.toe = [mesh(gBox(), A2, legG), mesh(gBox(), A2, legG), mesh(gBox(), A2, legG)]; J.legs.push(Object.assign(L, { hip: new V3(sd * 1.8, 6.0, -.2), rest: new V3(sd * 2.0, 0, .2), a: 3.6, b: 3.9, grp: sd > 0 ? 0 : 1, sd, rev: true, foot: null, lift: 0, from: new V3(), to: new V3() })); }
+  } else if (t.kind === 'tank') {
+    const body = joint(root, 0, 0, 0); J.body = body;
+    mesh(gBox(), A, body, 0, 2.2, 0, 6.0, 1.7, 8.6, true); const fr = mesh(gBox(), A2, body, 0, 2.3, 4.5, 5.6, 1.4, 1.4, true); fr.rotation.x = .55;
+    J.tracks = [];
+    for (const s of [-1, 1]) { mesh(gBox(), mu, body, s * 3.5, 1.3, 0, 1.6, 2.4, 9.4, true); mesh(gBox(), A2, body, s * 3.5, 2.6, 0, 1.9, .3, 9.0); band(body, N, 2.45, .5, .03, 1.8, 9.6, s * 3.5, 0);
+      for (let i = 0; i < 6; i++) { const w = mesh(cyl(.5, .5, 1, 16), m.jt, body, s * 3.5, .95, -3.7 + i * 1.48, 1.3, 1.75, 1.3); w.rotation.z = PI / 2; J.spin.push(w); }
+      const links = []; for (let i = 0; i < 22; i++) links.push(mesh(gBox(), m.jt, body, s * 3.5, 0, 0, 1.75, .18, .5)); J.tracks.push({ s, links }); }
+    const tur = joint(body, 0, 3.4, -.6); J.tur = tur; mesh(gSph(), A, tur, 0, .3, 0, 4.2, 1.9, 4.8, true); band(tur, N, .2, 2.1, .06, 1, 1.15); mesh(gBox(), N2, tur, 0, 1.2, -1.0, .1, .05, 1.8);
+    const gun = joint(tur, 0, .4, 1.8); J.gun = gun; const bar = mesh(cyl(.5, .42, 1, 16), A2, gun, 0, 0, 3.6, .75, 7.2, .75, true); bar.rotation.x = PI / 2;
+    mesh(cyl(.5, .5, 1, 12), A, gun, 0, 0, 7.3, 1.05, .9, 1.05).rotation.x = PI / 2; band(gun, N, 0, .45, .05, 1, 1, 0, 6.8).rotation.x = 0; J.muz.push(joint(gun, 0, 0, 7.9));
+    for (const s of [-1, 1]) { mesh(gBox(), A2, tur, s * 2.2, .6, .4, .9, .9, 2.0, true); J.muz.push(joint(tur, s * 2.2, .6, 1.5)); }
+    J.eye = joint(tur, 0, 1.5, 1.2);
+  } else {   // gunship
+    const body = joint(root, 0, 0, 0); J.body = body;
+    const fus = mesh(cap(1.25, 9.4), A, body, 0, 0, 0, 1, 1, 1, true); fus.rotation.x = PI / 2; mesh(gSph(), m.glass, body, 0, .7, 3.4, 1.7, 1.2, 2.4);
+    mesh(gBox(), A2, body, 0, .2, -.3, 12.5, .3, 2.6, true); mesh(gBox(), N, body, 0, .38, -.3, 12.2, .03, .1);
+    const tail = mesh(gBox(), A2, body, 0, 1.4, -4.3, .3, 2.4, 1.8, true); tail.rotation.x = -.3; for (const s of [-1, 1]) { const st = mesh(gBox(), A2, body, s * 1.6, .4, -4.4, 2.6, .2, 1.2); st.rotation.z = s * .25; }
+    J.nac = [];
+    for (const [x, z] of [[5.8, -.3], [-5.8, -.3], [2.8, 2.2], [-2.8, 2.2]]) { const n = joint(body, x, .3, z); mesh(tor(.5, .1), A, n, 0, 0, 0, 3.0, 3.0, 3.0).rotation.x = PI / 2; band(n, N, 0, 1.45, .06); mesh(cyl(.5, .5, 1, 10), m.jt, n, 0, 0, 0, .6, .9, .6); const rot = joint(n, 0, .1, 0); for (let i = 0; i < 3; i++) { const bl = mesh(gBox(), A2, rot, 0, 0, 0, .3, .06, 2.7); bl.rotation.y = i * TAU / 3; } J.nac.push({ n, rot }); }
+    for (const s of [-1, 1]) { mesh(cyl(.5, .5, 1, 10), A2, body, s * 3.9, -.5, .6, .7, 2.2, .7).rotation.x = PI / 2; J.muz.push(joint(body, s * 3.9, -.5, 1.8)); }
+    const gun = joint(body, 0, -1.25, 2.6); J.gun = gun; mesh(gSph(), A2, gun, 0, 0, 0, 1.1, .9, 1.1, true); mesh(cyl(.5, .5, 1, 10), A, gun, 0, 0, .9, .3, 1.6, .3).rotation.x = PI / 2; J.gmuz = joint(gun, 0, 0, 1.8);
+    mesh(gBox(), m.eye, body, 0, -.2, 4.6, 1.2, .1, .1);
+    J.eye = joint(body, 0, .9, 3.6);
+  }
+  return { J, m, SW: [], VIS: {}, cw: 2, cd: 1, fem: false };
+}
+function vlegs(M, dt) {
+  const J = M.J, S = M.S, R = J.root; if (!J.legs.length) return; R.updateMatrixWorld(true);
+  const moving = M.sp > .5 || Math.abs(M.turn || 0) > .2, stepL = M.H * (J.legs[0].rev ? .3 : .22), up = TV[3].set(0, 1, 0);
+  const anyLift = g => J.legs.some(L => L.grp === g && L.lift > 0);
+  for (const L of J.legs) {
+    const hip = R.localToWorld(TV[0].copy(L.hip)), rest = R.localToWorld(TV[1].copy(L.rest)); rest.addScaledVector(M.vel, .18); rest.y = gnd(rest.x, rest.z);
+    if (!L.foot) { L.foot = rest.clone(); }
+    if (M.fly || M.vy > 2) { L.lift = 0; L.foot.lerp(TV[2].copy(rest).setY(hip.y - (L.a + L.b) * S * .75), 1 - Math.exp(-6 * dt)); }
+    else if (L.lift > 0) { L.lift += dt / .26; const u = Math.min(1, L.lift); L.foot.lerpVectors(L.from, L.to, u); L.foot.y = lerp(L.from.y, L.to.y, u) + Math.sin(u * PI) * M.H * .08; if (u >= 1) { L.lift = 0; L.foot.copy(L.to); stepAt(M, L.foot, M.H * (J.legs[0].rev ? .07 : .05)); } }
+    else if (L.foot.distanceTo(rest) > stepL && !anyLift(1 - L.grp) && (moving || L.foot.distanceTo(rest) > stepL * 1.5)) { L.lift = .001; L.from.copy(L.foot); L.to.copy(rest); }
+    else L.foot.y = Math.max(L.foot.y, gnd(L.foot.x, L.foot.z));
+    const bend = L.rev ? TV[4].set(Math.sin(M.h), 0, Math.cos(M.h)).negate().addScaledVector(up, .2) : TV[4].set(Math.cos(M.h) * -L.sd, 0, Math.sin(M.h) * L.sd).multiplyScalar(-1).addScaledVector(up, 1.6);
+    if (!L.rev) { const o = TV[5].subVectors(L.foot, hip).setY(0).normalize(); bend.copy(o).multiplyScalar(.6).addScaledVector(up, 1.4); }
+    const knee = ik2(hip, L.foot, L.a * S, L.b * S, bend, TV[6]);
+    segAt(L.f, hip, knee, L.r1 * S); segAt(L.s2, knee, L.foot, L.r2 * S);
+    L.k.position.copy(knee); L.k.scale.setScalar(L.r1 * S * 2.3); L.kn.position.copy(knee); L.kn.scale.setScalar(L.r1 * S * 2.6); L.kn.quaternion.copy(L.f.quaternion);
+    L.ft.position.copy(L.foot); L.ft.scale.set(L.r2 * S * 3, L.r2 * S * 1.4, L.r2 * S * 3); L.fr.position.copy(L.foot); L.fr.position.y += L.r2 * S * .5; L.fr.rotation.x = PI / 2; L.fr.scale.setScalar(L.r2 * S * 3.2);
+    if (L.toe) L.toe.forEach((tb, i) => { const a = M.h + (i - 1) * .55, tl = M.H * .08; tb.position.set(L.foot.x + Math.sin(a) * tl * .5, L.foot.y + .2, L.foot.z + Math.cos(a) * tl * .5); tb.rotation.set(0, a, 0); tb.scale.set(L.r2 * S * .8, L.r2 * S * .6, tl); });
+  }
+}
+function stepAt(M, fp, R) {   // ayak / palet ezişi (insanlar önceden kenara)
+  fp.y = gnd(fp.x, fp.z); clearPeople(fp.x, fp.z, R + 3);
+  const cd = G.camera.position.distanceTo(fp); shake(clamp(M.S * .05 - cd / (M.H * 9), .02, .4));
+  snd('robostep', { at: fp, gain: clamp(.35 + M.S * .05, .35, .9), range: 60 + M.H * 3 });
+  for (let i = 0; i < 8; i++) { const a = Math.random() * TAU; dust(fp.x + Math.cos(a) * R, fp.y + .2, fp.z + Math.sin(a) * R, R * .4, 1, Math.cos(a) * R, Math.sin(a) * R, 0xa89c88); }
+  if (inCity()) { try { G.cyCrushProps(fp.x, fp.z, R * 1.2, 9); } catch (e) {}
+    carsNear(fp.x, fp.z, R + 2, c => { if (!c.wreck) { carEject(c); c.wreck = true; c.wreckT = 0; } c.g.scale.y = Math.max(.22, c.g.scale.y * .35); c.g.position.y = 0; });
+    try { for (const k of G.cyBldAt(fp.x, fp.z, R * .4)) { const b = G.CITY.bld[k]; bldHit(k, b[4] < M.H * .5 ? 9999 : 80, new V3(fp.x, 2, fp.z)); } } catch (e) {} }
+  try { if (window.__kent && __kent.brkAt) __kent.brkAt(TV[2].copy(fp).setY(fp.y + 1), R, 1.4); } catch (e) {}
+  try { if (G.curKey === 'yasam' && window.__yk) __yk.brkAt(fp, R * .6); } catch (e) {}
+  for (const t of targets(M)) { if (t.mech) continue; if (Math.hypot(t.p.x - fp.x, t.p.z - fp.z) < R + t.r && t.p.y < fp.y + 4) try { t.hit(140, TV[2].set(t.p.x - fp.x, 0, t.p.z - fp.z).normalize(), 6); } catch (e) {} }
+}
+/* mermiler */
+const SHOT = {
+  plasma: { sp: M => 90 + M.H * 2, g: 0, r: M => M.S * 1.6 + 3, dmg: 70, bld: 300, life: 4, sz: .35 },
+  missile: { sp: M => 55 + M.H, g: 0, r: M => M.S * 2.2 + 4, dmg: 90, bld: 500, life: 7, sz: .45, home: 2.4 },
+  shell: { sp: M => 140 + M.H * 2, g: 9, r: M => M.S * 3.5 + 6, dmg: 220, bld: 1400, life: 5, sz: .55 },
+  rocket: { sp: M => 100 + M.H * 2, g: 0, r: M => M.S * 1.8 + 4, dmg: 80, bld: 450, life: 5, sz: .35 },
+  bomb: { sp: () => 8, g: 22, r: M => M.S * 3 + 6, dmg: 160, bld: 900, life: 9, sz: .6 },
+  spray: { sp: M => 45 + M.H, g: 14, r: M => M.S * .9 + 2, dmg: 18, bld: 90, life: 1.4, sz: .3, quiet: true },
+};
+function shoot(M, from, dir, k, tgt) {
+  const C = SHOT[k], S = M.S; if (MK.shots.length > 140) return;
+  const mat = k === 'plasma' || k === 'spray' ? M.m.fl2 : k === 'bomb' || k === 'shell' ? M.m.jt : M.m.ti2;
+  const o = new T.Mesh(k === 'plasma' || k === 'bomb' || k === 'spray' ? gSph() : cap(.5, 2.4), mat); o.scale.setScalar(C.sz * S); o.position.copy(from); G.scene.add(o);
+  let gl = null; if (k !== 'bomb') { gl = new T.Mesh(gSph(), M.m.fl); gl.scale.setScalar(C.sz * S * (k === 'plasma' ? .7 : .55)); o.add(gl); gl.scale.setScalar(k === 'plasma' ? .7 : .5); }
+  MK.shots.push({ o, p: from.clone(), v: dir.clone().normalize().multiplyScalar(C.sp(M)).add(TV[0].copy(M.vel).multiplyScalar(.5)), k, C, src: M, t: 0, tgt: tgt ? tgt.clone() : null });
+}
+function shotsTick(dt) {
+  for (let i = MK.shots.length - 1; i >= 0; i--) {
+    const s = MK.shots[i], C = s.C; s.t += dt;
+    if (C.home && s.tgt && s.t > .35) { const want = TV[0].subVectors(s.tgt, s.p).normalize().multiplyScalar(s.v.length()); s.v.lerp(want, clamp(C.home * dt, 0, 1)); }
+    s.v.y -= C.g * dt; s.p.addScaledVector(s.v, dt); s.o.position.copy(s.p); s.o.quaternion.setFromUnitVectors(UP, TV[1].copy(s.v).normalize());
+    if (s.k !== 'spray' && Math.random() < .6) dust(s.p.x, s.p.y, s.p.z, .3, 0, 0, 0, s.k === 'missile' || s.k === 'rocket' ? 0xbbbbbb : s.src.t.neon);
+    let hit = s.t > C.life || s.p.y <= solid(s.p.x, s.p.z);
+    if (!hit) for (const tg of targets(s.src)) { const c = tg.p; if (s.p.y > c.y - 1 && s.p.y < c.y + tg.h + 1 && Math.hypot(s.p.x - c.x, s.p.z - c.z) < tg.r + 1) { hit = true; break; } }
+    if (!hit) continue;
+    MK.shots.splice(i, 1); G.scene.remove(s.o);
+    blast(s.p.clone(), C.r(s.src), C.dmg, s.src, { bld: C.bld, quiet: C.quiet || Math.random() < .4 });
+    if (!C.quiet) { ring(s.p, s.src.S * .5, C.r(s.src) * 1.3, s.src.t.neon, .45); }
+  }
+}
+/* hedef noktası: pilot → kamera ışını, bot → hedef */
+function aimPoint(M) {
+  if (MK.pilot === M && M.st === 'pilot') { MK.aimT -= 1; if (MK.aimT <= 0 || !M.aimP) { MK.aimT = 4; const c = G.camera, d = c.getWorldDirection(TV[5]); M.aimP = rayHit(c.position, d, 1600, M, MK.fp ? M.S : M.H * 1.3 * MK.camK).p; } return M.aimP; }
+  if (M.tgt) return (M.aimP = TV[6].copy(M.tgt.p).setY(M.tgt.p.y + M.tgt.h * .5).clone());
+  return (M.aimP = M.pos.clone().add(TV[6].set(Math.sin(M.h), 0, Math.cos(M.h)).multiplyScalar(M.H * 3)));
+}
+function vfire(M, which) {
+  if (M.downT > 0 || M.st === 'arrive') return; const k = M.t.kind, aim = aimPoint(M); M.cd = M.cd || {};
+  const cd = (n, v) => { if ((M.cd[n] || 0) > 0) return false; M.cd[n] = v; return true; };
+  const from = (j) => j.getWorldPosition(new V3()), dirTo = (p) => new V3().subVectors(aim, p).normalize();
+  if (which === 'pri') {
+    if (k === 'spider' && cd('p', .22)) { const j = M.J.muz[(M.alt = (M.alt + 1 || 0) % 2)], p = from(j); shoot(M, p, dirTo(p), 'plasma'); snd('zap', { at: p, gain: .8 }); M.recoil = 1; }
+    if (k === 'walker' && cd('p', 2.2)) { for (let i = 0; i < 12; i++) setTimeout(() => { if (!MK.list.includes(M)) return; const j = M.J.muz[i % M.J.muz.length], p = from(j), d = new V3(rnd(-.3, .3), .9, 0).add(TV[0].set(Math.sin(M.h), 0, Math.cos(M.h))).normalize(); shoot(M, p, d, 'missile', aim.clone().add(new V3(rnd(-1, 1), 0, rnd(-1, 1)).multiplyScalar(M.H * .12))); snd('fwlaunch', { at: p, gain: .6 }); }, i * 70); }
+    if (k === 'tank' && cd('p', 1.3)) { const p = from(M.J.muz[0]); shoot(M, p, dirTo(p), 'shell'); snd('boom', { at: p, gain: .9 }); shake(.35); M.recoil = 1; for (let i = 0; i < 14; i++) dust(p.x, p.y, p.z, M.S, 1, 0, 0, 0x777777); }
+    if (k === 'gunship' && cd('p', .3)) { const j = M.J.muz[(M.alt = (M.alt + 1 || 0) % 2)], p = from(j); shoot(M, p, dirTo(p), 'rocket'); snd('fwlaunch', { at: p, gain: .7 }); }
+  } else if (which === 'sec') {   // basılı: lazer / seri ateş / püskürtme
+    if (k === 'walker' && cd('s', .09)) { const p = from(M.J.gmuz); shoot(M, p, dirTo(p).add(new V3(rnd(-.02, .02), rnd(-.02, .02), rnd(-.02, .02))), 'plasma'); if (Math.random() < .4) snd('zap', { at: p, gain: .5 }); }
+    if (k === 'tank' && cd('s', .07)) { const p = from(M.J.muz[1 + ((M.alt2 = (M.alt2 + 1 || 0) % 2))]); shoot(M, p, dirTo(p).add(new V3(rnd(-.06, .06), rnd(-.02, .06), rnd(-.06, .06))), 'spray'); if (Math.random() < .2) snd('sizzle', { at: p, gain: .6 }); }
+  } else if (which === 'spc') {
+    if (k === 'spider' && !M.fly && cd('q', 3)) { const d = TV[0].subVectors(aim, M.pos).setY(0); const L = Math.min(d.length(), M.H * 3); d.normalize(); M.vel.copy(d).multiplyScalar(L * 1.1); M.vy = M.H * 1.6; M.pos.y += 1; M.leap = true; snd('jump', { gain: 1 }); snd('jet', { gain: .6 }); }
+    if (k === 'walker' && cd('q', 1.6)) { const p = M.pos.clone(); blast(p, M.H * .6, 200, M, { bld: 700 }); ring(p, M.S, M.H * 1.2, M.t.neon, .7); crater(p, M.H * .15); snd('stomp', { gain: 1 }); shake(.8); }
+    if (k === 'tank' && cd('q', 4)) { M.ram = 2.2; snd('boost', { gain: 1 }); snd('horn', { gain: .6 }); }
+    if (k === 'gunship' && cd('q', 3)) { for (let i = 0; i < 12; i++) setTimeout(() => { if (!MK.list.includes(M)) return; const p = M.J.body.localToWorld(new V3(rnd(-3, 3), -1.5, rnd(-1, 1))); shoot(M, p, new V3(0, -1, 0), 'bomb'); }, i * 110); snd('ui', { gain: .6 }); }
+  }
+}
+function vInput(M, dt) {
+  const k = G.keys, vk = MK.vk, I = pilotInput(M); if (MK.lmb || vk.fire) vfire(M, 'pri');
+  if (M.t.kind === 'spider' || M.t.kind === 'gunship') M.beam = !!(MK.beamHeld || vk.beam) && M.downT <= 0;
+  else { M.beam = false; if (MK.beamHeld || vk.beam) vfire(M, 'sec'); }
+  if (M.beam) aimPoint(M);
+  I.face = null; if (MK.fp || M.t.kind === 'gunship') I.face = G.yaw + PI;
+  return I;
+}
+function vBot(M, dt) {
+  const I = { mv: new V3(), run: false, up: false, down: false, face: null }, P = G.player.position;
+  M.aiT -= dt; if (M.aiT <= 0) { M.aiT = .5; M.tgt = (M.enemy || MK.bot) ? pickTarget(M) : null; }
+  M.beam = false; const dP = Math.hypot(P.x - M.pos.x, P.z - M.pos.z);
+  if (M.callT > 0 && !M.enemy) { M.callT -= dt; if (dP > M.H * .9) { I.mv.set(P.x - M.pos.x, 0, P.z - M.pos.z).normalize(); I.run = dP > M.H * 2; } else M.callT = 0; return I; }
+  const T0 = M.tgt;
+  if (T0) { const tp = T0.p, d = Math.hypot(tp.x - M.pos.x, tp.z - M.pos.z), want = M.H * (M.t.kind === 'tank' ? 2.2 : 1.6);
+    if (d > want * 1.4) I.mv.set(tp.x - M.pos.x, 0, tp.z - M.pos.z).normalize(); else if (d < want * .6) I.mv.set(M.pos.x - tp.x, 0, M.pos.z - tp.z).normalize();
+    if (d < M.H * 6) { vfire(M, 'pri'); if (M.t.kind === 'walker' || M.t.kind === 'tank') { if (d < M.H * 2.5) vfire(M, 'sec'); } else if (Math.random() < dt * .6) { M.beamT = 1.2; } }
+    if (M.beamT > 0) { M.beamT -= dt; M.beam = true; aimPoint(M); }
+    if (d < M.H * .9 && Math.random() < dt * .5) vfire(M, 'spc');
+    if (M.t.kind === 'gunship') I.mv.y = clamp((gnd(M.pos.x, M.pos.z) + M.H * 2.2 - M.pos.y) / M.H, -1, 1);
+    return I; }
+  if (M.enemy) { M.wT = (M.wT || 0) - dt; if (M.wT <= 0 || !M.wp) { M.wT = 4 + Math.random() * 4; const a = Math.random() * TAU, r = M.H * rnd(2, 4); M.wp = new V3(P.x + Math.cos(a) * r, 0, P.z + Math.sin(a) * r); clampArea(M.wp); } const d = Math.hypot(M.wp.x - M.pos.x, M.wp.z - M.pos.z); if (d > M.H * .4) I.mv.set(M.wp.x - M.pos.x, 0, M.wp.z - M.pos.z).normalize(); return I; }
+  const want = M.H * 1.8; if (dP > want * 1.3) { I.mv.set(P.x - M.pos.x, 0, P.z - M.pos.z).normalize(); I.run = dP > M.H * 4; }
+  if (M.t.kind === 'gunship') I.mv.y = clamp((gnd(M.pos.x, M.pos.z) + M.H * 1.6 - M.pos.y) / M.H, -1, 1);
+  return I;
+}
+function vMove(M, I, dt) {
+  const H = M.H, k = 1 - Math.exp(-2.6 * dt), kind = M.t.kind, spd = M.t.spd;
+  if (M.downT > 0) { I.mv.set(0, 0, 0); I.face = null; }
+  M.runK = lerp(M.runK, I.run ? 1 : 0, 1 - Math.exp(-4 * dt));
+  if (kind === 'gunship') {
+    M.fly = true; const fsp = H * spd * (1 + 1.3 * M.runK), want = TV[0].copy(I.mv).setY(0).multiplyScalar(fsp); let vy = (I.mv.y || 0) * H * .8; if (I.up) vy += H * .9; if (I.down) vy -= H * .9;
+    M.vel.x = lerp(M.vel.x, want.x, k); M.vel.z = lerp(M.vel.z, want.z, k); M.vy = lerp(M.vy, vy, k);
+    M.pos.addScaledVector(M.vel, dt); M.pos.y += M.vy * dt; const g = gnd(M.pos.x, M.pos.z); M.gy = g; if (M.pos.y < g + H * .35) { M.pos.y = g + H * .35; M.vy = Math.max(0, M.vy); } if (M.pos.y > g + H * 30) M.pos.y = g + H * 30;
+    const hs = Math.hypot(M.vel.x, M.vel.z), wantH = I.face != null ? I.face : hs > 2 ? Math.atan2(M.vel.x, M.vel.z) : M.h, dh = wrap(wantH - M.h); M.h += clamp(dh, -1.8 * dt, 1.8 * dt); M.turn = dh; M.sp = hs;
+  } else {
+    const base = H * .35 * spd * (M.ram > 0 ? 2.4 : 1), mvl = Math.min(1, I.mv.length()); let tsp = mvl * base * (1 + 1.2 * M.runK);
+    let wantH = M.h; if (I.face != null) wantH = I.face; else if (mvl > .05) wantH = Math.atan2(I.mv.x, I.mv.z);
+    if (M.ram > 0) { tsp = base; wantH = I.face != null ? I.face : mvl > .05 ? Math.atan2(I.mv.x, I.mv.z) : M.h; }
+    const dh = wrap(wantH - M.h), turn = kind === 'tank' ? 1.1 : kind === 'spider' ? 2.6 : 1.7; M.h += clamp(dh, -turn * dt, turn * dt); M.turn = clamp(dh, -turn, turn);
+    let dir; if (I.face != null && mvl > .05) dir = TV[1].copy(I.mv).setY(0).normalize(); else { dir = TV[1].set(Math.sin(M.h), 0, Math.cos(M.h)); if (M.ram <= 0) tsp *= Math.max(0, Math.cos(dh)); }
+    if (!M.leap) { M.vel.x = lerp(M.vel.x, dir.x * tsp, k); M.vel.z = lerp(M.vel.z, dir.z * tsp, k); }
+    M.pos.x += M.vel.x * dt; M.pos.z += M.vel.z * dt;
+    const g = gnd(M.pos.x, M.pos.z); M.gy = g;
+    if (M.pos.y > g + .3 || M.vy > 0) { M.vy -= 9.8 * 2.6 * dt; M.pos.y += M.vy * dt; M.fly = true; if (M.jet > 0) { M.vy = Math.max(M.vy, H * .15); } if (M.pos.y <= g) { M.pos.y = g; M.fly = false; const hard = M.vy < -H * .5 || M.leap; M.vy = 0; if (hard) { const p = M.pos.clone(); blast(p, H * (M.leap ? .7 : .4), M.leap ? 320 : 150, M, { bld: 900 }); ring(p, M.S, H * 1.3, M.t.neon, .7); crater(p, H * .2); snd('boom', { gain: .9 }); shake(.8); } M.leap = false; M.vel.multiplyScalar(.3); } }
+    else { M.pos.y = g; M.vy = 0; M.fly = false; }
+    M.sp = Math.hypot(M.vel.x, M.vel.z);
+    if (kind === 'tank' && M.sp > 2) { M.crT = (M.crT || 0) - dt; if (M.crT <= 0) { M.crT = .14; const f = TV[2].set(Math.sin(M.h), 0, Math.cos(M.h)); for (const s of [-1, 1]) { const p = TV[3].copy(M.pos).addScaledVector(f, H * .4).add(TV[4].set(Math.cos(M.h) * s * H * .35, 0, -Math.sin(M.h) * s * H * .35)); stepAt(M, p.clone(), H * .14); }
+      if (M.ram > 0) { const p = M.pos.clone().addScaledVector(f, H * .5); p.y += H * .2; blast(p, H * .35, 160, M, { bld: 3000, quiet: true }); } } }
+    if (M.ram > 0) M.ram -= dt;
+  }
+  clampArea(M.pos);
+  for (const O of MK.list) { if (O === M || O.st === 'dead') continue; const dx = M.pos.x - O.pos.x, dz = M.pos.z - O.pos.z, d = Math.hypot(dx, dz), r = (M.t.rad || .16) * M.H * .7 + (O.t.rad || .16) * O.H * .7; if (d < r && d > .01) { const pu = (r - d) * .5; M.pos.x += dx / d * pu; M.pos.z += dz / d * pu; } }
+}
+function vAnim(M, dt) {
+  const J = M.J, R = J.root, kind = M.t.kind, t = G.elapsed;
+  R.position.copy(M.pos); R.rotation.set(0, M.h, 0);
+  const aimY = M.aimP ? Math.atan2(M.aimP.x - M.pos.x, M.aimP.z - M.pos.z) : (MK.pilot === M ? G.yaw + PI : M.h);
+  if (J.tur) { const rel = wrap(aimY - M.h); J.tur.rotation.y += clamp(wrap(rel - J.tur.rotation.y), -2.5 * dt, 2.5 * dt); }
+  if (J.gun && M.aimP) { J.gun.updateWorldMatrix(true, false); const gp = J.gun.getWorldPosition(TV[0]), dd = Math.hypot(M.aimP.x - gp.x, M.aimP.z - gp.z) || 1, pit = clamp(Math.atan2(M.aimP.y - gp.y, dd), -.5, .7); J.gun.rotation.x += (-pit - J.gun.rotation.x) * Math.min(1, 6 * dt); if (!J.tur) J.gun.rotation.y = clamp(wrap(aimY - M.h), -1.2, 1.2); }
+  M.recoil = Math.max(0, (M.recoil || 0) - dt * 5);
+  if (kind === 'spider') { J.body.position.y = 4.4 + Math.sin(t * 9) * .06 * Math.min(1, M.sp / 4) - (M.recoil || 0) * .15; J.body.rotation.x = clamp(M.sp / (M.H * .6), 0, 1) * .08; }
+  if (kind === 'walker') { J.body.position.y = 7.2 - .25 * Math.abs(Math.sin(t * 5)) * Math.min(1, M.sp / 4); J.body.rotation.z = Math.sin(t * 2.5) * .03 * Math.min(1, M.sp / 4); }
+  if (kind === 'tank') { M.trk = (M.trk || 0) + (M.sp * Math.sign(Math.cos(wrap(Math.atan2(M.vel.x, M.vel.z) - M.h))) + (M.turn || 0) * 3) * dt / M.S; for (const w of J.spin) w.rotation.x = M.trk * 1.4;
+    for (const T2 of J.tracks) T2.links.forEach((l, i) => { let u = ((i / T2.links.length + M.trk * .05 * T2.s) % 1 + 1) % 1, z, y; const per = 9.4 * 2 + 2.4 * 2, s = u * per; if (s < 9.4) { z = -4.7 + s; y = 2.5; } else if (s < 9.4 + 2.4) { z = 4.7; y = 2.5 - (s - 9.4); } else if (s < 18.8 + 2.4) { z = 4.7 - (s - 11.8); y = .1; } else { z = -4.7; y = .1 + (s - 21.2); } l.position.set(T2.s * 3.5, y, z); });
+    if (J.gun) J.gun.position.z = 1.8 - (M.recoil || 0) * .6; }
+  if (kind === 'gunship') { const fw = clamp(Math.hypot(M.vel.x, M.vel.z) / (M.H * M.t.spd), 0, 2); J.body.rotation.x = fw * .22 + Math.sin(t * 1.3) * .02; J.body.rotation.z = clamp(-(M.turn || 0) * .5, -.4, .4); J.body.position.y = Math.sin(t * 1.7) * .15;
+    for (const n of J.nac) { n.rot.rotation.y += dt * 40; n.n.rotation.x = -fw * .35; } if (Math.random() < dt * 20) { const p = J.nac[Math.floor(Math.random() * 4)].n.getWorldPosition(TV[0]); dust(p.x, p.y - M.S, p.z, M.S * .3, -3, 0, 0, 0xcfe8ff); }
+    if (M.pos.y - M.gy < M.H * 2 && Math.random() < dt * 30) dust(M.pos.x + rnd(-1, 1) * M.H * .3, M.gy + .3, M.pos.z + rnd(-1, 1) * M.H * .3, M.S, 1, rnd(-8, 8), rnd(-8, 8), 0xb9ad96); }
+  R.updateMatrixWorld(true);
+  const pulse = 2.2 + Math.sin(t * 3) * .4 + (M.hitT > 0 ? 3 : 0) + (M.ram > 0 ? 2 : 0); M.m.ne.emissiveIntensity = pulse; M.m.ne2.emissiveIntensity = pulse; M.m.eye.emissiveIntensity = M.downT > 0 ? (Math.random() < .3 ? .2 : 1.5) : 3;
+  vlegs(M, dt);
+}
+function vTick(M, dt) {
+  let I = null;
+  for (const n in (M.cd || {})) M.cd[n] -= dt;
+  if (M.st === 'arrive') { arriveTick(M, dt); vAnim(M, dt); }
+  else {
+    if (M.st === 'landing' && !M.act) { M.st = 'bot'; M.stT = 0; }
+    if (M.st === 'board') boardTick(M, dt);
+    if (M.st === 'pilot') { I = vInput(M, dt); M.jet = (G.keys.Space || MK.vk.up) && M.t.kind === 'walker' ? 1 : 0; if (M.jet && !M.fly && !M.jetT) { M.vy = M.H * .9; M.jetT = 1; snd('jet', { gain: .8 }); } if (!M.jet) M.jetT = 0; if (M.t.kind === 'spider' && (G.keys.Space || MK.vk.up) && !M.fly) { M.vy = M.H * .9; } }
+    else if (M.st === 'bot') I = vBot(M, dt);
+    if (!I) I = { mv: new V3(), run: false, up: false, down: false, face: null };
+    if (M.st === 'pilot' && M.t.kind === 'gunship') { I.up = !!(G.keys.Space || MK.vk.up); I.down = !!(G.keys.KeyC || G.keys.ControlLeft || MK.vk.down); }
+    vMove(M, I, dt); vAnim(M, dt);
+    if (M.st === 'bot' || M.st === 'pilot') { M.fleeT -= dt; if (M.fleeT <= 0) { M.fleeT = .3; scareAround(M, M.H * 1.6); } }
+  }
+  if (M.act) { M.act.t += dt; if (M.act.t >= M.act.d) M.act = null; }
+  if (M.J.muz.length) { const j = M.t.kind === 'gunship' ? M.J.gmuz : M.J.muz[0]; M.beamFrom = j; }
+  beamTick(M, dt, M.aimP);
 }
 
 /* ---------- ⏱️ ana döngü ---------- */
 function mechTick(M, dt) {
   M.stT += 0; M.hitT -= dt; M.sayT -= dt; M.dmgT -= dt;
-  if (M.st === 'dead') { M.deadT += dt; if (M.deadT > .1 && M.J.root.parent) { G.scene.remove(M.J.root); if (M.hairM) G.scene.remove(M.hairM); M.beamG.visible = M.beamHit.visible = false; } if (M.deadT > 12) removeMech(M); return; }
-  if (M.downT > 0) { M.downT -= dt; if (Math.random() < dt * 12) { const c = M.J.chest.getWorldPosition(TV[0]); dust(c.x + rnd(-1, 1) * M.S, c.y, c.z + rnd(-1, 1) * M.S, M.S * .4, 3, 0, 0, Math.random() < .4 ? 0xffd27a : 0x333333); } if (M.downT <= 0) { M.hp = Math.round(M.hpMax * .5); if (MK.pilot === M) say(adT('🔧 Meka onarıldı (%50)'), 1.6); } }
+  if (M.st === 'dead') { M.deadT += dt; if (M.deadT > .1 && M.J.root.parent) { G.scene.remove(M.J.root); if (M.J.legG) G.scene.remove(M.J.legG); if (M.hairM) G.scene.remove(M.hairM); M.beamG.visible = M.beamHit.visible = false; } if (M.deadT > 12) removeMech(M); return; }
+  if (M.downT > 0) { M.downT -= dt; if (Math.random() < dt * 12) { const c = (M.J.chest || M.J.body).getWorldPosition(TV[0]); dust(c.x + rnd(-1, 1) * M.S, c.y, c.z + rnd(-1, 1) * M.S, M.S * .4, 3, 0, 0, Math.random() < .4 ? 0xffd27a : 0x333333); } if (M.downT <= 0) { M.hp = Math.round(M.hpMax * .5); if (MK.pilot === M) say(adT('🔧 Meka onarıldı (%50)'), 1.6); } }
   else if (M.dmgT < 0 && M.hp < M.hpMax) M.hp = Math.min(M.hpMax, M.hp + M.hpMax * .01 * dt);
-  if (M.sup > 0) { M.sup -= dt; if (M.sup <= 0) { M.sup = 0; snd('grow', { gain: .6 }); } } else M.supCh = Math.min(100, M.supCh + dt * 6);
+  if (M.sup > 0) { M.sup -= dt; if (M.sup <= 0) { M.sup = 0; M.supCd = 3; snd('grow', { gain: .6 }); } } else M.supCd = Math.max(0, (M.supCd || 0) - dt);
+  if (M.kind !== 'hum') { vTick(M, dt); return; }
   let I = null;
   if (M.st === 'arrive') arriveTick(M, dt);
   else {
@@ -973,9 +1274,9 @@ function offerTick(M) {   // avuç yerde: üstüne yürüyünce ya da E ile bini
 function tick(dt) {
   if (!dt) return;
   try { if (MK.lastKey && MK.lastKey !== G.curKey) areaChanged(); MK.lastKey = G.curKey; } catch (e) {}
-  if (!MK.list.length && !MK.proj.length && !MK.fx.length) { hudTick(); return; }
+  if (!MK.list.length && !MK.proj.length && !MK.fx.length && !MK.shots.length) { hudTick(); return; }
   for (const M of MK.list.slice()) { try { mechTick(M, dt); } catch (e) { console.warn('meka', e); } }
-  projTick(dt); fxTick(dt);
+  projTick(dt); fxTick(dt); shotsTick(dt);
   const M = MK.pilot;
   if (M && M.st === 'pilot') { const p = G.player.position; p.set(M.pos.x, gnd(M.pos.x, M.pos.z), M.pos.z); G.vel.set(0, 0, 0); G.vy = 0; G.onGround = true; G.charHolder.visible = false; G.RACE_LOCK = true; }
   if (MK.cine) { MK.cine.t += dt; const C = MK.cine; if (C.skip && C.M.st === 'arrive') { C.M.stT = 99; } if (C.skip && C.t < 99) { C.t = 99; } if ((C.M.st !== 'arrive' && C.M.st !== 'landing') || C.t > 99.5 || C.M.st === 'dead') cineEnd(); else if (C.M.st === 'landing' && C.M.act && C.M.act.t > (C.skip ? .2 : 2.2)) cineEnd(); }
@@ -1003,8 +1304,8 @@ function cam(camera, dt) {
   if (M && (M.st === 'pilot' || M.st === 'exit')) {
     if (M.st === 'exit') { const a = M.h + .9; camera.position.set(M.pos.x + Math.sin(a) * M.H * .9, M.pos.y + M.H * .35, M.pos.z + Math.cos(a) * M.H * .9); MK.look.copy(M.pos).y += M.H * .25; return true; }
     if (MK.fp) { const e = M.J.eye.getWorldPosition(TV[0]); camera.position.copy(e); const y = G.yaw, p = G.pitch; MK.look.set(e.x - Math.sin(y) * Math.cos(p) * 10, e.y - Math.sin(p) * 10, e.z - Math.cos(y) * Math.cos(p) * 10); return true; }
-    const tgt = M.J.chest.getWorldPosition(TV[1]); tgt.y += M.S * 1.2;
-    const y = G.yaw, p = G.pitch, d = M.H * 1.15 * MK.camK * (1 + M.runK * .15 + (M.fly ? .25 : 0)), side = (M.beam || M.hold) ? M.S * 2.2 : 0;
+    const tgt = M.kind === 'hum' ? M.J.chest.getWorldPosition(TV[1]) : TV[1].copy(M.pos).setY(M.pos.y + M.H * M.t.camY); if (M.kind === 'hum') tgt.y += M.S * 1.2;
+    const y = G.yaw, p = G.pitch, d = M.H * (M.kind === 'hum' ? 1.15 : M.kind === 'tank' ? 1.9 : 1.6) * MK.camK * (1 + M.runK * .15 + (M.fly ? .25 : 0)), side = (M.beam || M.hold) && M.kind === 'hum' ? M.S * 2.2 : 0;
     camera.position.set(tgt.x + Math.sin(y) * Math.cos(p) * d + Math.cos(y) * side, tgt.y + Math.sin(p) * d, tgt.z + Math.cos(y) * Math.cos(p) * d - Math.sin(y) * side);
     const g = gnd(camera.position.x, camera.position.z) + 1.5; if (camera.position.y < g) camera.position.y = g;
     MK.look.set(tgt.x + Math.cos(y) * side, tgt.y, tgt.z - Math.sin(y) * side); return true;
@@ -1033,6 +1334,7 @@ function key(code) {
   if (MK.cine) { if (code === 'Space' || code === 'KeyE' || code === 'Enter' || code === 'Escape') MK.cine.skip = true; return true; }
   if (MK.boarding) return true;
   const M = MK.pilot; if (!M || M.st !== 'pilot') return !!M;
+  if (M.kind !== 'hum') { if (code === 'KeyX') exitMech(M); else if (code === 'KeyQ') vfire(M, 'spc'); else if (code === 'KeyF') vfire(M, 'pri'); else if (code === 'KeyH') { MK.hint = !MK.hint; hudSync(); } return true; }
   switch (code) {
     case 'KeyX': exitMech(M); break;
     case 'KeyQ': startStomp(M); break;
@@ -1049,17 +1351,19 @@ function mouse(btn, down) {
   if (MK.cine) { if (down) MK.cine.skip = true; return true; }
   if (MK.boarding) return true;
   const M = MK.pilot; if (!M || M.st !== 'pilot') return false;
-  if (btn === 0 && down) { if (M.hold) startThrow(M); else startPunch(M); }
+  if (btn === 0) MK.lmb = down;
   if (btn === 2) MK.beamHeld = down;
+  if (M.kind !== 'hum') { if (btn === 0 && down) vfire(M, 'pri'); return true; }
+  if (btn === 0 && down) { if (M.hold) startThrow(M); else startPunch(M); }
   return true;
 }
 function on() { return !!(MK.cine || MK.boarding || (MK.pilot && (MK.pilot.st === 'pilot' || MK.pilot.st === 'exit'))); }
 // yürürken E: yakındaki mekayı çağır / bin
 addEventListener('keydown', e => {
   if (e.repeat || G.RACE_LOCK || G.paused || !G.started) return; if (e.target && e.target.matches && e.target.matches('input,textarea,select')) return;
-  if (e.code === 'KeyE' && nearMech()) { const M = nearMech(); e.stopImmediatePropagation(); e.preventDefault(); if (M.st === 'offer' && M.stT > 1) boardStart(M); else if (M.st === 'bot' && !M.act && !M.fly) { M.st = 'offer'; M.stT = 0; snd('roboarm', { gain: .6 }); } }
+  if (e.code === 'KeyE' && nearMech()) { const M = nearMech(); e.stopImmediatePropagation(); e.preventDefault(); if (M.kind !== 'hum') boardStart(M); else if (M.st === 'offer' && M.stT > 1) boardStart(M); else if (M.st === 'bot' && !M.act && !M.fly) { M.st = 'offer'; M.stT = 0; snd('roboarm', { gain: .6 }); } }
 }, true);
-function nearMech() { const P = G.player.position; let b = null, bd = 1e9; for (const M of MK.list) { if (M.enemy || (M.st !== 'bot' && M.st !== 'offer') || M.downT > 0) continue; const d = Math.hypot(M.pos.x - P.x, M.pos.z - P.z); if (d < M.H * .75 && d < bd) { bd = d; b = M; } } return b; }
+function nearMech() { const P = G.player.position; let b = null, bd = 1e9; for (const M of MK.list) { if (M.enemy || (M.st !== 'bot' && M.st !== 'offer') || M.downT > 0) continue; const d = Math.hypot(M.pos.x - P.x, M.pos.z - P.z); if (d < M.H * (M.kind === 'hum' ? .75 : (M.t.rad || .3) + .5) && d < bd) { bd = d; b = M; } } return b; }
 function callMech(offer = true) {
   const L = MK.list.filter(M => !M.enemy && M.st !== 'dead' && M !== MK.pilot);
   if (!L.length) { pick('meta'); return adT('🤖 Meka yok — önce çağır'); }
@@ -1101,10 +1405,10 @@ body.touch #mechHud .k{display:none}
 function ui() {
   if ($('mechHud')) return;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  const d = document.createElement('div'); d.innerHTML = `<div id="mechHud"><div class="r"><b id="mechN">🤖</b><div class="bar"><i id="mechHp"></i></div><span>💥</span><div class="bar s"><i id="mechSu"></i></div></div><div class="k" id="mechK"></div></div>
+  const d = document.createElement('div'); d.innerHTML = `<div id="mechHud"><div class="r"><b id="mechN">🤖</b><span>❤️</span><div class="bar"><i id="mechHp"></i></div><b id="mechSup"></b></div><div class="k" id="mechK"></div></div>
 <div id="mechCross"></div><div id="mechCock"></div><div id="mechBars"></div><div id="mechSkip">Space / dokun: geç ⏭</div><div id="mechPrompt"></div>
 <div id="mechSide"><button data-mk="call">📣 Yanıma gel</button><button data-mk="board">🛗 Bin</button><button data-mk="bot">⚔️ Bot dövüş: açık</button></div>
-<div id="mechPick"><div class="bx"><h3>🤖 Meka çağır</h3><div class="ty" id="mechTy"></div><label>Boy: <b id="mechSzV"></b></label><input type="range" id="mechSz" min="20" max="160" step="1"><div class="pr" id="mechPr"></div><div class="in" id="mechIn"></div><div class="go"><button id="mechGo">🚀 Gökten indir</button><button id="mechNo">İptal</button></div></div></div>
+<div id="mechPick"><div class="bx"><h3>🤖 Meka çağır</h3><div class="ty" id="mechTy"></div><label>Boy: <b id="mechSzV"></b></label><input type="range" id="mechSz" min="20" max="160" step="1"><div class="pr" id="mechPr"></div><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="mechEn"> 👾 Düşman olarak çağır (senin mekalarınla dövüşür)</label><div class="in" id="mechIn"></div><div class="go"><button id="mechGo">🚀 Gökten indir</button><button id="mechNo">İptal</button></div></div></div>
 <div id="mechPad"><button data-v="punch">👊<small>Yumruk</small></button><button data-h="beam">🔦<small>Lazer</small></button><button data-v="stomp">🦶<small>Tepin</small></button><button data-v="grab">✋<small>Al/At</small></button>
 <button data-h="up">🚀<small>Uç/Yüksel</small></button><button data-h="down">⬇️<small>Alçal</small></button><button data-t="run">🏃<small>Yıkım</small></button><button data-v="super">💥<small>Süper</small></button>
 <button data-v="land">🦸<small>İniş</small></button><button data-v="fp">👁️<small>1. şahıs</small></button><button data-v="zoom">🔍<small>Yakınlaş</small></button><button data-v="exit">🚪<small>İn</small></button></div>`;
@@ -1112,23 +1416,23 @@ function ui() {
   const ty = $('mechTy'); for (const k in TYPES) { const t = TYPES[k], b = document.createElement('button'); b.dataset.t = k; b.innerHTML = `${t.ic} ${tn(t)}<small>${adT(t.desc)}</small>`; b.onclick = () => pickSel(k); ty.appendChild(b); }
   const pr = $('mechPr'); for (const h of [24, 36, 50, 80, 120, 160]) { const b = document.createElement('button'); b.textContent = h + ' m'; b.onclick = () => { MK.pickH = h; pickSync(); }; pr.appendChild(b); }
   $('mechSz').oninput = e => { MK.pickH = +e.target.value; pickSync(); };
-  $('mechGo').onclick = () => { closePick(); spawn(MK.pickType, MK.pickH, { offer: !TYPES[MK.pickType].enemy }); try { if (!G.touchMode && !G.lockFailed) G.tryLock(); } catch (e) {} };
+  $('mechGo').onclick = () => { closePick(); const en = TYPES[MK.pickType].enemy || $('mechEn').checked; spawn(MK.pickType, MK.pickH, { offer: !en, enemy: en }); try { if (!G.touchMode && !G.lockFailed) G.tryLock(); } catch (e) {} };
   $('mechNo').onclick = () => { closePick(); try { if (!G.touchMode && !G.lockFailed) G.tryLock(); } catch (e) {} };
   $('mechSide').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.mk;
     if (k === 'call') say(callMech(true), 1.8); else if (k === 'bot') { MK.bot = !MK.bot; hudSync(); say(MK.bot ? adT('⚔️ Bot dövüş açık') : adT('🕊️ Bot dövüş kapalı (sadece takip)'), 1.4); }
-    else if (k === 'board') { const M = nearMech(); if (M) { if (M.st === 'offer' && M.stT > 1) boardStart(M); else { M.st = 'offer'; M.stT = 0; } } else say(callMech(true), 1.8); } });
-  const pad = $('mechPad'), act = v => { const M = MK.pilot; if (!M) return; ({ punch: () => mouse(0, true), stomp: () => startStomp(M), grab: () => startGrab(M), super: () => startSuper(M), land: () => startHeroLand(M), fp: () => { if (G.fpToggle) G.fpToggle(); else fpToggle(); }, zoom: () => { if (MK.fp) MK.zoom = MK.zoom >= 6 ? 1 : MK.zoom * 2; else MK.camK = MK.camK > 1.5 ? .6 : MK.camK * 1.5; }, exit: () => exitMech(M) }[v] || (() => {}))(); };
+    else if (k === 'board') { const M = nearMech(); if (M) { if (M.kind !== 'hum' || (M.st === 'offer' && M.stT > 1)) boardStart(M); else { M.st = 'offer'; M.stT = 0; } } else say(callMech(true), 1.8); } });
+  const pad = $('mechPad'), act = v => { const M = MK.pilot; if (!M) return; if (M.kind !== 'hum') { if (v === 'punch') { MK.vk.fire = true; vfire(M, 'pri'); } else if (v === 'stomp') vfire(M, 'spc'); else if (v === 'exit') exitMech(M); else if (v === 'fp') { if (G.fpToggle) G.fpToggle(); else fpToggle(); } return; } ({ punch: () => mouse(0, true), stomp: () => startStomp(M), grab: () => startGrab(M), super: () => startSuper(M), land: () => startHeroLand(M), fp: () => { if (G.fpToggle) G.fpToggle(); else fpToggle(); }, zoom: () => { if (MK.fp) MK.zoom = MK.zoom >= 6 ? 1 : MK.zoom * 2; else MK.camK = MK.camK > 1.5 ? .6 : MK.camK * 1.5; }, exit: () => exitMech(M) }[v] || (() => {}))(); };
   pad.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation();
     if (b.dataset.v) act(b.dataset.v); if (b.dataset.h) { MK.vk[b.dataset.h] = true; b.classList.add('on'); if (b.dataset.h === 'up' && MK.pilot && !MK.pilot.fly) startLaunch(MK.pilot); } if (b.dataset.t) { MK.vk[b.dataset.t] = !MK.vk[b.dataset.t]; b.classList.toggle('on', MK.vk[b.dataset.t]); } });
-  const up = e => { const b = e.target.closest && e.target.closest('#mechPad button'); if (b && b.dataset.h) { MK.vk[b.dataset.h] = false; b.classList.remove('on'); } };
+  const up = e => { const b = e.target.closest && e.target.closest('#mechPad button'); if (b && b.dataset.v === 'punch') MK.vk.fire = false; if (b && b.dataset.h) { MK.vk[b.dataset.h] = false; b.classList.remove('on'); } };
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); pad.addEventListener('pointerleave', up, true);
   addEventListener('pointerdown', e => { if (MK.cine && e.target && e.target.tagName === 'CANVAS') MK.cine.skip = true; }, true);
 }
 function pickSel(k) { MK.pickType = k; MK.pickH = TYPES[k].H; pickSync(); }
 function pickSync() {
   for (const b of $('mechTy').children) b.classList.toggle('on', b.dataset.t === MK.pickType);
-  $('mechSz').value = MK.pickH; $('mechSzV').textContent = MK.pickH + ' m (~' + Math.round(MK.pickH / 3.2) + adT(' kat') + ')';
-  const t = TYPES[MK.pickType]; $('mechIn').textContent = (t.enemy ? adT('👾 Düşman: senin mekalarınla dövüşür, insanlara dokunmaz.') : adT('🛬 İnince avucunu yere koyar: üstüne yürü → kolundan kafasına çık → kokpit.'));
+  $('mechSz').value = MK.pickH; $('mechSz').min = TYPES[MK.pickType].kind ? 12 : 20; $('mechSzV').textContent = MK.pickH + ' m (~' + Math.round(MK.pickH / 3.2) + adT(' kat') + ')';
+  const t = TYPES[MK.pickType]; $('mechIn').textContent = t.enemy ? adT('👾 Düşman: senin mekalarınla dövüşür, insanlara dokunmaz.') : t.kind ? adT('🛗 İndikten sonra yanına git, E (ya da “Bin”) ile kokpite atla.') : adT('🛬 İnince avucunu yere koyar: üstüne yürü → kolundan kafasına çık → kokpit.');
 }
 function pick(type) {
   ui(); try { if (G.ADM && G.ADM.open && G.admToggle) G.admToggle(false); } catch (e) {}
@@ -1141,16 +1445,16 @@ let hudF = 0;
 function hudSync() {
   ui(); const M = MK.pilot, pil = !!(M && M.st === 'pilot');
   document.body.classList.toggle('mechPilot', pil); document.body.classList.toggle('mechFp', pil && MK.fp);
-  if (pil) { $('mechN').textContent = M.t.ic + ' ' + tn(M.t); $('mechK').textContent = adT('WASD yürü · Shift yıkım koşusu · Sol tık / F yumruk · Sağ tık parmak lazeri · Q tepin · E al/at · Space uç (C alçal) · G havalı iniş · R süper · ` / F4 1. şahıs (tekerlek zoom) · X in'); }
+  if (pil) { $('mechN').textContent = M.t.ic + ' ' + tn(M.t); $('mechK').textContent = adT(KEYS[M.kind] || KEYS.hum); }
   $('mechSide').classList.toggle('on', MK.list.some(m => !m.enemy && m.st !== 'dead') && !pil);
   const bb = $('mechSide').querySelector('[data-mk=bot]'); if (bb) bb.textContent = MK.bot ? adT('⚔️ Bot dövüş: açık') : adT('🕊️ Bot dövüş: kapalı');
 }
 function hudTick() {
   if (!$('mechHud')) return; const M = MK.pilot;
   if ((++hudF & 3) === 0) {
-    if (M && M.st === 'pilot') { $('mechHp').style.width = (M.hp / M.hpMax * 100).toFixed(1) + '%'; $('mechSu').style.width = (M.sup > 0 ? M.sup / 16 * 100 : M.supCh).toFixed(1) + '%'; }
+    if (M && M.st === 'pilot') { $('mechHp').style.width = (M.hp / M.hpMax * 100).toFixed(1) + '%'; $('mechSup').textContent = M.sup > 0 ? '💥 ' + Math.ceil(M.sup) : ''; }
     const pe = $('mechPrompt'), Pm = !MK.pilot && !MK.boarding && !MK.cine ? (MK.prompt || nearMech()) : null;
-    if (Pm) { pe.style.display = 'block'; pe.textContent = Pm.st === 'offer' ? (G.touchMode ? adT('🛗 Avucuna yürü ya da “Bin”e dokun') : adT('🛗 Avucuna yürü ya da E: bin')) : (G.touchMode ? adT('🛗 “Bin”e dokun: meka avucunu uzatsın') : adT('🛗 E: meka avucunu uzatsın')); } else pe.style.display = 'none';
+    if (Pm) { pe.style.display = 'block'; pe.textContent = Pm.kind !== 'hum' ? (G.touchMode ? adT('🛗 “Bin”e dokun: ') + tn(Pm.t) : adT('🛗 E: ') + tn(Pm.t) + adT(' kokpitine bin')) : Pm.st === 'offer' ? (G.touchMode ? adT('🛗 Avucuna yürü ya da “Bin”e dokun') : adT('🛗 Avucuna yürü ya da E: bin')) : (G.touchMode ? adT('🛗 “Bin”e dokun: meka avucunu uzatsın') : adT('🛗 E: meka avucunu uzatsın')); } else pe.style.display = 'none';
     const pil = !!(M && M.st === 'pilot'); if (document.body.classList.contains('mechPilot') !== pil) hudSync();
   }
 }
@@ -1163,10 +1467,15 @@ try {
     ['mk_kale', '🛡️', 'Demir Kale çağır', 'Summon Iron Bastion', () => pick('kale')],
     ['mk_simsek', '⚡', 'Şimşek çağır', 'Summon Bolt', () => pick('simsek')],
     ['mk_kurt', '🐺', 'Kızıl Kurt çağır', 'Summon Red Wolf', () => pick('kurt')],
+    ['mk_mia', '🌸', 'Meta Meka · Mia (karakterimiz)', 'Meta Mecha · Mia (our character)', () => pick('mia')],
+    ['mk_orumcek', '🕷️', 'Örümcek Tank çağır', 'Summon Spider Tank', () => pick('orumcek')],
+    ['mk_topcu', '🦿', 'Topçu Yürüteç çağır', 'Summon Artillery Walker', () => pick('topcu')],
+    ['mk_kolos', '🛡️', 'Paletli Kolos çağır', 'Summon Tracked Colossus', () => pick('kolos')],
+    ['mk_kartal', '🦅', 'Kartal Savaş Gemisi çağır', 'Summon Eagle Gunship', () => pick('kartal')],
     ['mk_enemy', '👾', 'Düşman meka çağır (dövüş)', 'Summon enemy mech (fight)', () => pick('dusman')],
     ['mk_call', '📣', 'Mekayı yanıma çağır', 'Call my mech over', () => callMech(true)],
     ['mk_bot', '⚔️', 'Bot dövüş aç / kapa', 'Toggle bot fighting', () => { MK.bot = !MK.bot; hudSync(); return MK.bot ? adT('⚔️ Bot dövüş açık') : adT('🕊️ Bot dövüş kapalı'); }],
-    ['mk_heal', '🔧', 'Mekaları onar', 'Repair mechs', () => { for (const M of MK.list) if (!M.enemy) { M.hp = M.hpMax; M.downT = 0; M.supCh = 100; } return '🔧'; }],
+    ['mk_heal', '🔧', 'Mekaları onar', 'Repair mechs', () => { for (const M of MK.list) if (!M.enemy) { M.hp = M.hpMax; M.downT = 0; M.supCd = 0; } return '🔧'; }],
     ['mk_clear', '🧹', 'Tüm mekaları kaldır', 'Remove all mechs', () => { for (const M of MK.list.slice()) removeMech(M); return '🧹'; }],
     ['mk_fp', '👁️', '1. şahıs aç / kapa (` ya da F4)', 'First person on/off (` or F4)', () => { if (G.fpToggle) G.fpToggle(); return ''; }],
     ['focusAll', '🎯', 'Odak modu: her zaman (bakmadığın yer durur)', 'Focus mode: always (unseen parts pause)'],
