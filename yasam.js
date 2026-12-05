@@ -80,12 +80,13 @@ const daysPerYear = () => SUB[L.dpy].length, workDays = () => SUB[L.dpy].filter(
 /* ---------- 🎒 çanta ---------- */
 const ITEMS = { canta: ['🎒', 'Okul çantası', 'Kitapların, kalemlerin içinde.'], kalem: ['✏️', 'Kalem kutusu', 'Ödev için şart.'], lgs: ['🏅', 'LGS sonuç belgesi', ''], liseD: ['📜', 'Lise diploması', ''], yks: ['🎯', 'YKS sonuç belgesi', ''], uniD: ['🎓', 'Üniversite diploması', ''],
   kimlik: ['🪪', 'Kimlik kartı', '18 yaşındasın!'], ehliyet: ['🚗', 'Ehliyet', 'Araba kullanabilirsin.'], maas: ['💳', 'Maaş kartı', 'Maaşın buraya yatar.'], alyans: ['💍', 'Alyans', 'Evlilik teklifi için.'], evAnahtar: ['🔑', 'Ev anahtarı', 'Senin evin.'], arabaAnahtar: ['🔐', 'Araba anahtarı', 'Kullan: arabanı çağır.'],
-  mayo: ['🩱', 'Mayo ve havlu', 'Kullan: plaja git.'], tekne: ['🎫', 'Tekne turu bileti', 'İskelede kullan.'], otel: ['🛎️', 'Otel oda kartı', 'Otelde uyuyabilirsin.'], spor: ['🎽', 'Spor çantası', 'Kullan: spor salonuna git.'], poset: ['🛍️', 'Alışveriş poşetleri', 'Eve götür.'], pasta: ['🎂', 'Doğum günü pastası', 'Afiyet olsun!'], karne: ['📘', 'Karneler', ''], kedi: ['🐱', 'Sokak kedisi', 'Seni çok seviyor.'], kurdele: ['🥇', 'Bilim fuarı ödülü', 'Projen birinci oldu!'], resim: ['🖼️', 'Panoya asılan resmin', ''], baskan: ['🎖️', 'Sınıf başkanı rozeti', ''] };
+  mayo: ['🩱', 'Mayo ve havlu', 'Kullan: plaja git.'], tekne: ['🎫', 'Tekne turu bileti', 'İskelede kullan.'], otel: ['🛎️', 'Otel oda kartı', 'Otelde uyuyabilirsin.'], spor: ['🎽', 'Spor çantası', 'Kullan: spor salonuna git.'], poset: ['🛍️', 'Alışveriş poşetleri', 'Eve götür.'], pasta: ['🎂', 'Doğum günü pastası', 'Afiyet olsun!'], karne: ['📘', 'Karneler', ''], kedi: ['🐱', 'Sokak kedisi', 'Seni çok seviyor.'], kurdele: ['🥇', 'Bilim fuarı ödülü', 'Projen birinci oldu!'], yiyecek: ['🥪', 'Yiyecek', 'Kullan: ye (🍽️ +15)'], resim: ['🖼️', 'Panoya asılan resmin', ''], baskan: ['🎖️', 'Sınıf başkanı rozeti', ''] };
 function give(k, note) { if (!L.inv[k]) L.inv[k] = { n: 0, note: '' }; L.inv[k].n++; if (note) L.inv[k].note = note; msg(`🎒 ${ITEMS[k][0]} ${adT(ITEMS[k][1])}${note ? ' · ' + note : ''}`, 2.4); }
 function take(k) { if (!L.inv[k]) return false; if (--L.inv[k].n <= 0) delete L.inv[k]; return true; }
 function useItem(k) {
   if (k === 'mayo' || k === 'arabaAnahtar' || k === 'spor') { closePanel(); if (k === 'mayo') tp('beach'); else if (k === 'spor') tp('gym'); else { try { G.nvSpawn('sft', true); msg(adT('🚗 Araban geldi!'), 1.8); } catch (e) {} } return; }
-  if (k === 'pasta') { take(k); L.st.mutlu = clamp(L.st.mutlu + 6, 0, 100); msg(adT('🎂 Afiyet olsun! 😋'), 1.8); save(); refresh(); return; }
+  if (k === 'yiyecek') { take(k); eat(15, '🥪 Afiyet olsun'); closePanel(); return; }
+  if (k === 'pasta') { take(k); eat(10); L.st.mutlu = clamp(L.st.mutlu + 6, 0, 100); msg(adT('🎂 Afiyet olsun! 😋'), 1.8); save(); refresh(); return; }
   msg(`${ITEMS[k][0]} ${adT(ITEMS[k][2] || ITEMS[k][1])}`, 2);
 }
 function tp(k) { const p = place(k); if (!p) return; const A = AC(); try { G.teleportTo('yasam', A.cx + p.x, A.cz + p.z + 1, Math.PI, PN[k] ? adT(PN[k]) : null); } catch (e) {} }
@@ -140,7 +141,7 @@ function openPanel(tab) {
       + `<div class="yaR"><button class="yaB go" data-a="sleep">😴 ${adT('Uyu (günü bitir)')}</button><button class="yaB go" data-a="skip" style="background:#6a1b9a">⏭️ ${adT('Günü hızlı geç')}</button></div>`
       + (L.love && L.love.married ? `<button class="yaB" data-a="fol">${Y.follow ? '🚶 ' + adT('Eşin evde kalsın') : '🤝 ' + adT('Eşini yanına çağır')}</button>` : '') + (L.age < 18 && (Y.fam.mom || Y.fam.dad) ? `<button class="yaB" data-a="call">📞 ${adT('Annemi / babamı ara')}<small>${adT('yol gösterirler, gelip alırlar')}</small></button>` : '') + (inCity() && YKM() ? `<button class="yaB" data-a="cat">📖 ${adT('Hayat Kataloğu')}<small>${adT('bütün yerler, harita, yol göster')}</small></button>` : '') + (L.love && L.love.married ? `<button class="yaB" data-a="gr">${Y.spGrow ? '📏 ' + adT('Eşin seninle büyür: açık') : '📏 ' + adT('Eşin seninle büyür: kapalı')}<small>${adT('dev olunca eşin de boyuna uyum sağlar, yanında yürür')}</small></button>` : '') + (G.giant && Y.fam.sp ? `<button class="yaB" data-a="sh">${Y.shoulder ? '⬇️ ' + adT('Eşini omzundan indir') : '🧍 ' + adT('Eşini omzuna al')}</button>` : '') + (Y.bags.length ? `<button class="yaB" data-a="drop">🛍️ ${adT('Poşetleri bırak')}</button>` : '');
   } else if (Y.tab === 'durum') {
-    body = `<div class="yaH">${L.name} · ${L.age} ${adT('yaş')}</div><div style="margin-bottom:8px">${adT(stName())} · 💰 ${fmt(L.para)} ₺</div><div class="yaS">` + stBar('ders', '📚', adT('Ders')) + stBar('saglik', '❤️', adT('Sağlık')) + stBar('mutlu', '😊', adT('Mutluluk')) + stBar('kond', '💪', adT('Kondisyon')) + stBar('sosyal', '🤝', adT('Sosyal')) + stBar('kariyer', '💼', adT('Kariyer')) + '</div>'
+    body = `<div class="yaH">${L.name} · ${L.age} ${adT('yaş')}</div><div style="margin-bottom:8px">${adT(stName())} · 💰 ${fmt(L.para)} ₺</div><div class="yaS">` + stBar('ders', '📚', adT('Ders')) + stBar('saglik', '❤️', adT('Sağlık')) + stBar('mutlu', '😊', adT('Mutluluk')) + stBar('kond', '💪', adT('Kondisyon')) + stBar('sosyal', '🤝', adT('Sosyal')) + stBar('tok', '🍽️', adT('Tokluk')) + stBar('enerji', '⚡', adT('Enerji')) + stBar('kariyer', '💼', adT('Kariyer')) + '</div>'
       + `<div style="margin-top:10px;font-size:13px;color:#555">${(L.log || []).slice(-8).reverse().map(x => '• ' + x).join('<br>')}</div>`;
   } else if (Y.tab === 'egitim') {
     const k = L.karne.slice(-1)[0]; body = `<div class="yaH">${adT(stName())}</div>` + (L.lgs ? `<div>🏅 LGS: <b>${L.lgs}</b> ${adT('puan')}${L.lise ? ' → ' + L.lise[1] + ' ' + adT(L.lise[2]) : ''}</div>` : '') + (L.yks ? `<div>🎯 YKS: <b>${L.yks}</b> ${adT('puan')}${L.uni ? ' → ' + L.uni[1] + ' ' + adT(L.uni[2]) : ''}</div>` : '')
@@ -192,11 +193,11 @@ function setup() {
     opts: [['▶️ ' + adT('Hayata başla'), '', () => { const v = id => $(id) && $(id).value; begin({ name: (v('yaNm') || '').trim() || adT('Ben'), dpy: +v('yaDP0') || 8, dayLen: +v('yaDL0') || 8, wake: +v('yaH0') || 7 }); }, 'go'], [adT('Vazgeç'), '', null]] });
 }
 function begin(o) {
-  L = { v: 1, on: true, name: o.name, age: 6, yi: 0, dpy: o.dpy, dayLen: o.dayLen, wake: o.wake, kind: 'okul', st: { ders: 55, saglik: 85, mutlu: 75, kond: 50, sosyal: 50, kariyer: 0 }, para: 200, inv: {}, karne: [], log: [], lgs: null, lise: null, yks: null, uni: null, uniY: 0, job: null, salary: 0, perf: 55, sen: false, love: null, days: 0, flags: {}, dayDone: {} };
+  L = { v: 1, on: true, name: o.name, age: 6, yi: 0, dpy: o.dpy, dayLen: o.dayLen, wake: o.wake, kind: 'okul', st: { tok: 80, enerji: 90, ders: 55, saglik: 85, mutlu: 75, kond: 50, sosyal: 50, kariyer: 0 }, para: 200, inv: {}, karne: [], log: [], lgs: null, lise: null, yks: null, uni: null, uniY: 0, job: null, salary: 0, perf: 55, sen: false, love: null, days: 0, flags: {}, dayDone: {} };
   give('canta'); give('kalem'); logp(`🎒 ${L.name} ${adT('ilkokula başladı!')}`); start(); G.DAY.t = L.wake; Y.lastT = G.DAY.t; startDay(true);
   modal({ title: '🎒 ' + adT('İlk okul günün!'), text: `${adT('Merhaba')} ${L.name}! ${adT('6 yaşındasın ve bugün 1. sınıfa başlıyorsun. Annen ve baban kapıda. Yapacakların sağ üstte, ayrıntılar 🧬 panelinde.')}`, opts: [['👍 ' + adT('Hadi başlayalım'), '', null, 'go']] });
 }
-function start() { css(); L.on = true; if (!Y.oldDay) Y.oldDay = { len: G.DAY.len, auto: G.DAY.auto }; G.DAY.len = L.dayLen; G.DAY.auto = true; Y.lastT = G.DAY.t; save(); refresh(); }
+function start() { css(); L.on = true; if (L.st.tok == null) L.st.tok = 80; if (L.st.enerji == null) L.st.enerji = 90; Y.needT = G.DAY.t; if (!Y.oldDay) Y.oldDay = { len: G.DAY.len, auto: G.DAY.auto }; G.DAY.len = L.dayLen; G.DAY.auto = true; Y.lastT = G.DAY.t; save(); refresh(); }
 function stop() { if (!L) return; L.on = false; save(); if (Y.oldDay) { G.DAY.len = Y.oldDay.len; G.DAY.auto = Y.oldDay.auto; Y.oldDay = null; } try { ykMark(null); } catch (e) {} famClear(); dropBags(); copEnd(); if (Y.jail) jailOut(true); if (Y.bully && Y.bully.f) G.scene.remove(Y.bully.f.h); Y.bully = null; Y.drill = null; $('yaHud').style.display = 'none'; if (Y.snow) Y.snow.visible = false; msg(adT('⏸️ Hayat modu durdu · telefondan kaldığın yerden devam edersin'), 2.4); }
 const logp = t => { L.log.push(t); if (L.log.length > 40) L.log.shift(); };
 
@@ -219,6 +220,9 @@ function startDay(first) {
   else if (k === 'haftasonu') { add('market', '🛒', wife ? 'Eşinle market alışverişi' : 'Haftalık market alışverişi', 'market', !adult, () => shop('market')); add('avm', '🛍️', wife ? 'Eşinle AVM\'ye git' : 'AVM\'de gez', 'avm', 1, () => shop('avm')); add('spor', '🏋️', 'Spor salonuna git', 'gym', 1, gym); add('park', '🏃', 'Koşu pistinde 3 tur koş', 'track', 1, run3); if (!adult) add('oyna', '🏀', 'Arkadaşlarınla oyna', 'court', 1, playFriends); }
   else if (k === 'bayram') { add('toren', '🇹🇷', slotOf()[1] === 'b29' ? '29 Ekim Cumhuriyet Bayramı törenine katıl' : '23 Nisan Çocuk Bayramı kutlamasına katıl', 'plaza', 0, ceremony); }
   else if (k === 'tatil' || k === 'izin') { add('deniz', '🏊', 'Denize gir', 'beach', 0, swim); add('tekne', '🛥️', 'Tekne turuna çık', 'pier', 1, boatTour); if (adult) add('otel', '🏨', 'Otelde kal (gece burada)', 'hotel', 1, hotel); else add('kamp', '🏕️', 'Yaz kampı: koşu pistinde tur', 'track', 1, run3); }
+  if (adult) add('kahvalti', '🍳', 'Evde kahvaltı yap', 'home', 1, () => { if (G.DAY.t > 11) return msg(adT('🍳 Kahvaltı saati geçti, öğle yemeğine bak'), 2); eat(30, '🍳 Kahvaltı'); L.st.enerji = clamp(L.st.enerji + 5, 0, 100); done('kahvalti'); if (Y.fam.sp && L.love && L.love.married) say(Y.fam.sp, 'Günaydın! Çayını koydum ☕'); });
+  add('aksam', '🍲', adult ? 'Akşam yemeği (evde, 18:00 sonrası)' : 'Ailenle akşam yemeği (18:00 sonrası)', 'home', 1, () => { if (G.DAY.t < 18) return msg(adT('🍲 Akşam yemeği 18:00\'den sonra'), 2); eat(42, '🍲 Akşam yemeği'); L.st.mutlu = clamp(L.st.mutlu + 2, 0, 100); done('aksam'); const f = Y.fam.mom || Y.fam.sp; if (f) say(f, pick(['Afiyet olsun! 😋', 'Bugün mercimek çorbası ve pilav var 🍲', 'Ellerine sağlık diyecek misin? 😄'])); });
+  if (L.st.saglik < 35 || L.flags.hasta) add('doktor', '🏥', 'Hastaneye git, muayene ol', 'hospital', 0, doctor);
   add('uyu', '😴', '22:00\'den önce evde uyu', 'home', k === 'tatil' || k === 'izin', () => sleep());
   if (L.age === 18 && !L.flags.kimlik) { L.flags.kimlik = 1; give('kimlik'); give('ehliyet'); }
   Y.tasks = TT; markNext(); save(); refresh();
@@ -226,18 +230,18 @@ function startDay(first) {
   if (!first) { setTimeout(morningEvent, 4200); setTimeout(parentMorning, 900); } try { YKM().repair(); } catch (e) {}
 }
 function markNext() { const t = Y.tasks.find(t => !t.done && !t.opt && t.at) || Y.tasks.find(t => !t.done && t.at); try { ykMark(t ? place(t.at) : null, t ? `${t.ic} ${adT(t.t)}` : ''); } catch (e) {} }
-function done(id, extra) { const t = Y.tasks.find(t => t.id === id); if (t) t.done = true; if (id === 'okul' && L.age <= 10 && Y.fam.dad) setTimeout(() => escortStart('home', 'Okul nasıldı? Hadi eve gidelim, ödevine yardım ederim 😊', 'Geldik! Ödev masan hazır ✏️', true, Y.fam.dad), 2600); L.dayDone[id] = 1; if (extra) logp(extra); markNext(); save(); refresh(); }
+function done(id, extra) { const t = Y.tasks.find(t => t.id === id); if (t) t.done = true; if ((id === 'okul' || id === 'is' || id === 'ders') && !L.dayDone.ogle) { L.dayDone.ogle = 1; eat(30, id === 'is' ? '🥗 Öğle yemeği (iş yerinde)' : '🥪 Öğle yemeği (yemekhanede)'); } if (id === 'okul' && L.age <= 10 && Y.fam.dad) setTimeout(() => escortStart('home', 'Okul nasıldı? Hadi eve gidelim, ödevine yardım ederim 😊', 'Geldik! Ödev masan hazır ✏️', true, Y.fam.dad), 2600); L.dayDone[id] = 1; if (extra) logp(extra); markNext(); save(); refresh(); }
 function run(t) { if (!t || t.done) return; if (t.fn) t.fn(); }
 function endDay(why) {
   const D = L.dayDone, k = L.kind, s = L.st, ch = [];
   const d = (key, v, why2) => { if (!v) return; s[key] = clamp(s[key] + v, 0, 100); ch.push(`${{ ders: '📚', saglik: '❤️', mutlu: '😊', kond: '💪', sosyal: '🤝', kariyer: '💼' }[key]} ${v > 0 ? '+' : ''}${Math.round(v)}${why2 ? ' ' + adT(why2) : ''}`); };
   if (k === 'okul' && !D.okul) d('ders', -5, 'devamsızlık'); if ((k === 'okul' || k === 'sinav') && !D.odev && k === 'okul') d('ders', -2, 'ödev yok');
   if (k === 'kampus' && !D.ders) d('ders', -4, 'derse girmedin'); if (k === 'is' && !D.is) { L.perf = clamp(L.perf - 12, 0, 100); ch.push('💼 −12 ' + adT('işe gitmedin')); }
-  if (why === 'late') d('saglik', -4, 'geç yattın'); else if (why === 'bed') d('saglik', 2, 'iyi uyku');
+  if (why === 'late') { d('saglik', -4, 'geç yattın'); L.st.enerji = Math.min(L.st.enerji, 65); } else if (why === 'bed') { d('saglik', 2, 'iyi uyku'); L.st.enerji = 100; } L.st.tok = clamp(L.st.tok - 12, 0, 100);
   d('kond', D.spor || D.park || D.kos || D.kamp ? 0 : -1); d('mutlu', (k === 'tatil' || k === 'izin' || k === 'bayram' || k === 'haftasonu') ? 4 : -1); if (L.age >= 18 && L.st.sosyal > 70) d('mutlu', 1);
   // 💰 para: çocuken harçlık; çalışınca maaş (aylık maaşın günlük payı), yetişkinken geçim gideri
   let money = 0; if (L.age >= 18 && L.uni && stage() === 'uni') money += 900;
-  if (k === 'is' && D.is) money += L.salary * 12 / Math.max(1, workDays()); if (L.age >= 18) money -= ((L.love && L.love.married ? 22000 : 15000) + (L.love && L.love.kids ? L.love.kids.length * 6000 : 0)) * 12 / daysPerYear() * (stage() === 'uni' ? .2 : 1);
+  if (k === 'is' && D.is) money += L.salary * 12 / Math.max(1, workDays()); if (L.age >= 18) { const f = 12 / daysPerYear() * (stage() === 'uni' ? .2 : 1), mar = L.love && L.love.married, nk = L.love && L.love.kids ? L.love.kids.length : 0, rows = [['🏠 ' + adT('Kira / aidat'), mar ? 11000 : 7500], ['💡 ' + adT('Elektrik, su, doğalgaz, internet'), mar ? 3500 : 2400], ['🛒 ' + adT('Mutfak'), mar ? 6000 : 4000], ['🚌 ' + adT('Ulaşım'), 1100]]; if (nk) rows.push(['👶 ' + adT('Çocuk masrafı'), nk * 6000]); let tot = 0; for (const [n, v] of rows) { const x = Math.round(v * f); tot += x; ch.push(`${n}: −${fmt(x)} ₺`); } money -= tot; }
   L.para = Math.round(L.para + money); if (money) ch.push(`💰 ${money > 0 ? '+' : ''}${fmt(money)} ₺`);
   if (L.para < 0 && L.age >= 18) { d('mutlu', -4, 'borç'); }
   if (L.love && L.love.name) { L.love.rel = clamp(L.love.rel + (D.date || D.avm ? 4 : L.love.married ? (Y.follow ? 1 : -.5) : -1.5), 0, 100); }
@@ -249,7 +253,7 @@ function endDay(why) {
 function sleep(force) {
   if (!force && dist(place('home')) > 26 && !L.dayDone.otel) { msg(adT('😴 Uyumak için eve git'), 2); return; }
   const h = G.DAY.t; if (h > 6 && h < 19 && !force) return modal({ title: '😴 ' + adT('Erken değil mi?'), text: adT('Henüz akşam olmadı. Yine de uyuyup günü bitirelim mi?'), opts: [[adT('Evet, uyu'), '', () => endDay('bed'), 'go'], [adT('Hayır'), '', null]] });
-  snd('pop'); done('uyu'); endDay(h >= 1 && h < 6 ? 'late' : 'bed');
+  snd('pop'); done('uyu'); L.st.enerji = h >= 1 && h < 6 ? 70 : 100; endDay(h >= 1 && h < 6 ? 'late' : 'bed');
 }
 function skipDay() {   // ⏭️ hızlı geç: zorunlu işler ortalama sonuçla yapılmış sayılır
   for (const t of Y.tasks) if (!t.opt && !t.done) { t.done = true; L.dayDone[t.id] = 1; }
@@ -282,7 +286,7 @@ function lesson(lv) {
   const gnt = G.giant ? adT('Öğretmen: “Bugün dersi bahçede yapıyoruz, sınıfa sığmıyorsun!” 😅') : '';
   if (gnt) msg(gnt, 2.6);
   quiz(level, 3, (lv === 'uni' ? '🎓 ' + adT('Ders') : '📖 ' + adT('Ders')) + (late ? ' · ' + adT('geç kaldın') : ''), (ok, n) => {
-    const g = ok * 2.2 - 1.2 - (late ? 2 : 0); L.st.ders = clamp(L.st.ders + g, 0, 100); L.st.sosyal = clamp(L.st.sosyal + 1, 0, 100); if (G.DAY.t < 15) G.DAY.t = lv === 'uni' ? 14 : 15; Y.lastT = G.DAY.t;
+    const g = (ok * 2.2 - 1.2) * tired() - (late ? 2 : 0); L.st.ders = clamp(L.st.ders + g, 0, 100); if (tired() < 1) msg(adT('🥱 Uykusuzdun, dersi pek anlayamadın'), 2); L.st.sosyal = clamp(L.st.sosyal + 1, 0, 100); if (G.DAY.t < 15) G.DAY.t = lv === 'uni' ? 14 : 15; Y.lastT = G.DAY.t;
     done(lv === 'uni' ? 'ders' : 'okul', `📖 ${adT('Ders')}: ${ok}/${n}`); msg(`🔔 ${adT('Ders bitti')} · ${ok}/${n} ${adT('doğru')} · 📚 ${g >= 0 ? '+' : ''}${g.toFixed(1)}`, 2.6);
   });
 }
@@ -339,7 +343,7 @@ function shopUI(where) {
   const draw = () => modal({ title: where === 'market' ? '🛒 SFT Market' : '🛍️ SFT AVM', text: (L.love && L.love.married && Y.follow && Y.fam.sp ? `${L.love.name}: ${where === 'market' ? '“Domates almayı unutma!”' : '“Şu vitrine bir bakalım mı? 😍”'}<br>` : '') + `💰 ${fmt(L.para)} ₺`,
     opts: list.map(([ic, nm, p], i) => [`${sel.has(i) ? '✅' : ic} ${adT(nm)} · ${fmt(p)} ₺`, '', () => { if (sel.has(i)) sel.delete(i); else sel.add(i); draw(); }, sel.has(i) ? 'ok' : '', true]).concat([['💳 ' + adT('Öde ve çık'), '', () => pay(), 'go', true], [adT('Vazgeç'), '', null]]) });
   const pay = () => { let tot = 0; for (const i of sel) tot += list[i][2]; if (!sel.size) { closeModal(); return; } const pf = L.age < 14 && (Y.fam.mom || Y.fam.dad); if (pf) tot = 0; if (tot > L.para && L.age >= 18) return msg(adT('💸 Paran yetmiyor'), 1.6); if (L.age < 18 && tot > L.para) tot = L.para;
-    L.para -= tot; closeModal(); for (const i of sel) { const nm = list[i][1]; if (nm.startsWith('Alyans')) give('alyans'); else if (nm.startsWith('Mayo')) give('mayo'); else if (nm.startsWith('Spor ç')) give('spor'); else if (nm.startsWith('Sinema')) L.st.mutlu = clamp(L.st.mutlu + 5, 0, 100); }
+    L.para -= tot; closeModal(); for (const i of sel) { const nm = list[i][1]; if (where === 'market') give('yiyecek', adT(nm)); if (nm.startsWith('Alyans')) give('alyans'); else if (nm.startsWith('Mayo')) give('mayo'); else if (nm.startsWith('Spor ç')) give('spor'); else if (nm.startsWith('Sinema')) L.st.mutlu = clamp(L.st.mutlu + 5, 0, 100); }
     L.st.mutlu = clamp(L.st.mutlu + Math.min(6, sel.size), 0, 100); if (where === 'avm' && L.love && L.love.married) L.love.rel = clamp(L.love.rel + 4, 0, 100); bagsOn(Math.min(4, sel.size)); give('poset'); showCard(); if (where === 'market' && Y.roofOpen) try { KN().mkTake(sel.size * 8); } catch (e) {} if (Y.fam.sp && Y.follow && L.love && L.love.married) spBag(); if (pf) { spBag(pf); setTimeout(() => say(pf, pick(['Ben ödedim canım, poşetleri birlikte taşıyalım 🛍️', 'Kartla ödedim, sen de şu hafif poşeti al 😊'])), 600); } done(where, `${where === 'market' ? '🛒' : '🛍️'} −${fmt(tot)} ₺`);
     if (!Y.tasks.find(t => t.id === 'eve')) Y.tasks.splice(Y.tasks.length - 1, 0, { id: 'eve', ic: '🛍️', t: 'Poşetleri eve götür', at: 'home', opt: false, fn: () => { dropBags(); L.st.mutlu = clamp(L.st.mutlu + 2, 0, 100); done('eve'); msg(adT('🏠 Poşetler eve geldi, dolap doldu!'), 2); }, done: false });
     markNext(); refresh(); snd('coin'); msg(G.giant ? adT('💳 Minicik kartını kasiyerin POS cihazına dokundurdun · bip! ✅ Poşetler parmaklarının ucunda, eve götür.') : adT('💳 Kartla ödedin · bip! 🛍️ Poşetler elinde, eve götür.'), 2.8); };
@@ -387,6 +391,7 @@ function propose() {
 function wedding() { tp('plaza'); setTimeout(() => { msg(adT('💒 Düğünün başladı! Halaylar çekildi, pasta kesildi, gelin-damat dansı! 💃🕺'), 3.4); snd('clap', { gain: .8 }); try { const P = G.player.position; for (let k = 0; k < 6; k++) setTimeout(() => { for (let i = 0; i < 34; i++) G.spawnDust(P.x + R(-6, 6), P.y + 3 + R(0, 4), P.z + R(-6, 6), .45, 2, R(-2, 2), R(-2, 2), pick([0xffffff, 0xf8bbd0, 0xffd54f])); }, k * 500); } catch (e) {} L.st.mutlu = clamp(L.st.mutlu + 15, 0, 100); Y.follow = true; famEnsure(); }, 1800); }
 function morningEvent() {
   if (!L || !L.on || Y.modal) return; const lv = L.love, ev = [];
+  if (L.age >= 14 && L.st.saglik < 60 && SEAS[slotOf()[0]] === 'kış' && Math.random() < .3) ev.push(['🤧', 'Grip olmuşsun gibi hissediyorsun...', [['🏥 Hastaneye gideyim', () => { L.flags.hasta = 1; Y.tasks.splice(Math.max(0, Y.tasks.length - 1), 0, { id: 'doktor', ic: '🏥', t: 'Hastaneye git, muayene ol', at: 'hospital', opt: false, fn: doctor, done: false }); markNext(); }], ['🍵 Evde ıhlamur içip dinlenirim', () => { L.st.saglik += 4; L.st.enerji += 6; }]]]);
   if (L.age < 14 && L.kind === 'okul' && (Y.fam.mom || Y.fam.dad)) ev.push(['🤒', 'Sabah ateşin çıktı!', [['🛌 Evde dinlenirim, annem çorba yapsın', () => { L.st.saglik += 8; L.st.mutlu += 2; const t = Y.tasks.find(t => t.id === 'okul'); if (t) { t.done = true; L.dayDone.okul = 1; } Y.escort = null; if (Y.fam.mom) say(Y.fam.mom, 'Geçmiş olsun yavrum, çorban hazır 🍲 Öğretmenine haber verdim.'); markNext(); }], ['💪 Yine de okula giderim', () => { L.st.saglik -= 3; }]]]);
   if (L.age < 12) ev.push(['🐱', 'Okul yolunda bir sokak kedisi seni takip ediyor!', [['🏠 Eve götür', () => { give('kedi'); L.st.mutlu += 6; }], ['🥺 Sevip bırak', () => { L.st.mutlu += 2; }]]]);
   ev.push(['🎉', 'Arkadaşın doğum günü partisine çağırdı!', [['🎁 Hediye alıp giderim (−100 ₺)', () => { L.para -= 100; L.st.sosyal += 6; L.st.mutlu += 4; }], ['📚 Ders çalışacağım', () => { L.st.ders += 2; L.st.sosyal -= 2; }]]]);
@@ -411,6 +416,24 @@ function famEnsure() {
   const lv = L.love; if (lv && lv.name && lv.married && !F.sp) { F.sp = mkFam(lv.g === 'k' ? 0xab47bc : 0x00897b, lv.g === 'k'); put(F.sp, 0); }
   if (lv && lv.kids) { while (F.kids.length < lv.kids.length) { const c = lv.kids[F.kids.length], k = mkFam(pick([0xffca28, 0x66bb6a, 0x29b6f6]), Math.random() < .5, .55); put(k, 2 + F.kids.length); F.kids.push(k); } F.kids.forEach((k, i) => k.h.scale.setScalar(clamp(.45 + (lv.kids[i] ? lv.kids[i].age : 0) * .03, .45, 1))); }
 }
+/* ---------- 🍽️ gerçekçi ihtiyaçlar: tokluk ve enerji saatle azalır; öğünler, atıştırmalık, kafe; acıkınca ve yorulunca etkisi olur ---------- */
+function eat(v, label) { L.st.tok = clamp((L.st.tok || 0) + v, 0, 100); if (label) msg(`${adT(label)} · 🍽️ +${v}`, 2.2); save(); refresh(); }
+function needsTick() {
+  if (!L || !L.on) return; const h = G.DAY.t; if (Y.needT == null) Y.needT = h; let dh = h - Y.needT; if (dh < 0) dh += 24; if (dh > 3 || dh < .02) { if (dh > 3) Y.needT = h; return; } Y.needT = h;
+  L.st.tok = clamp(L.st.tok - 4.2 * dh, 0, 100); L.st.enerji = clamp(L.st.enerji - (G.giant ? 6 : 3.4) * dh, 0, 100);
+  if (L.st.tok < 20) { L.st.mutlu = clamp(L.st.mutlu - 1.2 * dh, 0, 100); L.st.saglik = clamp(L.st.saglik - .7 * dh, 0, 100); }
+  if (L.st.enerji < 15) { L.st.mutlu = clamp(L.st.mutlu - .8 * dh, 0, 100); }
+  const w = L.st.tok < 15 ? 'tok15' : L.st.tok < 30 ? 'tok30' : null; if (w && Y.warnTok !== w) { Y.warnTok = w; msg(w === 'tok15' ? adT('😣 Çok acıktın! Hemen bir şeyler ye (market, kafe, pizzacı ya da evde)') : adT('🍽️ Karnın acıktı'), 2.8); } if (L.st.tok > 40) Y.warnTok = null;
+  if (L.st.enerji < 18 && !Y.warnEn) { Y.warnEn = 1; msg(adT('🥱 Çok yorgunsun, eve gidip uyu'), 2.6); } if (L.st.enerji > 30) Y.warnEn = 0;
+}
+const tired = () => L && L.st.enerji < 18 ? .5 : 1;
+const HOURS = { market: [8, 22], avm: [10, 22], bank: [9, 17], rest1: [8, 24], rest2: [11, 24], gym: [7, 23], school: [7.5, 17], uni: [8, 20] };
+function closedNow(at) { const H = HOURS[at]; if (!H) return null; const t = G.DAY.t; return t >= H[0] && t < H[1] ? null : H; }
+function doctor() {
+  const kid = L.age < 18, fee = kid ? 0 : 200; if (!kid && L.para < fee) return msg(adT('💸 Muayene katkı payı 200 ₺'), 1.8);
+  modal({ title: '🏥 ' + adT('Muayene'), text: (G.giant ? adT('Doktor bahçeye çıktı, merdivenle sana uzanıp dinledi 😅') + '<br>' : '') + adT('Doktor ateşine baktı, dinledi: “Mevsimsel bir soğuk algınlığı. Bol su, dinlenme ve verdiğim ilacı kutudaki gibi kullan; birkaç günde geçer.”') + (kid ? '<br>' + adT('Annen yanındaydı, eczaneden ilacını aldı.') : `<br>${adT('Katkı payı')}: ${fee} ₺`),
+    opts: [['🙏 ' + adT('Teşekkürler doktor bey/hanım'), '', () => { L.para -= fee; L.st.saglik = clamp(L.st.saglik + 25, 0, 100); L.flags.hasta = 0; done('doktor', '🏥 ' + adT('Muayene')); }, 'go']] });
+}
 /* ---------- 👨‍👩‍👧 küçükken anne-baba yardım eder: okula götürür, okuldan alır, harçlık verir, ödevde ipucu verir, telefonla yol gösterir ---------- */
 function escortStart(key, hello, bye, near, who) {
   const F = Y.fam, f = who || (F.mom && Math.random() < .55 ? F.mom : F.dad || F.mom); if (!f || !place(key) || !YKM() || !inCity()) return; const A = AC(), P = G.player.position;
@@ -431,7 +454,7 @@ function callParent() {
     ['❤️ ' + adT('Seni seviyorum!'), '', () => { bump('mutlu', 3); msg(`📞 ${who}: “${adT('Ben de seni çok seviyorum canım! ❤️')}”`, 2.6); }], [adT('Kapat'), '', null]] });
 }
 function parentMorning() {
-  if (!L || L.age >= 18 || !inCity()) return; const F = Y.fam, k = L.kind, pocket = 40 + L.age * 6; L.para += pocket; const g = F.dad || F.mom; if (g) say(g, `Al bakalım harçlığın: ${pocket} ₺ 👛`); msg(`👛 ${adT('Harçlık')}: +${pocket} ₺`, 2);
+  if (!L || L.age >= 18 || !inCity()) return; const F = Y.fam, k = L.kind, pocket = 40 + L.age * 6; L.para += pocket; eat(35, '🍳 Annenin hazırladığı kahvaltı'); if (F.mom) setTimeout(() => say(F.mom, pick(['Kahvaltı hazır! Peynir, zeytin, domates 🍳', 'Sütünü iç, büyüyeceksin 🥛', 'Haşlanmış yumurtan masada 🥚'])), 2600); const g = F.dad || F.mom; if (g) say(g, `Al bakalım harçlığın: ${pocket} ₺ 👛`); msg(`👛 ${adT('Harçlık')}: +${pocket} ₺`, 2);
   if (L.age <= 12 && ['okul', 'sinav', 'lgs', 'karne', 'karne1'].includes(k)) setTimeout(() => escortStart('school', 'Hadi canım, okula birlikte gidelim! 🎒', 'İyi dersler! Okul çıkışı görüşürüz 👋', false, F.mom || F.dad), 1600);
   else if (L.age <= 12 && k === 'haftasonu') setTimeout(() => escortStart('market', 'Hadi markete gidelim, poşetleri birlikte taşırız 🛒', 'Geldik! Ne almak istersin? 😊', false, F.mom || F.dad), 1600);
   else if (L.age <= 12 && k === 'bayram') setTimeout(() => escortStart('plaza', 'Bayram törenine gidiyoruz, bayrağını aldın mı? 🇹🇷', 'Tören başlıyor! 🎉', false, F.dad || F.mom), 1600);
@@ -632,12 +655,13 @@ function snowTick(dt) {
 /* ---------- 🖥️ üst bilgi ---------- */
 function refresh() {
   if (!L || !L.on) return; css(); const el = $('yaHud'); if (!el) return; const [mon] = slotOf(), t = Y.tasks.find(t => !t.done && !t.opt) || Y.tasks.find(t => !t.done);
-  el.style.display = inCity() ? 'block' : 'none'; el.innerHTML = `🧬 <b>${L.name}</b> · ${L.age} ${adT('yaş')} · ${adT(stName())} · ${SIC[SEAS[mon]]} ${mon} · 💰 ${fmt(L.para)} ₺` + (t ? `<span class="tk">${t.ic} ${adT(t.t)}${t.at && inCity() ? ' · ' + Math.round(dist(place(t.at))) + ' m' : ''}</span>` : `<span class="tk">✅ ${adT('Bugünlük işler bitti · 😴 evde uyu')}</span>`);
+  el.style.display = inCity() ? 'block' : 'none'; el.innerHTML = `🧬 <b>${L.name}</b> · ${L.age} ${adT('yaş')} · ${adT(stName())} · ${SIC[SEAS[mon]]} ${mon} · 💰 ${fmt(L.para)} ₺ · <span style="color:${L.st.tok < 25 ? '#ff8a80' : '#fff'}">🍽️${Math.round(L.st.tok)}</span> <span style="color:${L.st.enerji < 20 ? '#ff8a80' : '#fff'}">⚡${Math.round(L.st.enerji)}</span>` + (t ? `<span class="tk">${t.ic} ${adT(t.t)}${t.at && inCity() ? ' · ' + Math.round(dist(place(t.at))) + ' m' : ''}</span>` : `<span class="tk">✅ ${adT('Bugünlük işler bitti · 😴 evde uyu')}</span>`);
 }
 function prompt() {
   if (!L || !L.on || Y.modal || Y.boat) return null; const S = G.giantS || 1;
   if (Y.jail) return Y.jail.open && Y.jail.k >= 1 ? [`V — ${Y.jail.open === 'dig' ? '🕳️ ' + adT('Tünele gir, kaç!') : '🏃 ' + adT('Kaç!')}`, () => jailOut()] : null;
-  for (const t of Y.tasks) { if (t.done || !t.at) continue; const p = place(t.at); if (!p) continue; if (dist(p) < (t.at === 'uni' || t.at === 'track' ? 14 : 7) * Math.max(1, S * .6)) return [`V — ${t.ic} ${adT(t.t)}`, () => run(t)]; }
+  for (const t of Y.tasks) { if (t.done || !t.at) continue; const p = place(t.at); if (!p) continue; if (dist(p) < (t.at === 'uni' || t.at === 'track' ? 14 : 7) * Math.max(1, S * .6)) { const H = ['market', 'avm', 'date'].includes(t.id) ? closedNow(t.at) : null; if (H) return [`🔒 ${PN[t.at] || ''} ${adT('kapalı')} · ${hhmm(H[0])}–${hhmm(H[1] % 24)}`, () => msg(`🔒 ${adT('Açılış')}: ${hhmm(H[0])}`, 1.6)]; return [`V — ${t.ic} ${adT(t.t)}`, () => run(t)]; } }
+  for (const k of ['rest1', 'rest2']) if (dist(place(k)) < 7 * Math.max(1, S * .6) && L.st.tok < 75) { const H = closedNow(k); if (H) return [`🔒 ${PN[k]} ${adT('kapalı')}`, () => {}]; const c = k === 'rest1' ? 140 : 180; return [`V — ${k === 'rest1' ? '☕' : '🍕'} ${adT('Bir şeyler ye')} (−${c} ₺)`, () => { if (L.para < c && L.age >= 18) return msg(adT('💸 Paran yetmiyor'), 1.4); if (L.age >= 18 || L.para >= c) L.para -= c; eat(k === 'rest1' ? 30 : 40, k === 'rest1' ? '☕ Tost ve çay' : '🍕 Sıcacık pizza'); }]; }
   if (dist(place('home')) < 7 * Math.max(1, S * .6) && G.DAY.t >= 19) return [`V — 😴 ${adT('Uyu (günü bitir)')}`, () => sleep()];
   return null;
 }
@@ -648,7 +672,7 @@ function tick(dt) {
   if (Y.oldDay == null) start();   // sayfa yeniden açıldı
   if (G.DAY.len !== L.dayLen) G.DAY.len = L.dayLen;
   const h = G.DAY.t; if (Y.lastT != null && h < Y.lastT - 12 && !Y.modal) { Y.lastT = h; msg(adT('🌙 Gece yarısı oldu, uyuyakaldın...'), 2.4); endDay('late'); return; } Y.lastT = h;
-  famTick(dt); tallTick(dt); runTick(); swimTick(dt); boatTick(); snowTick(dt); drillTick(dt); bullyTick(dt); copTick(dt); bagScale();
+  famTick(dt); tallTick(dt); runTick(); swimTick(dt); boatTick(); snowTick(dt); needsTick(); drillTick(dt); bullyTick(dt); copTick(dt); bagScale();
   if (Y.roofOpen && (dist(place('market')) > 34 + 7 * (G.giantS || 1))) { Y.roofOpen = false; try { KN().mkRoof(false); } catch (e) {} msg(adT('🔧 Market çalışanları çatıyı yerine taktı'), 2.2); }
   if ((Y.uiT -= dt) <= 0) { Y.uiT = .5; refresh(); if (!Y.tasks.length && !Y.modal) startDay(true); }
 }

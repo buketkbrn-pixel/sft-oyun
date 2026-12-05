@@ -22,6 +22,7 @@ function obs(x, z, hx, hz, h, ext) { const o = Object.assign({ box: true, x: CX 
 function obsR(x, z, r, h) { const o = { x: CX + x, z: CZ + z, r, h, top: h, pass: false, yk: true }; YK.obs.push(o); return o; }
 function signTex(txt, bg = '#0d47a1', fg = '#ffffff', w = 1024, h = 192) { return canvasTex(w, h, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 8; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = fg; let fs = 92; g.font = `900 ${fs}px system-ui`; while (g.measureText(txt).width > W - 60 && fs > 30) { fs -= 4; g.font = `900 ${fs}px system-ui`; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, W / 2, H / 2 + 4); }); }
 function sign(par, txt, w, y, x, z, ry, bg, fg) { const m = new T.Mesh(new T.PlaneGeometry(w, w * .1875), new T.MeshBasicMaterial({ map: signTex(adT(txt), bg, fg) })); m.position.set(x, y, z); m.rotation.y = ry; par.add(m); return m; }
+const NT = {}, NIGHT = []; function nightTex(wall, win) { const k = 'n' + win; if (NT[k]) return NT[k]; let r = 7; const q = () => (r = (r * 16807) % 2147483647) / 2147483647; return NT[k] = canvasTex(128, 128, (g, W, H) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); for (const [x, y] of [[14, 22], [74, 22], [14, 80], [74, 80]]) { if (q() < .35) continue; g.fillStyle = q() < .5 ? '#ffd58a' : '#fff1c9'; g.fillRect(x, y, 40, 30); } }); }
 const FT = {}; function facadeTex(wall, win) { const k = wall + win; if (FT[k]) return FT[k]; return FT[k] = canvasTex(128, 128, (g, W, H) => { g.fillStyle = wall; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, H - 10, W, 10); for (const [x, y] of [[14, 22], [74, 22], [14, 80], [74, 80]]) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 2, y - 2, 44, 34); g.fillStyle = win; g.fillRect(x, y, 40, 30); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, 40, 6); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + 19, y, 2, 30); } }); }
 const FACE = { n: [0, -1, Math.PI], s: [0, 1, 0], e: [1, 0, Math.PI / 2], w: [-1, 0, -Math.PI / 2] };
 // 🏢 bina: cepheli kutu + çatı + kapı + tabela; dev içine girerse çöker
@@ -29,7 +30,8 @@ function bld(o) {
   const g = new T.Group(); g.position.set(o.x, 0, o.z); YK.g.add(g); const ft = facadeTex(o.wall || '#e9e1d2', o.win || '#8fc9f0');
   const tx = ft.clone(); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(Math.max(1, Math.round(o.w / 6)), Math.max(1, Math.round(o.h / 3.6))); tx.needsUpdate = true;
   const tz = ft.clone(); tz.wrapS = tz.wrapT = T.RepeatWrapping; tz.repeat.set(Math.max(1, Math.round(o.d / 6)), tx.repeat.y); tz.needsUpdate = true;
-  const sx = new T.MeshStandardMaterial({ map: tx, roughness: .8 }), sz = new T.MeshStandardMaterial({ map: tz, roughness: .8 }), top = M(o.roof || 0x9e9e9e);
+  const nt = nightTex(o.wall || '#e9e1d2', o.win || '#8fc9f0'), ex = nt.clone(), ez = nt.clone(); for (const [e, t0] of [[ex, tx], [ez, tz]]) { e.wrapS = e.wrapT = T.RepeatWrapping; e.repeat.copy(t0.repeat); e.needsUpdate = true; }
+  const sx = new T.MeshStandardMaterial({ map: tx, roughness: .8, emissive: 0xffffff, emissiveMap: ex, emissiveIntensity: 0 }), sz = new T.MeshStandardMaterial({ map: tz, roughness: .8, emissive: 0xffffff, emissiveMap: ez, emissiveIntensity: 0 }), top = M(o.roof || 0x9e9e9e); NIGHT.push(sx, sz);
   const body = new T.Mesh(new T.BoxGeometry(o.w, o.h, o.d), [sz, sz, top, top, sx, sx]); body.position.y = o.h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
   box(o.w + .4, .5, o.d + .4, M(o.trim || 0xbdbdbd), 0, o.h + .25, 0, g);
   const F = FACE[o.face || 's'], fd = F[0] ? o.w / 2 : o.d / 2;
@@ -271,7 +273,7 @@ function ped(x, z, o = {}) { const fem = o.fem != null ? o.fem : rr() < .5, p = 
 function blockLoop(bx, bz, w, d) { const a = w / 2 + 7.5, b = d / 2 + 7.5; return [[bx - a, bz - b], [bx + a, bz - b], [bx + a, bz + b], [bx - a, bz + b]]; }
 function pedsBuild() {
   const loops = [blockLoop(-60, 60, 105, 105), blockLoop(60, 60, 105, 105), blockLoop(-60, -60, 105, 105), blockLoop(60, -60, 105, 105), blockLoop(180, -60, 105, 105), blockLoop(-180, -60, 105, 105), blockLoop(60, -180, 105, 105), blockLoop(-60, -180, 105, 105)];
-  for (let k = 0; k < 18; k++) { const L = loops[k % loops.length], rev = k % 2, pth = rev ? L.slice().reverse() : L, i0 = (k * 3) % 4, t = rr(), a = pth[i0], b = pth[(i0 + 1) % 4]; ped(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, { path: pth, pi: (i0 + 1) % 4 }); }
+  for (let k = 0; k < 18; k++) { const L = loops[k % loops.length], rev = k % 2, pth = rev ? L.slice().reverse() : L, i0 = (k * 3) % 4, t = rr(), a = pth[i0], b = pth[(i0 + 1) % 4], n = ped(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, { path: pth, pi: (i0 + 1) % 4 }); if (k % 6 === 0) n.night = true; }
   for (let k = 0; k < 8; k++) ped(RR(-95, -25), RR(-48, -16), { kid: true, pose: 'play', box: [-100, -50, -20, -14], sp: 2.4 });   // 🏫 bahçede oynayan çocuklar
   ped(-52, -40, { pose: 'idle', ry: 0, line: 'teacher', col: 0x5d4037 });
   for (const [x, z, ry] of [[63, 52, 0], [48, 68, Math.PI / 2], [72, 48, -1]]) ped(x, z, { pose: 'idle', ry });
@@ -383,9 +385,10 @@ function giantBreak(dt) {
 }
 
 /* ---------- ⏱️ her kare ---------- */
+const hourNow = () => (G.DAY ? G.DAY.t : 12), awake = (n, h) => { if (n.path) return h >= 6.5 && h < 22.5 || n.night; if (n.kid && n.box && n.box[1] < -40) return h >= 8 && h < 16; if (n.home.z - CZ > 195) return h >= 9 && h < 19.5; if (n.line === 'police' || n.line === 'cashier') return true; return h >= 7.5 && h < 21.5; };
 function pedsTick(dt) {
   const P = G.player.position, S = G.giantS || 1, gi = G.giant && S >= 1.8; YK.panicT = Math.max(0, YK.panicT - dt); const fr = Math.min(85, Math.max(gi ? 9 + 5.5 * S : 0, YK.panicT > 0 ? YK.panicR : 0)); if (YK.panicT <= 0) YK.panicR = 0;
-  for (const n of YK.peds) { const h = n.h, d = Math.hypot(h.position.x - P.x, h.position.z - P.z); h.visible = d < 160; if (!h.visible) continue; if (d > 100 && !n.flee) continue;
+  const hr = hourNow(); for (const n of YK.peds) { const h = n.h, d = Math.hypot(h.position.x - P.x, h.position.z - P.z); h.visible = d < 160 && (awake(n, hr) || !!n.flee); if (!h.visible) continue; if (d > 100 && !n.flee) continue;
     if (fr && d < fr) { if (!n.flee) n.flee = { x: h.position.x, z: h.position.z }; const dx = h.position.x - P.x, dz = h.position.z - P.z, l = d || 1, sp = n.kid ? 5.5 : 7; h.position.x += dx / l * sp * dt; h.position.z += dz / l * sp * dt; h.position.y = 0; h.rotation.y = Math.atan2(dx, dz); try { G.animateStick(n.r, dt, { speed: sp, running: true }); n.r.armL.sh.rotation.x = n.r.armR.sh.rotation.x = -2.6 + Math.sin(G.elapsed * 14 + n.ph) * .3; } catch (e) {} continue; }
     if (n.flee && fr) { try { G.animateStick(n.r, dt, { speed: 0 }); } catch (e) {} h.rotation.y = Math.atan2(P.x - h.position.x, P.z - h.position.z); continue; }
     if (n.flee && !n.path) { const dx = n.flee.x - h.position.x, dz = n.flee.z - h.position.z, l = Math.hypot(dx, dz); if (l < .3) { h.position.x = n.flee.x; h.position.z = n.flee.z; h.rotation.y = n.home.ry; n.flee = null; } else { const m = Math.min(l, 2 * dt); h.position.x += dx / l * m; h.position.z += dz / l * m; h.rotation.y = Math.atan2(dx, dz); try { G.animateStick(n.r, dt, { speed: 2 }); } catch (e) {} continue; } }
@@ -397,8 +400,8 @@ function pedsTick(dt) {
   }
 }
 function carsTick(dt) {
-  const P = G.player.position, S = G.giantS || 1;
-  for (const c of YK.cars) { let u = c.u, acc = 0, seg = null, t = 0; for (const s of c.segs) { const L = s[0].distanceTo(s[1]); if (u <= acc + L) { seg = s; t = (u - acc) / L; break; } acc += L; } if (!seg) { c.u = 0; continue; }
+  const P = G.player.position, S = G.giantS || 1, hr = hourNow(), night = hr < 6 || hr >= 23;
+  for (const [ci, c] of YK.cars.entries()) { c.m.visible = !night || ci % 3 === 0; if (!c.m.visible) continue; let u = c.u, acc = 0, seg = null, t = 0; for (const s of c.segs) { const L = s[0].distanceTo(s[1]); if (u <= acc + L) { seg = s; t = (u - acc) / L; break; } acc += L; } if (!seg) { c.u = 0; continue; }
     const x = seg[0].x + (seg[1].x - seg[0].x) * t, z = seg[0].z + (seg[1].z - seg[0].z) * t, dir = Math.atan2(seg[1].x - seg[0].x, seg[1].z - seg[0].z); c.m.position.set(x, 0, z); c.m.rotation.y = dir - Math.PI / 2;
     const wx = CX + x, wz = CZ + z, ax = P.x - wx, az = P.z - wz, fw = ax * Math.sin(dir) + az * Math.cos(dir), sd = Math.abs(ax * Math.cos(dir) - az * Math.sin(dir)), block = (fw > 0 && fw < 11 + 3 * S && sd < 2.5 + S) || (G.giant && Math.hypot(ax, az) < 20 + 4 * S);
     let block2 = block; if (!block2) for (const n of YK.peds) { if (!n.h.visible) continue; const bx = n.h.position.x - wx, bz = n.h.position.z - wz, f2 = bx * Math.sin(dir) + bz * Math.cos(dir); if (f2 > 0 && f2 < 7 && Math.abs(bx * Math.cos(dir) - bz * Math.sin(dir)) < 2) { block2 = true; break; } }
@@ -413,7 +416,8 @@ function decoTick(dt) {
   if (YK.swings) YK.swings.forEach((s, i) => s.rotation.x = Math.sin(t * 1.8 + i * 1.7) * .5); if (YK.seesaw) YK.seesaw.rotation.z = Math.sin(t * 1.2) * .22;
   if (YK.jet) { const p = YK.jet.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const ph = ((t * .9 + i / p.count) % 1), a = i * 2.39; const r = ph * 4.6; p.setXYZ(i, Math.cos(a) * r, 2.6 + ph * 3.2 - ph * ph * 5.4, Math.sin(a) * r); } p.needsUpdate = true; }
   if (YK.foam) YK.foam.material.opacity = .35 + Math.sin(t * 1.4) * .2; if (YK.water) YK.water.position.y = -.14 + Math.sin(t * .8) * .03;
-  if (YK.lampHead) YK.lampHead.material.emissiveIntensity = (G.DAY && (G.DAY.t < 6.5 || G.DAY.t > 19)) ? 1.6 : .25;
+  const nk = (G.DAY && (G.DAY.t < 6.5 || G.DAY.t > 19)) ? 1 : 0; if (YK.lampHead) YK.lampHead.material.emissiveIntensity = nk ? 1.6 : .25;
+  if (YK.nk !== nk) { YK.nk = nk; for (const m of NIGHT) m.emissiveIntensity = nk ? .85 : 0; }   // 🌙 akşam olunca pencerelerde ışık yanar
 }
 function boardTex() { if (!YK.board || YK.board.m) return; const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d'); drawMap(c, 512, { big: true }); c.fillStyle = 'rgba(13,71,161,.9)'; c.fillRect(0, 0, 512, 54); c.fillStyle = '#fff'; c.font = '900 30px system-ui'; c.textAlign = 'center'; c.fillText('📖 ' + adT('HAYAT KASABASI'), 256, 38);
   const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(3, 3), new T.MeshBasicMaterial({ map: t })); m.position.set(0, 2.5, -.05); m.rotation.y = 0; YK.board.g.add(m); box(3.2, 3.2, .08, M(0x37474f), 0, 2.5, .02, YK.board.g); YK.board.m = m; }
