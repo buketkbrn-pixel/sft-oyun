@@ -127,7 +127,7 @@
   #tbGiant{right:calc(62px + env(safe-area-inset-right))}
   #tbModes{right:calc(114px + env(safe-area-inset-right))}
   #tbWeb{width:46px;height:46px;font-size:20px;right:calc(124px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}#tbWeb.on{background:rgba(255,255,255,.85);color:#111}
-  #webPad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,44px);gap:6px;z-index:30}#webPad.hide{display:none}
+  #webPad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,44px);gap:6px;z-index:30}#webPad.hide{display:none}
   #webPad .tb{position:static;width:44px;height:44px;font-size:18px;line-height:1;padding:0;margin:0}#webPad .tb small{font-size:8.5px}#tbModes.on{background:rgba(200,30,30,.85);border-color:#ffb3b3;box-shadow:0 0 14px rgba(255,60,60,.8)}
   #roboModes{position:fixed;top:calc(110px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:40;display:grid;grid-template-columns:repeat(3,62px);gap:6px;padding:8px;border-radius:16px;background:rgba(10,12,20,.72);backdrop-filter:blur(6px)}#roboModes.hide{display:none}#roboModes button{height:56px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}#roboModes button small{font-size:10px;margin-top:2px}#roboModes button:active{background:rgba(255,80,80,.5)}
   #tbVolt{right:calc(166px + env(safe-area-inset-right))}#tbVolt.on{background:rgba(30,90,220,.85);border-color:#9fd0ff;box-shadow:0 0 14px rgba(80,160,255,.8)}
@@ -350,7 +350,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.59</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.60</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -474,7 +474,7 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
   <button class="tb sm hide" id="tbVolt" data-tap="Period">⚡<small>Voltran</small></button>
   <button class="tb sm hide" id="tbModes">🤖<small>Modlar</small></button>
   <button class="tb hide" id="tbWeb" aria-label="Ağ hareketleri">🕸️<small>Ağ</small></button>
-  <div id="webPad" class="hide"><button class="tb" data-act="webB">🪝<small>Çekil</small></button><button class="tb" data-act="webA">🎯<small>Vur</small></button><button class="tb" data-act="webFlip">🤸<small>Takla</small></button><button class="tb" data-tap="KeyR">🏹<small>Sapan</small></button><button class="tb" data-tap="KeyH">🙃<small>Asıl</small></button><button class="tb" data-tap="KeyG">🧲<small>Çek</small></button></div>
+  <div id="webPad" class="hide"><button class="tb" data-act="webB">🪝<small>Çekil</small></button><button class="tb" data-act="webA">🎯<small>Vur</small></button><button class="tb" data-act="webFlip">🤸<small>Takla</small></button><button class="tb" data-tap="KeyR">🏹<small>Sapan</small></button><button class="tb" data-tap="KeyH">🙃<small>Asıl</small></button><button class="tb" data-tap="KeyG">🧲<small>Çek</small></button><button class="tb" data-tap="KeyN">🦸<small>BRK ol</small></button></div>
   <div id="roboModes" class="hide"><button data-rm="normal">🦾<small>Normal</small></button><button data-rm="ultra">🔥<small>Ultra</small></button><button data-rm="volt">⚡<small>Voltran</small></button><button data-rm="titan">🔴<small>Titan</small></button><button data-rm="slam">👊<small>Yere vur</small></button><button data-rm="grab">✋<small>Tut / At</small></button></div>
   <button class="tb sm hide" id="tbBoost" data-tap="KeyT">⚡<small>Hızlan</small></button>
   <button class="tb" id="tbKick" data-act="kick" aria-label="Tekme">🦵<small>Tekme</small></button>
@@ -8887,7 +8887,7 @@ const CONTROLS = [
   ['🥋 Süper dövüş (envanter)', [['Sol tık (basılı: seri)', 'Bir sağdan bir soldan geniş vuruş'], ['Sağ tık', 'Dönme tekmesi: etrafındakileri savurup uzağa fırlatır'], ['G / orta tık', 'Enerji topu: en yakındakine kilitlenir, tek atar, çok uzağa uçurur'], ['Telefon', 'Saldırı yeri üçe bölünür: 👊 vuruş · 🦵 tekme · 🔵 enerji']]],
   ['🛡️ Güç alanı', [['R (basılı) / kalkan düğmesi', 'Beşgen ve dikdörtgenlerden her yönü kapatan güç alanı']]],
   ['🏃 Koşu', [['E / koş düğmesi', 'Düz yolda hızlanır (11 m/s), virajda yavaşlar, ağaç ve insanların etrafından temkinli dolaşır']]],
-  ['🕸️ Ağ atıcı (envanter)', [['Sol tık / 👊', 'Ağ vur (sağ-sol elden, basılı: seri) · canavar, araç ve kırılabilir yapılara hasar verir, insanlara asla'], ['Sağ tık', 'Baktığın yere ağ at ve çekil (menzil yok) · basılı tut: sallan, tuttukça zincirleme'], ['Duvara yürü', 'Duvarda yürü / koş · W yukarı, S aşağı · Boşluk: geri takla'], ['Tavana ağ', 'Tavanda ters yürü'], ['H', 'Ters asıl (W/S in-çık, A/D sallan)'], ['R', 'Sapan: iki ağ, geri geril, ileri-yukarı fırla'], ['G', 'Ağla araç / top / canavar çek'], ['Havada Boşluk', 'Takla atarak zıpla (2 kez)'], ['Q', 'Koşarken kay, yürürken ön takla']]],
+  ['🕸️ Ağ atıcı (envanter)', [['Sol tık / 👊', 'Ağ vur (sağ-sol elden, basılı: seri) · canavar, araç ve kırılabilir yapılara hasar verir, insanlara asla'], ['Sağ tık', 'Baktığın yere ağ at ve çekil (menzil yok) · basılı tut: sallan, tuttukça zincirleme'], ['Duvara yürü', 'Duvarda yürü / koş · W yukarı, S aşağı · Boşluk: geri takla'], ['Tavana ağ', 'Tavanda ters yürü'], ['H', 'Ters asıl (W/S in-çık, A/D sallan)'], ['R', 'Sapan: iki ağ, geri geril, ileri-yukarı fırla'], ['G', 'Ağla araç / top / canavar çek'], ['N', 'SpiderBRK ol: özgün kahraman kostümü (insanlar seni tanır)'], ['Havada Boşluk', 'Takla atarak zıpla (2 kez)'], ['Q', 'Koşarken kay, yürürken ön takla']]],
   ['🐾 Pati (Ayarlar → Karakter)', [['A / Boşluk', 'Zıpla · havada tekrar: çift zıplama (takla)'], ['B / E / sol tık', 'Dönme saldırısı'], ['Koşarken B', 'Yuvarlanma · yuvarlanırken A: uzun atlama'], ['Havada B', 'Yere çakılma (etraftakileri devirir)']]],
   ['🎡 Lunapark', [['V (dolabın / atlıkarıncanın yanında)', 'Bin · binince V: in'], ['V (güç ölçerde)', 'Çekici vur, zili çaldırmaya çalış'], ['V (standlarda)', 'Pamuk şeker, dondurma ya da balon al'], ['Nerede?', 'Güneybatı köyünün arkasında · maceracı da götürür']]],
   ['🐶 Hayvanlar', [['V (köpek / kedi yanında)', 'Sev · köpek bir süre peşinden gelir']]],
@@ -8932,7 +8932,8 @@ function keyAction(code) {
   if (INV.eq === 'wand' && !inRoyale && wandKey(code)) return;   // 🪄 K nişan · R büyü · X boyları sıfırla
   if (ADV.open && /^(Digit|Numpad)[1-9]$/.test(code)) { const n = +code.slice(-1); advChoose(n === ADV_TRIPS.length + 1 ? 'no' : ADV_TRIPS[n - 1].key); return; }
   if (HERO.on && heroKey(code)) return;
-  if (INV.eq === 'web' && !giant && !HERO.on && !RIDE.on) { if (code === 'KeyR') { webSling(); return; } if (code === 'KeyH') { webHang(); return; } if (code === 'KeyG') { webPull(); return; } }   // 🕸️ ağ atıcı tuşları
+  if (INV.eq === 'web' && !giant && !HERO.on && !RIDE.on) { if (code === 'KeyR') { webSling(); return; } if (code === 'KeyH') { webHang(); return; } if (code === 'KeyG') { webPull(); return; } if (code === 'KeyN') { brkToggle(); return; } }   // 🕸️ ağ atıcı tuşları
+  if (code === 'KeyN' && BRK.on && !giant) { brkToggle(); return; }   // 🦸 kostümü çıkar
   if (code === 'KeyG' && INV.eq === 'superfight' && !giant) { superDown('hado'); return; }
   if (code === 'KeyR' && giant) { gpToggle(); return; }   // 🤲 dev: avucuna al
   if (code === 'KeyQ') { if (GP.on) { gpMove('spin'); return; } slideReq = true; }
@@ -9481,7 +9482,7 @@ function equip(id) {
   if (id !== 'torch') INV.torch = false;
   if (id !== 'umbrella') INV.umb = false;
   INV.skate = id === 'skate'; if (id === 'robo') ROBO.open = true;
-  $('mode').textContent = `${it.icon} ${it.name}` + (gunMode ? ' — mermi ∞' : '') + (touchMode ? (id === 'web' ? '  ·  👊 ağ vur · 🕸️ düğmesi: tüm hareketler' : '') : id === 'web' ? '  ·  sol tık: ağ vur · sağ tık: çekil (basılı: sallan) · H: ters asıl · R: sapan · G: çek · havada Boşluk: takla · Q: ön takla' : id === 'superfight' ? '  ·  sol tık: vuruş · sağ tık: tekme · G: enerji topu · R: güç alanı' : id === 'bolt' ? '  ·  sol tık: şimşekli vuruş · sağ tık: elden şimşek · X: şimşek yağmuru · K: büyük ışık' : id === 'ice' ? '  ·  sol tık: donduran vuruş · sağ tık: buz ışını · X: kar fırtınası · K: buz kalkanı' : id === 'robo' ? '  ·  K: kollar · sağ tık: lazer' : id === 'speaker' ? '  ·  K: koy / al' : '  ·  I: envanter');
+  $('mode').textContent = `${it.icon} ${it.name}` + (gunMode ? ' — mermi ∞' : '') + (touchMode ? (id === 'web' ? '  ·  👊 ağ vur · 🕸️ düğmesi: tüm hareketler' : '') : id === 'web' ? '  ·  sol tık: ağ vur · sağ tık: çekil (basılı: sallan) · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada Boşluk: takla · Q: ön takla' : id === 'superfight' ? '  ·  sol tık: vuruş · sağ tık: tekme · G: enerji topu · R: güç alanı' : id === 'bolt' ? '  ·  sol tık: şimşekli vuruş · sağ tık: elden şimşek · X: şimşek yağmuru · K: büyük ışık' : id === 'ice' ? '  ·  sol tık: donduran vuruş · sağ tık: buz ışını · X: kar fırtınası · K: buz kalkanı' : id === 'robo' ? '  ·  K: kollar · sağ tık: lazer' : id === 'speaker' ? '  ·  K: koy / al' : '  ·  I: envanter');
   $('cross').style.display = gunMode ? 'block' : 'none';
   try { localStorage.setItem('copAdamEsya', id); } catch (e) {}
   touchUIState = '';
@@ -11246,6 +11247,7 @@ function update(dt) {
   if (!charRig && window.__cos) try { __cos.pose(playerRig, dt); } catch (e) {}   // 🔮 kozmik el kol hareketleri
   if (!charRig && carried && carried.two) { const r = playerRig; r.armL.sh.rotation.set(-1.25, 0, -.32); r.armR.sh.rotation.set(-1.25, 0, .32); r.armL.el.rotation.x = r.armR.el.rotation.x = -.35; }   // 💪 iki elle kaldırma pozu
   if (CLIMB.on && !charRig) climbPose();
+  brkTick(dt);   // 🦸 SpiderBRK
   if (!charRig) webPose(dt);   // 🕸️ duvarda / tavanda yürüme, ters asılma, sapan, takla
   if (!charRig) animeAnimate(dt);
   animeUpdate(dt, speed / giantS);
@@ -11362,7 +11364,7 @@ function update(dt) {
     updateHoods(ADM.npcStop ? 0 : wdt, hubNow); updateAmbience(wdt, hubNow); updateAdventurer(wdt, hubNow); updateLife(wdt, hubNow); updateLuna(wdt, hubNow); updateRoyale(dt); updateFlight(dt); updateIce(wdt); updateDesert(wdt); questUpdate(wdt); cityUpdate(wdt); updateDetail(wdt, hubNow);
     for (const g of SIGNS) g.visible = hubNow && Math.abs(g.position.x - pos.x) + Math.abs(g.position.z - pos.z) < 140;
   }
-  grass.visible = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace;
+  grass.visible = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace && curKey !== 'yasam';   // 🏘️ Hayat Kasabası: yollar çimen altında kalmasın
   grassMat.uniforms.uWalk.value = onGround && !flying ? 1 : 0;
   {   // çimen alanı kameranın baktığı yöne kaydırılır: arkada boşa çimen çizilmez, önde daha uzağa kadar çimen olur
     const U = grassMat.uniforms, fx = -Math.sin(yaw), fz = -Math.cos(yaw), sh = GRASS_S * .19;
@@ -13882,7 +13884,7 @@ ITEM_BUILD.web = () => {   // bileğe takılan ağ atıcı: halka + kartuş + a�
   g.add(mesh(new THREE.CylinderGeometry(.008, .012, .04, 8), steel, 0, .072, .012).rotateX(Math.PI / 2));
   return g;
 };
-ITEMS.push({ id: 'web', name: 'Ağ atıcı', icon: '🕸️', kind: 'web', desc: 'A: ağ vur · B: çekil (basılı: sallan) · duvarda/tavanda yürü · H: ters asıl · R: sapan · G: çek · havada takla' });
+ITEMS.push({ id: 'web', name: 'Ağ atıcı', icon: '🕸️', kind: 'web', desc: 'A: ağ vur · B: çekil (basılı: sallan) · duvarda/tavanda yürü · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada takla' });
 ITEM_BY.web = ITEMS[ITEMS.length - 1];
 {
   const wrap = new THREE.Group(); wrap.visible = false; HAND.add(wrap);
@@ -14218,6 +14220,67 @@ function webPose(dt) {
     charHolder.rotation.x = th; charHolder.position.set(-c * Math.sin(th) * Math.sin(facing), c - c * Math.cos(th), -c * Math.sin(th) * Math.cos(facing)); webTuck(r, Math.sin(u * Math.PI));
   }
 }
+/* ---------- 🦸 SpiderBRK: ağ atıcıyla "kendisi ol" — özgün kahraman kostümü ve oranlı vücut (çöp adamın iskeletiyle oynar) ----------
+   Ağ atıcı takılıyken N (telefonda 🕸️ → 🦸): SpiderBRK olursun. Mor-turkuaz takım, tek parça parlayan vizörlü kask, göğüste altın BRK arması, sırtta ağ kartuşları.
+   İnsanlar seni görünce şaşırır: "Aaaa! Bu SpiderBRK değil mi?!" */
+const BRK = { on: false, parts: [], t: 3, last: null };
+function brkBuild() {
+  const r = playerRig; if (BRK.parts.length) return;
+  const base = new THREE.MeshStandardMaterial({ color: 0x2b2160, roughness: .42, metalness: .08 }), acc = new THREE.MeshStandardMaterial({ color: 0x19d3c5, roughness: .32, metalness: .25 }), dark = new THREE.MeshStandardMaterial({ color: 0x140f2e, roughness: .5 }),
+    gold = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: .28, metalness: .7 }), visor = new THREE.MeshStandardMaterial({ color: 0x0a2a2a, emissive: 0x2ef0dc, emissiveIntensity: 1.15, roughness: .15, metalness: .5 });
+  const add = (par, m) => { m.castShadow = true; m.visible = false; par.add(m); BRK.parts.push(m); return m; };
+  const cap = (rad, len, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(rad, len, 4, 12), mat); m.position.set(x, y, z); return m; };
+  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; };
+  // gövde: geniş göğüs, ince bel (V), yan şeritler, omuz zırhı, kemer, arma, sırt kartuşları
+  const chest = add(r.torso, cap(.155, .2, base, 0, .38, 0)); chest.scale.set(1.22, 1, .72);
+  const abs = add(r.torso, cap(.12, .12, base, 0, .15, 0)); abs.scale.set(1.08, 1, .7);
+  for (const s of [-1, 1]) { add(r.torso, box(.03, .46, .17, acc, s * .175, .3, 0)); const sp = add(r.torso, new THREE.Mesh(new THREE.SphereGeometry(.088, 14, 10), acc)); sp.position.set(s * .2, .54, 0); sp.scale.set(1, .8, 1); }
+  const belt = add(r.torso, new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .06, 18), dark)); belt.scale.set(1.08, 1, .76); belt.position.y = .02;
+  add(r.torso, box(.07, .045, .02, gold, 0, .02, .108));
+  { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#19d3c5'; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; g.lineTo(64 + Math.cos(a) * 58, 64 + Math.sin(a) * 58); } g.fill();
+    g.fillStyle = '#2b2160'; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; g.lineTo(64 + Math.cos(a) * 48, 64 + Math.sin(a) * 48); } g.fill(); g.fillStyle = '#ffc94a'; g.font = '900 40px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BRK', 64, 66);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const em = add(r.torso, new THREE.Mesh(new THREE.PlaneGeometry(.17, .17), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .4, metalness: .3 }))); em.position.set(0, .42, .118); }
+  for (const s of [-1, 1]) { const cn = add(r.torso, new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .22, 12), acc)); cn.position.set(s * .055, .4, -.12); add(r.torso, box(.14, .05, .05, dark, 0, .3, -.12)); }
+  add(r.hips, cap(.11, .05, base, 0, -.04, 0)).scale.set(1.18, 1, .8);
+  // kollar: omuz, pazı, ön kol, eldiven, el
+  for (const A of [r.armL, r.armR]) { add(A.sh, cap(.066, .22, base, 0, -.17, 0)); add(A.el, cap(.054, .18, base, 0, -.13, 0)); add(A.el, cap(.06, .08, acc, 0, -.26, 0)); const h = add(A.el, new THREE.Mesh(new THREE.SphereGeometry(.058, 12, 10), acc)); h.position.y = -.34; h.scale.set(.9, 1.1, .8); }
+  // bacaklar: uyluk, diz koruması, baldır, bot, ayak
+  for (const L of [r.legL, r.legR]) { add(L.hip, cap(.092, .3, base, 0, -.23, 0)); const kp = add(L.kn, new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 10), acc)); kp.position.set(0, 0, .03); add(L.kn, cap(.07, .26, base, 0, -.2, 0)); add(L.kn, cap(.076, .12, acc, 0, -.38, 0)); add(L.kn, box(.11, .07, .25, acc, 0, -.49, .06)); }
+  // boyun ve kask: tek parça parlayan vizör, üstte ortadan geçen yüzgeç, yanlarda iletişim kulaklıkları
+  add(r.look, cap(.062, .08, base, 0, .05, 0)); const hy = r.head.position.y;
+  add(r.look, new THREE.Mesh(new THREE.SphereGeometry(.188, 22, 16), base)).position.set(0, hy, 0);
+  add(r.look, new THREE.Mesh(new THREE.SphereGeometry(.192, 26, 8, Math.PI / 2 - 1.0, 2.0, 1.28, .42), visor)).position.set(0, hy, 0);
+  add(r.look, box(.03, .07, .3, acc, 0, hy + .18, -.02));
+  for (const s of [-1, 1]) { const e = add(r.look, new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .04, 14), acc)); e.rotation.z = Math.PI / 2; e.position.set(s * .19, hy, -.01); }
+}
+function brkHideStick(hide) {
+  const r = playerRig, parts = [BL.torso, BL.neck, BL.L.ua, BL.L.fa, BL.L.th, BL.L.sn, BL.R.ua, BL.R.fa, BL.R.th, BL.R.sn, r.head];
+  for (const S of ['L', 'R']) for (const k in BJ[S]) parts.push(BJ[S][k]);
+  for (const m of parts) if (m) m.visible = !hide;
+  for (const g of [ACC.head, ACC.headFix, ACC.torso, ACC.hips, ACC.L.sh, ACC.L.el, ACC.R.sh, ACC.R.el, ACC.LL.hip, ACC.LL.kn, ACC.LL.ft, ACC.LR.hip, ACC.LR.kn, ACC.LR.ft]) if (g) g.visible = !hide && !BODYPREV.on;
+  if (hide) { r.armL.sh.position.x = .19; r.armR.sh.position.x = -.19; r.legL.hip.position.x = .1; r.legR.hip.position.x = -.1; }
+}
+function brkSet(on, quiet) {
+  if (on && ANIME.on) setAnime(false, true);
+  if (on) brkBuild(); BRK.on = !!on; for (const m of BRK.parts) m.visible = BRK.on; brkHideStick(BRK.on); if (!BRK.on) { try { applyBodyShape(); } catch (e) {} }
+  try { localStorage.setItem('sftBRK', BRK.on ? '1' : '0'); } catch (e) {}
+  if (!quiet) { showMsg(BRK.on ? adT('🦸 Artık SpiderBRK\'sın! (N: kostümü çıkar)') : adT('🕴️ Kostümü çıkardın'), 2.2); play(BRK.on ? 'magic' : 'pop', { gain: .5 }); if (BRK.on) for (let i = 0; i < 18; i++) spawnDust(player.position.x, player.position.y + 1, player.position.z, .9, 1.4, 0, 0, i % 2 ? 0x19d3c5 : 0x2b2160); }
+}
+function brkToggle() { brkSet(!BRK.on); }
+const BRK_LINES = ['Aaaa! Bu SpiderBRK değil mi?! 😱', 'SpiderBRK! İmza verir misin? ✍️', 'Gerçek SpiderBRK burada! 😍', 'Bir fotoğraf çekilelim mi SpiderBRK? 📸', 'Vay be, SpiderBRK mahallemizde!', 'Ağ at, ağ at! 🕸️', 'SpiderBRK, şehri koruduğun için teşekkürler!', 'Annee, bak SpiderBRK! 🤩', 'O kask nasıl parlıyor öyle?! ✨', 'SpiderBRK! Ben senin en büyük hayranınım!'];
+const BRK_GIANT = ['Dev SpiderBRK!!! 😱', 'SpiderBRK bu kadar büyük müydü?!', 'Aaaa! Dev SpiderBRK geliyor!'];
+function brkTick(dt) {
+  if (!BRK.on) return; const r = playerRig;
+  if (r.armL.sh.position.x !== .19 || (r.head.visible && !charRig)) brkHideStick(true);   // başka bir sistem uzuvları geri açtıysa
+  if ((BRK.t -= dt) > 0) return; BRK.t = 5 + Math.random() * 4;
+  const P = player.position, R0 = 15 * Math.max(1, giantS * .5); let best = null, bd = R0;
+  const test = (sp, q) => { if (sp === BRK.last) return; const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; best = sp; } };
+  if (inCity) for (const n of CITY.peds) { if (!n.holder || !n.holder.visible || n.dead || n.silent || (n.rig && n.rig.noTalk)) continue; test(n, n.holder.position); }
+  if (curKey === 'yasam' && window.__yk) for (const n of __yk.YK.peds) { if (!n.h.visible || n.flee) continue; test(n.spk, n.h.position); }
+  if (curKey === 'hub') for (const n of npcs) { if (!n.holder || !n.holder.visible || n.dead || n.silent || !n.rig || n.rig.noTalk || n.animal || n.pet) continue; test(n, n.holder.position); }
+  if (!best) return; BRK.last = best; try { cySay(best, adT(giant ? BRK_GIANT[(Math.random() * BRK_GIANT.length) | 0] : BRK_LINES[(Math.random() * BRK_LINES.length) | 0]), 3); const h = best.holder; if (h) h.rotation.y = Math.atan2(P.x - h.position.x, P.z - h.position.z); } catch (e) {}
+}
+try { if (localStorage.getItem('sftBRK') === '1') setTimeout(() => { try { brkSet(true, true); } catch (e) {} }, 1500); } catch (e) {}
 // 📱 tek küçük 🕸️ düğmesi: basınca bütün ağ hareketleri küçük düğmeler olarak açılır
 try { $('tbWeb').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const p = $('webPad'), op = p.classList.contains('hide'); p.classList.toggle('hide', !op); $('tbWeb').classList.toggle('on', op); }); } catch (e) {}
 // Q: yürürken ön takla (koşarken eski kayma)
