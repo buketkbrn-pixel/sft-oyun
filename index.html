@@ -125,6 +125,7 @@
   .tb.sm{width:46px;height:46px;font-size:18px;top:calc(56px + env(safe-area-inset-top))}
   #tbMode{right:calc(10px + env(safe-area-inset-right))}
   #tbGiant{right:calc(62px + env(safe-area-inset-right))}
+  #tbFp{right:calc(218px + env(safe-area-inset-right))}
   #tbModes{right:calc(114px + env(safe-area-inset-right))}
   #tbWeb{width:46px;height:46px;font-size:20px;right:calc(124px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}#tbWeb.on{background:rgba(255,255,255,.85);color:#111}
   #webPad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,44px);gap:6px;z-index:30}#webPad.hide{display:none}
@@ -350,7 +351,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.60</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.70</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -470,6 +471,7 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
   <button class="tb hide" id="tbTV" data-tap="KeyT">📺<small>TV</small></button>
   <button class="tb sm" id="tbMode" data-act="arms">🦾<small>Kollar</small></button>
   <button class="tb sm" id="tbGiant" data-tap="KeyB">🦖<small>Dev</small></button>
+  <button class="tb sm" id="tbFp" data-act="fp">👁️<small>1. şahıs</small></button>
   <button class="tb sm hide" id="tbUltra" data-tap="KeyP">🔥<small>Ultra</small></button>
   <button class="tb sm hide" id="tbVolt" data-tap="Period">⚡<small>Voltran</small></button>
   <button class="tb sm hide" id="tbModes">🤖<small>Modlar</small></button>
@@ -9000,7 +9002,8 @@ addEventListener('keydown', e => {
   if (photoMode) { if (e.code === 'Enter' || e.code === 'KeyP') takePhoto(); return; }
   if (INV.open) { if (e.code === 'KeyI' || e.code === 'Escape') closeInv(); return; }
   if (paused) { if (e.code === 'KeyF') toggleFullscreen(); return; }
-  if (RACE_LOCK) { if (window.__race) __race.key(e.code); return; }   // 🏎️ yarışta tuşlar arabaya
+  if (e.code === 'Backquote' || e.code === 'F4') { e.preventDefault(); fpToggle(); return; }   // 👁️ 1. şahıs aç / kapa
+  if (RACE_LOCK) { if (window.__meka && __meka.on()) __meka.key(e.code); else if (window.__race) __race.key(e.code); return; }   // 🏎️ yarışta tuşlar arabaya · 🤖 mekada tuşlar mekaya
   keyAction(e.code);
 });
 addEventListener('keyup', e => { if (TET.open) tetrisKey(e, false); keyRelease(e.code); });
@@ -9034,17 +9037,17 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
 overlay.addEventListener('click', e => { if (!started && !e.target.closest('#mmPlay')) return; started = true; overlay.classList.add('st'); paused = false; overlay.style.display = 'none'; if (!touchMode) tryLock(); });
-canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
+canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !(window.__meka && __meka.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
 let dragging = false;
 canvas.addEventListener('mousedown', e => {
   dragging = true;
   if (paused || CINE || DRESS.open || TET.open || !(isLocked() || lockFailed)) return;
-  if (RACE_LOCK) { if (e.button === 0 && window.__race) __race.key('Mouse0'); return; }
+  if (RACE_LOCK) { if (window.__meka && __meka.on()) { __meka.mouse(e.button, true); return; } if (e.button === 0 && window.__race) __race.key('Mouse0'); return; }
   if (e.button === 2) { if (HR.on) { hrRelease(true); return; } if (inRoyale) { BR.zoom = true; return; } if (!giant && INV.eq === 'superfight') { superDown('kick'); return; } if (!giant && INV.eq === 'web') { webBDown(); return; } if (!giant && ((INV.eq === 'robo' && ROBO.open) || (INV.eq === 'cosmic' && window.__cos && __cos.on()) || INV.eq === 'bolt' || INV.eq === 'ice')) laserHeld = true; else grabReq = true; return; }
   if (e.button === 1 && !giant && INV.eq === 'superfight') { e.preventDefault(); superDown('hado'); return; }   // sağ tık: robot kollarla lazer / (devken) al-bırak
   if (e.button !== 0) return;
@@ -9052,7 +9055,7 @@ canvas.addEventListener('mousedown', e => {
   useDown();                                                // sol tık: eldeki eşyayı kullan (ateş, yumruk, kılıç, fener…)
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('mouseup', e => { dragging = false; if (e.button === 0) useUp(); if (e.button === 2) { laserHeld = false; if (WEB.hold) webBUp(); } });
+addEventListener('mouseup', e => { dragging = false; if (window.__meka) try { __meka.mouse(e.button, false); } catch (er) {} if (e.button === 0) useUp(); if (e.button === 2) { laserHeld = false; if (WEB.hold) webBUp(); } });
 document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
 addEventListener('mousemove', e => {
   mouseX = e.clientX; mouseIn = true;
@@ -9065,6 +9068,8 @@ addEventListener('mousemove', e => {
 });
 addEventListener('wheel', e => {
   if (photoMode) { PH.fov = THREE.MathUtils.clamp(PH.fov + e.deltaY * .03 * CAMS.zoom, 20, 100); $('pFov').value = PH.fov; }
+  else if (!paused && window.__meka && __meka.wheel(e.deltaY * CAMS.zoom)) {}   // 🤖 mekada: dış kamera uzaklığı / kokpitte yakınlaştırma
+  else if (!paused && FPT.on && fpBlend > .5) FPT.z = THREE.MathUtils.clamp(FPT.z * Math.exp(-e.deltaY * .0018 * CAMS.zoom), 1, 8);   // 👁️ 1. şahısta tekerlek = yakınlaştırma
   else if (!paused && !GP.on && !GV.on) dist = THREE.MathUtils.clamp(dist + e.deltaY * .012 * CAMS.zoom, DIST_MIN, 35);
 }, { passive: true });
 addEventListener('resize', () => {
@@ -9083,6 +9088,22 @@ const pauseEl = $('pause'), photoUI = $('photoUI');
 let paused = false, photoMode = false, panelFromPause = false;
 let fpBlend = 0, headHidden = false;
 const FP_DIST = 2.0, DIST_MIN = 1.5;
+/* 👁️ 1. şahıs tuşu (` / F4 / 📱👁️): tekerlek ya da iki parmak = yakınlaştırma.
+   🎯 Odak modu: 1. şahısta (ya da adminden her zaman) yalnızca baktığın yer çalışır — ekran dışındaki NPC'ler ve arabalar durur, görüş alanındakiler her kare tam güncellenir. */
+const FPT = { on: false, prev: 6, z: 1 };
+function fpToggle() {
+  if (window.__meka && __meka.fpToggle()) return;   // 🤖 mekadaysak kokpit görünümü
+  if (RACE_LOCK || photoMode || paused) return;
+  if (!FPT.on) { FPT.prev = dist >= FP_DIST ? dist : 6; dist = DIST_MIN; FPT.on = true; FPT.z = 1; showMsg(adT('👁️ 1. şahıs · tekerlek: yakınlaş · 🎯 odak modu açık'), 1.8); }
+  else { dist = Math.max(FP_DIST + .6, FPT.prev); FPT.on = false; FPT.z = 1; showMsg(adT('🎥 3. şahıs'), 1); }
+}
+const FOCUS = { fr: new THREE.Frustum(), m: new THREE.Matrix4(), sp: new THREE.Sphere(), f: -1, on: false };
+function focusOn() { return !!(ADM.focusAll || (fpBlend > .5 && (FPT.on || dist < FP_DIST)) || (window.__meka && __meka.fp())); }
+function inView(p, r = 2) {
+  if (FOCUS.f !== FRAME) { FOCUS.f = FRAME; camera.updateMatrixWorld(); FOCUS.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FOCUS.fr.setFromProjectionMatrix(FOCUS.m); }
+  FOCUS.sp.center.copy(p); FOCUS.sp.radius = r; return FOCUS.fr.intersectsSphere(FOCUS.sp) || p.distanceToSquared(camera.position) < 49;
+}
+const focusSkip = (p, r) => FOCUS.on && !inView(p, r);   // modüller için: true = bu kare güncelleme
 const pitchMin = () => photoMode ? -1.5 : fpBlend > .5 ? -1.25 : -.55;
 const pitchMax = () => photoMode ? 1.5 : 1.45;
 function clearInputs() {
@@ -9368,6 +9389,8 @@ canvas.addEventListener('pointermove', e => {
     t.x = e.clientX; t.y = e.clientY;
     const [a, b] = [...camTouches.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
     if (photoMode) { PH.fov = THREE.MathUtils.clamp(PH.fov - (d - pinchD) * .12 * CAMS.zoom, 20, 100); $('pFov').value = PH.fov; }
+    else if (window.__meka && __meka.pinch(d - pinchD)) {}
+    else if (FPT.on && fpBlend > .5) FPT.z = THREE.MathUtils.clamp(FPT.z * Math.exp((d - pinchD) * .006), 1, 8);
     else dist = THREE.MathUtils.clamp(dist - (d - pinchD) * .05 * CAMS.zoom, DIST_MIN, 35);
     pinchD = d;
     return;
@@ -9394,6 +9417,7 @@ for (const b of document.querySelectorAll('#touchUI .tb:not(.jstick)')) {
     if (act === 'act') { if (giant) leftReq = true; else if (gunMode) mouseHeld = true; else punchReq = true; }
     if (act === 'arms') { if (INV.eq === 'speaker') spkPlaceToggle(); else if (INV.eq === 'torch') torchMode(); else if (INV.eq === 'cosmic' && window.__cos) __cos.toggle(); else if (INV.eq === 'bolt' && window.__cos) __cos.boltLight(); else if (INV.eq === 'ice' && window.__cos) __cos.iceShield(); else toggleRobo(); }
     if (act === 'run') setRunToggle(!runToggle);
+    if (act === 'fp') fpToggle();
     if (act === 'kick') superDown('kick');
     if (act === 'hado') superDown('hado');
     if (act === 'hand') hrUse();
@@ -11306,6 +11330,7 @@ function update(dt) {
       n.holder.visible = !far;
       n.acc = (n.acc || 0) + (ADM.npcStop ? 0 : wdt);
       if (far) { n.acc = 0; return; }
+      if (FOCUS.on && !busy) { if (!inView(n.holder.position, 2.5)) { n.acc = 0; return; } updateNPC(n, Math.min(n.acc, .1)); n.acc = 0; return; }   // 🎯 odak: bakmadığın yer durur, baktığın yer her kare
       if (busy || d < 55 || (FRAME + i) % 3 === 0) { updateNPC(n, Math.min(n.acc, .1)); n.acc = 0; }
     });
     const pushR = .7 + (giantS - 1) * .3;
@@ -11518,6 +11543,7 @@ function update(dt) {
   }
   if (CINE && cineCamera(camera)) fpLook.copy(CINE.look);
   if (window.__sehir && __sehir.cam(camera)) fpLook.copy(__sehir.CER.look);   // 🎖️ tören kamerası
+  try { if (window.__meka && __meka.cam(camera, dt)) fpLook.copy(__meka.MK.look); } catch (e) { sftErr(e); }   // 🤖 meka: dış kamera / kokpit / ara sahne
   shake *= Math.exp(-8 * dt);
   if (DRESS.open) shake = 0;
   camera.position.x += (Math.random() - .5) * shake;
@@ -11531,7 +11557,10 @@ function update(dt) {
   SFTFOVs = THREE.MathUtils.lerp(SFTFOVs, RIDE.on === 'sft' ? SFTFOV : 0, 1 - Math.exp(-4 * dt));
   const fov = THREE.MathUtils.lerp(THREE.MathUtils.lerp(THREE.MathUtils.lerp(60, 52, gunBlend), GV3.on ? 98 : 72, fpBlend) + speedFov + SPRINT.fov + SFTFOVs, 12, binoK);
   const fovB = inRoyale ? THREE.MathUtils.lerp(fov, 26, BR.zoomK) : fov;
-  const fovA = fovB + (ADM.fov ? 24 : ADM.narrow ? -24 : 0);   // admin: geniş / dar açı
+  if (FPT.on && dist >= FP_DIST) { FPT.on = false; FPT.z = 1; }   // başka yoldan çıkıldıysa
+  let fovA = fovB + (ADM.fov ? 24 : ADM.narrow ? -24 : 0);   // admin: geniş / dar açı
+  if (FPT.on && fpBlend > .5 && FPT.z > 1) fovA /= FPT.z;   // 👁️ 1. şahıs yakınlaştırma
+  try { if (window.__meka) fovA = __meka.fovK(fovA); } catch (e) {}
   if (Math.abs(camera.fov - fovA) > .01) { camera.fov = fovA; camera.updateProjectionMatrix(); }
 
   if (!charRig && !dead) { updateHeadLook(dt); sigmaLook(); }
@@ -23412,6 +23441,7 @@ function cityUpdate(dt) {
   for (const c of CITY.cars) {
     const g = c.g, ob = g.userData.obs, held = !!g.userData.flying || (carried && carried.ref === g);
     c.pursuit = c.police && CITY.wanted >= 2;
+    if (FOCUS.on && !held && g.visible && !inView(g.position, 4)) { ob.pass = false; continue; }   // 🎯 odak: ekran dışındaki trafik durur
     if (g.visible || held) { cyCarUpdate(c, dt); cyCarDraw(c, dt); } else if (c.wreck && (c.wreckT = (c.wreckT || 0) + dt) > 45) cyCarPlace(c);
     ob.pass = !g.visible || held; if (c.wreck) { ob.x = g.position.x; ob.z = g.position.z; }
   }
@@ -32168,6 +32198,8 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('cosTargets', () => cosTargets);   // 🔮
   d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
+  d('cyBldDamage', () => cyBldDamage); d('cyBldCollapse', () => cyBldCollapse); d('cyCrushProps', () => cyCrushProps); d('fzKnock', () => fzKnock); d('fzCarKnock', () => fzCarKnock); d('cyGreenCrush', () => cyGreenCrush);
+  d('admToggle', () => admToggle); d('fpToggle', () => fpToggle); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftRaceSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'race.js'; s.onerror = () => console.warn('🗺️ race.js yüklenemedi'); document.head.appendChild(s); }   // 🏎️ yarış
@@ -32183,7 +32215,7 @@ renderer.setAnimationLoop(() => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
   const dt = Math.min(clock.getDelta(), 1 / 20) * (ADM.slowmo ? .3 : ADM.slowmo2 ? .1 : 1);   // admin: ağır çekim
   DT_LAST = dt;
-  FRAME++; updateDynRes(); updateCull(dt); updateRTree();
+  FRAME++; updateDynRes(); updateCull(dt); updateRTree(); FOCUS.on = focusOn();
   if (photoMode) updatePhoto(dt);        // foto modu: oyun donuk, sadece kamera hareket eder
   else if (!paused) { try { fbPre(); tmpRotUndo(); } catch (e) { sftErr(e); } try { try { mpxPre(); } catch (e) {} vehUpdate(dt); update(dt); if (ADM.fast) update(dt); } finally { try { mpxRestore(); } catch (e) {} } }          // menü açıkken oyun donar · admin: hızlı zaman
   admUpdate(paused || photoMode ? 0 : dt);
@@ -32201,7 +32233,8 @@ renderer.setAnimationLoop(() => {
   try { if (window.__dg) __dg.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🗝️ zindan
   try { if (window.__atl) __atl.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🌊 Atlantis (köydeki kuyu da)
   try { if (window.__spc) __spc.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
-  try { if (window.__yk) __yk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🏘️ Hayat Kasabası   // 🌌 uzay (AVM'nin arkasındaki düğme de)
+  try { if (window.__yk) __yk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
+  try { if (window.__meka) __meka.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🤖 mekalar   // 🏘️ Hayat Kasabası   // 🌌 uzay (AVM'nin arkasındaki düğme de)
   try { islTick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // ☁️ uçan adalar   // 🗺️ harita oluşturucu
   updateDay(paused || photoMode || ADM.freeze ? 0 : dt * (ADM.daySpeed ? 40 : 1));
   updateWeather(paused || photoMode || ADM.freeze ? 0 : dt);

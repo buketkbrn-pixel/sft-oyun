@@ -450,5 +450,10 @@ function panic(r, t) { YK.panicR = Math.max(YK.panicR, r); YK.panicT = Math.max(
 /* ---------- 🛠️ admin ---------- */
 try { const cat = ['🏘️ Hayat Kasabası', '🏘️ Life Town', [['yk_go', '🏘️', 'Hayat Kasabası\'na git', 'Go to Life Town', () => { open(); return '🏘️'; }], ['yk_fix', '🔧', 'Kasabayı tamir et', 'Repair town', () => { repair(); return '🔧'; }]]]; if (G.ADM_LIST && G.ADM_F) { G.ADM_LIST.splice(1, 0, cat); for (const [id, ic, tr, en, fn] of cat[2]) G.ADM_F[id] = { id, ic, tr, en, fn }; } } catch (e) {}
 
-window.__yk = { tick, area, ground, prompt, open, YK, PL, mark, guide, go, catOpen, catClose, route, seaY, mkRoof, mkTake, repair, panic, CX, CZ, ui: () => !!YK.catOpen };
+function brkAt(p, R) {   // 🤖 meka adımı / yumruğu / lazeri: değdiği yapı çöker (önce içindekiler kaçar)
+  if (!YK.built || !p) return 0; let n = 0;
+  for (const B of YK.bld.concat(YK.extraB || [])) { if (B.broken) continue; if (Math.abs(p.x - B.x) < B.hx + R && Math.abs(p.z - B.z) < B.hz + R && (p.y == null || B.h == null || p.y < B.h + R)) { panic(70, 6); crumble(B); if (B.market && YK.mk) YK.mk.broken = true; n++; } }
+  return n;
+}
+window.__yk = { tick, area, ground, prompt, open, YK, PL, mark, guide, go, catOpen, catClose, route, seaY, mkRoof, mkTake, repair, panic, brkAt, CX, CZ, ui: () => !!YK.catOpen };
 })(window.__sftG);
