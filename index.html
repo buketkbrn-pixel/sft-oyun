@@ -351,7 +351,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.81</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.90</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9037,12 +9037,12 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
 overlay.addEventListener('click', e => { if (!started && !e.target.closest('#mmPlay')) return; started = true; overlay.classList.add('st'); paused = false; overlay.style.display = 'none'; if (!touchMode) tryLock(); });
-canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !(window.__meka && __meka.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
+canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !(window.__meka && __meka.ui()) && !(window.__rp && __rp.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
 let dragging = false;
 canvas.addEventListener('mousedown', e => {
   dragging = true;
@@ -9597,8 +9597,10 @@ for (let i = 0; i < 160; i++) {
   dust.push({ sp, life: 0, max: 1, s0: .3, v: new THREE.Vector3() });
 }
 let dustIdx = 0;
+const RPD = { rec: true, ev: [] };   // 🎬 tekrar izleme: toz olayları (zaman, konum…) — oynatırken yeniden doğar
 function spawnDust(x, y, z, spread, up, bvx = 0, bvz = 0, color = 0xcdbb96) {
   if (GFX.toast) return;   // 🍞 tost makinesi: efekt yok
+  if (RPD.rec && window.__rp && __rp.SET.on) { RPD.ev.push(elapsed, x, y, z, spread, up, bvx, bvz, color); if (RPD.ev.length > 90000) RPD.ev.splice(0, 9000); }
   const d = dust[dustIdx++ % dust.length];
   d.sp.material.color.set(color);
   d.sp.position.set(x + (Math.random() - .5) * spread, y + .08, z + (Math.random() - .5) * spread);
@@ -9606,6 +9608,7 @@ function spawnDust(x, y, z, spread, up, bvx = 0, bvz = 0, color = 0xcdbb96) {
   d.life = 0; d.max = .55 + Math.random() * .5; d.s0 = .25 + Math.random() * .25;
   d.sp.visible = true;
 }
+function dustClear() { for (const d of dust) { d.sp.visible = false; d.life = d.max; } }
 function updateDust(dt) {
   for (const d of dust) {
     if (!d.sp.visible) continue;
@@ -27511,6 +27514,7 @@ function mpOnMsg(m) {
     case 'brrv': case 'brp': case 'brkn': case 'brl': case 'brlr': try { if (inRoyale && BR.state !== 'off') brTeamNet(m); } catch (e) { console.warn('br', e); } break;
     case 'brs': case 'brb': case 'brh': case 'brd': case 'brk': case 'brc': case 'brq': try { brNet(m); } catch (e) { console.warn('br', e); } break;   // 🤝 ortak battle royale
     case 'mkp': case 'mkq': try { if (window.__mkNet) window.__mkNet(m); } catch (e) { console.warn('mk', e); } break;   // 🏪 harita mağazası (odadakiler)
+    case 'mcs': case 'mch': case 'mcg': case 'mcf': case 'mcx': try { if (window.__meka) __meka.net(m); } catch (e) { console.warn('meka', e); } break;   // 🤖 çok oyunculu meka savaşı
     case 'em': mpEmoteShow(f, m.id); if (m.to === MP.me.id && m.ask) mpEmoteAsk(f, m.id); break;
     case 'emr': mpEmoteResult(f, m); break;
     case 'vs': mpVoteShow(m); break;
@@ -28215,7 +28219,7 @@ function mpVrmPose(av) {   // (arkadaş sistemindeki eşlemenin her model için 
 }
 // ---------- 🎉 eğlence: 10 özellik (👥 menüsünde) ----------
 const MPF = { compass: false, trail: false, train: false, trails: {}, fx: [], pings: [], photoT: 0, cmp: {} };
-const MP_FUN = [['ping', '📍', 'İşaret koy', 'baktığın yere herkesin göreceği işaret'], ['compass', '🧭', 'Arkadaş pusulası', 'ekran kenarında arkadaşlarının yönü ve uzaklığı'], ['trail', '🌈', 'Gökkuşağı iz', 'arkanda herkesin göreceği renkli iz'],
+const MP_FUN = [['mech', '🤖', 'Meka savaşı', 'takımlar halinde dev robot dövüşü (🔴–🔵, 4 dk)'], ['ping', '📍', 'İşaret koy', 'baktığın yere herkesin göreceği işaret'], ['compass', '🧭', 'Arkadaş pusulası', 'ekran kenarında arkadaşlarının yönü ve uzaklığı'], ['trail', '🌈', 'Gökkuşağı iz', 'arkanda herkesin göreceği renkli iz'],
   ['fw', '🎆', 'Havai fişek', 'herkesin gökyüzünde gösteri'], ['photo', '📸', 'Grup fotoğrafı', '3-2-1, herkes poz verir, fotoğraf iner'], ['sfx', '🔊', 'Ses panosu', 'herkese komik sesler'],
   ['train', '🚂', 'Tren', 'herkes arka arkaya seni takip eder'], ['hide', '🙈', 'Saklambaç', 'bir ebe, herkes saklanır'], ['pot', '💣', 'Sıcak patates', 'dokunarak geçir, sende patlamasın'], ['coin', '🪙', 'Altın avı', '20 altını en çok toplayan kazanır'], ['king', '👑', 'Kral tepesi', 'altın halkada en uzun kalan kazanır'], ['race', '🏁', 'Yarış', 'uzaktaki bayrağa ilk varan kazanır']];
 const MP_SFX = [['goal', '🎉', 'Gol!'], ['laugh', '😂', 'Kahkaha'], ['whistle', '📯', 'Düdük'], ['bell', '🔔', 'Zil'], ['bark', '🐶', 'Hav'], ['boing', '🤪', 'Boing']];
@@ -28227,6 +28231,7 @@ function mpFunUI() {
     <div class="mpsfx" id="mpSfxRow" style="display:none">${MP_SFX.map(([k, ic, t]) => `<button class="b" data-sfx="${k}">${ic}<small>${adT(t)}</small></button>`).join('')}</div>`;
 }
 function mpFunPress(k) {
+  if (k === 'mech') { if (window.__meka) mpNote(__meka.mpStart() || '🤖', 2); return; }
   if (k === 'compass') { MPF.compass = !MPF.compass; if (!MPF.compass) $('mpCmp').innerHTML = ''; mpNote(MPF.compass ? '🧭 ' + adT('Pusula açık') : adT('Pusula kapalı'), 1.4); mpUI(); return; }
   if (k === 'trail') { MPF.trail = !MPF.trail; mpNote(MPF.trail ? '🌈 ' + adT('Gökkuşağı iz açık') : adT('İz kapalı'), 1.4); mpUI(); return; }
   if (k === 'sfx') { const r = $('mpSfxRow'); r.style.display = r.style.display === 'none' ? 'grid' : 'none'; return; }
@@ -32208,6 +32213,8 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   d('cyBldDamage', () => cyBldDamage); d('cyBldCollapse', () => cyBldCollapse); d('cyCrushProps', () => cyCrushProps); d('fzKnock', () => fzKnock); d('fzCarKnock', () => fzCarKnock); d('cyGreenCrush', () => cyGreenCrush);
+  d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
+  d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
   d('admToggle', () => admToggle); d('fpToggle', () => fpToggle); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
   return G; })();
@@ -32226,6 +32233,11 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 1 / 20) * (ADM.slowmo ? .3 : ADM.slowmo2 ? .1 : 1);   // admin: ağır çekim
   DT_LAST = dt;
   FRAME++; updateDynRes(); updateCull(dt); updateRTree(); FOCUS.on = focusOn();
+  if (window.__rp && __rp.on()) {   // 🎬 tekrar izleme: oyun mantığı durur, kayıt oynatılır
+    try { __rp.play(dt); } catch (e) { sftErr(e); }
+    try { if (VRMA.state === 'ready' && VRMA.wrap.visible) { player.updateMatrixWorld(true); vrmUpdate(0); } npcMgrTick(0); updateSky(); updateMountains(); updateSunFx(dt); } catch (e) {}
+    try { renderFrame(); } catch (e) { sftErr(e); } return;
+  }
   if (photoMode) updatePhoto(dt);        // foto modu: oyun donuk, sadece kamera hareket eder
   else if (!paused) { try { fbPre(); tmpRotUndo(); } catch (e) { sftErr(e); } try { try { mpxPre(); } catch (e) {} vehUpdate(dt); update(dt); if (ADM.fast) update(dt); } finally { try { mpxRestore(); } catch (e) {} } }          // menü açıkken oyun donar · admin: hızlı zaman
   admUpdate(paused || photoMode ? 0 : dt);
@@ -32257,6 +32269,7 @@ renderer.setAnimationLoop(() => {
   try { if (window.__sehir) __sehir.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🏙️ şehir
   try { if (window.__kent) __kent.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // ⛰️ şehir dünyası
   try { if (window.__ed) __ed.tick(dt); } catch (e) { sftErr(e); }   // 🛠️ çalışma modu
+  try { if (window.__rp && !paused && !photoMode) __rp.rec(dt); } catch (e) {}   // 🎬 son saniyeleri kaydet
   } catch (e) { sftErr(e); }
   try { renderFrame(); } catch (e) { sftErr(e); }
 });
