@@ -351,7 +351,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.80</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.81</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -28190,6 +28190,14 @@ function vrmConsApply(list) {   // VRM kısıtları (kopyalanan modeller için):
     else { const d = c.srcRest.clone().invert().multiply(c.src.quaternion); o.quaternion.copy(c.rest).multiply(VCQ[2].identity().slerp(d, c.w)); }
     o.updateMatrixWorld(true); }
 }
+function vrmAvatarMake(kind, rig) {   // 🤖 meka: karakter modelinin (ör. 🌸 Mia) kopyası, verilen çöp adam iskeletini izler
+  const M = VRMS[kind]; if (!M) return null;
+  if (M.state !== 'ready' || !M.wrap) { if (M.state === 'none') { M.force = true; try { vrmLoad(M); } catch (e) {} } return M.state === 'fail' ? null : 'wait'; }
+  const src = [], dst = []; M.wrap.traverse(o => src.push(o)); const cl = SkeletonUtils.clone(M.wrap); cl.traverse(o => dst.push(o));
+  const vb = {}; for (const k in M.bones) { const i = src.indexOf(M.bones[k]); if (i >= 0) { vb[k] = dst[i]; vb[k].userData.vk = k; } }
+  cl.visible = true; cl.position.set(0, 0, 0); cl.quaternion.identity(); cl.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
+  return { o: cl, av: { vb, vw: cl, rig, vm: M, cons: vrmConsMap(M, src, dst), fg: (M.fingers || []).map(() => 0), k: .5 }, fingers: M.fingers || [] };
+}
 function mpVrmPose(av) {   // (arkadaş sistemindeki eşlemenin her model için hali)
   const Bn = av.vb, W = av.vw, r = av.rig, M = av.vm, R = M && M.rest; if (!Bn || !W || !Bn.hips || !R || !R.hips) return;
   W.updateMatrixWorld(true);
@@ -32200,6 +32208,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   d('cyBldDamage', () => cyBldDamage); d('cyBldCollapse', () => cyBldCollapse); d('cyCrushProps', () => cyCrushProps); d('fzKnock', () => fzKnock); d('fzCarKnock', () => fzCarKnock); d('cyGreenCrush', () => cyGreenCrush);
+  d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
   d('admToggle', () => admToggle); d('fpToggle', () => fpToggle); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }

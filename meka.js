@@ -22,7 +22,7 @@ const dust = (x, y, z, sp, up, vx, vz, c) => { try { G.spawnDust(x, y, z, sp, up
 /* ---------- tipler (hepsi özgün tasarım) ---------- */
 const TYPES = {
   meta:   { tr: 'Meta Meka', en: 'Meta Mecha', ic: '💠', H: 44, fem: true, ti: 0xd4dae2, dark: 0x1b2130, neon: 0x00e5ff, neon2: 0xff3fd8, eye: 0xff3fd8, spd: 1.1, hp: 1600, desc: 'Titanyum + neon, kablo saçlı, topuklu iticiler' },
-  mia:    { tr: 'Meta Meka · Mia', en: 'Meta Mecha · Mia', ic: '🌸', H: 44, fem: true, mia: true, ti: 0xf4f2ef, dark: 0x1f1d24, neon: 0xffb27a, neon2: 0xff8fb8, eye: 0xd08a4a, hair: [0x3e2222, 0x6e4236], lower: 0x2a2a35, boot: 0x141416, spd: 1.1, hp: 1600, desc: 'Karakterimiz Mia: kahve uzun saç, kehribar gözler, beyaz üst, koyu alt, siyah bot' },
+  mia:    { tr: 'Mia', en: 'Mia', ic: '🌸', H: 40, vrm: 'girlA', fem: true, ti: 0xe9eef5, dark: 0x1b2130, neon: 0xffb27a, neon2: 0xff8fb8, eye: 0xffb27a, spd: 1.15, hp: 1600, desc: 'Karakterimiz Mia — aynı model, dev boy, Meta güçleri' },
   kale:   { tr: 'Demir Kale', en: 'Iron Bastion', ic: '🛡️', H: 36, bulk: 1.38, ti: 0x8d939b, dark: 0x262626, neon: 0xff8a00, neon2: 0xffd000, eye: 0xffb000, spd: .8, hp: 2400, desc: 'Ağır zırh, yavaş ama çok sağlam' },
   simsek: { tr: 'Şimşek', en: 'Bolt', ic: '⚡', H: 32, bulk: .86, ti: 0xeef3f9, dark: 0x16345e, neon: 0x4cc9ff, neon2: 0xffffff, eye: 0x9ff3ff, spd: 1.45, hp: 1100, desc: 'İnce ve çok hızlı' },
   kurt:   { tr: 'Kızıl Kurt', en: 'Red Wolf', ic: '🐺', H: 38, bulk: 1.06, ti: 0xa3262a, dark: 0x181818, neon: 0xff2a2a, neon2: 0xffb000, eye: 0xffe600, spd: 1.15, hp: 1700, desc: 'Saldırgan, güçlü yumruklar' },
@@ -274,6 +274,63 @@ function build(type) {
   return { J, m, SW: SW.filter(e => e[0] && e[0].scale).map(([o, k]) => ({ o, k, sx: o.scale.x, sz: o.scale.z, sy: o.scale.y })), VIS, cw, cd, fem };
 }
 
+/* ---------- 🌸 MİA: oyundaki karakterimizin aynı modeli, dev boyda, Meta'nın tüm güçleriyle ----------
+   Görünmez çöp adam iskeleti Meta'nın pozlarını alır; Mia modeli bu iskeleti birebir izler (parmaklar dahil).
+   Biniş: avucuna yürü → avucu kalkar → kolundan omzuna çıkarsın, omzunda durup onu yönetirsin. */
+const VRM_K = 1 / 5.58;   // Meta model birimi → çöp adam birimi
+function buildVrm(type) {
+  const t = TYPES[type], m = mkMats(t), root = new T.Group(), tilt = joint(root, 0, 1, 0), body = joint(tilt, 0, -1, 0);
+  const rig = G.createStickman(0xffffff); rig.stick.visible = false; body.add(rig.stick);
+  const mk = () => { const o = new T.Object3D(); G.scene.add(o); return o; }, dummy = () => new T.Object3D();
+  const J = { root, tilt, body, rig, hips: rig.hips, waist: rig.torso, chest: rig.torso, neck: rig.neck, head: rig.look, headG: dummy(), visor: dummy(), vents: [], hairBase: dummy(), camT: rig.neck,
+    eye: mk(), cockpit: mk(), ride: mk(), arm: [], leg: [], marks: [], HIP: 5.58 };
+  J.marks.push(J.eye, J.cockpit, J.ride);
+  for (const s of [0, 1]) { const ra = s ? rig.armR : rig.armL, palm = mk(), fist = mk(), tip = mk(), wr = mk(), hb = mk();
+    const flame = mesh(gCone(), m.fl2, root, 0, 0, 0, .05, .2, .05), flc = mesh(gCone(), m.fl, root, 0, 0, 0, .025, .12, .025); flame.visible = flc.visible = false;
+    J.arm[s] = { sh: ra.sh, el: ra.el, wr, hb, palm, fist, tip, f: [], th: [], flame, flc, pn: new V3(0, -1, 0) }; J.marks.push(palm, fist, tip, wr, hb); }
+  for (const s of [0, 1]) { const rl = s ? rig.legR : rig.legL, sole = mk(), an = mk();
+    const flame = mesh(gCone(), m.fl2, root, 0, 0, 0, .07, .25, .07), flc = mesh(gCone(), m.fl, root, 0, 0, 0, .035, .15, .035); flame.visible = flc.visible = false;
+    J.leg[s] = { hip: rl.hip, kn: rl.kn, an, sole, flame, flc }; J.marks.push(sole, an); }
+  return { J, m, SW: [], VIS: {}, cw: .9, cd: .5, fem: true, vrm: t.vrm };
+}
+function vrmAttach(M) {   // model hazırsa kopyasını tak (yüklenene kadar bekler)
+  if (M.av) return true;
+  const r = G.vrmAvatarMake(M.B.vrm, M.J.rig); if (r === 'wait') return false;
+  if (!r) { say(adT('🌸 Mia modeli yüklenemedi (3D modeller kapalı olabilir)'), 2.4); removeMech(M); return false; }
+  M.J.body.add(r.o); M.av = r.av; M.vfing = r.fingers; M.vb = r.av.vb; return true;
+}
+const VW = [new V3(), new V3(), new V3(), new V3()];
+function applyVrm(M) {
+  const P = M.P, J = M.J, r = J.rig, k = VRM_K;
+  J.tilt.rotation.set(P.tx, 0, P.tz);
+  r.hips.position.set(P.hx * k, 1 + P.hy * k, P.hz * k); r.hips.rotation.set(P.hrx, P.hry, P.hrz);
+  r.torso.rotation.set(P.sx + P.cx, P.sy + P.cy, P.sz + P.cz); r.neck.rotation.set(P.nx, P.ny, 0); r.look.rotation.set(P.ex, P.ey, P.ez);
+  for (const s of [0, 1]) { const p = s ? 'r' : 'l', m = s ? -1 : 1, A = s ? r.armR : r.armL, L = s ? r.legR : r.legL;
+    A.sh.rotation.set(-P[p + 'sf'], m * P[p + 'st'], m * P[p + 'sa']); A.el.rotation.x = -P[p + 'e'];
+    L.hip.rotation.set(-P[p + 'lf'], m * P[p + 'lt'], m * P[p + 'la']); L.kn.rotation.x = P[p + 'lk']; }
+  if (!M.av) return;
+  // parmaklar: Meta'nın parmak bükümleri Mia'nın parmaklarına
+  const F = M.vfing, fg = M.av.fg; for (let i = 0; i < F.length; i++) { const f = F[i], left = /^left/.test(f.b.userData.vk), p = left ? 'l' : 'r', c = P[p + 'c' + (f.fi === 0 ? 4 : f.fi - 1)]; fg[i] = c * (f.fi === 0 ? .75 : 1.35); }
+  J.root.updateMatrixWorld(true);
+  try { G.vrmAvatarPose(M.av); } catch (e) {}
+  J.root.updateMatrixWorld(true);
+  // işaret noktaları (avuç, yumruk, parmak ucu, taban, göz, omuz koltuğu)
+  const B = M.vb, wp = (b, o) => b ? b.getWorldPosition(o) : o.copy(M.pos), vs = M.vs;
+  for (const s of [0, 1]) { const S = s ? 'right' : 'left', A = J.arm[s], h = wp(B[S + 'Hand'], VW[0]), mp = wp(B[S + 'MiddleProximal'] || B[S + 'Hand'], VW[1]), ip = wp(B[S + 'IndexDistal'] || B[S + 'Hand'], VW[2]);
+    A.wr.position.copy(h); A.palm.position.lerpVectors(h, mp, .7); A.fist.position.lerpVectors(h, mp, 1.1); A.tip.position.copy(ip).addScaledVector(VW[3].subVectors(ip, h).normalize(), vs * .02);
+    if (B[S + 'Hand']) { B[S + 'Hand'].updateWorldMatrix(true, false); A.hb.matrixWorld.copy(B[S + 'Hand'].matrixWorld); A.hb.matrixWorld.decompose(A.hb.position, A.hb.quaternion, VW[3]); A.hb.matrixAutoUpdate = false; }
+    const L = J.leg[s], f = wp(B[S + 'Foot'], VW[0]), te = wp(B[S + 'Toes'] || B[S + 'Foot'], VW[1]); L.an.position.copy(f); L.sole.position.lerpVectors(f, te, .5); L.sole.position.y -= vs * .03;
+    const fl = P.ff > .05, fh = P.fh > .05; L.flame.visible = L.flc.visible = fl; A.flame.visible = A.flc.visible = fh;
+    if (fl) { const lp = J.root.worldToLocal(VW[2].copy(L.sole.position)), kk = P.ff * rnd(.8, 1.15); L.flame.position.copy(lp).y -= .13 * kk; L.flame.rotation.set(PI, 0, 0); L.flame.scale.set(.07, .25 * kk, .07); L.flc.position.copy(lp).y -= .08 * kk; L.flc.rotation.set(PI, 0, 0); L.flc.scale.set(.035, .15 * kk, .035); }
+    if (fh) { const lp = J.root.worldToLocal(VW[2].copy(A.palm.position)), kk = P.fh * rnd(.8, 1.15); A.flame.position.copy(lp).y -= .1 * kk; A.flame.rotation.set(PI, 0, 0); A.flame.scale.set(.05, .2 * kk, .05); A.flc.position.copy(lp).y -= .06 * kk; A.flc.rotation.set(PI, 0, 0); A.flc.scale.set(.025, .12 * kk, .025); }
+  }
+  const hd = wp(B.head, VW[0]), fwd = VW[1].set(Math.sin(M.h), 0, Math.cos(M.h));
+  if (B.head) { B.head.updateWorldMatrix(true, false); VW[2].set(0, 0, 1).transformDirection(B.head.matrixWorld); }
+  J.eye.position.copy(hd).addScaledVector(UP, vs * .07).addScaledVector(B.head ? VW[2] : fwd, vs * .13);
+  const us = wp(B.rightUpperArm || B.rightShoulder, VW[3]); J.ride.position.copy(us).addScaledVector(UP, vs * .075); J.ride.position.lerp(VW[0].copy(hd).setY(J.ride.position.y), .25);
+  J.cockpit.position.copy(J.ride.position);
+}
+
 /* ---------- poz anahtarları ---------- */
 const PK = ['hy', 'hx', 'hz', 'hrx', 'hry', 'hrz', 'tx', 'tz', 'sx', 'sy', 'sz', 'cx', 'cy', 'cz', 'nx', 'ny', 'ex', 'ey', 'ez',
   'lsf', 'lsa', 'lst', 'le', 'lwf', 'lwa', 'lwt', 'lc0', 'lc1', 'lc2', 'lc3', 'lc4', 'rsf', 'rsa', 'rst', 're', 'rwf', 'rwa', 'rwt', 'rc0', 'rc1', 'rc2', 'rc3', 'rc4',
@@ -289,20 +346,20 @@ function camFwd(out) { const y = G.yaw; return out.set(-Math.sin(y), 0, -Math.co
 function spawn(type, H, opt = {}) {
   const t = TYPES[type]; if (!t) return null;
   if (MK.list.length >= 6) { const old = MK.list.find(M => M !== MK.pilot); if (old) removeMech(old); }
-  const B = t.kind ? vbuild(type) : build(type);
-  const M = { kind: t.kind || 'hum', tp: new V3(), cd: {}, id: Math.random().toString(36).slice(2, 7), type, t, H, S: H / 10, B, J: B.J, m: B.m, P: Object.assign({}, REST), tg: Object.assign({}, REST), pos: new V3(), vel: new V3(), vy: 0, h: 0, sp: 0, ph: 0, phPrev: 0,
+  const B = t.kind ? vbuild(type) : t.vrm ? buildVrm(type) : build(type);
+  const M = { vrm: !!t.vrm, vs: H / 1.88, kind: t.kind || 'hum', tp: new V3(), cd: {}, id: Math.random().toString(36).slice(2, 7), type, t, H, S: H / 10, B, J: B.J, m: B.m, P: Object.assign({}, REST), tg: Object.assign({}, REST), pos: new V3(), vel: new V3(), vy: 0, h: 0, sp: 0, ph: 0, phPrev: 0,
     st: 'arrive', stT: 0, hp: t.hp, hpMax: t.hp, enemy: !!t.enemy, fly: false, act: null, beam: false, beamT: 0, beamTick: 0, sup: 0, supCh: 60, supCd: 0, hold: null, aiT: 0, tgt: null, callT: 0, downT: 0, hitT: 0,
     look: { y: 0, p: 0, sy: 0, sp: 0, sT: 0 }, punchSide: 0, combo: 0, fleeT: 0, sayT: 4, idleT: 0, bot: !t.enemy, runK: 0, flyK: 0, land: new V3(), from: new V3(), dmgT: 0, offer: !!opt.offer && !t.kind };
   if (opt.enemy) { M.enemy = true; M.bot = false; M.offer = false; M.m.eye.color.setHex(0xff0033); M.m.eye.emissive.setHex(0xff0033); }
   if (B.J.legG) G.scene.add(B.J.legG);
-  B.J.root.scale.setScalar(M.S); G.scene.add(B.J.root);
+  B.J.root.scale.setScalar(M.vrm ? M.vs : M.S); G.scene.add(B.J.root); if (M.vrm) { vrmAttach(M); if (!M.av) say(adT('🌸 Mia yükleniyor…'), 2); }
   const P = G.player.position, f = camFwd(TV[0]);
   const dd = M.enemy ? H * 2.6 : H * 1.0;
   M.land.set(P.x + f.x * dd, 0, P.z + f.z * dd); clampArea(M.land); M.land.y = gnd(M.land.x, M.land.z);
   M.h = Math.atan2(P.x - M.land.x, P.z - M.land.z);
   M.from.set(M.land.x - Math.sin(M.h) * H * 2.2 + rnd(-H, H), M.land.y + H * 7.5, M.land.z - Math.cos(M.h) * H * 2.2);
   M.pos.copy(M.from);
-  beamBuild(M); if (M.kind === 'hum') hairInit(M);
+  beamBuild(M); if (M.kind === 'hum' && !M.vrm) hairInit(M);
   MK.list.push(M);
   if (!opt.noCine && !MK.cine && !MK.pilot) cineStart(M); else M.fast = true;
   snd('jet', { gain: .8 }); hudSync();
@@ -311,7 +368,7 @@ function spawn(type, H, opt = {}) {
 function removeMech(M) {
   if (MK.pilot === M) forceOut(M);
   if (M.hold) dropHold(M, false);
-  G.scene.remove(M.J.root); if (M.J.legG) G.scene.remove(M.J.legG); if (M.hairM) G.scene.remove(M.hairM); if (M.beamG) G.scene.remove(M.beamG); if (M.beamHit) G.scene.remove(M.beamHit);
+  G.scene.remove(M.J.root); if (M.J.marks) for (const o of M.J.marks) G.scene.remove(o); if (M.plat) platOff(M); if (M.J.legG) G.scene.remove(M.J.legG); if (M.hairM) G.scene.remove(M.hairM); if (M.beamG) G.scene.remove(M.beamG); if (M.beamHit) G.scene.remove(M.beamHit);
   M.J.root.traverse(o => { if (o.isMesh && o.material && o.material.dispose && !o.userData.shared) { /* malzemeler mekaya özel */ } });
   for (const k in M.m) try { M.m[k].dispose(); } catch (e) {}
   MK.list.splice(MK.list.indexOf(M), 1); if (MK.cine && MK.cine.M === M) cineEnd(); hudSync();
@@ -546,7 +603,7 @@ function takeNow(M, A) {
 }
 function holdTick(M) {
   const H = M.hold; if (!H) return; for (const it of H.items) if (it.mon) { it.mon.state = 'hurt'; it.mon.t = -999; } const A = M.J.arm[1];
-  const p = A.palm.getWorldPosition(TV[0]), n = TV[1].set(0, 0, 1).transformDirection(A.hb.matrixWorld), q = A.hb.getWorldQuaternion(TQ);
+  const p = A.palm.getWorldPosition(TV[0]), n = A.pn ? TV[1].set(0, 1, 0) : TV[1].set(0, 0, 1).transformDirection(A.hb.matrixWorld), q = A.pn ? TQ.setFromAxisAngle(UP, M.h) : A.hb.getWorldQuaternion(TQ);
   for (const it of H.items) { const off = TV[2].copy(it.off).multiplyScalar(M.H).applyQuaternion(q); it.o.position.copy(p).add(off).addScaledVector(n, it.sz * .4); if (it.kind === 'car' || it.kind === 'obj') it.o.quaternion.copy(q); else it.o.rotation.y += .01 * it.spin; }
 }
 function startThrow(M) { if (!M.hold || (M.act && M.act.k !== 'hurt')) return; M.act = { k: 'throw', t: 0, d: .8, rel: false }; snd('swing', { at: M.pos, gain: .9 }); }
@@ -907,14 +964,19 @@ function boardStart(M) {
   if (G.giant) { say(adT('🦖 Önce dev modunu kapat (B), sonra bin'), 2); return; }
   M.st = 'board'; M.stT = 0; M.bd = { ph: M.kind === 'hum' ? 0 : 'v', t: 0, s: 0, from: G.player.position.clone() }; G.RACE_LOCK = true; MK.boarding = M;
   if (M.kind !== 'hum') { snd('door', { gain: .8 }); return; }
+  if (M.vrm) platOn(M);
   say(adT('🤖 Avucuna çıktın — kolundan kafasına yürüyorsun…'), 2.2); snd('roboarm', { open: true, gain: .8 });
 }
+function platOn(M) { if (M.plat) return; M.plat = { x: 0, z: 0, r: 1.3, h: 0, top: 0, stand: true, y0: 0, tb: 0, pass: false, mkPlat: true }; try { G.obstacles.push(M.plat); } catch (e) {} platUpd(M); }
+function platOff(M) { if (!M.plat) return; try { const i = G.obstacles.indexOf(M.plat); if (i >= 0) G.obstacles.splice(i, 1); } catch (e) {} M.plat = null; }
+function platUpd(M) { const P = G.player.position, o = M.plat; o.x = P.x; o.z = P.z; o.h = o.top = P.y; }
 const PATH = [];
 function boardPath(M) {   // avuç → bilek → dirsek → omuz → boyun → kafa (kokpit)
   const A = M.J.arm[1], S = M.S, up = TV[0].set(0, 1, 0); PATH.length = 0;
   const pp = A.palm.getWorldPosition(new V3()); pp.y += S * .05; PATH.push(pp);
   PATH.push(A.wr.getWorldPosition(new V3()).addScaledVector(up, S * .24));
   PATH.push(A.el.getWorldPosition(new V3()).addScaledVector(up, S * .27));
+  if (M.vrm) { PATH.push(M.J.ride.position.clone()); return PATH; }
   PATH.push(A.sh.getWorldPosition(new V3()).addScaledVector(up, S * .62));
   PATH.push(M.J.neck.getWorldPosition(new V3()).addScaledVector(up, S * .2));
   PATH.push(M.J.cockpit.getWorldPosition(new V3()).addScaledVector(up, -S * .25));
@@ -931,12 +993,12 @@ function boardTick(M, dt) {
     const p = TV[1].lerpVectors(L[i], L[i + 1], u); const dx = L[i + 1].x - L[i].x, dz = L[i + 1].z - L[i].z, dl = Math.hypot(dx, dz) || 1;
     pl.position.copy(p); G.vel.set(dx / dl * v * .9, 0, dz / dl * v * .9); try { G.facing = Math.atan2(dx, dz); } catch (e) {}
     if (i >= 3 && b.ph === 1) { b.ph = 2; snd('door', { gain: .8 }); }
-    if (b.s >= tot - .05) { b.ph = 3; b.t = 0; G.vel.set(0, 0, 0); G.charHolder.visible = false; snd('roboarm', { gain: .7 }); }
-  } else if (b.ph === 3) { if (b.t > .7) enterPilot(M); }
+    if (b.s >= tot - .05) { b.ph = 3; b.t = 0; G.vel.set(0, 0, 0); if (!M.vrm) G.charHolder.visible = false; snd('roboarm', { gain: .7 }); }
+  } else if (b.ph === 3) { if (M.vrm) pl.position.copy(M.J.ride.position); if (b.t > .7) enterPilot(M); }
   G.vy = 0; G.onGround = true;
 }
 function enterPilot(M) {
-  M.st = 'pilot'; M.bd = null; MK.pilot = M; MK.boarding = null; G.RACE_LOCK = true; G.charHolder.visible = false;
+  M.st = 'pilot'; M.bd = null; MK.pilot = M; MK.boarding = null; G.RACE_LOCK = true; G.charHolder.visible = !!M.vrm; if (M.vrm) platOn(M);
   MK.prevDist = G.dist; G.dist = 6; G.yaw = M.h + PI; G.pitch = .22; MK.beamHeld = false;
   snd('magic', { gain: .8 }); snd('robostep', { gain: .6 });
   say(keysText(M), 6);
@@ -963,6 +1025,7 @@ function exitTick(M, dt) {
   if (M.stT > 2.1) { forceOut(M); M.st = 'bot'; M.exK = 0; M.exOut = false; say(adT('🤖 Meka seni uzaktan takip ediyor · 🤖 panelinden çağırabilirsin'), 2.6); }
 }
 function forceOut(M) {
+  platOff(M);
   if (MK.pilot === M) MK.pilot = null; G.RACE_LOCK = !!(MK.cine || MK.boarding);
   G.charHolder.visible = true; if (MK.prevDist != null) { G.dist = MK.prevDist; MK.prevDist = null; } MK.fp = false; MK.zoom = 1; hudSync();
 }
@@ -1234,6 +1297,7 @@ function mechTick(M, dt) {
   else if (M.dmgT < 0 && M.hp < M.hpMax) M.hp = Math.min(M.hpMax, M.hp + M.hpMax * .01 * dt);
   if (M.sup > 0) { M.sup -= dt; if (M.sup <= 0) { M.sup = 0; M.supCd = 3; snd('grow', { gain: .6 }); } } else M.supCd = Math.max(0, (M.supCd || 0) - dt);
   if (M.kind !== 'hum') { vTick(M, dt); return; }
+  if (M.vrm && !M.av) { M.J.root.visible = false; if (!vrmAttach(M)) return; M.J.root.visible = true; }
   let I = null;
   if (M.st === 'arrive') arriveTick(M, dt);
   else {
@@ -1259,10 +1323,11 @@ function mechTick(M, dt) {
     if (A.t >= A.d) { M.act = null; if (A.k === 'punch' && M.queue) { M.queue = false; startPunch(M); } }
   }
   if (M.st === 'pilot' && M.hold == null && M.act && M.act.k === 'grab') {}
-  pose(M, dt); smooth(M, dt); apply(M);
+  pose(M, dt); smooth(M, dt); if (M.vrm) { const R0 = M.J.root; R0.position.copy(M.pos); R0.rotation.y = M.h; applyVrm(M); } else apply(M);
   const R = M.J.root; R.position.copy(M.pos); R.rotation.y = M.h; R.visible = !(MK.fp && MK.pilot === M && false); R.updateMatrixWorld(true);
-  M.J.headG.visible = !(MK.fp && MK.pilot === M);
+  if (!M.vrm) M.J.headG.visible = !(MK.fp && MK.pilot === M);
   beamTick(M, dt, M.aimP); holdTick(M); hairTick(M, dt);
+  if (M.plat) platUpd(M);
 }
 function offerTick(M) {   // avuç yerde: üstüne yürüyünce ya da E ile binilir
   if (MK.pilot || MK.boarding) return;
@@ -1278,7 +1343,7 @@ function tick(dt) {
   for (const M of MK.list.slice()) { try { mechTick(M, dt); } catch (e) { console.warn('meka', e); } }
   projTick(dt); fxTick(dt); shotsTick(dt);
   const M = MK.pilot;
-  if (M && M.st === 'pilot') { const p = G.player.position; p.set(M.pos.x, gnd(M.pos.x, M.pos.z), M.pos.z); G.vel.set(0, 0, 0); G.vy = 0; G.onGround = true; G.charHolder.visible = false; G.RACE_LOCK = true; }
+  if (M && M.st === 'pilot') { const p = G.player.position; if (M.vrm) { p.copy(M.J.ride.position); try { G.facing = M.h; } catch (e) {} if (M.plat) platUpd(M); } else p.set(M.pos.x, gnd(M.pos.x, M.pos.z), M.pos.z); G.vel.set(0, 0, 0); G.vy = 0; G.onGround = true; G.charHolder.visible = !!M.vrm; G.RACE_LOCK = true; }
   if (MK.cine) { MK.cine.t += dt; const C = MK.cine; if (C.skip && C.M.st === 'arrive') { C.M.stT = 99; } if (C.skip && C.t < 99) { C.t = 99; } if ((C.M.st !== 'arrive' && C.M.st !== 'landing') || C.t > 99.5 || C.M.st === 'dead') cineEnd(); else if (C.M.st === 'landing' && C.M.act && C.M.act.t > (C.skip ? .2 : 2.2)) cineEnd(); }
   if (MK.boarding && MK.boarding.st !== 'board') MK.boarding = null;
   hudTick();
@@ -1304,7 +1369,7 @@ function cam(camera, dt) {
   if (M && (M.st === 'pilot' || M.st === 'exit')) {
     if (M.st === 'exit') { const a = M.h + .9; camera.position.set(M.pos.x + Math.sin(a) * M.H * .9, M.pos.y + M.H * .35, M.pos.z + Math.cos(a) * M.H * .9); MK.look.copy(M.pos).y += M.H * .25; return true; }
     if (MK.fp) { const e = M.J.eye.getWorldPosition(TV[0]); camera.position.copy(e); const y = G.yaw, p = G.pitch; MK.look.set(e.x - Math.sin(y) * Math.cos(p) * 10, e.y - Math.sin(p) * 10, e.z - Math.cos(y) * Math.cos(p) * 10); return true; }
-    const tgt = M.kind === 'hum' ? M.J.chest.getWorldPosition(TV[1]) : TV[1].copy(M.pos).setY(M.pos.y + M.H * M.t.camY); if (M.kind === 'hum') tgt.y += M.S * 1.2;
+    const tgt = M.kind === 'hum' ? (M.J.camT || M.J.chest).getWorldPosition(TV[1]) : TV[1].copy(M.pos).setY(M.pos.y + M.H * M.t.camY); if (M.kind === 'hum') tgt.y += M.S * 1.2;
     const y = G.yaw, p = G.pitch, d = M.H * (M.kind === 'hum' ? 1.15 : M.kind === 'tank' ? 1.9 : 1.6) * MK.camK * (1 + M.runK * .15 + (M.fly ? .25 : 0)), side = (M.beam || M.hold) && M.kind === 'hum' ? M.S * 2.2 : 0;
     camera.position.set(tgt.x + Math.sin(y) * Math.cos(p) * d + Math.cos(y) * side, tgt.y + Math.sin(p) * d, tgt.z + Math.cos(y) * Math.cos(p) * d - Math.sin(y) * side);
     const g = gnd(camera.position.x, camera.position.z) + 1.5; if (camera.position.y < g) camera.position.y = g;
@@ -1432,7 +1497,7 @@ function pickSel(k) { MK.pickType = k; MK.pickH = TYPES[k].H; pickSync(); }
 function pickSync() {
   for (const b of $('mechTy').children) b.classList.toggle('on', b.dataset.t === MK.pickType);
   $('mechSz').value = MK.pickH; $('mechSz').min = TYPES[MK.pickType].kind ? 12 : 20; $('mechSzV').textContent = MK.pickH + ' m (~' + Math.round(MK.pickH / 3.2) + adT(' kat') + ')';
-  const t = TYPES[MK.pickType]; $('mechIn').textContent = t.enemy ? adT('👾 Düşman: senin mekalarınla dövüşür, insanlara dokunmaz.') : t.kind ? adT('🛗 İndikten sonra yanına git, E (ya da “Bin”) ile kokpite atla.') : adT('🛬 İnince avucunu yere koyar: üstüne yürü → kolundan kafasına çık → kokpit.');
+  const t = TYPES[MK.pickType]; $('mechIn').textContent = t.enemy ? adT('👾 Düşman: senin mekalarınla dövüşür, insanlara dokunmaz.') : t.vrm ? adT('🌸 Mia iner, avucunu yere koyar: üstüne yürü → kolundan omzuna çıkarsın, omzundan onu yönetirsin.') : t.kind ? adT('🛗 İndikten sonra yanına git, E (ya da “Bin”) ile kokpite atla.') : adT('🛬 İnince avucunu yere koyar: üstüne yürü → kolundan kafasına çık → kokpit.');
 }
 function pick(type) {
   ui(); try { if (G.ADM && G.ADM.open && G.admToggle) G.admToggle(false); } catch (e) {}
@@ -1467,7 +1532,7 @@ try {
     ['mk_kale', '🛡️', 'Demir Kale çağır', 'Summon Iron Bastion', () => pick('kale')],
     ['mk_simsek', '⚡', 'Şimşek çağır', 'Summon Bolt', () => pick('simsek')],
     ['mk_kurt', '🐺', 'Kızıl Kurt çağır', 'Summon Red Wolf', () => pick('kurt')],
-    ['mk_mia', '🌸', 'Meta Meka · Mia (karakterimiz)', 'Meta Mecha · Mia (our character)', () => pick('mia')],
+    ['mk_mia', '🌸', 'Mia çağır (aynı model, dev boy, Meta güçleri)', 'Summon Mia (same model, giant, Meta powers)', () => pick('mia')],
     ['mk_orumcek', '🕷️', 'Örümcek Tank çağır', 'Summon Spider Tank', () => pick('orumcek')],
     ['mk_topcu', '🦿', 'Topçu Yürüteç çağır', 'Summon Artillery Walker', () => pick('topcu')],
     ['mk_kolos', '🛡️', 'Paletli Kolos çağır', 'Summon Tracked Colossus', () => pick('kolos')],
