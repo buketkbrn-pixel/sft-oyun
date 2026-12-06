@@ -53,82 +53,44 @@
 
   #boot{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#1d2c4f 0%,#0a0f1d 55%,#03050a 100%);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;transition:opacity .8s ease}
   #boot.hide{opacity:0;pointer-events:none}
-  /* 🎬 GTA tarzı açılış introsu: "▶ Başlamak için dokun" → müzikle (Velvet Boulevard, 108 BPM) senkron ~35 sn film → ana menü.
-     Sahnelerde arkada oyunun kendi mekânları (Miami, Şehir, Lunapark), önde arka planı silinmiş Mia. Zaman çizelgesi tamamen CSS:
-     oyun arkada yüklenirken ana iş parçacığı meşgul olsa da kayma/geçişler takılmadan sürer. */
-  #sftIntro{position:fixed;inset:0;z-index:100002;overflow:hidden;background:#000;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
-  #sftIntro .sc,#sftIntro #siGrid,#sftIntro #siLogo,#sftIntro #siTitle,#sftIntro #siFlash,#sftIntro .p{position:absolute;inset:0;pointer-events:none}
-  #sftIntro .sc,#sftIntro .p,#sftIntro #siLogo,#sftIntro #siTitle,#sftIntro #siFlash{opacity:0}
-  #sftIntro .sc{overflow:hidden;background:#000;box-shadow:-10px 0 0 #000}
-  #sftIntro .s1{z-index:1}#sftIntro .s2{z-index:2}#sftIntro .s3{z-index:3}#sftIntro #siGrid{z-index:4}#sftIntro #siFlash{z-index:6;background:#fff}#sftIntro #siTitle{z-index:5}#sftIntro #siLogo{z-index:7}
+  /* 🎬 GTA tarzı açılış introsu (yazısız): ▶ → "Velvet Boulevard" çalar, müziğin ritmine oturan 4 sahne (her biri 4 ölçü, 108 BPM):
+     köy (gündüz) → Miami (gün batımı) → şehir (akşam) → Lunapark (gece). Arkada oyunun kendi mekânı, önde arka planı silinmiş çöp adam.
+     Zaman çizelgesi tamamen CSS: oyun arkada yüklenirken ana iş parçacığı meşgul olsa da geçişler takılmaz. */
+  #sftIntro{position:fixed;inset:0;z-index:100002;overflow:hidden;background:#000;-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
+  #sftIntro .sc{position:absolute;inset:0;overflow:hidden;background:#000;box-shadow:-10px 0 0 #000;opacity:0;pointer-events:none}
+  #sftIntro .s1{z-index:1}#sftIntro .s2{z-index:2}#sftIntro .s3{z-index:3}#sftIntro .s4{z-index:4}
   #sftIntro .kb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 55%}
-  #sftIntro .sc::after{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55) 100%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 34%)}
-  #sftIntro .mia{position:absolute;height:106vh;bottom:-10vh;right:max(6vw,12px);width:auto;max-width:none;filter:drop-shadow(0 14px 30px rgba(0,0,0,.55))}
-  #sftIntro .sc .mia{opacity:0}
-  #sftIntro .cap,#sftIntro .nm,#sftIntro #siTitle b{font:italic 900 clamp(30px,6vw,78px)/.95 'Arial Black','Arial Bold',Impact,system-ui,sans-serif;-webkit-text-stroke:2px #0b0b0b;paint-order:stroke fill;text-shadow:4px 5px 0 rgba(0,0,0,.55);white-space:nowrap}
-  #sftIntro .cap{position:absolute;z-index:2;left:max(5vw,16px);bottom:max(9vh,40px);opacity:0}
-  #sftIntro .cap small{display:block;font-size:.34em;letter-spacing:.3em;-webkit-text-stroke:1px #0b0b0b;margin-top:.4em;color:#ffd36b}
-  #sftIntro .nm{position:absolute;z-index:2;left:max(6vw,18px);top:26%;font-size:clamp(64px,15vw,190px);color:#ffd36b;-webkit-text-stroke:3px #0b0b0b;text-shadow:6px 8px 0 rgba(0,0,0,.55);opacity:0}
-  #sftIntro .p .in{position:absolute;top:0;bottom:0;background:center/cover no-repeat}
-  #sftIntro .p1{clip-path:polygon(0 0,35% 0,29% 100%,0 100%)}#sftIntro .p1 .in{left:0;width:36%}
-  #sftIntro .p2{clip-path:polygon(36.4% 0,69% 0,63% 100%,30.4% 100%)}#sftIntro .p2 .in{left:29%;width:41%}
-  #sftIntro .p3{clip-path:polygon(70.4% 0,100% 0,100% 100%,64.4% 100%)}#sftIntro .p3 .in{left:63%;width:37%}
-  #sftIntro .p .mia{height:94vh;bottom:-8vh;right:auto;transform:translateX(-50%)}
-  #sftIntro .p1 .mia{left:15%}#sftIntro .p2 .mia{left:47%}#sftIntro .p3 .mia{left:81%}
-  #sftIntro #siTitle{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.5),transparent 58%)}
-  #sftIntro #siTitle b{font-size:clamp(84px,19vw,260px);color:#fff;-webkit-text-stroke:4px #0b0b0b;text-shadow:7px 9px 0 rgba(0,0,0,.6)}
-  #sftIntro #siTitle small{font:italic 900 clamp(16px,2.6vw,34px)/1 'Arial Black','Arial Bold',Impact,system-ui,sans-serif;letter-spacing:.4em;color:#ffd36b;-webkit-text-stroke:1px #0b0b0b;paint-order:stroke fill;text-shadow:3px 3px 0 rgba(0,0,0,.6);margin-bottom:.15em}
-  #sftIntro #siLogo{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000}
-  #sftIntro .bl{display:flex;justify-content:center;gap:.22em;font-weight:900;font-size:clamp(46px,12vw,118px);letter-spacing:.05em;line-height:1;filter:drop-shadow(0 0 26px rgba(255,140,40,.45))}
-  #sftIntro .bb{background:linear-gradient(100deg,#ff7a1a 0%,#ffd36b 40%,#fff6d8 50%,#ffd36b 60%,#c2410c 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bShine 2.4s linear infinite}
-  #sftIntro .bg{color:#e9eefc;text-shadow:0 0 18px rgba(120,170,255,.5)}
-  #sftIntro .bs{margin-top:12px;font-size:13px;letter-spacing:.5em;opacity:.7;text-transform:uppercase}
-  #siGate{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(circle at 50% 42%,#1d2c4f 0%,#0a0f1d 55%,#03050a 100%);transition:opacity .45s ease}
-  #siGate .gt{margin-top:8px;font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.35em;color:#9fd0ff}
-  #siStart{margin-top:22px;padding:14px 28px;border-radius:999px;border:2px solid #ffd36b;background:rgba(255,180,59,.14);color:#fff;font:800 clamp(15px,2.4vw,19px)/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.12em;cursor:pointer;animation:siPulse 1.6s ease-in-out infinite}
-  #siGate .gh{font-size:12px;opacity:.6}
-  #siNo{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));background:none;border:0;color:rgba(255,255,255,.55);font:600 13px system-ui,sans-serif;cursor:pointer;text-decoration:underline}
-  #siSkip{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:11;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s ease 1s}
-  #sftIntro.go{cursor:default}#sftIntro.go #siGate{opacity:0;pointer-events:none}#sftIntro.go #siSkip{opacity:.85;pointer-events:auto}
-  #sftIntro.go #siLogo{animation:siLogo 4.42s linear .06s both}
-  #sftIntro.go .s1{animation:siIn 7.3s linear 4.48s both}#sftIntro.go .s2{animation:siIn 7.3s linear 11.1s both}#sftIntro.go .s3{animation:siIn 8.4s linear 17.72s both}
-  #sftIntro.go .s1 .kb{animation:siKB 7.3s linear 4.48s both}#sftIntro.go .s2 .kb{animation:siKB 7.3s linear 11.1s both}#sftIntro.go .s3 .kb{animation:siKB 8.4s linear 17.72s both}
-  #sftIntro.go .s1 .mia{animation:siMia 7.3s linear 4.48s both}#sftIntro.go .s2 .mia{animation:siMia 7.3s linear 11.1s both}#sftIntro.go .s3 .mia{animation:siMia 8.4s linear 17.72s both}
-  #sftIntro.go .s1 .cap{animation:siCap 6.6s ease 4.48s both}#sftIntro.go .s2 .cap{animation:siCap 6.6s ease 11.1s both}#sftIntro.go .s3 .cap{animation:siCap 6.6s ease 17.72s both}
-  #sftIntro.go .s1 .nm{animation:siNm 6.4s linear 4.48s both}
-  #sftIntro.go .p1{animation:siSlamL .42s cubic-bezier(.2,.9,.25,1) 24.35s both}#sftIntro.go .p2{animation:siSlamU .42s cubic-bezier(.2,.9,.25,1) 24.9s both}#sftIntro.go .p3{animation:siSlamR .42s cubic-bezier(.2,.9,.25,1) 25.45s both}
-  #sftIntro.go #siGrid{animation:siPush 7.5s linear 26.56s both}
-  #sftIntro.go #siFlash{animation:siFlash .5s ease-out 26.56s forwards}
-  #sftIntro.go #siTitle{animation:siStamp 7.2s linear 26.56s both}
-  #sftIntro.go{animation:siOut 1.5s ease 33.18s forwards}
+  #sftIntro .sc::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.5) 100%),linear-gradient(0deg,rgba(0,0,0,.45),transparent 30%)}
+  #sftIntro .cop{position:absolute;z-index:1;height:104vh;bottom:-8vh;right:max(6vw,12px);width:auto;max-width:none;filter:drop-shadow(0 14px 30px rgba(0,0,0,.55));opacity:0}
+  #sftIntro .sc.l .cop{right:auto;left:max(6vw,12px)}
+  #siGate{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#05070d;transition:opacity .45s ease}
+  #siGate .gbg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(6px) brightness(.42) saturate(1.1)}
+  #siStart{position:relative;width:min(112px,26vmin);height:min(112px,26vmin);border-radius:50%;border:3px solid #ffd36b;background:rgba(255,180,59,.16);cursor:pointer;animation:siPulse 1.6s ease-in-out infinite;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  #siStart::before{content:'';position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:22px 0 22px 36px;border-color:transparent transparent transparent #fff}
+  #siNo{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.75);font:400 22px/1 system-ui,sans-serif;cursor:pointer}
+  #siSkip{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:11;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font:700 17px/1 system-ui,sans-serif;letter-spacing:-.1em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s ease 1s}
+  #sftIntro.go{cursor:default}#sftIntro.go #siGate{opacity:0;pointer-events:none}#sftIntro.go #siSkip{opacity:.8;pointer-events:auto}
+  #sftIntro.go .s1{animation:siFirst 9.4s linear .06s both}#sftIntro.go .s2{animation:siIn 9.4s linear 8.89s both}#sftIntro.go .s3{animation:siIn 9.4s linear 17.72s both}#sftIntro.go .s4{animation:siLast 10.4s linear 26.56s both}
+  #sftIntro.go .s1 .kb{animation:siKB 9.4s linear .06s both}#sftIntro.go .s2 .kb{animation:siKB 9.4s linear 8.89s both}#sftIntro.go .s3 .kb{animation:siKB 9.4s linear 17.72s both}#sftIntro.go .s4 .kb{animation:siKB 10.4s linear 26.56s both}
+  #sftIntro.go .s1 .cop{animation:siCop 9.4s linear .06s both}#sftIntro.go .s2 .cop{animation:siCopL 9.4s linear 8.89s both}#sftIntro.go .s3 .cop{animation:siCop 9.4s linear 17.72s both}#sftIntro.go .s4 .cop{animation:siCopL 10.4s linear 26.56s both}
+  #sftIntro.go{animation:siOut 1.5s ease 35.38s forwards}
   #sftIntro.go.skip{animation:siOut2 .5s ease forwards}
-  @keyframes siLogo{0%{opacity:0;transform:scale(.9)}12%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.07)}}
-  @keyframes siIn{0%{opacity:1;transform:translate3d(130%,0,0) skewX(-8deg);animation-timing-function:cubic-bezier(.25,.9,.3,1)}6%{opacity:1;transform:translate3d(0,0,0) skewX(0)}99%{opacity:1;transform:none}100%{opacity:0;transform:none}}
-  @keyframes siKB{from{transform:scale(1.04) translate3d(1.2%,.6%,0)}to{transform:scale(1.16) translate3d(-1.8%,-1%,0)}}
-  @keyframes siMia{0%,5%{opacity:0;transform:translate3d(24%,0,0);animation-timing-function:cubic-bezier(.2,.9,.25,1)}14%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:1;transform:translate3d(-3%,0,0) scale(1.03)}}
-  @keyframes siCap{0%,12%{opacity:0;transform:translate3d(-50px,0,0)}20%{opacity:1;transform:none}90%{opacity:1;transform:none}100%{opacity:0;transform:translate3d(-16px,0,0)}}
-  @keyframes siNm{0%,17%{opacity:0;transform:scale(1.6) rotate(-6deg);animation-timing-function:cubic-bezier(.2,1.4,.4,1)}22%{opacity:1;transform:scale(1) rotate(-6deg)}84%{opacity:1;transform:scale(1.05) rotate(-6deg)}92%,100%{opacity:0;transform:scale(1.05) rotate(-6deg)}}
-  @keyframes siSlamL{from{opacity:0;transform:translate3d(-45%,0,0)}to{opacity:1;transform:none}}
-  @keyframes siSlamU{from{opacity:0;transform:translate3d(0,-40%,0)}to{opacity:1;transform:none}}
-  @keyframes siSlamR{from{opacity:0;transform:translate3d(45%,0,0)}to{opacity:1;transform:none}}
-  @keyframes siPush{from{transform:scale(1)}to{transform:scale(1.06)}}
-  @keyframes siFlash{0%{opacity:.9}100%{opacity:0}}
-  @keyframes siStamp{0%{opacity:0;transform:scale(2.6) rotate(-14deg);animation-timing-function:cubic-bezier(.2,1.45,.4,1)}7%{opacity:1;transform:scale(1) rotate(-5deg)}100%{opacity:1;transform:scale(1.07) rotate(-5deg)}}
+  @keyframes siFirst{0%{opacity:0}9%{opacity:1}99%{opacity:1}100%{opacity:0}}
+  @keyframes siIn{0%{opacity:1;transform:translate3d(130%,0,0) skewX(-8deg);animation-timing-function:cubic-bezier(.25,.9,.3,1)}5%{opacity:1;transform:translate3d(0,0,0) skewX(0)}99%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+  @keyframes siLast{0%{opacity:1;transform:translate3d(130%,0,0) skewX(-8deg);animation-timing-function:cubic-bezier(.25,.9,.3,1)}5%{opacity:1;transform:translate3d(0,0,0) skewX(0)}100%{opacity:1;transform:none}}
+  @keyframes siKB{from{transform:scale(1.04) translate3d(1.2%,.6%,0)}to{transform:scale(1.17) translate3d(-1.8%,-1%,0)}}
+  @keyframes siCop{0%,5%{opacity:0;transform:translate3d(28%,0,0);animation-timing-function:cubic-bezier(.2,.9,.25,1)}13%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:1;transform:translate3d(-4%,0,0) scale(1.03)}}
+  @keyframes siCopL{0%,5%{opacity:0;transform:translate3d(-28%,0,0);animation-timing-function:cubic-bezier(.2,.9,.25,1)}13%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:1;transform:translate3d(4%,0,0) scale(1.03)}}
   @keyframes siOut{to{opacity:0}}@keyframes siOut2{to{opacity:0}}
-  @keyframes siPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,211,107,.55)}50%{box-shadow:0 0 0 14px rgba(255,211,107,0)}}
-  @media (orientation:portrait){#sftIntro .sc .mia{height:64vh;bottom:-6vh;right:-4vw}#sftIntro .nm{top:16%;font-size:clamp(56px,22vw,120px)}#sftIntro .cap{font-size:clamp(26px,8.5vw,52px)}
-    #sftIntro .p1{clip-path:polygon(0 0,100% 0,100% 30%,0 36%)}#sftIntro .p1 .in{left:0;width:100%;top:0;bottom:auto;height:36%}
-    #sftIntro .p2{clip-path:polygon(0 37.4%,100% 31.4%,100% 63.6%,0 69.6%)}#sftIntro .p2 .in{left:0;width:100%;top:31%;bottom:auto;height:39%}
-    #sftIntro .p3{clip-path:polygon(0 71%,100% 65%,100% 100%,0 100%)}#sftIntro .p3 .in{left:0;width:100%;top:65%;bottom:auto;height:35%}
-    #sftIntro .p .mia{height:35vh;bottom:auto;transform:none}#sftIntro .p1 .mia{top:1vh;left:auto;right:8vw}#sftIntro .p2 .mia{top:33vh;left:8vw}#sftIntro .p3 .mia{top:66vh;left:auto;right:10vw}}
-  @media (orientation:landscape) and (max-height:520px){#sftIntro .cap{font-size:clamp(24px,5vw,44px);-webkit-text-stroke:1.5px #0b0b0b}#sftIntro .nm{top:18%}#siStart{margin-top:12px}#sftIntro .bl{font-size:clamp(40px,11vw,90px)}}
-  #gtaMus{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:100001;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 24px);padding:7px 13px 7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(8,10,18,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 12px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:left;cursor:pointer;transition:opacity .8s ease;touch-action:manipulation}
+  @keyframes siPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,211,107,.55)}50%{box-shadow:0 0 0 16px rgba(255,211,107,0)}}
+  @media (orientation:portrait){#sftIntro .cop{height:66vh;bottom:-6vh;right:-2vw}#sftIntro .sc.l .cop{left:-2vw}}
+  @media (prefers-reduced-motion:reduce){#sftIntro.go .kb{animation:none!important}}
+  #gtaMus{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:100001;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(8,10,18,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:400 16px/1 system-ui,sans-serif;cursor:pointer;transition:opacity .8s ease;touch-action:manipulation}
   #gtaMus.hid{opacity:0;pointer-events:none}
-  #gtaMus b{display:block;font-size:12.5px}#gtaMus small{display:block;opacity:.72;font-weight:500;font-size:11px}
   #gtaMus .eq{display:flex;align-items:flex-end;gap:2px;height:14px;width:13px;flex:none}
   #gtaMus .eq i{display:block;width:3px;height:30%;background:#ffd36b;border-radius:1px}
   #gtaMus.play .eq i{animation:gEq .9s ease-in-out infinite}#gtaMus.play .eq i:nth-child(2){animation-delay:-.3s}#gtaMus.play .eq i:nth-child(3){animation-delay:-.6s}
-  #gtaMus.mute .eq i{background:#888}#gtaMus .ic{font-size:15px;flex:none}
+  #gtaMus.mute .eq i{background:#888}
   @keyframes gEq{0%,100%{height:25%}50%{height:100%}}
   #boot .bw{text-align:center;animation:bIn 1s cubic-bezier(.2,1.4,.4,1) both}
   #boot #dinoCv{display:block;width:min(440px,86vw);height:auto;margin:14px auto 0;border-radius:12px;background:rgba(255,255,255,.06);touch-action:none;cursor:pointer}#boot .dtip{font-size:12px;opacity:.7;margin-top:6px}
@@ -421,34 +383,21 @@
 <script src="lib.js"></script>
 </head>
 <body>
-<div id="sftIntro" role="dialog" aria-label="S.F.T giriş">
-  <div id="siLogo"><div class="bl"><span class="bb">BRK</span><span class="bg">GAMES</span></div><div class="bs" data-tr="sunar" data-en="presents">sunar</div></div>
-  <div class="sc s1"><img class="kb" src="intro/bg1.webp" alt=""><img class="mia" src="intro/mia1.webp" alt=""><div class="nm" data-tr="MİA" data-en="MIA">MİA</div><div class="cap">MIAMI<small>OCEAN DRIVE</small></div></div>
-  <div class="sc s2"><img class="kb" src="intro/bg2.webp" alt=""><img class="mia" src="intro/mia2.webp" alt=""><div class="cap"><span data-tr="ŞEHİR" data-en="CITY">ŞEHİR</span><small data-tr="GÜN BATIMI" data-en="SUNSET">GÜN BATIMI</small></div></div>
-  <div class="sc s3"><img class="kb" src="intro/bg3.webp" alt=""><img class="mia" src="intro/mia3.webp" alt=""><div class="cap">LUNAPARK<small data-tr="KÖY · GECE" data-en="VILLAGE · NIGHT">KÖY · GECE</small></div></div>
-  <div id="siGrid">
-    <div class="p p1"><div class="in" style="background-image:url(intro/bg1.webp)"></div><img class="mia" src="intro/mia1.webp" alt=""></div>
-    <div class="p p2"><div class="in" style="background-image:url(intro/bg2.webp)"></div><img class="mia" src="intro/mia2.webp" alt=""></div>
-    <div class="p p3"><div class="in" style="background-image:url(intro/bg3.webp)"></div><img class="mia" src="intro/mia3.webp" alt=""></div>
-  </div>
-  <div id="siFlash"></div>
-  <div id="siTitle"><small>BRK GAMES</small><b>S.F.T</b></div>
-  <div id="siGate">
-    <div class="bl"><span class="bb">BRK</span><span class="bg">GAMES</span></div>
-    <div class="gt">S.F.T</div>
-    <button id="siStart" type="button">▶ <span id="siStartT">BAŞLAMAK İÇİN DOKUN</span></button>
-    <div class="gh" data-tr="🔊 Sesi aç — giriş müzikli" data-en="🔊 Turn your sound on — the intro has music">🔊 Sesi aç — giriş müzikli</div>
-    <button id="siNo" type="button" data-tr="Girişi atla" data-en="Skip intro">Girişi atla</button>
-  </div>
-  <button id="siSkip" type="button" data-tr="Geç ▸▸" data-en="Skip ▸▸">Geç ▸▸</button>
+<div id="sftIntro" role="dialog" aria-label="S.F.T">
+  <div class="sc s1"><img class="kb" src="intro/bg1.webp" alt=""><img class="cop" src="intro/cop1.webp" alt=""></div>
+  <div class="sc s2 l"><img class="kb" src="intro/bg2.webp" alt=""><img class="cop" src="intro/cop2.webp" alt=""></div>
+  <div class="sc s3"><img class="kb" src="intro/bg3.webp" alt=""><img class="cop" src="intro/cop3.webp" alt=""></div>
+  <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
+  <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
+  <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
 <audio id="sftIntroMus" src="audio/intro.mp3" preload="auto" loop></audio>
-<button id="gtaMus" type="button" class="hid"><span class="eq"><i></i><i></i><i></i></span><span class="t"><b>Velvet Boulevard</b><small>Midnight Transit Authority</small></span><span class="ic">🔊</span></button>
+<button id="gtaMus" type="button" class="hid" aria-label="Giriş müziği"><span class="eq"><i></i><i></i><i></i></span><span class="ic">🔊</span></button>
 <script>
-(function () {   // 🎬 açılış introsu: dokun → müzik + film (CSS zaman çizelgesi, müzikle aynı anda başlar) → ana menü; müzik ▶ Oyna'ya kadar sürer
+(function () {   // 🎬 açılış introsu (yazısız): ▶ → müzik + sahneler (CSS zaman çizelgesi, müzikle aynı anda başlar) → ana menü; müzik ▶ Oyna'ya kadar sürer
   var I = document.getElementById('sftIntro'), A = document.getElementById('sftIntroMus'), B = document.getElementById('gtaMus');
   if (!I || !A || !B) return;
-  var st = 0, tGo = 0, endT = 0, fadeIv = 0, prevT = 0, chkIv = 0, playing = false, gone = false, ov = null;
+  var st = 0, tGo = 0, syncIv = 0, endT = 0, fadeIv = 0, prevT = 0, chkIv = 0, playing = false, gone = false, ov = null;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   var muted = false;   // menüde kapatılan müzik bir sonraki açılışta introyu susturmaz
   function en() { return ls('sftDil') === 'en'; }
@@ -461,15 +410,9 @@
     clearInterval(fadeIv); var from = A.volume, t0 = Date.now();
     fadeIv = setInterval(function () { var f = Math.min(1, (Date.now() - t0) / ms); try { A.volume = Math.max(0, Math.min(1, from + (to - from) * f)); } catch (e) {} if (f >= 1) { clearInterval(fadeIv); if (cb) cb(); } }, 40);
   }
-  function lang(root) {
-    var e = en(); [].forEach.call(root.querySelectorAll('[data-en]'), function (n) { n.textContent = e ? n.getAttribute('data-en') : n.getAttribute('data-tr'); });
-    var c = window.matchMedia && matchMedia('(pointer:coarse)').matches, t = document.getElementById('siStartT');
-    if (t) t.textContent = e ? (c ? 'TAP TO START' : 'CLICK OR PRESS ANY KEY') : (c ? 'BAŞLAMAK İÇİN DOKUN' : 'BAŞLAMAK İÇİN TIKLA YA DA BİR TUŞA BAS');
-  }
-  lang(I);
+  if (en()) { [['siStart', 'Start'], ['siNo', 'Skip intro'], ['siSkip', 'Skip']].forEach(function (a) { var b = document.getElementById(a[0]); if (b) b.setAttribute('aria-label', a[1]); }); }
   function chip() {
-    var e = en(), t = B.querySelector('.t');
-    t.innerHTML = muted ? '<b>' + (e ? 'Music off' : 'Müzik kapalı') + '</b><small>' + (e ? 'tap to turn on' : 'açmak için dokun') + '</small>' : '<b>Velvet Boulevard</b><small>Midnight Transit Authority</small>';
+    var e = en();
     B.querySelector('.ic').textContent = muted ? '🔇' : '🔊';
     B.classList.toggle('mute', muted); B.classList.toggle('play', playing && !muted);
     B.setAttribute('aria-label', e ? 'Intro music' : 'Giriş müziği');
@@ -484,15 +427,25 @@
   function begin() {   // ▶ başla: müzik ve film birlikte
     if (st) return; st = 1;
     try { A.currentTime = 0; } catch (e) {}
-    var p = playMus(), go = function () { if (st !== 1 || I.classList.contains('go')) return; I.classList.add('go'); tGo = Date.now(); };
+    var p = playMus(), go = function () { if (st !== 1 || I.classList.contains('go')) return; I.classList.add('go'); tGo = Date.now(); syncVis(); syncIv = setInterval(syncVis, 1000); };
     if (p && p.then) p.then(go, go); else go();
-    setTimeout(go, 1200);   // müzik geç gelirse film beklemez; müzik başlayınca filme yetişir
+    setTimeout(go, 2500);   // müzik geç gelirse film beklemez; müzik başlayınca filme yetişir
     endT = setTimeout(function () { finish(); }, 37000);
   }
-  A.addEventListener('playing', function () {   // film önden başladıysa müziği filmin yerine sar
-    if (st !== 1 || !tGo) return; var el = (Date.now() - tGo) / 1000;
-    if (Math.abs(A.currentTime - el) > .3 && el < 33) try { A.currentTime = el; } catch (e) {}
-  });
+  function syncVis() {   // sahneler müziğin saniyesine kilitli; müzik çok geç başlarsa müzik filmin yerine sarılır
+    if (st !== 1) { clearInterval(syncIv); return; }
+    if (A.paused || A.readyState < 3 || !I.getAnimations) return;
+    try {
+      var all = I.getAnimations({ subtree: true }), ref = null;
+      for (var i = 0; i < all.length; i++) if (all[i].animationName === 'siOut') { ref = all[i]; break; }   // tüm film boyunca süren tek animasyon (sondaki kararma)
+      if (!ref || ref.currentTime == null || ref.playState !== 'running') return;
+      var vis = ref.currentTime / 1000, d = A.currentTime - vis;
+      if (vis > 34.5 || Math.abs(d) < .2) return;
+      if (Math.abs(d) < 3) all.forEach(function (an) { if (an.currentTime != null) an.currentTime = Math.max(0, an.currentTime + d * 1000); });
+      else A.currentTime = vis;
+    } catch (e) {}
+  }
+  A.addEventListener('playing', syncVis);
   function finish(skip) {
     if (st === 2) return; var wasGate = st === 0; st = 2; clearTimeout(endT);
     if (skip && !wasGate) I.classList.add('skip');
@@ -558,7 +511,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.91</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.92</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
