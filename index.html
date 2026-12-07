@@ -511,7 +511,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.92</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.93</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -604,7 +604,7 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
   <span style="opacity:.7">Hepsi: ⚙️ Ayarlar → 🎮 Kontroller</span>
 </div>
 <div id="clock">🕒 10:00 ☀️</div>
-<div id="topBtns"><button id="btnFull">⛶</button><button id="btnPause">⏸ Menü</button><button id="btnInv">🎒 Envanter</button><button id="btnAdmin">🛠️ Admin</button></div>
+<div id="topBtns"><button id="btnFull">⛶</button><button id="btnPause">⏸ Menü</button><button id="btnFp" title="1. şahıs (` / F4) · tekerlek: yakınlaş">👁️ 1. şahıs</button><button id="btnInv">🎒 Envanter</button><button id="btnAdmin">🛠️ Admin</button></div>
 <div id="inv"><div class="ibox">
   <div class="ihead"><b>🎒 Envanter</b><span class="ikey">I</span><button id="invClose" aria-label="Kapat">✕</button></div>
   <div class="igrid" id="invGrid"></div>
@@ -636,7 +636,7 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
   <button class="tb sm hide" id="tbVolt" data-tap="Period">⚡<small>Voltran</small></button>
   <button class="tb sm hide" id="tbModes">🤖<small>Modlar</small></button>
   <button class="tb hide" id="tbWeb" aria-label="Ağ hareketleri">🕸️<small>Ağ</small></button>
-  <div id="webPad" class="hide"><button class="tb" data-act="webB">🪝<small>Çekil</small></button><button class="tb" data-act="webA">🎯<small>Vur</small></button><button class="tb" data-act="webFlip">🤸<small>Takla</small></button><button class="tb" data-tap="KeyR">🏹<small>Sapan</small></button><button class="tb" data-tap="KeyH">🙃<small>Asıl</small></button><button class="tb" data-tap="KeyG">🧲<small>Çek</small></button><button class="tb" data-tap="KeyN">🦸<small>BRK ol</small></button></div>
+  <div id="webPad" class="hide"><button class="tb" data-act="webB">🪝<small>Çekil</small></button><button class="tb" data-act="webA">🎯<small>Vur</small></button><button class="tb" data-act="webFlip">🤸<small>Takla</small></button><button class="tb" data-tap="KeyR">🏹<small>Sapan</small></button><button class="tb" data-tap="KeyH">🙃<small>Asıl</small></button><button class="tb" data-tap="KeyG">🧲<small>Çek</small></button><button class="tb" data-tap="KeyN">🦸<small>BRK ol</small></button><button class="tb" data-tap="KeyT">🌪️<small>Fırtına</small></button></div>
   <div id="roboModes" class="hide"><button data-rm="normal">🦾<small>Normal</small></button><button data-rm="ultra">🔥<small>Ultra</small></button><button data-rm="volt">⚡<small>Voltran</small></button><button data-rm="titan">🔴<small>Titan</small></button><button data-rm="slam">👊<small>Yere vur</small></button><button data-rm="grab">✋<small>Tut / At</small></button></div>
   <button class="tb sm hide" id="tbBoost" data-tap="KeyT">⚡<small>Hızlan</small></button>
   <button class="tb" id="tbKick" data-act="kick" aria-label="Tekme">🦵<small>Tekme</small></button>
@@ -9095,7 +9095,7 @@ function keyAction(code) {
   if (INV.eq === 'wand' && !inRoyale && wandKey(code)) return;   // 🪄 K nişan · R büyü · X boyları sıfırla
   if (ADV.open && /^(Digit|Numpad)[1-9]$/.test(code)) { const n = +code.slice(-1); advChoose(n === ADV_TRIPS.length + 1 ? 'no' : ADV_TRIPS[n - 1].key); return; }
   if (HERO.on && heroKey(code)) return;
-  if (INV.eq === 'web' && !giant && !HERO.on && !RIDE.on) { if (code === 'KeyR') { webSling(); return; } if (code === 'KeyH') { webHang(); return; } if (code === 'KeyG') { webPull(); return; } if (code === 'KeyN') { brkToggle(); return; } }   // 🕸️ ağ atıcı tuşları
+  if (INV.eq === 'web' && !giant && !HERO.on && !RIDE.on) { if (code === 'KeyR') { webSling(); return; } if (code === 'KeyH') { webHang(); return; } if (code === 'KeyG') { webPull(); return; } if (code === 'KeyN') { brkToggle(); return; } if (code === 'KeyT' && !inHome && !flyingNow) { webStorm(); return; } }   // 🕸️ ağ atıcı tuşları (T: 🌪️ ağ fırtınası)
   if (code === 'KeyN' && BRK.on && !giant) { brkToggle(); return; }   // 🦸 kostümü çıkar
   if (code === 'KeyG' && INV.eq === 'superfight' && !giant) { superDown('hado'); return; }
   if (code === 'KeyR' && giant) { gpToggle(); return; }   // 🤲 dev: avucuna al
@@ -9257,7 +9257,12 @@ function fpToggle() {
   if (RACE_LOCK || photoMode || paused) return;
   if (!FPT.on) { FPT.prev = dist >= FP_DIST ? dist : 6; dist = DIST_MIN; FPT.on = true; FPT.z = 1; showMsg(adT('👁️ 1. şahıs · tekerlek: yakınlaş · 🎯 odak modu açık'), 1.8); }
   else { dist = Math.max(FP_DIST + .6, FPT.prev); FPT.on = false; FPT.z = 1; showMsg(adT('🎥 3. şahıs'), 1); }
+  fpBtnSync();
 }
+Object.assign(L_EN, { '👁️ 1. şahıs': '👁️ 1st person', '🎥 3. şahıs': '🎥 3rd person' });
+function fpBtnSync() { const b = $('btnFp'); if (b) b.textContent = FPT.on ? adT('🎥 3. şahıs') : adT('👁️ 1. şahıs'); }
+// 👁️ menü düğmesinin yanında aynı biçimde 1. şahıs düğmesi (yakınlaştırma: tekerlek / iki parmak)
+{ const b = $('btnFp'); if (b) { b.addEventListener('click', e => { e.stopPropagation(); if (!started) return; if (paused && !anyPanelOpen()) resumeGame(); fpToggle(); }); for (const ev of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); } }
 const FOCUS = { fr: new THREE.Frustum(), m: new THREE.Matrix4(), sp: new THREE.Sphere(), f: -1, on: false };
 function focusOn() { return !!(ADM.focusAll || (fpBlend > .5 && (FPT.on || dist < FP_DIST)) || (window.__meka && __meka.fp())); }
 function inView(p, r = 2) {
@@ -9667,7 +9672,7 @@ function equip(id) {
   if (id !== 'torch') INV.torch = false;
   if (id !== 'umbrella') INV.umb = false;
   INV.skate = id === 'skate'; if (id === 'robo') ROBO.open = true;
-  $('mode').textContent = `${it.icon} ${it.name}` + (gunMode ? ' — mermi ∞' : '') + (touchMode ? (id === 'web' ? '  ·  👊 ağ vur · 🕸️ düğmesi: tüm hareketler' : '') : id === 'web' ? '  ·  sol tık: ağ vur · sağ tık: çekil (basılı: sallan) · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada Boşluk: takla · Q: ön takla' : id === 'superfight' ? '  ·  sol tık: vuruş · sağ tık: tekme · G: enerji topu · R: güç alanı' : id === 'bolt' ? '  ·  sol tık: şimşekli vuruş · sağ tık: elden şimşek · X: şimşek yağmuru · K: büyük ışık' : id === 'ice' ? '  ·  sol tık: donduran vuruş · sağ tık: buz ışını · X: kar fırtınası · K: buz kalkanı' : id === 'robo' ? '  ·  K: kollar · sağ tık: lazer' : id === 'speaker' ? '  ·  K: koy / al' : '  ·  I: envanter');
+  $('mode').textContent = `${it.icon} ${it.name}` + (gunMode ? ' — mermi ∞' : '') + (touchMode ? (id === 'web' ? '  ·  👊 ağ vur · 🕸️ düğmesi: tüm hareketler' : '') : id === 'web' ? '  ·  sol tık: ağ vur · sağ tık: çekil (basılı: sallan) · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada Boşluk: takla · Q: ön takla · duvarda yana koş · duvarda Boşluk: duvardan duvara / yana takla · kenarlara tutun · T: 🌪️ ağ fırtınası' : id === 'superfight' ? '  ·  sol tık: vuruş · sağ tık: tekme · G: enerji topu · R: güç alanı' : id === 'bolt' ? '  ·  sol tık: şimşekli vuruş · sağ tık: elden şimşek · X: şimşek yağmuru · K: büyük ışık' : id === 'ice' ? '  ·  sol tık: donduran vuruş · sağ tık: buz ışını · X: kar fırtınası · K: buz kalkanı' : id === 'robo' ? '  ·  K: kollar · sağ tık: lazer' : id === 'speaker' ? '  ·  K: koy / al' : '  ·  I: envanter');
   $('cross').style.display = gunMode ? 'block' : 'none';
   try { localStorage.setItem('copAdamEsya', id); } catch (e) {}
   touchUIState = '';
@@ -9894,7 +9899,7 @@ function polyPush(o, pos, rad) {
   pos.x = q.x + dx / l2 * rad; pos.z = q.z + dz / l2 * rad; return true;
 }
 function groundAt(x, z, y) {   // her eşyanın üstünde durulabilir (ağaçlarda yaprakların üstünde)
-  let g = terrH(x, z);
+  let g = curKey === 'blok' && window.__blk ? __blk.floor(x, z) : terrH(x, z);   // 🟦 blok salonları: düz döşeme (havuz, top havuzu çukur)
   const one = o => {
     if (o.pass) return;
     const top = o.stand ? o.h : o.top;
@@ -10347,7 +10352,7 @@ function teleportTo(key, x, z, face, msg, onArrive) {
     camBase.copy(player.position).y += 1.5;
     if (inArena) { kills = 0; $('kills').textContent = `Yenilen ${killNoun()}: 0`; }
     if (inParkour || inRoyale) { giant = false; ROBO.open = false; }
-    brArea(); iceArea(); desertArea(); questArea(); blankArea(); cityArea(); try { deskArea(); } catch (e) { sftErr(e); } try { if (window.__mk) __mk.area(); } catch (e) { sftErr(e); } try { if (window.__yk) __yk.area(); } catch (e) { sftErr(e); } try { if (window.__race) __race.area(); } catch (e) { sftErr(e); } try { if (window.__dg) __dg.area(); } catch (e) { sftErr(e); } try { if (window.__atl) __atl.area(); } catch (e) { sftErr(e); } try { if (window.__spc) __spc.area(); } catch (e) { sftErr(e); }
+    brArea(); iceArea(); desertArea(); questArea(); blankArea(); cityArea(); try { deskArea(); } catch (e) { sftErr(e); } try { if (window.__mk) __mk.area(); } catch (e) { sftErr(e); } try { if (window.__yk) __yk.area(); } catch (e) { sftErr(e); } try { if (window.__race) __race.area(); } catch (e) { sftErr(e); } try { if (window.__dg) __dg.area(); } catch (e) { sftErr(e); } try { if (window.__atl) __atl.area(); } catch (e) { sftErr(e); } try { if (window.__spc) __spc.area(); } catch (e) { sftErr(e); } try { if (window.__blk) __blk.area(); } catch (e) { sftErr(e); }
     $('hpWrap').style.display = $('kills').style.display = inArena ? 'block' : 'none';
     if (onArrive) onArrive();
     if (!inHouse && !inMall && !inCloset && !inHome && !inParkour) for (let i = 0; i < 20; i++) spawnDust(x, 0, z, 1.5, 2, 0, 0, 0xc9a2ff);
@@ -11302,8 +11307,8 @@ function update(dt) {
   else if (CINE && CINE.phase === 'walk') { /* ara sahnede yol önceden hesaplı, çarpışma yok */ }
   else if (giant) { collideHit = null; collideObstacles(pos, .24 * giantS, .84 * giantS); }   // dev küçük şeylerin üstünden geçer; büyüdükçe evlerin de
   else if (ADM.noclip || ADM.ncfly) collideHit = null;   // admin: duvarlardan geç
-  else if (WEB.mode === 'ceil' || WEB.mode === 'hang' || WEB.mode === 'zip') collideHit = null;   // 🕸️ tavanda / ağda / çekilirken
-  else { collideHit = null; collideObstacles(pos); }
+  else if (WEB.mode === 'ceil' || WEB.mode === 'hang' || WEB.mode === 'zip' || WEB.mode === 'hop' || WEB.mode === 'storm') collideHit = null;   // 🕸️ tavanda / ağda / çekilirken / takla sıçramasında / ağ fırtınasında
+  else { collideHit = null; if (curKey === 'blok' && window.__blk) __blk.pre(pos); collideObstacles(pos); }   // 🟦 blok salonları: kafa tavana çarpar
   if (inAtl && window.__atl && !noclipOn()) __atl.collide(pos);   // 🌊 Atlantis surları
   climbUpdate(dt, dir, moving, canAct && !(INV.eq === 'web' && webAllowed()) && !flying && !inAtl && (!giant || inCity) && !slide && !sitting && !HERO.on && !RIDE.on && !gSit && !CINE, pos);
 
@@ -11547,13 +11552,13 @@ function update(dt) {
   updateCyclists(ADM.npcStop ? 0 : wdt);
   updateSquash(wdt);
   {
-    const hubNow = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inRoyale && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace;
+    const hubNow = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inRoyale && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace && curKey !== 'blok';
     for (const fl of flocks) for (const b of fl.birds) b.obj.visible = hubNow && !DAY.night && Math.abs(b.pos.x - pos.x) + Math.abs(b.pos.z - pos.z) < 115;
     if (!hubNow) for (const k of birdKids) k.holder.visible = false;
     updateHoods(ADM.npcStop ? 0 : wdt, hubNow); updateAmbience(wdt, hubNow); updateAdventurer(wdt, hubNow); updateLife(wdt, hubNow); updateLuna(wdt, hubNow); updateRoyale(dt); updateFlight(dt); updateIce(wdt); updateDesert(wdt); questUpdate(wdt); cityUpdate(wdt); updateDetail(wdt, hubNow);
     for (const g of SIGNS) g.visible = hubNow && Math.abs(g.position.x - pos.x) + Math.abs(g.position.z - pos.z) < 140;
   }
-  grass.visible = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace && curKey !== 'yasam';   // 🏘️ Hayat Kasabası: yollar çimen altında kalmasın
+  grass.visible = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace && curKey !== 'yasam' && curKey !== 'blok';   // 🏘️ Hayat Kasabası: yollar çimen altında kalmasın
   grassMat.uniforms.uWalk.value = onGround && !flying ? 1 : 0;
   {   // çimen alanı kameranın baktığı yöne kaydırılır: arkada boşa çimen çizilmez, önde daha uzağa kadar çimen olur
     const U = grassMat.uniforms, fx = -Math.sin(yaw), fz = -Math.cos(yaw), sh = GRASS_S * .19;
@@ -11683,6 +11688,7 @@ function update(dt) {
     c.y = THREE.MathUtils.clamp(c.y, .3, HM.RF - .3);
   }
   if (inDungeon && window.__dg) try { __dg.cam(camTarget, camera.position); } catch (e) {}
+  if (curKey === 'blok' && window.__blk) try { __blk.cam(camTarget, camera.position); } catch (e) {}   // 🟦 kamera duvarın / tavanın arkasına geçmesin
   if (inAtl && window.__atl) try { __atl.cam(camTarget, camera.position); } catch (e) {}   // 🌊 kamera tabanın altına / yüzeyin üstüne çıkmasın   // 🗝️ kamera duvarın arkasına geçmesin
   if (inCloset) {   // giyinme odası: yuvarlak duvarın içinde, tavanın altında
     const R = AREAS.closet, c = camera.position, dx = c.x - R.cx, dz = c.z - R.cz, r = Math.hypot(dx, dz);
@@ -14077,7 +14083,7 @@ ITEM_BUILD.web = () => {   // bileğe takılan ağ atıcı: halka + kartuş + a�
   g.add(mesh(new THREE.CylinderGeometry(.008, .012, .04, 8), steel, 0, .072, .012).rotateX(Math.PI / 2));
   return g;
 };
-ITEMS.push({ id: 'web', name: 'Ağ atıcı', icon: '🕸️', kind: 'web', desc: 'A: ağ vur · B: çekil (basılı: sallan) · duvarda/tavanda yürü · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada takla' });
+ITEMS.push({ id: 'web', name: 'Ağ atıcı', icon: '🕸️', kind: 'web', desc: 'A: ağ vur · B: çekil (basılı: sallan) · duvarda/tavanda yürü · duvarda yana: tek elle hızlı koşu · Boşluk: duvardan duvara / yana takla · kenarlara tutun · T: 🌪️ ağ fırtınası · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada takla' });
 ITEM_BY.web = ITEMS[ITEMS.length - 1];
 {
   const wrap = new THREE.Group(); wrap.visible = false; HAND.add(wrap);
@@ -14085,7 +14091,8 @@ ITEM_BY.web = ITEMS[ITEMS.length - 1];
   slotHolders.web = [h]; INV.holders.web = wrap;
 }
 const WEB = { hold: false, att: false, a: new THREE.Vector3(), R: 0, Rt: 0, t: 0, shoot: 1, fling: false, sky: false, chains: 0, cd: 0,
-  mode: null, zip: null, wall: null, ceil: null, hang: null, sling: null, pull: null, flip: null, roll: null, airJ: 0, aHold: false, aCd: 0, side: 1, shotT: 1, bT: 0, spPrev: false, posed: false, wallPush: 0, ww: 0 };
+  mode: null, zip: null, wall: null, ceil: null, hang: null, sling: null, pull: null, flip: null, roll: null, airJ: 0, aHold: false, aCd: 0, side: 1, shotT: 1, bT: 0, spPrev: false, posed: false, wallPush: 0, ww: 0,
+  hop: null, ledge: null, storm: null, lgCd: 0, lastSide: 1 };
 const WEBV = new THREE.Vector3(), WEBN = new THREE.Vector3(), WEBH = new THREE.Vector3(), WEBF = new THREE.Vector3(), WEBQ = new THREE.Vector3(), WEBM = new THREE.Matrix4(), WEBX = new THREE.Vector3(), WEBY = new THREE.Vector3(), WEBZ = new THREE.Vector3();
 const webLineMat = new THREE.MeshBasicMaterial({ color: 0xf3f5f7 });
 const mkWebLine = () => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1, 6).translate(0, .5, 0), webLineMat); l.frustumCulled = false; l.visible = false; scene.add(l); return l; };
@@ -14132,6 +14139,8 @@ function webHandPos(side, out) { const r = playerRig; try { (side > 0 ? r.armR.e
 function webSetLine(l, a, b) { WEBV.copy(b).sub(a); const L = WEBV.length(); if (L < .01) { l.visible = false; return; } l.visible = true; l.position.copy(a); l.scale.set(1, L, 1); l.quaternion.setFromUnitVectors(WEBN.set(0, 1, 0), WEBV.multiplyScalar(1 / L)); }
 function webEnd(keepVel) {   // her özel moddan çık
   const m = WEB.mode; WEB.mode = null; WEB.zip = WEB.wall = WEB.ceil = WEB.hang = WEB.sling = null; webWrap.visible = false;
+  if (m === 'storm' && WEB.storm) { WST.fade = WEB.storm; WST.fade.fadeT = Math.min(WST.fade.fadeT || 3, 3); }
+  WEB.hop = WEB.ledge = WEB.storm = null;
   if (!keepVel && (m === 'wall' || m === 'ceil' || m === 'hang')) { vel.set(0, 0, 0); vy = Math.min(vy, 0); }
 }
 function webFlip(dir, T) { WEB.flip = { t: 0, dir: dir || 1, T: T || .55 }; }
@@ -14242,14 +14251,18 @@ function webPre(dt, moving, dir, run) {
   // Boşluk: havada takla zıplaması, duvardan / tavandan / asılmadan in, sallanırken zıplayarak bırak
   const sp = !!keys.Space, edge = sp && !WEB.spPrev; WEB.spPrev = sp;
   if (edge) webSpaceAct(false);
-  // yürürken / zıplarken duvara dayanınca duvarda yürümeye başla
+  // havada bir kenara uzanınca tutun · yürürken / zıplarken duvara dayanınca duvarda yürümeye başla
+  WEB.lgCd -= dt; webLedgeAuto(moving, dir);
   webWallAuto(dt, moving, dir);
 }
 function webSpaceAct(btn) {
   if (INV.eq !== 'web' || !webAllowed()) return; const P = player.position;
   if (btn && onGround && !WEB.mode) { if (!webRollTry(false, null)) { vy = 7.2 * 1.45; onGround = false; webFlip(1); play('jump'); } return; }
   {
-    if (WEB.mode === 'wall') { const W = WEB.wall; webEnd(true); vel.set(W.nx * 8.5, 0, W.nz * 8.5); vy = 9.5; onGround = false; facing = Math.atan2(W.nx, W.nz); webFlip(-1); WEB.airJ = 0; play('jump'); }
+    if (WEB.mode === 'wall') webWallJump();
+    else if (WEB.mode === 'ledge') { const Lg = WEB.ledge; webEnd(true); WEB.lgCd = .4; vel.set(-Lg.nx * 2.8, 0, -Lg.nz * 2.8); vy = 9.6; onGround = false; webFlip(1, .5); play('jump'); }
+    else if (WEB.mode === 'storm') webStormEnd();
+    else if (WEB.mode === 'hop') { /* havada: takla bitsin */ }
     else if (WEB.mode === 'ceil' || WEB.mode === 'hang') webDrop();
     else if (WEB.att) webRelease(true);
     else if (!WEB.mode && !onGround && WEB.airJ < 2 && !flyingNow) { WEB.airJ++; vy = 10; webFlip(1); play('jump'); for (let i = 0; i < 8; i++) spawnDust(P.x, P.y, P.z, .4, .4, 0, 0, 0xffffff); }
@@ -14261,7 +14274,7 @@ function webWallAuto(dt, moving, dir) {
     if (top < 400 && top - P.y > 1.4 && (o.box || (o.r || 0) >= .35)) { const [nx, nz] = climbDir(o, P); if (dir.x * nx + dir.z * nz > .55) { WEB.wallPush += dt; if (WEB.wallPush > (onGround ? .12 : 0)) webWallStart(o, -nx, -nz); } else WEB.wallPush = 0; }
   } else WEB.wallPush = 0;
 }
-function webWallStart(o, nx, nz) { const top = o.stand ? o.h : o.top; WEB.wall = { o, nx, nz, top: isFinite(top) ? top : 200, sp: 0, mv: new THREE.Vector3(0, 1, 0) }; WEB.mode = 'wall'; WEB.att = false; WEB.fling = false; vel.set(0, 0, 0); vy = 0; onGround = false; play('land', { k: .3, gap: .2 }); }
+function webWallStart(o, nx, nz) { const top = o.stand ? o.h : o.top; WEB.wall = { o, nx, nz, top: isFinite(top) ? top : 200, sp: 0, mv: new THREE.Vector3(0, 1, 0), lat: new THREE.Vector3(nz, 0, -nx), side: 0, inp: { up: 0, lat: 0, lx: 0, lz: 0 } }; WEB.mode = 'wall'; WEB.att = false; WEB.fling = false; vel.set(0, 0, 0); vy = 0; onGround = false; play('land', { k: .3, gap: .2 }); }
 function webCeilStart(ob, y) { WEB.ceil = { ob, y, mv: new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing)) }; WEB.mode = 'ceil'; vel.set(0, 0, 0); vy = 0; onGround = false; play('land', { k: .3, gap: .2 }); }
 /* ---------- yatay hız (hareket döngüsünde) ---------- */
 function webVel(dt, target) {
@@ -14273,11 +14286,24 @@ function webVel(dt, target) {
     WEBV.multiplyScalar(1 / L); vel.set(WEBV.x * z.v, 0, WEBV.z * z.v); vy = WEBV.y * z.v; return true;
   }
   if (WEB.mode === 'wall') {
-    const W = WEB.wall, tl = target.length(); let up = 0; WEBV.set(0, 0, 0);
-    if (tl > .01) { const tx = target.x / tl, tz = target.z / tl, into = -(tx * W.nx + tz * W.nz); up = into; WEBV.set(tx + into * W.nx, 0, tz + into * W.nz); }   // duvara doğru: yukarı · geri: aşağı · yana: yanlamasına
-    const s = (runK ? 8.5 : 3.6); W.sp = s * Math.min(1, tl > .01 ? 1 : 0); vel.set(WEBV.x * s - W.nx * 1.2, 0, WEBV.z * s - W.nz * 1.2); vy = up * s;
-    W.mv.set(WEBV.x, up, WEBV.z); if (W.mv.lengthSq() < .01) W.mv.set(0, 1, 0); W.mv.normalize(); return true;
+    const W = WEB.wall, tl = target.length(); let up = 0, lat = 0; WEBV.set(0, 0, 0);
+    if (tl > .01) { const tx = target.x / tl, tz = target.z / tl, into = -(tx * W.nx + tz * W.nz); up = into; WEBV.set(tx + into * W.nx, 0, tz + into * W.nz); lat = Math.hypot(WEBV.x, WEBV.z); }   // duvara doğru: yukarı · geri: aşağı · yana: yanlamasına
+    const side = lat > .7 && Math.abs(up) < .6;   // 🏃 yana: tek elle çapraz, hızlı duvar koşusu
+    W.side = side ? Math.min(1, W.side + dt * 7) : Math.max(0, W.side - dt * 7);
+    W.inp.up = up; W.inp.lat = lat; W.inp.lx = lat > .01 ? WEBV.x / lat : 0; W.inp.lz = lat > .01 ? WEBV.z / lat : 0;
+    if (side) { W.lat.set(W.inp.lx, 0, W.inp.lz); WEB.lastSide = Math.sign(W.inp.lx * W.nz - W.inp.lz * W.nx) || 1; }
+    const s = side ? (runK ? 18 : 11.5) : (runK ? 10 : 4.8); W.sp = tl > .01 ? s : 0;
+    if (side) { vel.set(W.lat.x * s - W.nx * 1.2, 0, W.lat.z * s - W.nz * 1.2); vy = 0; }
+    else { vel.set(WEBV.x * s - W.nx * 1.2, 0, WEBV.z * s - W.nz * 1.2); vy = up * s; }
+    W.mv.set(WEBV.x, side ? 0 : up, WEBV.z); if (W.mv.lengthSq() < .01) W.mv.set(0, 1, 0); W.mv.normalize(); return true;
   }
+  if (WEB.mode === 'ledge') {   // 🧗 kenarda asılı: yana kay · ileri: tırman · geri: bırak
+    const Lg = WEB.ledge, tl = target.length(); Lg.in = 0;
+    if (tl > .01 && !Lg.mantle) { const tx = target.x / tl, tz = target.z / tl; Lg.in = -(tx * Lg.nx + tz * Lg.nz); const lx = tx + Lg.in * Lg.nx, lz = tz + Lg.in * Lg.nz, s = WEB.run ? 6.5 : 3.6; vel.set(lx * s, 0, lz * s); Lg.sd = (lx * Lg.nz - lz * Lg.nx) * s; }
+    else { vel.set(0, 0, 0); Lg.sd = 0; }
+    return true;
+  }
+  if (WEB.mode === 'hop' || WEB.mode === 'storm') { vel.set(0, 0, 0); return true; }
   if (WEB.mode === 'ceil') { const C = WEB.ceil, tl = target.length(), s = runK ? 7.5 : 3.4; if (tl > .01) { vel.set(target.x / tl * s, 0, target.z / tl * s); C.mv.set(target.x / tl, 0, target.z / tl); } else vel.set(0, 0, 0); vy = 0; return true; }
   if (WEB.mode === 'hang') { const H = WEB.hang, tl = target.length(); if (tl > .01) { const fx = Math.sin(H.az), fz = Math.cos(H.az); H.fw = (target.x * fx + target.z * fz) / tl; H.sd = (target.x * fz - target.z * fx) / tl; } else H.fw = H.sd = 0; vel.set(0, 0, 0); return true; }
   if (WEB.mode === 'sling') { vel.set(0, 0, 0); return true; }
@@ -14308,17 +14334,28 @@ function webVert(dt, pos) {
   const m = WEB.mode; if (!m) return false;
   if (m === 'zip') { pos.y += vy * dt; onGround = false; return true; }
   if (m === 'wall') {
-    const W = WEB.wall, o = W.o; pos.y += vy * dt; onGround = false;
-    if (!obsNear(o, pos, .75)) { webEnd(true); vy = 0; return true; }   // duvarın kenarından çıktın
+    const W = WEB.wall; let o = W.o; pos.y += vy * dt; onGround = false;
+    if (!obsNear(o, pos, .75)) {   // duvarın kenarından çıktın: yandaki duvar parçasına geç, yoksa bırak (hızın korunur)
+      const o2 = webWallNext(o, pos, W.nx, W.nz); if (o2) { W.o = o = o2; const t2 = o2.stand ? o2.h : o2.top; W.top = isFinite(t2) ? t2 : 200; } else { webEnd(true); vy = 0; return true; } }
     const [nx, nz] = climbDir(o, pos); W.nx = -nx; W.nz = -nz;
-    if (pos.y >= W.top - .08 && vy > 0) { pos.x += nx * .8; pos.z += nz * .8; pos.y = W.top; vy = 0; onGround = true; webEnd(true); play('land', { k: .3, gap: .2 }); return true; }   // tepeye çık
+    const ce = webCeilAt(pos.x, pos.z, pos.y + .2);   // 🔝 tavana gelince tavanda yürümeye geç
+    if (ce && pos.y > ce.y - .5) { pos.y = ce.y - .5; if (vy > 0 && W.inp.up > .4 && !(elapsed < (WEB.cwT || 0))) { pos.x += W.nx * .45; pos.z += W.nz * .45; webEnd(true); webCeilStart(ce.o, ce.y); pos.y = ce.y; return true; } vy = Math.min(vy, 0); }
+    if (pos.y >= W.top - .7 && vy > 0) {   // 🧗 tepeye gelince eller kenarı tutar (üstü açıksa), yoksa eski usul çık
+      if (webLedgeClear(o, pos, nx, nz, W.top)) { webLedgeStart(o, W.nx, W.nz, W.top); return true; }
+      if (!ce && pos.y >= W.top - .08) { pos.x += nx * .8; pos.z += nz * .8; pos.y = W.top; vy = 0; onGround = true; webEnd(true); play('land', { k: .3, gap: .2 }); return true; }
+    }
     const g = groundAt(pos.x, pos.z, pos.y + .5); if (pos.y <= g + .02 && vy <= 0) { pos.y = g; onGround = true; webEnd(true); return true; }
     return true;
   }
+  if (m === 'hop') return webHopVert(dt, pos);
+  if (m === 'ledge') return webLedgeVert(dt, pos);
+  if (m === 'storm') return webStormVert(dt, pos);
   if (m === 'ceil') {
     const C = WEB.ceil, ob = C.ob; pos.y = C.y; onGround = false;
     const inside = ob.box ? Math.abs(pos.x - ob.x) < ob.hx - .1 && Math.abs(pos.z - ob.z) < ob.hz - .1 : Math.hypot(pos.x - ob.x, pos.z - ob.z) < ob.r - .1;
-    if (!inside) { webEnd(true); vy = 0; pos.y -= 1.9; webFlip(-1, .45); }   // tavanın kenarından düş: ayakların üstüne dön
+    if (!inside) {   // tavanın kenarında duvar varsa duvara geç (duvardan aşağı yürü), yoksa düş: ayakların üstüne dön
+      const q = webWallAt(pos, C.y); if (q) { const [nx, nz] = climbDir(q, pos); webEnd(true); webWallStart(q, -nx, -nz); pos.y = C.y - .8; WEB.cwT = elapsed + .9; vy = -2; return true; }
+      webEnd(true); vy = 0; pos.y -= 1.9; webFlip(-1, .45); }
     return true;
   }
   if (m === 'hang') {
@@ -14357,6 +14394,7 @@ function webConstrain(dt, pos) {
 }
 /* ---------- görsel: ipler, ağlar ---------- */
 function updateWebFx(dt) {
+  webStormFx(dt);
   const eq = INV.eq === 'web', m = WEB.mode, show = eq && (WEB.att || m === 'zip' || m === 'hang' || m === 'sling' || !!WEB.pull);
   setLoop('fly', flyingNow ? (boostMode ? .55 : .3) : (WEB.att || WEB.fling || m === 'zip') ? Math.min(.5, (Math.hypot(vel.x, vel.z) + Math.abs(vy)) / 50) : 0);
   WEB.shoot = Math.min(1, WEB.shoot + dt / .09);
@@ -14385,6 +14423,10 @@ function webPose(dt) {
   const P = player.position, act = m || WEB.flip || WEB.roll || WEB.att;
   if (!act) { if (WEB.posed) { WEB.posed = false; charHolder.rotation.z = 0; } return; }
   WEB.posed = true;
+  if (m === 'wall' && WEB.wall.side > .5) { webSideRunPose(r, dt); return; }   // 🏃 tek elle çapraz duvar koşusu
+  if (m === 'hop') { webHopPose(r); return; }
+  if (m === 'ledge') { webLedgePose(r, dt); return; }
+  if (m === 'storm') { webStormPose(r); return; }
   if (m === 'wall') {   // 🧱 duvarda yürü: ayaklar duvarda, gövde duvardan dışarı
     const W = WEB.wall; webBasis(WEBQ.set(W.nx, 0, W.nz), W.mv); charHolder.position.set(-W.nx * .2, 0, -W.nz * .2);
     animateStick(r, dt, { speed: W.sp, running: W.sp > 5 }); return;
@@ -14413,6 +14455,254 @@ function webPose(dt) {
     charHolder.rotation.x = th; charHolder.position.set(-c * Math.sin(th) * Math.sin(facing), c - c * Math.cos(th), -c * Math.sin(th) * Math.cos(facing)); webTuck(r, Math.sin(u * Math.PI));
   }
 }
+/* ---------- 🕸️ Ağ atıcı 3.0 ----------
+   Duvarda yana koş (A / D, koş tuşuyla daha da hızlı): ayaklar değil, gövde çapraz yatar, duvara yakın el duvara değer.
+   Duvarda Boşluk: arkanda duvar varsa duvardan duvara takla · yana giderken o yöne uzun paralel sıçrama · yukarı koşarken takla atıp yana paralel atla.
+   Kenarlara tutun: tırmanırken tepeye gelince ya da havada bir kenara uzanınca eller kenarı tutar · A / D: kenar boyunca kay · ileri: tırman · geri: bırak · Boşluk: yukarı fırla.
+   T (📱 🌪️): ağ fırtınası — havalanıp takla atarken ağları her yöne saçarsın, sonra bütün uzuvların ağlara bağlanır, kocaman bir ağ duvarının ortasında asılı kalırsın (Boşluk / T: in; ağ duvarı bir süre kalır). */
+const WQA = new THREE.Quaternion(), WQB = new THREE.Quaternion(), WV1 = new THREE.Vector3(), WV2 = new THREE.Vector3(), WV3 = new THREE.Vector3(), WV4 = new THREE.Vector3(), WV5 = new THREE.Vector3(), WUP = new THREE.Vector3(0, 1, 0), WM2 = new THREE.Matrix4();
+function webBasisQ(up, fwd, q) { WEBY.copy(up).normalize(); WEBZ.copy(fwd).addScaledVector(WEBY, -fwd.dot(WEBY)); if (WEBZ.lengthSq() < 1e-5) WEBZ.set(0, 0, 1).addScaledVector(WEBY, -WEBY.z); WEBZ.normalize(); WEBX.crossVectors(WEBY, WEBZ); WM2.makeBasis(WEBX, WEBY, WEBZ); return q.setFromRotationMatrix(WM2); }
+function webHolderQ(q, c, ox = 0, oy = 0, oz = 0) { charHolder.quaternion.copy(q); WV4.set(0, c, 0).applyQuaternion(q); charHolder.position.set(ox - WV4.x, oy + c - WV4.y, oz - WV4.z); }   // kalçanın (c) etrafında döndür
+function webCeilAt(x, z, y) {   // (x, z) üstündeki en alçak tavan / asma blok (alt yüzü y'nin üstünde)
+  let best = null;
+  for (const o of obstacles) {
+    if (o.pass) continue; const b = o.tb != null ? o.tb : o.y0; if (!(b > y) || (best && b >= best.y)) continue;
+    if (o.box ? Math.abs(x - o.x) < o.hx && Math.abs(z - o.z) < o.hz : Math.hypot(x - o.x, z - o.z) < (o.r || .5)) best = { y: b, o };
+  }
+  return best;
+}
+function webWallNext(o, pos, nx, nz) {   // duvar koşusunda bir sonraki duvar parçası (aynı yöne bakan)
+  for (const q of obstacles) {
+    if (q === o || q.pass || q.slab || !(q.box || (q.r || 0) >= .35)) continue; if (Math.abs(q.x - pos.x) > (q.hx || q.r || 1) + 2 || Math.abs(q.z - pos.z) > (q.hz || q.r || 1) + 2) continue;
+    const top = q.stand ? q.h : q.top; if (!(top > pos.y + .4) || (q.y0 !== undefined && q.y0 > pos.y + .3) || !obsNear(q, pos, .6)) continue;
+    const [cx, cz] = climbDir(q, pos); if (-cx * nx - cz * nz > .85) return q;
+  }
+  return null;
+}
+function webWallAt(pos, y) {   // tavanın kenarındaki duvar
+  for (const q of obstacles) {
+    if (q.pass || q.slab || !(q.box || (q.r || 0) >= .35)) continue; if (Math.abs(q.x - pos.x) > (q.hx || q.r || 1) + 2 || Math.abs(q.z - pos.z) > (q.hz || q.r || 1) + 2) continue;
+    const top = q.stand ? q.h : q.top; if (!(top > y - .3) || (q.y0 !== undefined && q.y0 > y - 1.5) || !obsNear(q, pos, .9)) continue; return q;
+  }
+  return null;
+}
+function webArmAt(arm, wp, el = -.12) {   // kolu dünyadaki bir noktaya uzat (omuz: x ileri-geri, z yana)
+  const sh = arm.sh; sh.parent.updateWorldMatrix(true, false); sh.getWorldPosition(WV1); WV2.copy(wp).sub(WV1).normalize();
+  sh.parent.getWorldQuaternion(WQB); WV2.applyQuaternion(WQB.invert());
+  sh.rotation.set(Math.atan2(-WV2.z, -WV2.y), 0, Math.asin(THREE.MathUtils.clamp(WV2.x, -1, 1))); arm.el.rotation.x = el;
+}
+/* ---------- 🏃 duvarda tek elle çapraz koşu ---------- */
+function webSideRunPose(r, dt) {
+  const W = WEB.wall, P = player.position;
+  webBasis(WV3.set(W.nx * .85, 1, W.nz * .85), W.lat); charHolder.position.set(-W.nx * .33, .04, -W.nz * .33);   // gövde duvardan dışarı ~36° yatık, ayaklar duvarda
+  animateStick(r, dt, { speed: W.sp, running: true });
+  charHolder.updateWorldMatrix(true, true);
+  const left = -W.nx * WEBX.x - W.nz * WEBX.z > 0, arm = left ? r.armL : r.armR, other = left ? r.armR : r.armL;   // duvar hangi yanda (+x: sol kol)
+  webArmAt(arm, WV5.set(P.x - W.nx * .42 + W.lat.x * .45, P.y + .72, P.z - W.nz * .42 + W.lat.z * .45), -.06);   // duvara değen el
+  other.sh.rotation.set(.85, 0, left ? -.75 : .75); other.el.rotation.x = -.7;   // diğer kol geride, denge
+  r.torso.rotation.x = .28; if (r.neck) r.neck.rotation.x = -.15;
+}
+/* ---------- 🤸 duvarda Boşluk: duvardan duvara · yana paralel sıçrama · takla + yana atla ---------- */
+function webWallJump() {
+  const W = WEB.wall, P = player.position, n = new THREE.Vector3(W.nx, 0, W.nz), I = W.inp;
+  if (I.up > .6 || I.lat > .6 || W.side > .5) {
+    let f;
+    if (I.lat > .35) f = new THREE.Vector3(I.lx, 0, I.lz);
+    else {   // düz yukarı: kamera hangi yana bakıyorsa oraya, bakmıyorsa sırayla sağa-sola
+      const t = new THREE.Vector3(n.z, 0, -n.x); camera.getWorldDirection(WEBF); const c = WEBF.x * t.x + WEBF.z * t.z;
+      const sg = Math.abs(c) > .25 ? Math.sign(c) : (WEB.lastSide = -WEB.lastSide); f = t.multiplyScalar(sg);
+    }
+    webSideLeap(W, f.normalize(), I.up > .6 && I.lat <= .35); return;
+  }
+  const o = P.clone().addScaledVector(n, .5); o.y += 1; const r = webRay(o, n.clone(), 22);
+  if (r.kind === 'obs' && r.ob && r.n && Math.abs(r.n.y) < .3 && r.n.x * n.x + r.n.z * n.z < -.6 && r.t > 1.2) { webHopToWall(r, n); return; }
+  webEnd(true); vel.set(W.nx * 8.5, 0, W.nz * 8.5); vy = 9.5; onGround = false; facing = Math.atan2(W.nx, W.nz); webFlip(-1); WEB.airJ = 0; play('jump');   // arkada duvar yok: geri takla
+}
+function webHopStart(h) { const w = WEB.wall; webEnd(true); WEB.hop = Object.assign(h, { t: 0 }); WEB.mode = 'hop'; WEB.att = false; WEB.fling = false; vel.set(0, 0, 0); vy = 0; onGround = false; if (w) WEB.hop.from = w.o; }
+function webSideLeap(W, f, flip) {
+  const P = player.position, a = P.clone(), n = new THREE.Vector3(W.nx, 0, W.nz), L = flip ? 7.5 : 9.5, o0 = W.o;
+  const b = a.clone().addScaledVector(f, L); b.y += flip ? 2.4 : 1.1;
+  const onWall = (q, p) => { if (!q || q.pass || q.slab || !(q.box || (q.r || 0) >= .35) || !obsNear(q, p, .6)) return false; const top = q.stand ? q.h : q.top; if (!(top > p.y + .6) || (q.y0 !== undefined && q.y0 > p.y)) return false; const [cx, cz] = climbDir(q, p); return -cx * n.x - cz * n.z > .8; };
+  let tob = onWall(o0, b) ? o0 : null;
+  if (!tob) for (const q of obstacles) { if (Math.abs(q.x - b.x) > 40 || Math.abs(q.z - b.z) > 40) continue; if (onWall(q, b)) { tob = q; break; } }
+  b.y = Math.max(b.y, groundAt(b.x, b.z, b.y + .5) + .2);
+  const ce = webCeilAt(b.x, b.z, a.y + .3); if (ce) b.y = Math.min(b.y, ce.y - .8);
+  webHopStart({ a, b, T: flip ? .62 : .5, h: 1.2, o: tob, n: [n.x, n.z], spin: flip ? 'flip' : 'side', f: f.clone(), n0: n.clone(), out: n.clone(), free: tob ? null : f.clone().multiplyScalar(13).addScaledVector(n, 2.5) });
+  play('jump'); play('thwip', { gain: .35 });
+}
+function webHopToWall(r, n0) {
+  const P = player.position, a = P.clone(), b = r.p.clone().addScaledVector(r.n, .38); b.y = a.y + .8;
+  const top = r.ob.stand ? r.ob.h : r.ob.top; if (isFinite(top)) b.y = Math.min(b.y, top - 1);
+  const ce = webCeilAt(b.x, b.z, a.y + .3); if (ce) b.y = Math.min(b.y, ce.y - .8);
+  b.y = Math.max(b.y, groundAt(b.x, b.z, b.y + .5) + .2);
+  const d = a.distanceTo(b);
+  webHopStart({ a, b, T: THREE.MathUtils.clamp(d / 22, .34, .8), h: .5 + d * .06, o: r.ob, n: [r.n.x, r.n.z], spin: 'w2w', n0: n0.clone(), f: WUP.clone() });
+  play('jump'); play('swing', { gain: .5 });
+}
+function webHopVert(dt, pos) {
+  const H = WEB.hop; H.t += dt; const u = Math.min(1, H.t / H.T), e = u < 1 ? u * u * (3 - 2 * u) * .4 + u * .6 : 1, k = 4 * e * (1 - e);
+  pos.lerpVectors(H.a, H.b, e); pos.y += H.h * k; if (H.out) pos.addScaledVector(H.out, 1.2 * k);   // yan sıçramada duvardan biraz açıl
+  onGround = false; vy = 0;
+  if (u >= 1) {
+    webEnd(true);
+    if (H.o) { webWallStart(H.o, H.n[0], H.n[1]); if (H.spin !== 'w2w') { WEB.wall.lat.copy(H.f); WEB.wall.side = H.spin === 'side' ? 1 : 0; } play('land', { k: .3, gap: .2 }); }
+    else { vel.set(H.free.x, 0, H.free.z); vy = 4; WEB.fling = true; webFlip(1, .5); }
+  }
+  return true;
+}
+function webHopPose(r) {
+  const H = WEB.hop, u = Math.min(1, H.t / H.T), e = u * u * (3 - 2 * u);
+  if (H.spin === 'w2w') { webBasisQ(H.n0, WUP, WQA); WV1.crossVectors(H.n0, WUP).normalize(); WQB.setFromAxisAngle(WV1, e * Math.PI * 3); }   // 1,5 takla: ayaklar öbür duvara
+  else if (H.spin === 'flip') { webBasisQ(H.n0, WUP, WQA); WV1.crossVectors(H.n0, WUP).normalize(); WQB.setFromAxisAngle(WV1, -e * Math.PI * 2); }   // geri takla, sonra yana
+  else { webBasisQ(H.n0, H.f, WQA); WQB.setFromAxisAngle(H.f, -e * Math.PI * 2); }   // yan takla (fıçı dönüşü)
+  WQA.premultiply(WQB); webHolderQ(WQA, .9); webTuck(r, Math.sin(u * Math.PI) * .9);
+}
+/* ---------- 🧗 kenara tutunma ---------- */
+function webLedgeClear(o, pos, nx, nz, top) {   // kenarın üstü boş mu (üstüne çıkılabilir mi)
+  if (!(top < 400)) return false; const x = pos.x + nx * .9, z = pos.z + nz * .9;
+  if (!obsNear(o, WV3.set(x, 0, z), -.02)) return false;
+  const ce = webCeilAt(x, z, top + .05); if (ce && ce.y < top + 2) return false;
+  return groundAt(x, z, top + .3) <= top + .05;
+}
+function webLedgeStart(o, nx, nz, top) {
+  WEB.ledge = { o, nx, nz, top, t: 0, mantle: 0, in: 0, sd: 0, hy: top - 2, px: null, pz: null }; WEB.mode = 'ledge'; WEB.wall = null; WEB.att = false; WEB.fling = false;
+  vel.set(0, 0, 0); vy = 0; onGround = false; facing = Math.atan2(-nx, -nz); play('land', { k: .35, gap: .2 });
+}
+function webLedgeAuto(moving, dir) {   // havada bir kenara uzanınca tutun
+  if (WEB.mode || WEB.att || onGround || WEB.lgCd > 0 || !collideHit || vy > 4 || !moving) return;
+  const o = collideHit, top = o.stand ? o.h : o.top, P = player.position, d = top - P.y;
+  if (!(top < 400) || d < .9 || d > 2.4 || !(o.box || (o.r || 0) >= .35)) return;
+  const [nx, nz] = climbDir(o, P); if (dir.x * nx + dir.z * nz < .3) return;
+  if (webLedgeClear(o, P, nx, nz, top)) webLedgeStart(o, -nx, -nz, top);
+}
+function webLedgeVert(dt, pos) {
+  const Lg = WEB.ledge, o = Lg.o; Lg.t += dt; onGround = false; vy = 0;
+  if (Lg.px != null && !obsNear(o, pos, .8)) { pos.x = Lg.px; pos.z = Lg.pz; }   // kenarın sonu: daha öteye kayılmaz
+  Lg.px = pos.x; Lg.pz = pos.z;
+  const [nx, nz] = climbDir(o, pos); Lg.nx = -nx; Lg.nz = -nz; facing = Math.atan2(nx, nz);
+  if (Lg.mantle) {   // ⬆️ tırman: kollarla it, dizi kenara at
+    Lg.mantle += dt; const u = Math.min(1, Lg.mantle / .45), e = u * u * (3 - 2 * u); pos.y = Lg.hy + (Lg.top + .05 - Lg.hy) * e;
+    if (u >= 1) { pos.x += nx * .85; pos.z += nz * .85; pos.y = Lg.top; onGround = true; webEnd(true); vel.set(nx * 2, 0, nz * 2); WEB.lgCd = .4; play('land', { k: .3, gap: .2 }); }
+    return true;
+  }
+  Lg.hy = Lg.top - 2; pos.y += (Lg.hy - pos.y) * Math.min(1, dt * 16);
+  if (Lg.in > .72 && Lg.t > .2) { Lg.mantle = 1e-4; play('jump', { gain: .35 }); }
+  else if (Lg.in < -.75 && Lg.t > .25) { const o2 = Lg.o, ax = Lg.nx, az = Lg.nz; webEnd(true); WEB.lgCd = .6; if (INV.eq === 'web' && webAllowed()) webWallStart(o2, ax, az); else vy = -1; }
+  return true;
+}
+function webLedgePose(r, dt) {
+  const Lg = WEB.ledge; webBasis(WUP, WV3.set(-Lg.nx, 0, -Lg.nz)); charHolder.position.set(-Lg.nx * .08, 0, -Lg.nz * .08);
+  if (Lg.mantle) {   // itme: eller aşağı, bir diz yukarı
+    const u = Math.min(1, Lg.mantle / .45);
+    r.armL.sh.rotation.set(-2.9 + 3.1 * u, 0, .25); r.armR.sh.rotation.set(-2.9 + 3.1 * u, 0, -.25); r.armL.el.rotation.x = r.armR.el.rotation.x = -.9 * Math.sin(u * Math.PI);
+    r.legL.hip.rotation.set(-1.6 * u, 0, 0); r.legL.kn.rotation.x = 2 * u; r.legR.hip.rotation.set(-.4 * u, 0, 0); r.legR.kn.rotation.x = .8 * u; r.torso.rotation.x = .35 * u; return;
+  }
+  const sw = Lg.sd ? Math.sin(elapsed * 12) * .18 : 0, hb = Math.sin(elapsed * 2.2) * .04;
+  r.armL.sh.rotation.set(-2.95 + sw, 0, .22); r.armR.sh.rotation.set(-2.95 - sw, 0, -.22); r.armL.el.rotation.x = r.armR.el.rotation.x = -.12;
+  r.legL.hip.rotation.set(-.12 + sw + hb, 0, .05); r.legR.hip.rotation.set(-.12 - sw - hb, 0, -.05); r.legL.kn.rotation.x = .35; r.legR.kn.rotation.x = .25; r.torso.rotation.x = -.05; if (r.neck) r.neck.rotation.x = -.3;
+}
+/* ---------- 🌪️ ağ fırtınası: ağları saç, takla at, her uzvunu ağlara bağla, ağ duvarı ol ---------- */
+const WST = { L: [], S: [], fade: null, net: null };
+for (let i = 0; i < 46; i++) WST.L.push(mkWebLine());
+for (let i = 0; i < 26; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: webSplatTex, transparent: true, depthWrite: false })); sp.visible = false; scene.add(sp); WST.S.push(sp); }
+WST.netMat = new THREE.LineBasicMaterial({ color: 0xf4f6f8, transparent: true, opacity: 0, depthWrite: false });
+const WST_RISE = .45, WST_SHOT = .055, WST_N = 16, WST_SC = 8, WST_BIND = WST_RISE + (WST_N + WST_SC) * WST_SHOT + .05;
+function webStormClear() {
+  const F = WST.fade; WST.fade = null; for (const l of WST.L) l.visible = false; for (const sp of WST.S) sp.visible = false;
+  if (WST.net) { scene.remove(WST.net); WST.net.geometry.dispose(); WST.net = null; } if (F) F.dead = true;
+}
+function webStorm() {
+  if (WEB.mode === 'storm') { webStormEnd(); return; }
+  if (!webAllowed()) return; if (WEB.att) WEB.att = false; webEnd(true); webStormClear();
+  camera.getWorldDirection(WEBF); const f = new THREE.Vector3(WEBF.x, 0, WEBF.z); if (f.lengthSq() < 1e-4) f.set(Math.sin(facing), 0, Math.cos(facing)); f.normalize();
+  const P = player.position, gY = groundAt(P.x, P.z, P.y + .5), ce = webCeilAt(P.x, P.z, P.y + .5);
+  let cy = Math.max(P.y, gY) + 4; if (ce) cy = Math.min(cy, ce.y - 2.6); cy = Math.max(cy, gY + .5);
+  WEB.storm = { t: 0, f, c: new THREE.Vector3(P.x, cy, P.z), a: P.clone(), anc: [], sc: [], n: 0, bind: false, si: 0 };
+  WEB.mode = 'storm'; vel.set(0, 0, 0); vy = 0; onGround = false; WEB.flip = null; play('jump'); play('thwip');
+  showMsg(adT('🌪️ Ağ fırtınası! · Boşluk / T: in'), 2);
+}
+function webStormShot(S, i) {   // ilk 16: ağ duvarının telleri (bakış yönüne dik bir halka) · sonra: etrafa saçılan ağlar
+  const C = WV1.copy(S.c); C.y += .95; const R = WV2.set(S.f.z, 0, -S.f.x), d = new THREE.Vector3();
+  if (i < WST_N) { const a = i / WST_N * Math.PI * 2 + (Math.random() - .5) * .14; d.copy(R).multiplyScalar(Math.cos(a)).addScaledVector(WUP, Math.sin(a)).addScaledVector(S.f, (Math.random() - .5) * .22).normalize(); }
+  else d.set(Math.random() - .5, Math.random() - .4, Math.random() - .5).normalize();
+  const r = webRay(C.clone(), d, i < WST_N ? 24 : 36), sky = r.kind === 'sky';
+  const p = sky ? C.clone().addScaledVector(d, i < WST_N ? 10 + Math.random() * 3 : 8) : r.p.clone();
+  const A = { p, t: 0, i, side: i % 2 ? 1 : -1, sky, ang: 0, limb: 0 }; (i < WST_N ? S.anc : S.sc).push(A);
+  if (!sky) { const sp = WST.S[S.si++ % WST.S.length]; sp.position.copy(p); sp.scale.setScalar(1.25); sp.visible = true; sp.material.opacity = 1; A.sp = sp; }
+  if (r.kind === 'mon' && r.mon) { try { damageMonster(r.mon, 22, d); } catch (e) {} }
+  if (r.kind === 'veh' && r.veh) r.veh.sp = 0;
+  play('thwip', { gain: .3 });
+}
+// uzuvlar: 0 sol el · 1 sağ el · 2 sol ayak · 3 sağ ayak · 4 kafa · 5 kalça (bakış yönünün tersine dönük gövdede açıları)
+const WST_LA = [2.45, .7, -2.0, -1.15, Math.PI / 2, -Math.PI / 2];
+function webStormBind(S) {
+  S.bind = true; const C = WV1.copy(S.c); C.y += .95; const R = WV2.set(S.f.z, 0, -S.f.x);
+  for (const A of S.anc) { WV3.copy(A.p).sub(C); A.ang = Math.atan2(WV3.y, WV3.dot(R)); let b = 0, bd = 9; WST_LA.forEach((la, k) => { let d = Math.abs(THREE.MathUtils.euclideanModulo(A.ang - la + Math.PI, Math.PI * 2) - Math.PI); if (k >= 4) d += .25; if (d < bd) { bd = d; b = k; } }); A.limb = b; A.t = 0; }
+  // örümcek ağı: tellerin arasında halkalar
+  const L = S.anc.slice().sort((p, q) => p.ang - q.ang), pts = [];
+  for (let k = 1; k <= 6; k++) { const f = k / 7; for (let i = 0; i < L.length; i++) { const A = L[i], B = L[(i + 1) % L.length]; pts.push(C.x + (A.p.x - C.x) * f, C.y + (A.p.y - C.y) * f, C.z + (A.p.z - C.z) * f, C.x + (B.p.x - C.x) * f, C.y + (B.p.y - C.y) * f, C.z + (B.p.z - C.z) * f); } }
+  if (WST.net) { scene.remove(WST.net); WST.net.geometry.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); WST.net = new THREE.LineSegments(g, WST.netMat); WST.net.frustumCulled = false; scene.add(WST.net); WST.netMat.opacity = 0;
+  S.cen = C.clone(); play('thwip', { gain: .6 }); setTimeout(() => play('thwip', { gain: .5 }), 120); setTimeout(() => play('thwip', { gain: .45 }), 240);
+  showMsg(adT('🧱 Ağ duvarı oldun! Bütün uzuvların ağlara bağlı'), 2.2);
+}
+function webStormVert(dt, pos) {
+  const S = WEB.storm; S.t += dt; vy = 0; onGround = false; vel.set(0, 0, 0);
+  const u = Math.min(1, S.t / WST_RISE), e = 1 - (1 - u) * (1 - u); pos.lerpVectors(S.a, S.c, e);
+  while (S.t > WST_RISE + S.n * WST_SHOT && S.n < WST_N + WST_SC) { webStormShot(S, S.n); S.n++; }
+  if (S.t > WST_BIND && !S.bind) webStormBind(S);
+  if (S.t > 14) webStormEnd();
+  return true;
+}
+function webStormEnd() {
+  const S = WEB.storm; if (!S) return; WEB.storm = null; if (WEB.mode === 'storm') WEB.mode = null;
+  if (S.bind) { WST.fade = S; S.fadeT = 7; } else { WST.fade = S; S.fadeT = 1.2; }   // ağ duvarı bir süre yerinde kalır
+  vel.set(-S.f.x * 2.2, 0, -S.f.z * 2.2); vy = 3.5; onGround = false; webFlip(-1, .6); play('jump');
+}
+function webStormLimb(k, out) {
+  const r = playerRig;
+  if (k < 2) return webHandPos(k === 0 ? -1 : 1, out);
+  if (k < 4) { const L = k === 2 ? r.legL : r.legR; L.kn.updateWorldMatrix(true, false); return L.kn.localToWorld(out.set(0, -.47, .04)); }
+  if (k === 4) { r.head.updateWorldMatrix(true, false); return r.head.getWorldPosition(out); }
+  r.hips.updateWorldMatrix(true, false); return r.hips.getWorldPosition(out);
+}
+function webStormFx(dt) {
+  const S = WEB.storm || WST.fade; let li = 0;
+  if (!S) { if (WST.L[0].visible || WST.net) webStormClear(); return; }
+  const live = S === WEB.storm, fade = !live ? THREE.MathUtils.clamp(S.fadeT / 1.2, 0, 1) : 1;
+  if (!live) { S.fadeT -= dt; if (S.fadeT <= 0) { webStormClear(); return; } }
+  for (const A of S.anc) A.t += dt; for (const A of S.sc) A.t += dt;
+  const show = (l, a, b) => { if (li >= WST.L.length) return; const m = WST.L[li++]; webSetLine(m, a, b); m.scale.x = m.scale.z = .75; };
+  if (live && !S.bind) {   // ağ atışları: elden çıkıp hedefe uzanır
+    for (const A of S.anc.concat(S.sc)) { if (A.i >= WST_N && A.t > .7) continue; const h = webHandPos(A.side, WV1); show(null, h, WV2.copy(A.p).sub(h).multiplyScalar(Math.min(1, A.t / .1)).add(h)); }
+  } else if (live) {   // uzuvlar ağlara bağlı
+    for (const A of S.anc) { const h = webStormLimb(A.limb, WV1); show(null, h, WV2.copy(A.p).sub(h).multiplyScalar(Math.min(1, A.t / .18)).add(h)); }
+    for (let k = 0; k < 6; k++) if (!S.anc.some(A => A.limb === k)) { let b = null, bd = 1e9; const h = webStormLimb(k, WV1); for (const A of S.anc) { const d = A.p.distanceToSquared(h); if (d < bd) { bd = d; b = A; } } if (b) show(null, h, b.p); }
+    WST.netMat.opacity = Math.min(.9, WST.netMat.opacity + dt * 2);
+  } else if (S.bind) {   // sen indin: ağ duvarı yerinde kalır (teller merkezde birleşir)
+    for (const A of S.anc) show(null, S.cen, A.p);
+    WST.netMat.opacity = .9 * fade;
+  }
+  for (let i = li; i < WST.L.length; i++) WST.L[i].visible = false;
+  for (const sp of WST.S) if (sp.visible) sp.material.opacity = fade;
+}
+function webStormPose(r) {
+  const S = WEB.storm, t = S.t;
+  webBasisQ(WUP, WV1.copy(S.f).negate(), WQA);   // yüzü kameraya
+  if (!S.bind) {   // havalan (burgu) + iki takla + ağ saç
+    const k = THREE.MathUtils.clamp((t - .3) / (WST_BIND - .3), 0, 1), ek = k * k * (3 - 2 * k);
+    WQB.setFromAxisAngle(WV2.set(S.f.z, 0, -S.f.x), ek * Math.PI * 4); WQA.premultiply(WQB);
+    const tw = Math.min(1, t / WST_RISE); WQB.setFromAxisAngle(WUP, (1 - (1 - tw) * (1 - tw)) * Math.PI * 2); WQA.premultiply(WQB);
+    webHolderQ(WQA, .95); webTuck(r, .55 * Math.sin(k * Math.PI));
+    const sw = Math.sin(t * 24); r.armL.sh.rotation.set(-1.2 + sw * .7, 0, 1.35); r.armR.sh.rotation.set(-1.2 - sw * .7, 0, -1.35); r.armL.el.rotation.x = r.armR.el.rotation.x = -.12; return;
+  }
+  // 🧱 ağ duvarı: kollar ve bacaklar açık (X), hafif nefes
+  const b = Math.min(1, (t - WST_BIND) / .35), br = Math.sin(elapsed * 1.6) * .035;
+  webHolderQ(WQA, .95);
+  r.armL.sh.rotation.set(br, 0, 2.2 * b); r.armR.sh.rotation.set(-br, 0, -2.2 * b); r.armL.el.rotation.x = r.armR.el.rotation.x = -.06;
+  r.legL.hip.rotation.set(0, 0, .5 * b); r.legR.hip.rotation.set(0, 0, -.5 * b); r.legL.kn.rotation.x = r.legR.kn.rotation.x = .04; r.torso.rotation.x = 0; if (r.neck) r.neck.rotation.x = -.08;
+}
+
 /* ---------- 🦸 SpiderBRK: ağ atıcıyla "kendisi ol" — özgün kahraman kostümü ve oranlı vücut (çöp adamın iskeletiyle oynar) ----------
    Ağ atıcı takılıyken N (telefonda 🕸️ → 🦸): SpiderBRK olursun. Mor-turkuaz takım, tek parça parlayan vizörlü kask, göğüste altın BRK arması, sırtta ağ kartuşları.
    İnsanlar seni görünce şaşırır: "Aaaa! Bu SpiderBRK değil mi?!" */
@@ -32377,7 +32667,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
-  d('admToggle', () => admToggle); d('fpToggle', () => fpToggle); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
+  d('admToggle', () => admToggle); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftRaceSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'race.js'; s.onerror = () => console.warn('🗺️ race.js yüklenemedi'); document.head.appendChild(s); }   // 🏎️ yarış
@@ -32388,10 +32678,11 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
 { const s = document.createElement('script'), ms = document.getElementById('sftSehirSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'sehir.js'; s.onerror = () => console.warn('🗺️ sehir.js yüklenemedi'); document.head.appendChild(s); }   // 🏙️ şehir: uzaylılar, tören, gruplar
 { const s = document.createElement('script'), ms = document.getElementById('sftKentSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kent.js'; s.onerror = () => console.warn('🗺️ kent.js yüklenemedi'); document.head.appendChild(s); }   // 🏙️ şehir dünyası: dağlar, üst yollar, iç mekânlar
 { const s = document.createElement('script'), ms = document.getElementById('sftEdSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'editor.js'; s.onerror = () => console.warn('🗺️ editor.js yüklenemedi'); document.head.appendChild(s); }   // 🛠️ çalışma modu
+{ const s = document.createElement('script'), ms = document.getElementById('sftBlokSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'blok.js'; s.onerror = () => console.warn('🗺️ blok.js yüklenemedi'); document.head.appendChild(s); }   // 🟦 blok salonları
 
-renderer.setAnimationLoop(() => {
+const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
-  const dt = Math.min(clock.getDelta(), 1 / 20) * (ADM.slowmo ? .3 : ADM.slowmo2 ? .1 : 1);   // admin: ağır çekim
+  const dt = (dtF != null ? (clock.getDelta(), dtF) : Math.min(clock.getDelta(), 1 / 20)) * (ADM.slowmo ? .3 : ADM.slowmo2 ? .1 : 1);   // admin: ağır çekim
   DT_LAST = dt;
   FRAME++; updateDynRes(); updateCull(dt); updateRTree(); FOCUS.on = focusOn();
   if (window.__rp && __rp.on()) {   // 🎬 tekrar izleme: oyun mantığı durur, kayıt oynatılır
@@ -32416,6 +32707,7 @@ renderer.setAnimationLoop(() => {
   try { if (window.__dg) __dg.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🗝️ zindan
   try { if (window.__atl) __atl.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🌊 Atlantis (köydeki kuyu da)
   try { if (window.__spc) __spc.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
+  try { if (window.__blk) __blk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🟦 blok salonları
   try { if (window.__yk) __yk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
   try { if (window.__meka) __meka.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🤖 mekalar   // 🏘️ Hayat Kasabası   // 🌌 uzay (AVM'nin arkasındaki düğme de)
   try { islTick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // ☁️ uçan adalar   // 🗺️ harita oluşturucu
@@ -32433,7 +32725,9 @@ renderer.setAnimationLoop(() => {
   try { if (window.__rp && !paused && !photoMode) __rp.rec(dt); } catch (e) {}   // 🎬 son saniyeleri kaydet
   } catch (e) { sftErr(e); }
   try { renderFrame(); } catch (e) { sftErr(e); }
-});
+};
+renderer.setAnimationLoop(() => sftLoop());
+try { Object.defineProperty(window.__sftG, 'frame', { value: sftLoop }); } catch (e) {}
 window.__sftReady = true; window.__sftStage = 'hazır';
 </script>
 </body>
