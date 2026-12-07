@@ -171,7 +171,6 @@ body.rpOn #rpBar{display:flex}#rpBar button,#rpBar select{background:rgba(255,25
 #rpBar input[type=range]{width:min(420px,60vw)}#rpTag{position:fixed;left:18px;top:calc(14px + env(safe-area-inset-top));z-index:40;display:none;color:#fff;font:800 15px system-ui;letter-spacing:2px;text-shadow:0 2px 8px #000}#rpTag i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e53935;margin-right:7px;animation:rpb 1s infinite}
 @keyframes rpb{50%{opacity:.2}}body.rpOn #rpTag{display:block}
 #rpBars{position:fixed;inset:0;z-index:39;pointer-events:none;display:none}#rpBars:before,#rpBars:after{content:'';position:absolute;left:0;right:0;height:9%;background:#000}#rpBars:before{top:0}#rpBars:after{bottom:0}body.rpOn.rpBars #rpBars{display:block}
-#tbRp{right:calc(270px + env(safe-area-inset-right))}
 `;
 function ui() {
   if ($('rpBar')) return;
@@ -194,8 +193,8 @@ function ui() {
   addEventListener('pointermove', e => { if (!RP.on || !RP.orb.drag) return; RP.orb.a -= (e.clientX - lx) * .008; RP.orb.p = clamp(RP.orb.p + (e.clientY - ly) * .006, -.1, 1.45); lx = e.clientX; ly = e.clientY; }, true);
   addEventListener('pointerup', () => { RP.orb.drag = false; }, true);
   addEventListener('wheel', e => { if (!RP.on) return; e.stopImmediatePropagation(); RP.orb.d = clamp(RP.orb.d * Math.exp(e.deltaY * .0012), .25, 4); if (RP.cam !== 'orbit') { RP.cam = 'orbit'; $('rpCam').value = 'orbit'; } }, { capture: true, passive: true });
-  // mobil üst düğme
-  try { const tu = $('touchUI'); if (tu && !$('tbRp')) { const b = document.createElement('button'); b.className = 'tb sm'; b.id = 'tbRp'; b.innerHTML = '🎬<small>' + adT('Tekrar') + '</small>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); open(false); }); tu.appendChild(b); } } catch (e) {}
+  // 🎬 izle: durdurma menüsünde (ekranda ayrı düğme yok)
+  try { const pr = document.querySelector('#pause .pR'); if (pr && !$('pReplay')) { const b = document.createElement('button'); b.id = 'pReplay'; b.innerHTML = '🎬 ' + adT('Tekrar izle') + ' <small>' + adT('son saniyeler · F8') + '</small>'; b.addEventListener('click', e => { e.stopPropagation(); try { G.resumeGame(); } catch (x) {} setTimeout(() => open(false), 80); }); const ref = $('pCustom'); if (ref && ref.parentNode === pr) pr.insertBefore(b, ref); else pr.appendChild(b); } } catch (e) {}
 }
 function sync() {
   if (!$('rpBar')) return; $('rpPP').textContent = RP.playing ? '⏸' : '▶️';

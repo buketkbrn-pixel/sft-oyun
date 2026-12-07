@@ -14,6 +14,8 @@ Yarış (maceracı → 🏎️ Yarış, Işınla menüsü ya da admin → 🏎�
 
 Battle royale'de takım: düşen arkadaşını V ile kaldır (4 sn yanında dur), Z ile işaret koy, G ile elindekini bırak (takım görür). Harita oluşturucuda 🧩 Bulmaca: renk = kanal; buton, basınç plakası, zamanlayıcı → kanal kapısı, ışık köprüsü, alev ızgarası, lamba; renkli anahtar → kilitli kapı; itilebilir kutu.
 
-🟦 Blok Salonları (durdurma menüsü → 🟦 Blok Salonları; başka yerden gidilmez) ayrı dosyadadır: `blok.js`. 7×7 odalı, kapalı, renkli bloklu kocaman bir harita: pastel koridorlar, parkur odaları, sütun ormanı, havuz, top havuzu, trambolin salonu, labirent, küp tepeleri, yüksek kule ve zeplinli iki büyük salon. İnsan yok; parkur yapan çöp adam botları takla atar. Girince ağ atıcı takılır.
+🟦 Blok Salonları (durdurma menüsü → 🟦 Blok Salonları; başka yerden gidilmez) ayrı dosyadadır: `blok.js`. 9×9 odalı (360 m × 360 m), kapalı, renkli bloklu kocaman bir harita: pastel koridorlar, parkur odaları, sütun ormanı, havuz, top havuzu, trambolin salonu, labirent, küp tepeleri, tırmanış duvarları, halka parkuru, iki yüksek kule, iki zeplin salonu ve iki dev meydan. İnsan yok; parkur yapan çöp adam botları takla atar. Girince ağ atıcı takılır.
 
 Ağ atıcı: duvarda yana koşunca tek elle çapraz ve hızlı koşarsın; duvarda Boşluk ile duvardan duvara takla, yana paralel sıçrama, yukarı koşarken takla + yana atlama; kenarlara tutunma (A/D: kay, ileri: tırman); T: 🌪️ ağ fırtınası (ağları saç, takla at, uzuvların ağlara bağlanır, ağ duvarı olursun).
+
+Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çek), 🕸️ Tutun (sallan), 🏹 Sapan, 🙃 Asıl, 🧲 Çek, 🌪️ Fırtına, 🦸 BRK. Duvarda W: yukarı, A/D: ekrana göre duvar boyunca. Tekrar izleme durdurma menüsündedir. Açılış müziği yalnızca introda çalar.

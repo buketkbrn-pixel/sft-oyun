@@ -164,11 +164,10 @@
   .tb.sm{width:46px;height:46px;font-size:18px;top:calc(56px + env(safe-area-inset-top))}
   #tbMode{right:calc(10px + env(safe-area-inset-right))}
   #tbGiant{right:calc(62px + env(safe-area-inset-right))}
-  #tbFp{right:calc(218px + env(safe-area-inset-right))}
   #tbModes{right:calc(114px + env(safe-area-inset-right))}
-  #tbWeb{width:46px;height:46px;font-size:20px;right:calc(124px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}#tbWeb.on{background:rgba(255,255,255,.85);color:#111}
-  #webPad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,44px);gap:6px;z-index:30}#webPad.hide{display:none}
-  #webPad .tb{position:static;width:44px;height:44px;font-size:18px;line-height:1;padding:0;margin:0}#webPad .tb small{font-size:8.5px}#tbModes.on{background:rgba(200,30,30,.85);border-color:#ffb3b3;box-shadow:0 0 14px rgba(255,60,60,.8)}
+  #webBar{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(180px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,50px);gap:6px;z-index:30}#webBar.hide{display:none}body.hero #webBar{display:none !important}
+  #webBar .tb{position:static;width:50px;height:50px;font-size:20px;line-height:1;padding:0;margin:0}#webBar .tb small{font-size:9px}
+  @media (max-height:430px){#webBar{grid-template-columns:repeat(7,44px);gap:5px;bottom:calc(182px + env(safe-area-inset-bottom))}#webBar .tb{width:44px;height:44px;font-size:18px}#webBar .tb small{font-size:8px}}#tbModes.on{background:rgba(200,30,30,.85);border-color:#ffb3b3;box-shadow:0 0 14px rgba(255,60,60,.8)}
   #roboModes{position:fixed;top:calc(110px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:40;display:grid;grid-template-columns:repeat(3,62px);gap:6px;padding:8px;border-radius:16px;background:rgba(10,12,20,.72);backdrop-filter:blur(6px)}#roboModes.hide{display:none}#roboModes button{height:56px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}#roboModes button small{font-size:10px;margin-top:2px}#roboModes button:active{background:rgba(255,80,80,.5)}
   #tbVolt{right:calc(166px + env(safe-area-inset-right))}#tbVolt.on{background:rgba(30,90,220,.85);border-color:#9fd0ff;box-shadow:0 0 14px rgba(80,160,255,.8)}
   #tbUltra{right:calc(114px + env(safe-area-inset-right))}#tbUltra.on{background:rgba(200,20,30,.8);border-color:#ff7a7a;box-shadow:0 0 14px rgba(255,40,40,.75)}
@@ -450,8 +449,9 @@
     if (st === 2) return; var wasGate = st === 0; st = 2; clearTimeout(endT);
     if (skip && !wasGate) I.classList.add('skip');
     setTimeout(function () { if (I.parentNode) I.parentNode.removeChild(I); }, skip && !wasGate ? 550 : 0);
-    if (wasGate) { muted = true; A.pause(); }   // girişi atla: sessiz menü (müzik düğmesiyle açılabilir)
-    chip(); check(); chkIv = setInterval(check, 300);
+    // 🎵 intro müziği yalnızca girişte çalar: intro bitince (ya da geçilince) söner, menüde ve oyunda çalmaz
+    gone = true; clearInterval(chkIv); B.classList.add('hid'); setTimeout(function () { B.style.display = 'none'; }, 900);
+    if (playing && !wasGate) fade(0, skip ? 500 : 1400, function () { A.pause(); }); else A.pause(); playing = false;
   }
   I.addEventListener('animationend', function (e) { if (e.target === I && e.animationName === 'siOut') finish(); });
   I.addEventListener('click', function (e) {
@@ -511,7 +511,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.93</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.94</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -604,7 +604,7 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
   <span style="opacity:.7">Hepsi: ⚙️ Ayarlar → 🎮 Kontroller</span>
 </div>
 <div id="clock">🕒 10:00 ☀️</div>
-<div id="topBtns"><button id="btnFull">⛶</button><button id="btnPause">⏸ Menü</button><button id="btnFp" title="1. şahıs (` / F4) · tekerlek: yakınlaş">👁️ 1. şahıs</button><button id="btnInv">🎒 Envanter</button><button id="btnAdmin">🛠️ Admin</button></div>
+<div id="topBtns"><button id="btnFull">⛶</button><button id="btnPause">⏸ Menü</button><button id="btnFp" title="1. şahıs (` / F4) · tekerlek: yakınlaş" aria-label="1. şahıs">👁️ 1</button><button id="btnInv">🎒 Envanter</button><button id="btnAdmin">🛠️ Admin</button></div>
 <div id="inv"><div class="ibox">
   <div class="ihead"><b>🎒 Envanter</b><span class="ikey">I</span><button id="invClose" aria-label="Kapat">✕</button></div>
   <div class="igrid" id="invGrid"></div>
@@ -631,12 +631,10 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
   <button class="tb hide" id="tbTV" data-tap="KeyT">📺<small>TV</small></button>
   <button class="tb sm" id="tbMode" data-act="arms">🦾<small>Kollar</small></button>
   <button class="tb sm" id="tbGiant" data-tap="KeyB">🦖<small>Dev</small></button>
-  <button class="tb sm" id="tbFp" data-act="fp">👁️<small>1. şahıs</small></button>
   <button class="tb sm hide" id="tbUltra" data-tap="KeyP">🔥<small>Ultra</small></button>
   <button class="tb sm hide" id="tbVolt" data-tap="Period">⚡<small>Voltran</small></button>
   <button class="tb sm hide" id="tbModes">🤖<small>Modlar</small></button>
-  <button class="tb hide" id="tbWeb" aria-label="Ağ hareketleri">🕸️<small>Ağ</small></button>
-  <div id="webPad" class="hide"><button class="tb" data-act="webB">🪝<small>Çekil</small></button><button class="tb" data-act="webA">🎯<small>Vur</small></button><button class="tb" data-act="webFlip">🤸<small>Takla</small></button><button class="tb" data-tap="KeyR">🏹<small>Sapan</small></button><button class="tb" data-tap="KeyH">🙃<small>Asıl</small></button><button class="tb" data-tap="KeyG">🧲<small>Çek</small></button><button class="tb" data-tap="KeyN">🦸<small>BRK ol</small></button><button class="tb" data-tap="KeyT">🌪️<small>Fırtına</small></button></div>
+  <div id="webBar" class="hide"><button class="tb" data-act="webHook">🪝<small>Kanca</small></button><button class="tb" data-act="webSwing">🕸️<small>Tutun</small></button><button class="tb" data-tap="KeyR">🏹<small>Sapan</small></button><button class="tb" data-tap="KeyH">🙃<small>Asıl</small></button><button class="tb" data-tap="KeyG">🧲<small>Çek</small></button><button class="tb" data-tap="KeyT">🌪️<small>Fırtına</small></button><button class="tb" data-tap="KeyN">🦸<small>BRK</small></button></div>
   <div id="roboModes" class="hide"><button data-rm="normal">🦾<small>Normal</small></button><button data-rm="ultra">🔥<small>Ultra</small></button><button data-rm="volt">⚡<small>Voltran</small></button><button data-rm="titan">🔴<small>Titan</small></button><button data-rm="slam">👊<small>Yere vur</small></button><button data-rm="grab">✋<small>Tut / At</small></button></div>
   <button class="tb sm hide" id="tbBoost" data-tap="KeyT">⚡<small>Hızlan</small></button>
   <button class="tb" id="tbKick" data-act="kick" aria-label="Tekme">🦵<small>Tekme</small></button>
@@ -963,7 +961,7 @@ const SFX_DEFS = [
   ['talk', 'Konuşma sesi', 'Sohbet'], ['laugh', 'Gülme', 'Sohbet'], ['breath', 'Nefes alıp verme (konuşurken)', 'Sohbet'], ['scream', 'Çığlık (şehirde dev olunca)', 'Dev'], ['creak', 'Bina inlemesi / devrilme', 'Dev'], ['crack', 'Beton çatlaması', 'Dev'], ['glass', 'Cam kırılması', 'Dev'],
   ['luna', 'Lunapark müziği', 'Lunapark'], ['ding', 'Güç ölçer zili', 'Lunapark'],
   ['meerkat', 'Mirket cıvıltısı', 'Çöl'], ['desertWind', 'Çöl rüzgârı', 'Çöl'], ['penguin', 'Penguen sesleri', 'Buzullar'], ['seal', 'Fok sesleri', 'Buzullar'], ['iceWind', 'Kutup rüzgârı', 'Buzullar'], ['planeEng', 'Uçak motoru', 'Buzullar'],
-  ['introMus', 'Giriş müziği (açılış ve ana menü)', 'Müzik'], ['epic', 'Savaş müziği (canavar arenası / battle royale)', 'Müzik'], ['dressMus', 'Kıyafet odası müziği', 'Müzik'], ['dungeonMus', 'Zindan müziği', 'Müzik'], ['birdsAmb', 'Köyde sürekli kuş cıvıltısı', 'Müzik'],
+  ['introMus', 'Giriş müziği (sadece açılışta)', 'Müzik'], ['epic', 'Savaş müziği (canavar arenası / battle royale)', 'Müzik'], ['dressMus', 'Kıyafet odası müziği', 'Müzik'], ['dungeonMus', 'Zindan müziği', 'Müzik'], ['birdsAmb', 'Köyde sürekli kuş cıvıltısı', 'Müzik'],
   ['pour', 'Çay koyma', 'Ev'], ['sip', 'Çay yudumlama', 'Ev'], ['sizzle', 'Yemek pişirme', 'Ev'], ['eat', 'Yemek yeme', 'Ev'], ['sweep', 'Süpürme', 'Ev'], ['doorbell', 'Kapı zili / telefon', 'Ev'], ['sleep', 'Uyku / sabah', 'Ev'],
   ['robostep', 'Robot kol adımları', 'Robotik çanta'], ['robohit', 'Robot kol vuruşu', 'Robotik çanta'], ['laser', 'Lazer', 'Robotik çanta'], ['zap', 'Lazer başlangıcı', 'Robotik çanta'], ['roboarm', 'Kolların açılıp kapanması', 'Robotik çanta'],
   ['throw', 'Fırlatma', 'Eşyalar'], ['boom', 'Patlama', 'Eşyalar'], ['magic', 'Sihir', 'Eşyalar'], ['guitar', 'Gitar', 'Eşyalar'], ['skate', 'Kaykay', 'Eşyalar'],
@@ -9260,7 +9258,7 @@ function fpToggle() {
   fpBtnSync();
 }
 Object.assign(L_EN, { '👁️ 1. şahıs': '👁️ 1st person', '🎥 3. şahıs': '🎥 3rd person' });
-function fpBtnSync() { const b = $('btnFp'); if (b) b.textContent = FPT.on ? adT('🎥 3. şahıs') : adT('👁️ 1. şahıs'); }
+function fpBtnSync() { const b = $('btnFp'); if (b) { b.textContent = FPT.on ? '🎥 3' : '👁️ 1'; b.setAttribute('aria-label', FPT.on ? adT('🎥 3. şahıs') : adT('👁️ 1. şahıs')); } }
 // 👁️ menü düğmesinin yanında aynı biçimde 1. şahıs düğmesi (yakınlaştırma: tekerlek / iki parmak)
 { const b = $('btnFp'); if (b) { b.addEventListener('click', e => { e.stopPropagation(); if (!started) return; if (paused && !anyPanelOpen()) resumeGame(); fpToggle(); }); for (const ev of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); } }
 const FOCUS = { fr: new THREE.Frustum(), m: new THREE.Matrix4(), sp: new THREE.Sphere(), f: -1, on: false };
@@ -9588,9 +9586,9 @@ for (const b of document.querySelectorAll('#touchUI .tb:not(.jstick)')) {
     if (act === 'hado') superDown('hado');
     if (act === 'hand') hrUse();
     if (act === 'flip') gpMove('flip');
-    if (act === 'webA') webShotDown(); if (act === 'webB') webBDown(); if (act === 'webFlip') webSpaceAct(true);
+    if (act === 'webA') webShotDown(); if (act === 'webB') webBDown(); if (act === 'webFlip') webSpaceAct(true); if (act === 'webHook') webHookDown(); if (act === 'webSwing') webSwingDown();
   });
-  const up = () => { b.classList.remove('pressed'); if (key) keyRelease(key); if (act === 'act') mouseHeld = false; if (act === 'webA') webShotUp(); if (act === 'webB') webBUp(); };
+  const up = () => { b.classList.remove('pressed'); if (key) keyRelease(key); if (act === 'act') mouseHeld = false; if (act === 'webA') webShotUp(); if (act === 'webB') webBUp(); if (act === 'webHook') webHookUp(); if (act === 'webSwing') webSwingUp(); };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
@@ -9672,7 +9670,7 @@ function equip(id) {
   if (id !== 'torch') INV.torch = false;
   if (id !== 'umbrella') INV.umb = false;
   INV.skate = id === 'skate'; if (id === 'robo') ROBO.open = true;
-  $('mode').textContent = `${it.icon} ${it.name}` + (gunMode ? ' — mermi ∞' : '') + (touchMode ? (id === 'web' ? '  ·  👊 ağ vur · 🕸️ düğmesi: tüm hareketler' : '') : id === 'web' ? '  ·  sol tık: ağ vur · sağ tık: çekil (basılı: sallan) · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada Boşluk: takla · Q: ön takla · duvarda yana koş · duvarda Boşluk: duvardan duvara / yana takla · kenarlara tutun · T: 🌪️ ağ fırtınası' : id === 'superfight' ? '  ·  sol tık: vuruş · sağ tık: tekme · G: enerji topu · R: güç alanı' : id === 'bolt' ? '  ·  sol tık: şimşekli vuruş · sağ tık: elden şimşek · X: şimşek yağmuru · K: büyük ışık' : id === 'ice' ? '  ·  sol tık: donduran vuruş · sağ tık: buz ışını · X: kar fırtınası · K: buz kalkanı' : id === 'robo' ? '  ·  K: kollar · sağ tık: lazer' : id === 'speaker' ? '  ·  K: koy / al' : '  ·  I: envanter');
+  $('mode').textContent = `${it.icon} ${it.name}` + (gunMode ? ' — mermi ∞' : '') + (touchMode ? (id === 'web' ? '  ·  👊 ağ vur · 🪝 kanca · 🕸️ tutun · 🏹 sapan · 🙃 asıl' : '') : id === 'web' ? '  ·  sol tık: ağ vur · sağ tık: çekil (basılı: sallan) · H: ters asıl · R: sapan · G: çek · N: SpiderBRK ol · havada Boşluk: takla · Q: ön takla · duvarda yana koş · duvarda Boşluk: duvardan duvara / yana takla · kenarlara tutun · T: 🌪️ ağ fırtınası' : id === 'superfight' ? '  ·  sol tık: vuruş · sağ tık: tekme · G: enerji topu · R: güç alanı' : id === 'bolt' ? '  ·  sol tık: şimşekli vuruş · sağ tık: elden şimşek · X: şimşek yağmuru · K: büyük ışık' : id === 'ice' ? '  ·  sol tık: donduran vuruş · sağ tık: buz ışını · X: kar fırtınası · K: buz kalkanı' : id === 'robo' ? '  ·  K: kollar · sağ tık: lazer' : id === 'speaker' ? '  ·  K: koy / al' : '  ·  I: envanter');
   $('cross').style.display = gunMode ? 'block' : 'none';
   try { localStorage.setItem('copAdamEsya', id); } catch (e) {}
   touchUIState = '';
@@ -9738,7 +9736,7 @@ function updateTouchUI(flying) {
   touchUIState = st;
   const show = (id, on) => $(id).classList.toggle('hide', !on);
   for (const id of ['tbJump', 'tbFly', 'tbSlide', 'tbRun']) show(id, !giant); show('tbShield', !giant && INV.eq !== 'web');
-  show('tbWeb', !giant && INV.eq === 'web'); if (giant || INV.eq !== 'web') { $('webPad').classList.add('hide'); $('tbWeb').classList.remove('on'); }
+  show('webBar', !giant && INV.eq === 'web');   // 🕸️ ağ düğmeleri doğrudan ekranda
   show('tbMode', !giant && (INV.eq === 'robo' || INV.eq === 'speaker' || INV.eq === 'torch' || INV.eq === 'cosmic' || INV.eq === 'bolt' || INV.eq === 'ice'));
   show('tbUltra', false); show('tbVolt', false); { const rm = !giant && !HERO.on && INV.eq === 'robo'; show('tbModes', rm); $('tbModes').classList.toggle('on', !!(ROBO.ultra || ROBO.volt || ROBO.titan) && ROBO.open); if (!rm) rmClose(); } $('tbUltra').classList.toggle('on', ROBO.ultra && ROBO.open);
   show('tbBoost', flying && !boostMode); show('tbGrab', giant || GT.near || !!GT.obj); show('tbTea', teaOk); show('tbInvite', invOk);
@@ -11653,6 +11651,7 @@ function update(dt) {
   camLow = THREE.MathUtils.lerp(camLow, slide ? 1 : 0, 1 - Math.exp(-8 * dt));
   camBase.lerp(tmp.copy(pos).add(new THREE.Vector3(0, ((HERO.on ? 1.02 : 1.5) - .55 * camLow + .25 * gunBlend) * giantS * (gSit ? (gSit.mode === 'lie' ? .32 : .55) : 1) * (1 - .3 * reachK) * (HOME.sleep ? .5 : 1) * (FB.on || V4.on ? .62 : 1) + ROBO.lift, 0)), 1 - Math.exp(-12 * dt));
   camTarget.copy(camBase).addScaledVector(right, .95 * gunBlend);
+  webCamTune(dt);   // 🕸️ duvarda / tavanda / kenarda: bakış noktası gövdeye, kamera duvarın dışında
   { const nr = giantS < .6 ? Math.min(.02, Math.max(2e-6, giantS * .03)) : giantS > 40 ? Math.round(giantS * .0625 * 4) / 4 : giantS > 1.5 ? Math.min(2.5, Math.round(giantS * 1.4) / 20) : .1; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }   // minikken kamera yakına gelir · devken yakın düzlem büyür (zeminler titremez)
   let camD = THREE.MathUtils.lerp(dist, 3.6, gunBlend) * (giantS >= 1 ? 1 + (giantS - 1) * .75 : giantS >= .1 ? Math.pow(giantS, .8) : 1.585 * giantS) + ROBO.k * (INV.eq === 'robo' ? 1.6 : 0) + (window.__cos ? __cos.camK(dt) : 0);   // ⚔️ dev kılıç: kamera geri
   if (inHouse) camD = Math.min(camD, 4.5);
@@ -14166,7 +14165,7 @@ function webImpact(h, dir) {
 }
 /* ---------- B: ağla çekil (basılı: sallan) ---------- */
 function webBDown() {
-  WEB.hold = true; WEB.bT = 0; if (!webAllowed()) { if (curArea.box) showMsg('İçeride ağ atamazsın', 1); return; }
+  WEB.hold = true; WEB.bT = 0; WEB.zipOnly = false; if (!webAllowed()) { if (curArea.box) showMsg('İçeride ağ atamazsın', 1); return; }
   if (WEB.att) return; if (WEB.mode === 'sling') return; if (WEB.mode) webEnd(true);
   const h = webAim(900); let to = h.p.clone(), kind = h.kind;
   if (kind === 'sky') { camera.getWorldDirection(WEBF); const P = player.position; to.copy(P).addScaledVector(WEBF, 70); to.y = Math.max(to.y, groundAt(to.x, to.z, to.y + 50) + 14, P.y + 6); }
@@ -14174,6 +14173,12 @@ function webBDown() {
   play('thwip'); INV.actT = 0;
 }
 function webBUp() { WEB.hold = false; if (WEB.att) webRelease(false); }
+function webHookDown() { webBDown(); WEB.zipOnly = true; }   // 🪝 kanca: bastığın yere kendini çek (basılı tutsan da sallanmaya dönmez)
+function webHookUp() { WEB.hold = false; }
+function webSwingDown() {   // 🕸️ tutun: önüne-yukarıya ağ at ve sallan · basılı tuttukça zincirleme · bırakınca fırla
+  WEB.hold = true; WEB.bT = 0; WEB.zipOnly = false; if (!webAllowed()) return; if (WEB.att || WEB.mode === 'sling') return; if (WEB.mode) webEnd(true); webFire(false);
+}
+function webSwingUp() { WEB.hold = false; if (WEB.att) webRelease(false); }
 function webDown() { webShotDown(); }   // eski adlar (dokunmatik saldırı düğmesi A'dır)
 function webUp() { webShotUp(); }
 function webAttach(a, sky) {   // sallanma ipi (eski sarkaç fiziği)
@@ -14247,7 +14252,7 @@ function webPre(dt, moving, dir, run) {
   if (WEB.aHold && WEB.aCd <= 0) webShoot();
   // B basılı tutuldu: çekilme sallanmaya döner (çapa yukarıdaysa)
   if (WEB.hold) WEB.bT += dt;
-  if (WEB.mode === 'zip' && WEB.hold && WEB.bT > .22 && WEB.zip.to.y > player.position.y + 3 && WEB.zip.kind !== 'ground') { const z = WEB.zip; webEnd(true); webAttach(z.to, z.kind === 'sky'); }
+  if (WEB.mode === 'zip' && WEB.hold && !WEB.zipOnly && WEB.bT > .22 && WEB.zip.to.y > player.position.y + 3 && WEB.zip.kind !== 'ground') { const z = WEB.zip; webEnd(true); webAttach(z.to, z.kind === 'sky'); }
   // Boşluk: havada takla zıplaması, duvardan / tavandan / asılmadan in, sallanırken zıplayarak bırak
   const sp = !!keys.Space, edge = sp && !WEB.spPrev; WEB.spPrev = sp;
   if (edge) webSpaceAct(false);
@@ -14287,7 +14292,7 @@ function webVel(dt, target) {
   }
   if (WEB.mode === 'wall') {
     const W = WEB.wall, tl = target.length(); let up = 0, lat = 0; WEBV.set(0, 0, 0);
-    if (tl > .01) { const tx = target.x / tl, tz = target.z / tl, into = -(tx * W.nx + tz * W.nz); up = into; WEBV.set(tx + into * W.nx, 0, tz + into * W.nz); lat = Math.hypot(WEBV.x, WEBV.z); }   // duvara doğru: yukarı · geri: aşağı · yana: yanlamasına
+    if (tl > .01) { const [fw, rt, tx, tz] = webWallAxes(target, tl, W.nx, W.nz); up = fw; lat = Math.abs(rt); WEBV.set(tx * rt, 0, tz * rt); }   // ileri (W): yukarı · geri (S): aşağı · A / D: ekranda sola-sağa, duvar boyunca (kamera nereden bakarsa baksın)
     const side = lat > .7 && Math.abs(up) < .6;   // 🏃 yana: tek elle çapraz, hızlı duvar koşusu
     W.side = side ? Math.min(1, W.side + dt * 7) : Math.max(0, W.side - dt * 7);
     W.inp.up = up; W.inp.lat = lat; W.inp.lx = lat > .01 ? WEBV.x / lat : 0; W.inp.lz = lat > .01 ? WEBV.z / lat : 0;
@@ -14299,7 +14304,7 @@ function webVel(dt, target) {
   }
   if (WEB.mode === 'ledge') {   // 🧗 kenarda asılı: yana kay · ileri: tırman · geri: bırak
     const Lg = WEB.ledge, tl = target.length(); Lg.in = 0;
-    if (tl > .01 && !Lg.mantle) { const tx = target.x / tl, tz = target.z / tl; Lg.in = -(tx * Lg.nx + tz * Lg.nz); const lx = tx + Lg.in * Lg.nx, lz = tz + Lg.in * Lg.nz, s = WEB.run ? 6.5 : 3.6; vel.set(lx * s, 0, lz * s); Lg.sd = (lx * Lg.nz - lz * Lg.nx) * s; }
+    if (tl > .01 && !Lg.mantle) { const [fw, rt, tx, tz] = webWallAxes(target, tl, Lg.nx, Lg.nz), s = WEB.run ? 6.5 : 3.6; Lg.in = fw; const lx = tx * rt, lz = tz * rt; vel.set(lx * s, 0, lz * s); Lg.sd = rt * s; }
     else { vel.set(0, 0, 0); Lg.sd = 0; }
     return true;
   }
@@ -14485,6 +14490,24 @@ function webWallAt(pos, y) {   // tavanın kenarındaki duvar
     const top = q.stand ? q.h : q.top; if (!(top > y - .3) || (q.y0 !== undefined && q.y0 > y - 1.5) || !obsNear(q, pos, .9)) continue; return q;
   }
   return null;
+}
+function webWallAxes(target, tl, nx, nz) {   // girdi: ekrana göre ileri (fw) ve sağ (rt); duvar boyunca ekranda sağa düşen yön (tx, tz)
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const fw = (target.x * fx + target.z * fz) / tl, rt = (target.x * rx + target.z * rz) / tl;
+  let tx = nz, tz = -nx; if (tx * rx + tz * rz < 0) { tx = -tx; tz = -tz; }
+  return [fw, rt, tx, tz];
+}
+const WEBCAM = { off: new THREE.Vector3(), d: new THREE.Vector3() };
+function webCamTune(dt) {
+  const m = INV.eq === 'web' && !giant ? WEB.mode : null, d = WEBCAM.d.set(0, 0, 0); let n = null;
+  if (m === 'wall') { n = WEB.wall; if (n.side > .5) d.set(n.nx * .6, -.5, n.nz * .6); else d.set(n.nx * 1, -1.1, n.nz * 1); }   // gövde duvardan dışarı uzanır
+  else if (m === 'ledge') { n = WEB.ledge; d.set(n.nx * .6, .2, n.nz * .6); }
+  else if (m === 'ceil') d.set(0, -2.4, 0);   // tavanda ters: gövde aşağı sarkar
+  WEBCAM.off.lerp(d, 1 - Math.exp(-8 * dt)); camTarget.add(WEBCAM.off);
+  if (n && fpBlend < .5 && dt > 0) {   // kamera duvarın içine / arkasına geçmesin: hep duvarın önünde kalır (duvar boyunca bakılabilir)
+    const dot = Math.sin(yaw) * n.nx + Math.cos(yaw) * n.nz;
+    if (dot < .35) yaw += wrapAng(Math.atan2(n.nx, n.nz) - yaw) * (1 - Math.exp(-(dot < -.2 ? 7 : 4) * dt));
+  }
 }
 function webArmAt(arm, wp, el = -.12) {   // kolu dünyadaki bir noktaya uzat (omuz: x ileri-geri, z yana)
   const sh = arm.sh; sh.parent.updateWorldMatrix(true, false); sh.getWorldPosition(WV1); WV2.copy(wp).sub(WV1).normalize();
@@ -14764,8 +14787,6 @@ function brkTick(dt) {
   if (!best) return; BRK.last = best; try { cySay(best, adT(giant ? BRK_GIANT[(Math.random() * BRK_GIANT.length) | 0] : BRK_LINES[(Math.random() * BRK_LINES.length) | 0]), 3); const h = best.holder; if (h) h.rotation.y = Math.atan2(P.x - h.position.x, P.z - h.position.z); } catch (e) {}
 }
 try { if (localStorage.getItem('sftBRK') === '1') setTimeout(() => { try { brkSet(true, true); } catch (e) {} }, 1500); } catch (e) {}
-// 📱 tek küçük 🕸️ düğmesi: basınca bütün ağ hareketleri küçük düğmeler olarak açılır
-try { $('tbWeb').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const p = $('webPad'), op = p.classList.contains('hide'); p.classList.toggle('hide', !op); $('tbWeb').classList.toggle('on', op); }); } catch (e) {}
 // Q: yürürken ön takla (koşarken eski kayma)
 function webRollTry(moving, dir) { if (INV.eq !== 'web' || !webAllowed() || !onGround || WEB.roll || WEB.run) return false; const d = moving ? dir.clone().setY(0).normalize() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing)); WEB.roll = { t: 0, dir: d }; play('slide', { gain: .5 }); return true; }
 

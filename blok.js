@@ -6,7 +6,7 @@
 (function (G) {
 'use strict';
 const T = G.THREE, $ = id => document.getElementById(id), adT = s => G.adT(s);
-const CX = 60000, CZ = 60000, N = 7, S = 40, H0 = N * S / 2, TILE = 2;   // 7×7 oda, her oda 40 m
+const CX = 60000, CZ = 60000, N = 9, S = 40, H0 = N * S / 2, TILE = 2, MID = (N - 1) / 2;   // 9×9 oda, her oda 40 m (360 m × 360 m)
 G.AREAS.blok = { cx: CX, cz: CZ, r: H0 + 30, bg: 0xf4effc, fog: [170, 480], sky: 0xffffff, gnd: 0xe8e0f6, sunC: 0xffffff, sunI: 1.1 };
 G.LOAD_NAMES.blok = 'Blok Salonları';
 const B = { g: new T.Group(), built: false, on: false, obs: [], ovh: [], boxes: [], grid: new Map(), cells: [], rooms: [], bots: [], blimps: [], pads: [], pits: [], balls: null, prevEq: null, arrT: 0, portal: null, room: null };
@@ -75,28 +75,28 @@ function camHit(x, y, z, m) {
 }
 
 /* ---------- 🗺️ oda planı ---------- */
-const CEIL = { lobi: 9, koridor: 7.5, parkur: 16, sutun: 24, havuz: 9, top: 10, trambolin: 28, labirent: 9, kup: 14, kule: 60, salon: 36 };
-const NAMES = { lobi: '🟦 Lobi', koridor: '🟨 Pastel Koridor', parkur: '🟧 Parkur Odası', sutun: '🟩 Sütun Ormanı', havuz: '🟦 Havuz Odası', top: '🟪 Top Havuzu', trambolin: '🟥 Trambolin Salonu', labirent: '🌈 Renkli Labirent', kup: '🧊 Küp Tepeleri', kule: '🗼 Yüksek Kule', salon: '🎈 Zeplin Salonu' };
-const HALLS = [{ i: 4, j: 1, id: 'A' }, { i: 1, j: 4, id: 'B' }];
+const CEIL = { lobi: 9, koridor: 7.5, parkur: 16, sutun: 24, havuz: 9, top: 10, trambolin: 28, labirent: 9, kup: 14, kule: 60, salon: 36, meydan: 34, tirmanis: 22, halka: 26 };
+const NAMES = { lobi: '🟦 Lobi', koridor: '🟨 Pastel Koridor', parkur: '🟧 Parkur Odası', sutun: '🟩 Sütun Ormanı', havuz: '🟦 Havuz Odası', top: '🟪 Top Havuzu', trambolin: '🟥 Trambolin Salonu', labirent: '🌈 Renkli Labirent', kup: '🧊 Küp Tepeleri', kule: '🗼 Yüksek Kule', salon: '🎈 Zeplin Salonu', meydan: '🎪 Dev Meydan', tirmanis: '🧗 Tırmanış Duvarları', halka: '⭕ Halka Parkuru' };
+const HALLS = [{ i: 1, j: 1, t: 'salon' }, { i: 6, j: 1, t: 'meydan' }, { i: 1, j: 6, t: 'meydan' }, { i: 6, j: 6, t: 'salon' }], TOWERS = [[0, MID], [N - 1, MID]];
 function plan() {
   for (let i = 0; i < N; i++) { B.cells[i] = []; for (let j = 0; j < N; j++) B.cells[i][j] = { i, j, room: null }; }
   const mk = (type, cells) => { const r = { type, cells, ceil: CEIL[type], name: NAMES[type], wall: pick(PASTEL), wall2: pick(PASTEL), floor: pick(FLOORS), acc: shuf(PAL.slice()).slice(0, 6), routes: [], id: B.rooms.length };
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const c of cells) { c.room = r; x0 = Math.min(x0, c.i * S - H0); x1 = Math.max(x1, (c.i + 1) * S - H0); z0 = Math.min(z0, c.j * S - H0); z1 = Math.max(z1, (c.j + 1) * S - H0); }
     r.x = (x0 + x1) / 2; r.z = (z0 + z1) / 2; r.hx = (x1 - x0) / 2 - .5; r.hz = (z1 - z0) / 2 - .5; B.rooms.push(r); return r; };
-  for (const h of HALLS) mk('salon', [B.cells[h.i][h.j], B.cells[h.i + 1][h.j], B.cells[h.i][h.j + 1], B.cells[h.i + 1][h.j + 1]]);
-  mk('lobi', [B.cells[3][3]]); mk('kule', [B.cells[6][6]]);
-  const bag = shuf([].concat(...Object.entries({ koridor: 10, parkur: 6, sutun: 5, havuz: 3, top: 3, trambolin: 4, labirent: 4, kup: 4 }).map(([k, n]) => Array(n).fill(k))));
+  for (const h of HALLS) mk(h.t, [B.cells[h.i][h.j], B.cells[h.i + 1][h.j], B.cells[h.i][h.j + 1], B.cells[h.i + 1][h.j + 1]]);
+  mk('lobi', [B.cells[MID][MID]]); for (const [i, j] of TOWERS) mk('kule', [B.cells[i][j]]);
+  const bag = shuf([].concat(...Object.entries({ koridor: 12, parkur: 8, sutun: 7, havuz: 4, top: 4, trambolin: 5, labirent: 6, kup: 6, tirmanis: 5, halka: 5 }).map(([k, n]) => Array(n).fill(k))));
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (!B.cells[i][j].room) mk(bag.pop() || 'koridor', [B.cells[i][j]]);
   // 🚪 kapılar: rastgele ağaç (her oda bağlı) + fazladan döngüler
   const edges = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = B.cells[i][j]; if (i + 1 < N) edges.push({ a, b: B.cells[i + 1][j], v: true }); if (j + 1 < N) edges.push({ a, b: B.cells[i][j + 1], v: false }); }
-  const inner = edges.filter(e => e.a.room !== e.b.room), seen = new Set([B.cells[3][3].room]), stack = [B.cells[3][3].room];
+  const inner = edges.filter(e => e.a.room !== e.b.room), seen = new Set([B.cells[MID][MID].room]), stack = [B.cells[MID][MID].room];
   while (stack.length) {
     const r = stack[stack.length - 1], opts = shuf(inner.filter(e => (e.a.room === r && !seen.has(e.b.room)) || (e.b.room === r && !seen.has(e.a.room))));
     if (!opts.length) { stack.pop(); continue; }
     const e = opts[0], nr = e.a.room === r ? e.b.room : e.a.room; e.door = true; seen.add(nr); stack.push(nr);
   }
-  for (const e of inner) if (!e.door && rnd() < .3) e.door = true;
+  for (const e of inner) if (!e.door && rnd() < .32) e.door = true;
   B.edges = edges;
 }
 /* ---------- 🧱 duvarlar, kapılar, döşeme, tavan, ışıklar ---------- */
@@ -145,7 +145,7 @@ function buildShell() {
 const P3 = (x, y, z, o) => Object.assign(new T.Vector3(CX + x, y, CZ + z), o || {});
 function chain(r, n, x0, z0, a0, da, rad, h0, dh, w, thick, col) {   // havada spiral basamaklar · bot rotası döner
   const pts = []; let h = h0;
-  for (let k = 0; k < n; k++) { const a = a0 + k * da, x = r.x + Math.cos(a) * rad, z = r.z + Math.sin(a) * rad; solid(x, z, w, w, thick ? h - thick : 0, h, col ? col(k) : pick(r.acc)); pts.push(P3(x, h, z)); h += dh; }
+  for (let k = 0; k < n; k++) { const a = a0 + k * da, x = r.x + x0 + Math.cos(a) * rad, z = r.z + z0 + Math.sin(a) * rad; solid(x, z, w, w, thick ? h - thick : 0, h, col ? col(k) : pick(r.acc)); pts.push(P3(x, h, z)); h += dh; }
   return pts;
 }
 const GEN = {
@@ -260,6 +260,40 @@ const GEN = {
     r.routes.push(pts.slice(10, 26).concat(pts.slice(10, 25).reverse()));
     void top;
   },
+  meydan(r) {   // 🎪 dev meydan: basamaklı piramit, köşe kuleleri, kuleler arasında havada köprüler, zeplinler
+    for (let t = 0; t < 5; t++) { const w = 26 - t * 5; solid(r.x, r.z, w, w, 0, 1.6 * (t + 1), PAL[(t * 3 + r.id) % PAL.length]); }
+    const pyr = []; for (let t = 0; t < 5; t++) pyr.push(P3(r.x + 13 - t * 2.5 - 1.2, 1.6 * (t + 1), r.z));
+    r.routes.push([P3(r.x + 16, 0, r.z + 3, { run: true, skill: true })].concat(pyr, [P3(r.x, 8, r.z, { skill: true })], pyr.slice().reverse()));
+    const TW = [[-26, -26], [26, -26], [26, 26], [-26, 26]], H = 18;
+    TW.forEach(([a, b], k) => { solid(r.x + a, r.z + b, 7, 7, 0, H, r.acc[k]); chain(r, 8, a, b, k * 1.57, .8, 6.6, 2, 2.15, 3, .7, q => PAL[(q + k * 4) % PAL.length]); });
+    solid(r.x, r.z - 26, 45, 2.4, H - .6, H, r.acc[4]); solid(r.x, r.z + 26, 45, 2.4, H - .6, H, r.acc[4]); solid(r.x - 26, r.z, 2.4, 45, H - .6, H, r.acc[5]); solid(r.x + 26, r.z, 2.4, 45, H - .6, H, r.acc[5]);
+    const loop = []; TW.forEach(([a, b], k) => { const [c, d] = TW[(k + 1) % 4]; loop.push(P3(r.x + a, H, r.z + b, { run: true, skill: true }), P3(r.x + (a + c) / 2, H, r.z + (b + d) / 2, { run: true })); });
+    r.routes.push(loop); r.routes.push(loop.slice(4).concat(loop.slice(0, 4)));
+    for (let k = 0; k < 8; k++) { const s = R(2, 3.2); solid(r.x + R(-34, 34), r.z + R(-34, 34), s, s, 0, s, pick(PAL)); }
+    for (let k = 0; k < 2; k++) blimpMake(r, k * 2);
+  },
+  tirmanis(r) {   // 🧗 tırmanış duvarları: çıkıntılara zıpla, tutun, tırman; tepede yürü
+    const route = [P3(r.x - 12, 0, r.z - 9, { run: true, skill: true })];
+    [[-6.5, 16, 0], [6.5, 12, 1]].forEach(([wx, H, k0]) => {
+      solid(r.x + wx, r.z, 1.2, 24, 0, H, r.acc[k0]);
+      for (let k = 0; k * 2.1 + 2.2 < H - 1; k++) { const y = 2.2 + k * 2.1, z = [-7, 0, 7][(k + k0) % 3]; for (const side of [-1, 1]) solid(r.x + wx + side * .95, r.z + z, .7, 3, y - .35, y, PAL[(k * 2 + k0 * 5 + (side > 0)) % PAL.length]);
+        if (wx < 0) route.push(P3(r.x + wx + .95, y, r.z + z)); }
+      if (wx < 0) route.push(P3(r.x + wx, H, r.z + 6), P3(r.x + wx, H, r.z - 6, { skill: true }));
+    });
+    route.push(P3(r.x - 2, 0, r.z - 9, { run: true }));
+    r.routes.push(route);
+    for (let k = 0; k < 5; k++) solid(r.x + R(-15, 15), r.z + R(-15, -12) * (k % 2 ? 1 : -1), R(1.6, 2.6), R(1.6, 2.6), 0, R(1, 2.6), pick(r.acc));
+  },
+  halka(r) {   // ⭕ havada basamak taşları, aralarında dev halkalar
+    const pts = [P3(r.x - 4, 0, r.z - 4, { run: true, skill: true })]; let prev = null;
+    for (let k = 0; k < 15; k++) {
+      const a = k * .58, rr = 6 + k * .68, x = r.x + Math.cos(a) * rr, z = r.z + Math.sin(a) * rr, h = 1.6 + k * 1.12; solid(x, z, 2.7, 2.7, h - .5, h, PAL[(k + r.id) % PAL.length]); const p = P3(x, h, z); pts.push(p);
+      if (prev && k % 2) { const hp = new T.Mesh(new T.TorusGeometry(2.1, .2, 10, 32), new T.MeshLambertMaterial({ color: PAL[(k * 5) % PAL.length] })); hp.position.set((p.x + prev.x) / 2, (p.y + prev.y) / 2 + 1.6, (p.z + prev.z) / 2); hp.rotation.y = Math.atan2(p.x - prev.x, p.z - prev.z); B.g.add(hp); }
+      prev = p;
+    }
+    pts.push(P3(r.x + 4, 0, r.z + 4, { run: true, skill: true })); r.routes.push(pts);
+    for (let k = 0; k < 6; k++) { const s = R(1.5, 2.4), y = R(18, 24); solid(r.x + R(-14, 14), r.z + R(-14, 14), s, s, y, y + s, pick(PAL)); }
+  },
   salon(r) {   // 🎈 zeplin salonu: dev sütunlar, orta kule, havada halka gibi dizilmiş platformlar, zeplinler
     for (const a of [-20, 20]) for (const b of [-20, 20]) solid(r.x + a, r.z + b, 4, 4, 0, r.ceil, r.acc[(a > 0) + (b > 0) * 2]);
     solid(r.x, r.z, 10, 10, 0, 12, r.acc[4]); for (let k = 0; k < 5; k++) solid(r.x - 7 - k * 0, r.z - 3 + k * 1.6 - 4, 3, 1.6, 0, 2 + k * 2, r.acc[k % 6]);
@@ -289,7 +323,7 @@ function blimpMake(r, k) {
   const deck = new T.Mesh(new T.BoxGeometry(9, .25, 4.4), new T.MeshLambertMaterial({ color: 0xf3e5c8 })); deck.position.y = 2.78; deck.receiveShadow = true; g.add(deck);
   for (const s of [-1, 1]) { const rl = new T.Mesh(new T.BoxGeometry(9, .08, .08), dark); rl.position.set(0, 3.6, s * 2.15); g.add(rl); for (let i = -4; i <= 4; i += 2) { const p = new T.Mesh(new T.BoxGeometry(.08, .8, .08), dark); p.position.set(i, 3.2, s * 2.15); g.add(p); } }
   B.g.add(g);
-  const ax = k % 2 ? 'z' : 'x', base = new T.Vector3(CX + r.x + (ax === 'z' ? (k - 1) * 18 : 0), 22 + k * 3.5, CZ + r.z + (ax === 'x' ? (k - 1) * 18 : 0));
+  const ax = k % 2 ? 'z' : 'x', base = new T.Vector3(CX + r.x + (ax === 'z' ? (k - 1) * 18 : 0), (r.type === 'meydan' ? 23 : 22) + k * 3.5, CZ + r.z + (ax === 'x' ? (k - 1) * 18 : 0));
   const o = { x: base.x, z: base.z, box: true, hx: ax === 'x' ? 4.5 : 2.2, hz: ax === 'x' ? 2.2 : 4.5, r: 5, h: 0, top: 0, y0: 0, tb: 0, stand: false, pass: false, blk: true, blimp: true };
   B.obs.push(o); B.ovh.push(o);
   B.blimps.push({ g, prop, o, ax, base, A: 24, w: .05 + k * .012, ph: k * 2.1, yaw: 0, last: new T.Vector3().copy(base) });
