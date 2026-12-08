@@ -7,7 +7,7 @@
 'use strict';
 const T = G.THREE, $ = id => document.getElementById(id), adT = s => G.adT(s);
 const CX = 60000, CZ = 60000, N = 9, S = 40, H0 = N * S / 2, TILE = 2, MID = (N - 1) / 2;   // 9×9 oda, her oda 40 m (360 m × 360 m)
-G.AREAS.blok = { cx: CX, cz: CZ, r: H0 + 30, bg: 0xf4effc, fog: [170, 480], sky: 0xffffff, gnd: 0xe8e0f6, sunC: 0xffffff, sunI: 1.1 };
+G.AREAS.blok = { cx: CX, cz: CZ, r: H0 * 1.45, bg: 0xf4effc, fog: [170, 480], sky: 0xffffff, gnd: 0xe8e0f6, sunC: 0xffffff, sunI: 1.1 };
 G.LOAD_NAMES.blok = 'Blok Salonları';
 const B = { g: new T.Group(), built: false, on: false, obs: [], ovh: [], boxes: [], grid: new Map(), cells: [], rooms: [], bots: [], blimps: [], pads: [], pits: [], balls: null, prevEq: null, arrT: 0, portal: null, room: null };
 B.g.name = 'blokRoot';

@@ -511,7 +511,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.94</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.95</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -8832,7 +8832,7 @@ $('sAll1').addEventListener('click', () => { for (const [id] of SFX_DEFS) AU.vol
   });
 }
 // Hava durumu
-SETSYNC.push(() => { $('sWeather').value = WX.mode; $('sGfx').value = GFX.toast ? 'toast' : GFX.rtx ? 'rtx' : GFX.q; for (const b of document.querySelectorAll('.charPick button')) b.classList.toggle('on', b.dataset.char === (BIZ && BIZ.on ? BIZ.on : HERO.on ? (HERO.kind === 'roach' ? 'roach' : 'pati') : ANIME.on ? (ANIME.kind === 'girl' ? 'anime' : ANIME.kind) : SIGMA.on ? 'sigma' : 'stick')); });
+SETSYNC.push(() => { $('sWeather').value = WX.mode; $('sGfx').value = GFX.toast ? 'toast' : GFX.rtx ? 'rtx' : GFX.q; for (const b of document.querySelectorAll('.charPick button')) b.classList.toggle('on', b.dataset.char === (window.__gor && __gor.on() ? 'goril' : BIZ && BIZ.on ? BIZ.on : HERO.on ? (HERO.kind === 'roach' ? 'roach' : 'pati') : ANIME.on ? (ANIME.kind === 'girl' ? 'anime' : ANIME.kind) : SIGMA.on ? 'sigma' : 'stick')); });
 document.querySelector('.charPick').addEventListener('click', e => { const b = e.target.closest('button[data-char]'); if (b) pickChar(b.dataset.char); });   // sonradan eklenen 'Anime kız' düğmesi de çalışsın
 /* ---------- 🗿 Sigma: çöp adamın kaslı hâli — belirgin kas hatları (kontur), sert bakış (çatık kaş, yarı kapalı göz kapakları, köşeli çene),
    kasılmış yürüyüş (göğüs önde, kollar yana açık, sert dizler) ve durunca sinematik poz (kollar kavuşuk, sinema şeritleri, bass).
@@ -9076,6 +9076,7 @@ let started = false, lockWorked = false, lockFailed = false, mouseX = innerWidth
 const isLocked = () => document.pointerLockElement === canvas;
 
 function keyAction(code) {
+  if (GOR_ON) { if (window.__gor) __gor.key(code); return; }   // 🦍 goril: çöp adamın yetenek tuşları kapalı (C: kamera)
   if (window.__cos && __cos.key(code)) return;   // 🔮 K: küreyi çıkar · X: gökten saldırı · ⚡ şimşek: X yağmur, K ışık
   if (inDungeon && window.__dg && __dg.key(code)) return;   // 🗝️ zindan: F çakmak
   if (inAtl && window.__atl && __atl.key(code)) return;   // 🌊 Atlantis: Q dalış, E hızlı yüzme
@@ -9207,6 +9208,7 @@ canvas.addEventListener('mousedown', e => {
   dragging = true;
   if (paused || CINE || DRESS.open || TET.open || !(isLocked() || lockFailed)) return;
   if (RACE_LOCK) { if (window.__meka && __meka.on()) { __meka.mouse(e.button, true); return; } if (e.button === 0 && window.__race) __race.key('Mouse0'); return; }
+  if (GOR_ON && window.__gor) { __gor.mouse(e.button, true); return; }   // 🦍 fare tuşu basılı: o el fareyle
   if (e.button === 2) { if (HR.on) { hrRelease(true); return; } if (inRoyale) { BR.zoom = true; return; } if (!giant && INV.eq === 'superfight') { superDown('kick'); return; } if (!giant && INV.eq === 'web') { webBDown(); return; } if (!giant && ((INV.eq === 'robo' && ROBO.open) || (INV.eq === 'cosmic' && window.__cos && __cos.on()) || INV.eq === 'bolt' || INV.eq === 'ice')) laserHeld = true; else grabReq = true; return; }
   if (e.button === 1 && !giant && INV.eq === 'superfight') { e.preventDefault(); superDown('hado'); return; }   // sağ tık: robot kollarla lazer / (devken) al-bırak
   if (e.button !== 0) return;
@@ -9214,7 +9216,7 @@ canvas.addEventListener('mousedown', e => {
   useDown();                                                // sol tık: eldeki eşyayı kullan (ateş, yumruk, kılıç, fener…)
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('mouseup', e => { dragging = false; if (window.__meka) try { __meka.mouse(e.button, false); } catch (er) {} if (e.button === 0) useUp(); if (e.button === 2) { laserHeld = false; if (WEB.hold) webBUp(); } });
+addEventListener('mouseup', e => { dragging = false; if (window.__meka) try { __meka.mouse(e.button, false); } catch (er) {} if (window.__gor) try { __gor.mouse(e.button, false); } catch (er) {} if (e.button === 0) useUp(); if (e.button === 2) { laserHeld = false; if (WEB.hold) webBUp(); } });
 document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
 addEventListener('mousemove', e => {
   mouseX = e.clientX; mouseIn = true;
@@ -9251,6 +9253,7 @@ const FP_DIST = 2.0, DIST_MIN = 1.5;
    🎯 Odak modu: 1. şahısta (ya da adminden her zaman) yalnızca baktığın yer çalışır — ekran dışındaki NPC'ler ve arabalar durur, görüş alanındakiler her kare tam güncellenir. */
 const FPT = { on: false, prev: 6, z: 1 };
 function fpToggle() {
+  if (GOR_ON && window.__gor) { __gor.fpToggle(); return; }   // 🦍 goril: kafadan / arkadan bakış
   if (window.__meka && __meka.fpToggle()) return;   // 🤖 mekadaysak kokpit görünümü
   if (RACE_LOCK || photoMode || paused) return;
   if (!FPT.on) { FPT.prev = dist >= FP_DIST ? dist : 6; dist = DIST_MIN; FPT.on = true; FPT.z = 1; showMsg(adT('👁️ 1. şahıs · tekerlek: yakınlaş · 🎯 odak modu açık'), 1.8); }
@@ -11103,7 +11106,7 @@ function update(dt) {
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   if (CINE) updateCine(dt);
   updateParkour(dt);
-  const ctl = canAct && !CINE && !DRESS.open && !grabAct && !stomp && !TET.open && !HOME.act && !HOME.sleep && !RACE_LOCK;
+  const ctl = canAct && !CINE && !DRESS.open && !grabAct && !stomp && !TET.open && !HOME.act && !HOME.sleep && !RACE_LOCK && !GOR_ON;
   let ix = ctl ? (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) : 0;
   let iz = ctl ? (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) : 0;
   if (ADM.autoRun && ctl && !ix && !iz) iz = 1;   // admin: otomatik yürü
@@ -11313,7 +11316,7 @@ function update(dt) {
   // Dikey hareket: zıplama, uçuş, yerçekimi, kaya tepesine konma
   if (HERO.on) heroVertical(dt, pos, canAct);
   const admSp = !!keys.Space && !ADM.spPrev, admG = onGround; ADM.spPrev = !!keys.Space;
-  if (canAct && keys.Space && onGround && !slide && !shielding && !flying && !giant && !RIDE.on && !HERO.on && !RACE_LOCK && !inAtl) { vy = (ROBO.active ? (ROBO.titan ? 21 : ROBO.volt ? 18 : ROBO.ultra ? 15 : 10.5) : 7.2) * (ADM.jump3 ? 3.5 : ADM.jump ? 2.1 : 1) * CHEAT.jmp * (giantS >= 1 ? Math.sqrt(giantS) : Math.pow(giantS, .3)) * (inSpace ? 2.1 : 1) * (INV.eq === 'web' ? 1.45 : 1); onGround = false; play('jump'); if (INV.eq === 'web' && Math.hypot(vel.x, vel.z) > 6) { vel.x *= 1.12; vel.z *= 1.12; } }   // 🌌 uzayda daha yüksek ve hızlı zıplama · 🕸️ ağ atıcıyla hızlı ve yüksek zıplama
+  if (canAct && keys.Space && onGround && !slide && !shielding && !flying && !giant && !RIDE.on && !HERO.on && !RACE_LOCK && !GOR_ON && !inAtl) { vy = (ROBO.active ? (ROBO.titan ? 21 : ROBO.volt ? 18 : ROBO.ultra ? 15 : 10.5) : 7.2) * (ADM.jump3 ? 3.5 : ADM.jump ? 2.1 : 1) * CHEAT.jmp * (giantS >= 1 ? Math.sqrt(giantS) : Math.pow(giantS, .3)) * (inSpace ? 2.1 : 1) * (INV.eq === 'web' ? 1.45 : 1); onGround = false; play('jump'); if (INV.eq === 'web' && Math.hypot(vel.x, vel.z) > 6) { vel.x *= 1.12; vel.z *= 1.12; } }   // 🌌 uzayda daha yüksek ve hızlı zıplama · 🕸️ ağ atıcıyla hızlı ve yüksek zıplama
   else if (ADM.airJump && admSp && !admG && canAct && !flying && !giant && !HERO.on && !CLIMB.on && !RIDE.on) { vy = 7.2 * (ADM.jump ? 1.6 : 1); play('jump'); for (let i = 0; i < 10; i++) spawnDust(pos.x, pos.y, pos.z, .35, .5, 0, 0, 0xffffff); }   // admin: havada tekrar zıpla
   let g = giant && !inCity ? terrH(pos.x, pos.z) : groundAt(pos.x, pos.z, pos.y);
   if (!giant && !inArena && !inHouse && !inMall && !inCloset) {   // iris çukur: çerçevenin üstü biraz yüksek, açıkken ortası boşluk
@@ -11622,7 +11625,7 @@ function update(dt) {
     else if (!giant && !HERO.on && onGround && !flying && !inHouse && !inCloset && !sitting && !slide) { vAction = toggleGroundSit; if (stillT > 1.3) promptText = 'V — Yere otur  ·  L — Uzan'; }
   }
   const promptEl = $('prompt');
-  if (RACE_LOCK) { promptText = ''; vAction = null; }   // 🏎️ yarışta ipucu yazısı yok
+  if (RACE_LOCK || GOR_ON) { promptText = ''; vAction = null; }   // 🏎️ yarışta / 🦍 gorilde ipucu yazısı yok
   promptEl.style.display = promptText ? 'block' : 'none';
   if (promptText) promptEl.textContent = touchMode ? promptText.replace('V — ', '👆 ').replace('H — ', inHome ? '✋ ' : '☕ ').replace('J — ', '⚽ ').replace('L — ', '🛌 ') : promptText;
   if (touchMode) updateTouchUI(flying);
@@ -13371,9 +13374,11 @@ async function bizPick(c, quiet) {
 }
 function pickChar(c) {
   if (c === 'custom') { crigPick(); return; }
-  if (c === 'bizF' || c === 'bizM') { play('ui'); bizPick(c); return; }
+  if (c === 'bizF' || c === 'bizM') { if (window.__gor && __gor.on()) __gor.set(false, true); play('ui'); bizPick(c); return; }
   if (BIZ.on) { BIZ.on = null; resetSlot('character'); }
   play('ui');
+  if (c === 'goril') { if (ANIME.on) setAnime(false, true); if (HERO.on) setHero(false, true); SIGMA.on = false; if (window.__gor) __gor.set(true); try { syncSettings(); } catch (e) {} return; }   // 🦍 goril: kollarla hareket
+  if (window.__gor && __gor.on()) __gor.set(false, true);
   SIGMA.on = c === 'sigma';   // 🗿 Sigma: kaslı çöp adam
   if (c === 'pati' || c === 'roach') { if (ANIME.on) setAnime(false, true); setHero(true, false, c); }
   else if (c === 'anime' || c === 'boy' || c === 'girlA' || c === 'girlB' || c === 'girlC') { if (HERO.on) setHero(false, true); setAnime(true, false, c === 'anime' ? 'girl' : c); }
@@ -32658,9 +32663,9 @@ function updateRTree() {
 }
 
 /* 🗺️ Harita oluşturucu: maker.js ayrı dosyadır (sayfa boyutu sınırı). Oyunun içindeki değişkenlere bu G tablosuyla erişir. */
-var inMaker = false, inRace = false, inDungeon = false, inAtl = false, inSpace = false, RACE_LOCK = false;   // 🏎️ yarış: arabadayken oyuncunun kendi hareketleri kapalı
+var inMaker = false, inRace = false, inDungeon = false, inAtl = false, inSpace = false, RACE_LOCK = false, GOR_ON = false;   // 🦍 GOR_ON: goril (kollarla hareket) seçili   // 🏎️ yarış: arabadayken oyuncunun kendi hareketleri kapalı
 window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G, k, st ? { get: g, set: st, enumerable: true } : { get: g, enumerable: true });
-  d('$', () => $); d('ADM', () => ADM); d('ADM_UNLOCK', () => ADM_UNLOCK); d('RACE_LOCK', () => RACE_LOCK, v => { RACE_LOCK = !!v; }); d('keys', () => keys); d('joy', () => joy); d('charHolder', () => charHolder); d('playerRig', () => playerRig); d('spawnTracer', () => spawnTracer); d('GLTFLoader', () => GLTFLoader); d('ADM_LIST', () => ADM_LIST); d('ADM_F', () => ADM_F); d('MP', () => MP); d('mpSend', () => mpSend); d('AREAS', () => AREAS); d('BAKED_BUSH', () => BAKED_BUSH);
+  d('$', () => $); d('ADM', () => ADM); d('ADM_UNLOCK', () => ADM_UNLOCK); d('RACE_LOCK', () => RACE_LOCK, v => { RACE_LOCK = !!v; }); d('GOR_ON', () => GOR_ON, v => { GOR_ON = !!v; }); d('keys', () => keys); d('joy', () => joy); d('charHolder', () => charHolder); d('playerRig', () => playerRig); d('spawnTracer', () => spawnTracer); d('GLTFLoader', () => GLTFLoader); d('ADM_LIST', () => ADM_LIST); d('ADM_F', () => ADM_F); d('MP', () => MP); d('mpSend', () => mpSend); d('AREAS', () => AREAS); d('BAKED_BUSH', () => BAKED_BUSH);
   d('BAKED_TREE', () => BAKED_TREE); d('BENCHES', () => BENCHES); d('CLOSET', () => CLOSET); d('DAY', () => DAY);
   d('DEG', () => DEG); d('DT_LAST', () => DT_LAST, v => { DT_LAST = v; }); d('FLY', () => FLY); d('HOUSE_VARIANTS', () => HOUSE_VARIANTS);
   d('HPMAX', () => HPMAX, v => { HPMAX = v; }); d('LOAD_NAMES', () => LOAD_NAMES); d('M', () => M); d('NV_DEF', () => NV_DEF, v => { NV_DEF = v; });
@@ -32700,6 +32705,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
 { const s = document.createElement('script'), ms = document.getElementById('sftKentSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kent.js'; s.onerror = () => console.warn('🗺️ kent.js yüklenemedi'); document.head.appendChild(s); }   // 🏙️ şehir dünyası: dağlar, üst yollar, iç mekânlar
 { const s = document.createElement('script'), ms = document.getElementById('sftEdSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'editor.js'; s.onerror = () => console.warn('🗺️ editor.js yüklenemedi'); document.head.appendChild(s); }   // 🛠️ çalışma modu
 { const s = document.createElement('script'), ms = document.getElementById('sftBlokSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'blok.js'; s.onerror = () => console.warn('🗺️ blok.js yüklenemedi'); document.head.appendChild(s); }   // 🟦 blok salonları
+{ const s = document.createElement('script'), ms = document.getElementById('sftGorSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'goril.js'; s.onerror = () => console.warn('🦍 goril.js yüklenemedi'); document.head.appendChild(s); }   // 🦍 goril
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
@@ -32729,6 +32735,7 @@ const sftLoop = dtF => {
   try { if (window.__atl) __atl.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🌊 Atlantis (köydeki kuyu da)
   try { if (window.__spc) __spc.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
   try { if (window.__blk) __blk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🟦 blok salonları
+  try { if (window.__gor) __gor.tick(paused ? 0 : dt); } catch (e) { sftErr(e); }   // 🦍 goril: kollarla hareket, kamera
   try { if (window.__yk) __yk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
   try { if (window.__meka) __meka.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🤖 mekalar   // 🏘️ Hayat Kasabası   // 🌌 uzay (AVM'nin arkasındaki düğme de)
   try { islTick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // ☁️ uçan adalar   // 🗺️ harita oluşturucu
