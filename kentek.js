@@ -190,7 +190,7 @@ function metroRideCam(c) {
 // istasyonun içindeyken kamera duvarların / tavanın dışına çıkmasın
 function metroCam(tg, c) {
   if (!E.built || E.ride) return; const A = CA(), P = G.player.position, lx = P.x - A.cx, lz = P.z - A.cz;
-  if (P.y > -.9) return; const S = stationAt(lx, lz) || (Math.abs(lx - E.line.x) < MS.HW ? { x: E.line.x, zc: lz, tun: true } : null); if (!S) return;
+  if (P.y > -.9 || P.y < -20) return; const S = stationAt(lx, lz) || (Math.abs(lx - E.line.x) < MS.HW ? { x: E.line.x, zc: lz, tun: true } : null); if (!S) return;
   const { HW, HL, FL, CEIL, STW, STL, OPEN } = MS, cl = (v, a, b) => Math.max(a, Math.min(b, v)); let cx = c.x - A.cx, cz = c.z - A.cz, top = CEIL - .3;
   const pdz = lz - S.zc, side = Math.sign(pdz) || 1;
   if (!S.tun && P.y > CEIL - 2.2 && Math.abs(pdz) > HL - STL && Math.abs(lx - S.x) < STW + .3) {   // merdivenin üst kısmı: kamera merdiven boşluğunda

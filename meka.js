@@ -23,6 +23,13 @@ const dust = (x, y, z, sp, up, vx, vz, c) => { try { G.spawnDust(x, y, z, sp, up
 const TYPES = {
   meta:   { tr: 'Meta Meka', en: 'Meta Mecha', ic: '💠', H: 44, fem: true, ti: 0xd4dae2, dark: 0x1b2130, neon: 0x00e5ff, neon2: 0xff3fd8, eye: 0xff3fd8, spd: 1.1, hp: 1600, desc: 'Titanyum + neon, kablo saçlı, topuklu iticiler' },
   mia:    { tr: 'Mia', en: 'Mia', ic: '🌸', H: 40, vrm: 'girlA', fem: true, ti: 0xe9eef5, dark: 0x1b2130, neon: 0xffb27a, neon2: 0xff8fb8, eye: 0xffb27a, spd: 1.15, hp: 1600, desc: 'Karakterimiz Mia — aynı model, dev boy, Meta güçleri' },
+  cop:    { tr: 'Çöp Adam', en: 'Stickman', ic: '🕴️', H: 40, vrm: 'stick', stick: true, ti: 0x222222, dark: 0x111111, neon: 0x7cf7ff, neon2: 0xffffff, eye: 0x7cf7ff, spd: 1.15, hp: 1600, desc: 'Karakterimiz çöp adam — dev boy, Meta güçleri' },
+  sigma:  { tr: 'Sigma', en: 'Sigma', ic: '🗿', H: 42, vrm: 'stick', stick: true, sigma: true, ti: 0x3a3f47, dark: 0x111111, neon: 0xffc400, neon2: 0xff6d00, eye: 0xffc400, spd: 1.1, hp: 2000, desc: 'Kaslı çöp adam — dev boy, Meta güçleri' },
+  anime:  { tr: 'Anime Kız', en: 'Anime Girl', ic: '🎀', H: 40, vrm: 'girl', fem: true, ti: 0xf3e5f5, dark: 0x1b2130, neon: 0xff6ec7, neon2: 0x9ad0ff, eye: 0xff6ec7, spd: 1.15, hp: 1600, desc: 'Anime kız karakteri — aynı model, dev boy, Meta güçleri' },
+  luna:   { tr: 'Luna', en: 'Luna', ic: '🌙', H: 40, vrm: 'girlB', fem: true, ti: 0xe8eaf6, dark: 0x1a1d3a, neon: 0x9fa8ff, neon2: 0xd1c4ff, eye: 0x9fa8ff, spd: 1.15, hp: 1600, desc: 'Karakterimiz Luna — aynı model, dev boy, Meta güçleri' },
+  mita:   { tr: 'Mita', en: 'Mita', ic: '🖤', H: 40, vrm: 'girlC', fem: true, ti: 0xede7f6, dark: 0x150f1f, neon: 0xd04dff, neon2: 0xff4d8d, eye: 0xd04dff, spd: 1.15, hp: 1600, desc: 'Karakterimiz Mita — aynı model, dev boy, Meta güçleri' },
+  boy:    { tr: 'Anime Erkek', en: 'Anime Boy', ic: '🧢', H: 42, vrm: 'boy', ti: 0xe3f2fd, dark: 0x102030, neon: 0x4cc9ff, neon2: 0xffd54f, eye: 0x4cc9ff, spd: 1.15, hp: 1700, desc: 'Anime erkek karakteri — aynı model, dev boy, Meta güçleri' },
+  custom: { tr: 'Kendi modelim', en: 'My own model', ic: '🧩', H: 40, vrm: 'custom', ti: 0xeceff1, dark: 0x1b2130, neon: 0x69f0ae, neon2: 0xffffff, eye: 0x69f0ae, spd: 1.15, hp: 1600, desc: 'Yüklediğin model — dev boy, Meta güçleri' },
   kale:   { tr: 'Demir Kale', en: 'Iron Bastion', ic: '🛡️', H: 36, bulk: 1.38, ti: 0x8d939b, dark: 0x262626, neon: 0xff8a00, neon2: 0xffd000, eye: 0xffb000, spd: .8, hp: 2400, desc: 'Ağır zırh, yavaş ama çok sağlam' },
   simsek: { tr: 'Şimşek', en: 'Bolt', ic: '⚡', H: 32, bulk: .86, ti: 0xeef3f9, dark: 0x16345e, neon: 0x4cc9ff, neon2: 0xffffff, eye: 0x9ff3ff, spd: 1.45, hp: 1100, desc: 'İnce ve çok hızlı' },
   kurt:   { tr: 'Kızıl Kurt', en: 'Red Wolf', ic: '🐺', H: 38, bulk: 1.06, ti: 0xa3262a, dark: 0x181818, neon: 0xff2a2a, neon2: 0xffb000, eye: 0xffe600, spd: 1.15, hp: 1700, desc: 'Saldırgan, güçlü yumruklar' },
@@ -280,7 +287,10 @@ function build(type) {
 const VRM_K = 1 / 5.58;   // Meta model birimi → çöp adam birimi
 function buildVrm(type) {
   const t = TYPES[type], m = mkMats(t), root = new T.Group(), tilt = joint(root, 0, 1, 0), body = joint(tilt, 0, -1, 0);
-  const rig = G.createStickman(0xffffff); rig.stick.visible = false; body.add(rig.stick);
+  let bc = t.ti, hc = 0xf4f4f4; if (type === 'cop') try { bc = G.playerRig.bodyMat.color.getHex(); hc = G.playerRig.headMat.color.getHex(); } catch (e) {}
+  const rig = t.stick ? G.createStickman(bc, hc) : G.createStickman(0xffffff); rig.stick.visible = !!t.stick; body.add(rig.stick);
+  if (t.stick) { rig.stick.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    if (t.sigma) { const thick = (p, k, kz) => { for (const c of p.children) if (c.isMesh && c.geometry.type === 'CapsuleGeometry') c.scale.set(k, 1, kz || k); }; thick(rig.torso, 2.6, 1.8); for (const L of [rig.armL, rig.armR]) { thick(L.sh, 2.2); thick(L.el, 1.8); } for (const L of [rig.legL, rig.legR]) { thick(L.hip, 1.9); thick(L.kn, 1.6); } thick(rig.look, 2.2); rig.headMat.color.setHex(0x9e9e9e); } }
   const mk = () => { const o = new T.Object3D(); G.scene.add(o); return o; }, dummy = () => new T.Object3D();
   const J = { root, tilt, body, rig, hips: rig.hips, waist: rig.torso, chest: rig.torso, neck: rig.neck, head: rig.look, headG: dummy(), visor: dummy(), vents: [], hairBase: dummy(), camT: rig.neck,
     eye: mk(), cockpit: mk(), ride: mk(), arm: [], leg: [], marks: [], HIP: 5.58 };
@@ -291,12 +301,13 @@ function buildVrm(type) {
   for (const s of [0, 1]) { const rl = s ? rig.legR : rig.legL, sole = mk(), an = mk();
     const flame = mesh(gCone(), m.fl2, root, 0, 0, 0, .07, .25, .07), flc = mesh(gCone(), m.fl, root, 0, 0, 0, .035, .15, .035); flame.visible = flc.visible = false;
     J.leg[s] = { hip: rl.hip, kn: rl.kn, an, sole, flame, flc }; J.marks.push(sole, an); }
-  return { J, m, SW: [], VIS: {}, cw: .9, cd: .5, fem: true, vrm: t.vrm };
+  return { J, m, SW: [], VIS: {}, cw: .9, cd: .5, fem: !!t.fem, vrm: t.vrm, stick: !!t.stick };
 }
 function vrmAttach(M) {   // model hazırsa kopyasını tak (yüklenene kadar bekler)
   if (M.av) return true;
+  if (M.B.stick) { M.av = { stick: true }; return true; }   // 🕴️ çöp adam meka: iskeletin kendisi görünür
   const r = G.vrmAvatarMake(M.B.vrm, M.J.rig); if (r === 'wait') return false;
-  if (!r) { say(adT('🌸 Mia modeli yüklenemedi (3D modeller kapalı olabilir)'), 2.4); removeMech(M); return false; }
+  if (!r) { say(M.t.ic + ' ' + tn(M.t) + adT(' modeli yüklenemedi (3D modeller kapalı ya da model yüklenmemiş olabilir)'), 2.4); removeMech(M); return false; }
   M.J.body.add(r.o); M.av = r.av; M.vfing = r.fingers; M.vb = r.av.vb; return true;
 }
 const VW = [new V3(), new V3(), new V3(), new V3()];
@@ -309,6 +320,7 @@ function applyVrm(M) {
     A.sh.rotation.set(-P[p + 'sf'], m * P[p + 'st'], m * P[p + 'sa']); A.el.rotation.x = -P[p + 'e'];
     L.hip.rotation.set(-P[p + 'lf'], m * P[p + 'lt'], m * P[p + 'la']); L.kn.rotation.x = P[p + 'lk']; }
   if (!M.av) return;
+  if (M.av.stick) { stickMarks(M); return; }
   // parmaklar: Meta'nın parmak bükümleri Mia'nın parmaklarına
   const F = M.vfing, fg = M.av.fg; for (let i = 0; i < F.length; i++) { const f = F[i], left = /^left/.test(f.b.userData.vk), p = left ? 'l' : 'r', c = P[p + 'c' + (f.fi === 0 ? 4 : f.fi - 1)]; fg[i] = c * (f.fi === 0 ? .75 : 1.35); }
   J.root.updateMatrixWorld(true);
@@ -329,6 +341,21 @@ function applyVrm(M) {
   J.eye.position.copy(hd).addScaledVector(UP, vs * .07).addScaledVector(B.head ? VW[2] : fwd, vs * .13);
   const us = wp(B.rightUpperArm || B.rightShoulder, VW[3]); J.ride.position.copy(us).addScaledVector(UP, vs * .075); J.ride.position.lerp(VW[0].copy(hd).setY(J.ride.position.y), .25);
   J.cockpit.position.copy(J.ride.position);
+}
+
+function stickMarks(M) {   // 🕴️ çöp adam meka: avuç, yumruk, parmak ucu, taban, göz ve omuz koltuğu iskeletten
+  const J = M.J, r = J.rig, P = M.P, vs = M.vs; J.root.updateMatrixWorld(true);
+  const lp = (o, y, v) => o.localToWorld(v.set(0, y, 0));
+  for (const s of [0, 1]) { const A = J.arm[s], ra = s ? r.armR : r.armL, h = lp(ra.el, -.32, VW[0]); A.wr.position.copy(h); A.palm.position.copy(h); lp(ra.el, -.37, A.fist.position); lp(ra.el, -.42, A.tip.position);
+    ra.el.updateWorldMatrix(true, false); ra.el.matrixWorld.decompose(VW[1], A.hb.quaternion, VW[2]); A.hb.position.copy(h); A.hb.matrixWorld.compose(A.hb.position, A.hb.quaternion, VW[2]); A.hb.matrixAutoUpdate = false;
+    const rl = s ? r.legR : r.legL, L = J.leg[s]; lp(rl.kn, -.47, L.an.position); L.sole.position.copy(L.an.position); L.sole.position.y -= vs * .03;
+    const fl = P.ff > .05, fh = P.fh > .05; L.flame.visible = L.flc.visible = fl; A.flame.visible = A.flc.visible = fh;
+    if (fl) { const q = J.root.worldToLocal(VW[2].copy(L.sole.position)), kk = P.ff * rnd(.8, 1.15); L.flame.position.copy(q).y -= .13 * kk; L.flame.rotation.set(PI, 0, 0); L.flame.scale.set(.07, .25 * kk, .07); L.flc.position.copy(q).y -= .08 * kk; L.flc.rotation.set(PI, 0, 0); L.flc.scale.set(.035, .15 * kk, .035); }
+    if (fh) { const q = J.root.worldToLocal(VW[2].copy(A.palm.position)), kk = P.fh * rnd(.8, 1.15); A.flame.position.copy(q).y -= .1 * kk; A.flame.rotation.set(PI, 0, 0); A.flame.scale.set(.05, .2 * kk, .05); A.flc.position.copy(q).y -= .06 * kk; A.flc.rotation.set(PI, 0, 0); A.flc.scale.set(.025, .12 * kk, .025); }
+  }
+  const hd = r.head.getWorldPosition(VW[0]); r.look.updateWorldMatrix(true, false); VW[2].set(0, 0, 1).transformDirection(r.look.matrixWorld);
+  J.eye.position.copy(hd).addScaledVector(UP, vs * .03).addScaledVector(VW[2], vs * .13);
+  const us = r.armR.sh.getWorldPosition(VW[3]); J.ride.position.copy(us).addScaledVector(UP, vs * .075); J.ride.position.lerp(VW[0].copy(hd).setY(J.ride.position.y), .25); J.cockpit.position.copy(J.ride.position);
 }
 
 /* ---------- poz anahtarları ---------- */
@@ -352,7 +379,7 @@ function spawn(type, H, opt = {}) {
     look: { y: 0, p: 0, sy: 0, sp: 0, sT: 0 }, punchSide: 0, combo: 0, fleeT: 0, sayT: 4, idleT: 0, bot: !t.enemy, runK: 0, flyK: 0, land: new V3(), from: new V3(), dmgT: 0, offer: !!opt.offer && !t.kind };
   if (opt.enemy) { M.enemy = true; M.bot = false; M.offer = false; M.m.eye.color.setHex(0xff0033); M.m.eye.emissive.setHex(0xff0033); }
   if (B.J.legG) G.scene.add(B.J.legG);
-  B.J.root.scale.setScalar(M.vrm ? M.vs : M.S); G.scene.add(B.J.root); if (M.vrm) { vrmAttach(M); if (!M.av) say(adT('🌸 Mia yükleniyor…'), 2); }
+  B.J.root.scale.setScalar(M.vrm ? M.vs : M.S); G.scene.add(B.J.root); if (M.vrm) { vrmAttach(M); if (!M.av) say(t.ic + ' ' + tn(t) + adT(' yükleniyor…'), 2); }
   const P = G.player.position, f = camFwd(TV[0]);
   const dd = M.enemy ? H * 2.6 : H * 1.0;
   M.land.set(P.x + f.x * dd, 0, P.z + f.z * dd); clampArea(M.land); M.land.y = gnd(M.land.x, M.land.z);
@@ -683,6 +710,50 @@ function heroImpact(M) {
   for (let i = 0; i < 50; i++) { const a = Math.random() * TAU, s = rnd(.5, 1); dust(p.x + Math.cos(a) * M.H * .1, p.y + .5, p.z + Math.sin(a) * M.H * .1, M.H * .05, 2, Math.cos(a) * M.H * s, Math.sin(a) * M.H * s, 0x9a8f80); }
 }
 
+
+/* ---------- 🦖 DEV GÜÇLERİ (insansı mekalar: Meta, Mia, çöp adam, anime karakterler…) ----------
+   Dev menüsündeki güçlerin meka hali: kükre, dev alkış, ateş nefesi, deprem, süper zıplama, otur, dans, poz, kahkaha, şehre seslen, yemek, büyü / küçül.
+   İnsanlarla ilgili olanlar (avuca alma vb.) yok: insanlar ve hayvanlar her zaman önceden kaçar, hiçbiri hedef değildir. */
+const fame = (k, v, l) => { try { if (window.__fameAdd) window.__fameAdd(k, v, l); } catch (e) {} };
+const news = t => { try { G.cyNews(t); } catch (e) {} };
+const powOK = M => M && M.kind === 'hum' && M.downT <= 0 && M.st !== 'dead';
+function powRoar(M) { if (!powOK(M) || M.act) return; M.act = { k: 'roar', t: 0, d: 1.7 }; M.sit = false; snd('monster', { gain: 1 }); snd('thunder', { gain: .5 }); shake(.9); scareAround(M, M.H * 4); carsNear(M.pos.x, M.pos.z, M.H * 3, c => { c.stopT = 4; }); ring(M.pos, M.S, M.H * 2.2, M.t.neon, .8); news(adT('🦁 Dev bir meka şehirde kükredi!')); fame('mk_roar', 400, adT('🦁 Meka kükremesi')); }
+function powClap(M) { if (!powOK(M) || M.act) return; M.act = { k: 'clap', t: 0, d: .95 }; M.sit = false; }
+function powFire(M) { if (!powOK(M) || M.act) return; M.act = { k: 'fire', t: 0, d: 2.8, nx: 0 }; M.sit = false; snd('torch', { on: true, gain: .8 }); fame('mk_fire', 300, adT('🔥 Ateş püskürten meka')); }
+function powQuake(M) { if (!powOK(M) || M.act || M.fly) return; M.act = { k: 'quake', t: 0, d: 1.7 }; M.sit = false; snd('roboarm', { gain: .7 }); }
+function powJump(M) { if (!powOK(M) || M.act || M.fly) return; M.sit = false; M.bigJump = 0.001; M.act = { k: 'launch', t: 0, d: .45 }; snd('jet', { gain: 1 }); fame('mk_jump', 250, adT('🚀 Gökdelen boyu zıplama')); }
+function powSit(M) { if (!powOK(M) || M.fly) return; M.sit = !M.sit; M.dance = false; snd('roboarm', { gain: .5 }); }
+function powDance(M) { if (!powOK(M) || M.fly) return; M.dance = !M.dance; M.sit = false; if (M.dance) { snd('guitar', { gain: .8 }); fame('mk_dance', 350, adT('🕺 Dans eden dev')); news(adT('🕺 Şehrin ortasında dev bir dans şovu!')); } }
+function powFlex(M) { if (!powOK(M) || M.act) return; M.act = { k: 'flex', t: 0, d: 2.2 }; M.sit = false; snd('crowd', { gain: .6 }); ring(M.pos, M.S, M.H * 1.2, M.t.neon2, .6); fame('mk_flex', 150, adT('💪 Meka pozu')); }
+function powLaugh(M) { if (!powOK(M) || M.act) return; M.act = { k: 'laugh', t: 0, d: 2.1 }; snd('laugh', { gain: 1 }); say('😂 ' + adT('HAHAHA!'), 1.4); }
+const SHOUTS = ['📢 Merhaba şehir! Ben geldim!', '📢 Herkes sakin olsun, sadece geziyorum!', '📢 Bugün hava çok güzel, değil mi?', '📢 Dans partisi meydanda, herkes davetli!', '📢 Yol verin, dev geliyor!'];
+function powShout(M) { if (!powOK(M) || M.act) return; M.act = { k: 'shout', t: 0, d: 1.9 }; const t = adT(SHOUTS[(Math.random() * SHOUTS.length) | 0]); say(t, 2.6); news(t); snd('horn', { gain: .7 }); scareAround(M, M.H * 1.5); fame('mk_shout', 120, adT('📢 Dev anonsu')); }
+function foodMesh(kind, sz) {
+  const g = new T.Group(), M2 = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .7 }, o || {}));
+  if (kind === 'burger') { const bun = M2(0xd9984a); mesh(gSph(), bun, g, 0, .55, 0, 1, .55, 1); mesh(cyl(.5, .5, 1, 18), M2(0x6d3b1f), g, 0, .3, 0, 1.05, .16, 1.05); mesh(cyl(.5, .5, 1, 4), M2(0xffc107), g, 0, .4, 0, 1.15, .04, 1.15); mesh(cyl(.5, .5, 1, 18), M2(0x7cb342), g, 0, .45, 0, 1.12, .05, 1.12); mesh(cyl(.5, .5, 1, 18), bun, g, 0, .12, 0, 1, .22, 1); }
+  else if (kind === 'pizza') { const w = new T.Mesh(new T.CylinderGeometry(1, 1, .12, 3, 1, false, 0, .9), M2(0xffca28)); w.rotation.y = -.45; g.add(w); for (let i = 0; i < 4; i++) mesh(cyl(.5, .5, 1, 10), M2(0xc62828), g, .3 + i * .14, .08, (i % 2 - .5) * .2, .14, .03, .14); }
+  else { mesh(gCone(), M2(0xc58b47), g, 0, -.3, 0, .55, 1.1, .55).rotation.x = PI; mesh(gSph(), M2(0xffc1e3), g, 0, .35, 0, .62, .62, .62); mesh(gSph(), M2(0xfff3c4), g, 0, .7, 0, .5, .5, .5); }
+  g.scale.setScalar(sz); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+function powEat(M, kind) { if (!powOK(M) || M.act) return; const o = foodMesh(kind, M.vs * .075); G.scene.add(o); M.act = { k: 'eat', t: 0, d: 2.6, food: o, kind }; M.sit = false; snd('pop', { gain: .6 }); }
+function powSize(M, f) { if (!powOK(M)) return; const H = clamp(M.H * f, 14, 220); if (H === M.H) return; M.H = H; M.S = H / 10; M.vs = H / 1.88; M.J.root.scale.setScalar(M.vrm ? M.vs : M.S); M.hairReset = true; snd('grow', { up: f > 1, gain: .8 }); shake(.3); say((f > 1 ? '➕ ' : '➖ ') + Math.round(H) + ' m', 1.2); if (f > 1 && H > 120) fame('mk_huge', 300, adT('🏔️ Dağ gibi meka')); }
+function fireTick(M, A, dt) {   // 🔥 ağızdan ileri: alev hüzmesi + vurduğu yerde yangın (insanlar önceden kaçar)
+  const u = A.t / A.d, on = u > .15 && u < .9;
+  if (!M.fireM) { const m = new T.Mesh(gCone(), new T.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false })), c = new T.Mesh(gCone(), new T.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false })); m.add(c); c.scale.set(.45, 1, .45); G.scene.add(m); M.fireM = m; }
+  const F = M.fireM; F.visible = on; if (!on) return;
+  const o = TV[4].copy(M.J.eye.position).addScaledVector(UP, -M.vs * .05), d = TV[5];
+  if (MK.pilot === M) { G.camera.getWorldDirection(d); d.y = Math.min(d.y, -.15); d.normalize(); } else d.set(Math.sin(M.h), -.35, Math.cos(M.h)).normalize();
+  const L = M.H * 1.6, hit = (A.nx -= dt) <= 0 ? rayHit(o, d, L, M, M.S) : null;
+  F.position.copy(o).addScaledVector(d, L * .5); F.quaternion.setFromUnitVectors(TV[6].set(0, -1, 0), d); const fl = rnd(.85, 1.15); F.scale.set(M.H * .09 * fl, L, M.H * .09 * fl);
+  for (let i = 0; i < 3; i++) { const k = Math.random(), p = TV[7].copy(o).addScaledVector(d, L * k); dust(p.x, p.y, p.z, M.S * (.2 + k), 1.5, d.x * M.H * .2, d.z * M.H * .2, Math.random() < .5 ? 0xff8a1a : 0xffd54f); }
+  if (hit) { A.nx = .22; blast(hit.p, M.H * .13, 60, M, { bld: 200, quiet: true }); for (let i = 0; i < 6; i++) dust(hit.p.x, hit.p.y + 1, hit.p.z, M.S * .8, 3, 0, 0, Math.random() < .5 ? 0x333333 : 0xff6f00); if (Math.random() < .3) snd('boom', { at: hit.p, gain: .3 }); }
+}
+function eatTick(M, A) {
+  const u = A.t / A.d, o = A.food; if (!o) return; o.position.copy(M.J.arm[1].palm.position).addScaledVector(UP, M.vs * .03); o.rotation.y = M.h;
+  if (u > .55 && !A.bit) { A.bit = 1; snd('eat', { gain: 1 }); for (let i = 0; i < 14; i++) dust(o.position.x, o.position.y, o.position.z, M.S * .3, 1, 0, 0, 0xd9984a); o.scale.multiplyScalar(.55); }
+  if (u > .78 && A.bit === 1) { A.bit = 2; snd('eat', { gain: .8 }); o.scale.multiplyScalar(.35); }
+}
+
 /* ---------- 👣 ayak basınca ---------- */
 function footDown(M, s) {
   if (M.fly) return;
@@ -765,7 +836,8 @@ function botInput(M, dt) {
 function locomote(M, I, dt) {
   const H = M.H, k = 1 - Math.exp(-3.2 * dt), spd = M.t.spd || 1;
   if (M.downT > 0) { I.mv.set(0, 0, 0); I.run = false; I.face = null; }
-  const busy = M.act && (M.act.k === 'land' || M.act.k === 'grab' || M.act.k === 'stomp' || M.act.k === 'superOn' || M.act.k === 'launch');
+  if (M.sit || M.dance) { if (I.mv.lengthSq() > .04 || I.up) { M.sit = false; M.dance = false; } else I.mv.set(0, 0, 0); }
+  const busy = M.act && (M.act.k === 'land' || M.act.k === 'grab' || M.act.k === 'stomp' || M.act.k === 'superOn' || M.act.k === 'launch' || M.act.k === 'quake' || M.act.k === 'eat' || M.act.k === 'clap');
   if (busy) I.mv.multiplyScalar(0);
   if (M.fly) {
     const fsp = H * 1.15 * spd * (I.run ? 2.2 : 1), want = TV[0].copy(I.mv).multiplyScalar(fsp);
@@ -868,6 +940,11 @@ function pose(M, dt) {
     for (let f = 0; f < 5; f++) { P['lc' + f] = 1; P['rc' + f] = 1; }
     P.lwt += .3; P.rwt += .3; M.rate = 12;
   } else P.vent = M.downT > 0 ? .6 : 0;
+  // 🪑 oturma / 🕺 dans (güç menüsü)
+  M.sitK = lerp(M.sitK || 0, M.sit && !M.fly ? 1 : 0, 1 - Math.exp(-3 * dt));
+  if (M.sitK > .01) { const k2 = M.sitK; P.hy -= 4.0 * k2; P.llf += 1.45 * k2; P.rlf += 1.45 * k2; P.llk += .3 * k2; P.rlk += .3 * k2; P.lla += .12 * k2; P.rla += .12 * k2; P.lsf -= .5 * k2; P.rsf -= .5 * k2; P.lsa += .3 * k2; P.rsa += .3 * k2; P.le += .15 * k2; P.re += .15 * k2; P.sx -= .2 * k2; M.rate = Math.min(M.rate, 6); }
+  if (M.dance && !M.fly) { const b = Math.sin(t * 6.2), c2 = Math.cos(t * 3.1); P.hx += b * .5; P.hrz += b * .07; P.hry += c2 * .2; P.hy -= .35 + Math.abs(b) * .25; P.llk += .3 + Math.max(0, b) * .4; P.rlk += .3 + Math.max(0, -b) * .4;
+    P.lsf += 1.3 + b * 1.1; P.rsf += 1.3 - b * 1.1; P.lsa += .5; P.rsa += .5; P.le += .9; P.re += .9; P.cy += c2 * .25; P.ez = b * .15; M.rate = 12; if (((t * 2) | 0) !== M.danceN) { M.danceN = (t * 2) | 0; if (M.danceN % 4 === 0) snd('guitar', { gain: .5, at: M.pos }); } }
   // eylemler
   const A = M.act;
   if (A) {
@@ -906,6 +983,16 @@ function pose(M, dt) {
       P.lsa += .9 * k2; P.rsa += .9 * k2; P.le += 1.9 * k2; P.re += 1.9 * k2; P.lsf += .3 * k2; P.rsf += .3 * k2; for (let f = 0; f < 5; f++) { P['lc' + f] = 1; P['rc' + f] = 1; } P.ex -= .45 * k2; P.cx -= .12 * k2; P.hy -= .4 * k2; P.llk += .5 * k2; P.rlk += .5 * k2; P.lla += .15; P.rla += .15;
     } else if (A.k === 'launch') { M.rate = 20; const c = u < .6 ? ss(u / .6) : 1 - ss((u - .6) / .4); P.hy -= 1.05 * c; P.llk += 1.2 * c; P.rlk += 1.2 * c; P.llf += .6 * c; P.rlf += .6 * c; P.lln += .6 * c; P.rln += .6 * c; P.sx += .25 * c; P.lsf -= .6 * c; P.rsf -= .6 * c; P.ff = u > .5 ? 1 : 0; }
     else if (A.k === 'hurt') { M.rate = 22; const k2 = Math.sin(u * PI); P.sx -= .25 * k2; P.ex -= .4 * k2; P.lsa += .5 * k2; P.rsa += .5 * k2; P.hy -= .3 * k2; }
+    else if (A.k === 'roar') { M.rate = 14; const k2 = Math.sin(Math.min(1, u * 1.15) * PI); P.ex -= .5 * k2; P.cx -= .18 * k2; P.sx -= .12 * k2; P.lsa += .95 * k2; P.rsa += .95 * k2; P.lsf += .35 * k2; P.rsf += .35 * k2; P.le += 1.25 * k2; P.re += 1.25 * k2; for (let f = 0; f < 5; f++) { P['lc' + f] = 1; P['rc' + f] = 1; } P.hy -= .35 * k2; P.llk += .25 * k2; P.rlk += .25 * k2; P.lla += .1 * k2; P.rla += .1 * k2; }
+    else if (A.k === 'clap') { M.rate = 20; const open = u < .45 ? 1 - ss(u / .45) : ss((u - .45) / .55) * .6, k2 = Math.sin(Math.min(1, u * 1.1) * PI * .5 + .3); P.lsf += 1.45 * k2; P.rsf += 1.45 * k2; P.lsa += -.15 + 1.1 * open; P.rsa += -.15 + 1.1 * open; P.le += .25; P.re += .25; P.cx += .1; P.lwt += PI / 2; P.rwt += PI / 2; for (let f = 0; f < 5; f++) { P['lc' + f] = .05; P['rc' + f] = .05; } }
+    else if (A.k === 'fire') { M.rate = 12; const k2 = u < .15 ? ss(u / .15) : u > .9 ? 1 - ss((u - .9) / .1) : 1; P.cx += .18 * k2; P.ex += .05 * k2; P.lsf -= .5 * k2; P.rsf -= .5 * k2; P.lsa += .35 * k2; P.rsa += .35 * k2; P.le += .4 * k2; P.re += .4 * k2; P.hy -= .35 * k2; P.llf += .35 * k2; P.rlf -= .2 * k2; P.llk += .35 * k2; P.rlk += .2 * k2; }
+    else if (A.k === 'quake') { M.rate = u > .5 && u < .62 ? 30 : 12; const cr = u < .3 ? ss(u / .3) : 0, up = u >= .3 && u < .5 ? ss((u - .3) / .2) : u >= .5 && u < .6 ? 1 - ss((u - .5) / .1) : 0, sl = u >= .58 ? 1 - ss((u - .58) / .42) : 0;
+      P.hy += -1.6 * cr + 2.6 * up - 1.4 * sl; P.llk += 1.3 * cr + .9 * sl; P.rlk += 1.3 * cr + .9 * sl; P.llf += .7 * cr + .5 * sl; P.rlf += .7 * cr + .5 * sl; P.lsf += 2.6 * up + .4 * sl; P.rsf += 2.6 * up + .4 * sl; P.le += .3; P.re += .3; P.sx += .35 * cr + .4 * sl; for (let f = 0; f < 5; f++) { P['lc' + f] = 1; P['rc' + f] = 1; } }
+    else if (A.k === 'eat') { M.rate = 10; const k2 = u < .2 ? ss(u / .2) : u > .85 ? 1 - ss((u - .85) / .15) : 1, mp = TV[5].copy(M.J.eye.position).addScaledVector(UP, -M.vs * .07).addScaledVector(TV[6].set(Math.sin(M.h), 0, Math.cos(M.h)), M.vs * .1); armAim(M, 1, mp, AO);
+      P.rsf = lerp(P.rsf, AO.sf, k2); P.rsa = lerp(P.rsa, AO.sa, k2); P.re = lerp(P.re, 1.9, k2); for (let f = 0; f < 5; f++) P['rc' + f] = lerp(P['rc' + f], .75, k2); P.lsa += .3; P.le += .9; P.ex += .1 * k2; }
+    else if (A.k === 'laugh') { M.rate = 16; const k2 = Math.sin(Math.min(1, u * 1.05) * PI), b = Math.sin(t * 17); P.lsf += .55 * k2; P.rsf += .55 * k2; P.le += 1.6 * k2; P.re += 1.6 * k2; P.lsa += .2 * k2; P.rsa += .2 * k2; P.ex -= (.4 + b * .07) * k2; P.cx -= (.12 + b * .05) * k2; P.cy += Math.sin(t * 8) * .1 * k2; P.hy += Math.abs(b) * .12 * k2; }
+    else if (A.k === 'shout') { M.rate = 14; const k2 = Math.sin(Math.min(1, u * 1.05) * PI); P.lsf += 2.0 * k2; P.rsf += 2.0 * k2; P.le += 2.15 * k2; P.re += 2.15 * k2; P.lsa -= .05 * k2; P.rsa -= .05 * k2; P.ex -= .2 * k2; P.cx -= .08 * k2; for (let f = 0; f < 5; f++) { P['lc' + f] = .4; P['rc' + f] = .4; } }
+    else if (A.k === 'flex') { M.rate = 12; const k2 = Math.sin(Math.min(1, u * 1.05) * PI); P.lsa += 1.45 * k2; P.rsa += 1.45 * k2; P.lsf += .25 * k2; P.rsf += .25 * k2; P.le += 2.1 * k2; P.re += 2.1 * k2; for (let f = 0; f < 5; f++) { P['lc' + f] = 1; P['rc' + f] = 1; } P.hy -= .35 * k2; P.lla += .14 * k2; P.rla += .14 * k2; P.llk += .2 * k2; P.rlk += .2 * k2; P.cx -= .1 * k2; P.sw = Math.max(P.sw, .6 * k2); }
   }
   // lazer: sağ işaret parmağı hedefe
   if (M.beam && M.aimP && M.downT <= 0) { armAim(M, 1, M.aimP, AO); P.rsf = AO.sf; P.rsa = AO.sa; P.re = .02; P.rwf = 0; P.rwt = 0; P.rc0 = 0; P.rc1 = P.rc2 = P.rc3 = 1; P.rc4 = .9; P.cy -= .15; P.lsf += .5; P.le += 1.2; for (let f = 0; f < 5; f++) P['lc' + f] = 1; M.rate = Math.max(M.rate, 16); }
@@ -1008,7 +1095,7 @@ function enterPilot(M) {
   hudSync();
 }
 const KEYS = {
-  hum: 'WASD yürü · Shift yıkım koşusu · Sol tık / F yumruk · Sağ tık parmak lazeri · Q tepin · E altındaki her şeyi al / fırlat · Space uç (C alçal) · G havalı iniş · R süper · ` / F4 1. şahıs (tekerlek zoom) · X in',
+  hum: 'WASD yürü · Shift yıkım koşusu · Sol tık / F yumruk · Sağ tık parmak lazeri · Q tepin · E altındaki her şeyi al / fırlat · Space uç (C alçal) · G havalı iniş · R süper · U 🦖 dev güçleri (T kükre, J alkış, B ateş, K deprem, N süper zıplama, L otur, V dans, P poz, Y kahkaha, O seslen, 1-3 ye, +/− boy) · ` / F4 1. şahıs · X in',
   spider: 'WASD yürü · Shift hızlı · Sol tık (basılı) plazma topu · Sağ tık lazer · Q hedefe sıçra-ez · Space zıpla · ` / F4 kokpit · X in',
   walker: 'WASD yürü · Shift hızlı · Sol tık güdümlü füze yağmuru · Sağ tık (basılı) seri plazma · Q şok dalgası · Space jet zıplama · ` / F4 kokpit · X in',
   tank: 'WASD sür · Shift hızlı · Sol tık dev top mermisi · Sağ tık (basılı) plazma püskürtme · Q ezerek hücum · ` / F4 kokpit · X in',
@@ -1496,10 +1583,14 @@ function mechTick(M, dt) {
       blast(fp, M.H * (sup ? .85 : .62), sup ? 420 : 260, M, { bld: sup ? 1500 : 700 }); ring(fp, M.S, M.H * 1.4, M.t.neon, .8); ring(fp, M.S * .5, M.H * .9, 0xffffff, .5); crater(fp, M.H * .18); snd('stomp', { gain: 1 }); snd('thunder', { gain: .6 }); shake(.9); }
     if (A.k === 'grab' && !A.took && A.t > A.d * .5) takeNow(M, A);
     if (A.k === 'throw' && !A.rel && A.t > A.d * .45) { A.rel = true; releaseThrow(M); }
-    if (A.k === 'launch' && A.t > A.d * .7 && !M.fly) { M.fly = true; M.vy = M.H * 1.4; M.pos.y += 1; dust(M.pos.x, M.pos.y, M.pos.z, M.S * 2, 2, 0, 0, 0x9a8f80); ring(M.pos, M.S, M.H * .8, M.t.neon, .5); shake(.4); }
-    if (A.t >= A.d) { M.act = null; if (A.k === 'punch' && M.queue) { M.queue = false; startPunch(M); } }
+    if (A.k === 'clap' && !A.hit && A.t > A.d * .45) { A.hit = true; const p = TV[1].set(Math.sin(M.h), 0, Math.cos(M.h)).multiplyScalar(M.H * .28).add(M.pos); p.y += M.H * .55; blast(p, M.H * .32, 130, M, { bld: 520 }); ring(p, M.S, M.H * 1.1, 0xffffff, .5); snd('slam', { gain: 1 }); shake(.7); fame('mk_clap', 150, adT('👏 Dev alkış')); }
+    if (A.k === 'quake' && !A.hit && A.t > A.d * .58) { A.hit = true; const p = M.pos.clone(); scareAround(M, M.H * 5); for (const [r1, c, d] of [[M.H * 3, M.t.neon, 1], [M.H * 2, 0xffffff, .8], [M.H * 4, M.t.neon2, 1.3]]) ring(p, M.S, r1, c, d); crater(p, M.H * .3); blast(p, M.H * .9, 160, M, { bld: 520 }); carsNear(p.x, p.z, M.H * 2.6, (c, d2) => { try { G.fzCarKnock(c, (c.g.position.x - p.x) / (d2 || 1), (c.g.position.z - p.z) / (d2 || 1), .8); } catch (e) {} }); snd('boom', { gain: 1 }); snd('thunder', { gain: .9 }); shake(1.3); news(adT('🌋 Şehirde dev bir sarsıntı!')); fame('mk_quake', 450, adT('🌋 Meka depremi')); }
+    if (A.k === 'fire') fireTick(M, A, dt);
+    if (A.k === 'eat') eatTick(M, A);
+    if (A.k === 'launch' && A.t > A.d * .7 && !M.fly) { M.fly = true; M.vy = M.H * (M.bigJump ? 3.4 : 1.4); M.pos.y += 1; dust(M.pos.x, M.pos.y, M.pos.z, M.S * 2, 2, 0, 0, 0x9a8f80); ring(M.pos, M.S, M.H * .8, M.t.neon, .5); shake(.4); }
+    if (A.t >= A.d) { M.act = null; if (A.k === 'punch' && M.queue) { M.queue = false; startPunch(M); } if (A.k === 'fire' && M.fireM) M.fireM.visible = false; if (A.k === 'eat' && A.food) { G.scene.remove(A.food); say('😋 ' + adT('Mmm, nefis!'), 1.4); fame('mk_eat', 200, adT('🍔 Dev yemek molası')); } }
   }
-  if (M.st === 'pilot' && M.hold == null && M.act && M.act.k === 'grab') {}
+  if (M.bigJump) { if (M.fly) { M.bigJump += dt; if (M.bigJump > 1.25) { M.dive = true; M.bigJump = 0; } } else if (!M.act) M.bigJump = 0; }
   pose(M, dt); smooth(M, dt); if (M.vrm) { const R0 = M.J.root; R0.position.copy(M.pos); R0.rotation.y = M.h; applyVrm(M); } else apply(M);
   const R = M.J.root; R.position.copy(M.pos); R.rotation.y = M.h; R.visible = !(MK.fp && MK.pilot === M && false); R.updateMatrixWorld(true);
   if (!M.vrm) M.J.headG.visible = !(MK.fp && MK.pilot === M);
@@ -1586,6 +1677,8 @@ function key(code) {
     case 'KeyF': startPunch(M); break;
     case 'Space': if (!M.fly) startLaunch(M); break;
     case 'KeyH': MK.hint = !MK.hint; hudSync(); break;
+    case 'KeyU': powMenu(); break;
+    default: { const pw = POWERS.find(x => x[3] === code || (x[4] && x[4] === code)); if (pw) { pw[5](M); if (MK.powOpen) powMenu(false); } }
   }
   return true;
 }
@@ -1599,7 +1692,20 @@ function mouse(btn, down) {
   if (btn === 0 && down) { if (M.hold) startThrow(M); else startPunch(M); }
   return true;
 }
-function on() { return !!(MK.cine || MK.boarding || (MK.pilot && (MK.pilot.st === 'pilot' || MK.pilot.st === 'exit'))); }
+// 🦖 güç menüsü (U / telefonda 🦖): dev menüsündeki her şey mekada
+const POWERS = [
+  ['🦁', 'Kükre', 'T', 'KeyT', null, powRoar], ['👏', 'Dev alkış', 'J', 'KeyJ', null, powClap], ['🔥', 'Ateş nefesi', 'B', 'KeyB', null, powFire], ['🌋', 'Deprem', 'K', 'KeyK', null, powQuake],
+  ['🚀', 'Süper zıplama', 'N', 'KeyN', null, powJump], ['🦶', 'Tepin', 'Q', 'KeyQ', null, startStomp], ['👊', 'Yumruk / elle ez', 'F', 'KeyF', null, startPunch], ['✋', 'Al / at (araba, kaya, enkaz)', 'E', 'KeyE', null, startGrab],
+  ['💥', 'Süper mod', 'R', 'KeyR', null, startSuper], ['🦸', 'Havalı iniş', 'G', 'KeyG', null, startHeroLand], ['🪑', 'Otur / kalk', 'L', 'KeyL', null, powSit], ['🕺', 'Dans et', 'V', 'KeyV', null, powDance],
+  ['💪', 'Poz ver', 'P', 'KeyP', null, powFlex], ['😂', 'Alay et (kahkaha)', 'Y', 'KeyY', null, powLaugh], ['📢', 'Şehre seslen', 'O', 'KeyO', null, powShout],
+  ['🍔', 'Hamburger ye', '1', 'Digit1', 'Numpad1', M => powEat(M, 'burger')], ['🍕', 'Pizza ye', '2', 'Digit2', 'Numpad2', M => powEat(M, 'pizza')], ['🍦', 'Dondurma ye', '3', 'Digit3', 'Numpad3', M => powEat(M, 'icecream')],
+  ['➕', 'Büyü', '+', 'Equal', 'NumpadAdd', M => powSize(M, 1.2)], ['➖', 'Küçül', '−', 'Minus', 'NumpadSubtract', M => powSize(M, 1 / 1.2)]];
+function powMenu(open = !MK.powOpen) {
+  ui(); const el = $('mechPow'), M = MK.pilot; if (open && !(M && M.st === 'pilot' && M.kind === 'hum')) open = false; MK.powOpen = open; el.classList.toggle('on', open);
+  if (open) { $('mechPowL').innerHTML = POWERS.map((p, i) => `<button type="button" data-p="${i}">${p[0]} ${adT(p[1])}<small>${p[2]}</small></button>`).join(''); try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} }
+  else try { if (!G.touchMode && !G.lockFailed && MK.pilot) G.tryLock(); } catch (e) {}
+}
+function on() { if (MK.powOpen && !(MK.pilot && MK.pilot.st === 'pilot')) powMenu(false); return !!(MK.cine || MK.boarding || (MK.pilot && (MK.pilot.st === 'pilot' || MK.pilot.st === 'exit'))); }
 // yürürken E: yakındaki mekayı çağır / bin
 addEventListener('keydown', e => {
   if (e.repeat || G.RACE_LOCK || G.paused || !G.started) return; if (e.target && e.target.matches && e.target.matches('input,textarea,select')) return;
@@ -1643,6 +1749,8 @@ body.mechCine #mechBars:before,body.mechCine #mechBars:after{height:11%}
 body.touch.mechPilot #mechPad{display:grid}body.touch.mechPilot #touchUI .tb{display:none!important}
 #mechPad button{height:54px;border-radius:14px;border:1px solid rgba(0,229,255,.5);background:rgba(6,12,24,.72);color:#fff;font:20px system-ui;touch-action:none;line-height:1}#mechPad button small{display:block;font-size:9px;opacity:.8;margin-top:2px}#mechPad button.on{background:rgba(0,229,255,.35)}
 body.touch #mechHud .k{display:none}
+#mechPow{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:none;width:min(520px,94vw);max-height:80vh;overflow:auto;padding:12px 14px;border-radius:16px;background:rgba(6,10,20,.9);border:1px solid rgba(0,229,255,.55);color:#e8fbff;font:14px system-ui,sans-serif;box-shadow:0 0 30px rgba(0,229,255,.3)}#mechPow.on{display:block}#mechPow h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center}#mechPow h4 button{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:8px;width:30px;height:28px;cursor:pointer}
+#mechPowL{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}#mechPowL button{padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 13px system-ui;text-align:left;cursor:pointer}#mechPowL button small{float:right;opacity:.6;font-weight:500}
 `;
 function ui() {
   if ($('mechHud')) return;
@@ -1651,10 +1759,13 @@ function ui() {
 <div id="mechCross"></div><div id="mechCock"></div><div id="mechBars"></div><div id="mechSkip">Space / dokun: geç ⏭</div><div id="mechPrompt"></div>
 <div id="mechSide"><button data-mk="call">📣 Yanıma gel</button><button data-mk="board">🛗 Bin</button><button data-mk="bot">⚔️ Bot dövüş: açık</button></div>
 <div id="mechPick"><div class="bx"><h3>🤖 Meka çağır</h3><div class="ty" id="mechTy"></div><label>Boy: <b id="mechSzV"></b></label><input type="range" id="mechSz" min="20" max="160" step="1"><div class="pr" id="mechPr"></div><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="mechEn"> 👾 Düşman olarak çağır (senin mekalarınla dövüşür)</label><div class="in" id="mechIn"></div><div class="go"><button id="mechGo">🚀 Gökten indir</button><button id="mechNo">İptal</button></div></div></div>
-<div id="mechPad"><button data-v="punch">👊<small>Yumruk</small></button><button data-h="beam">🔦<small>Lazer</small></button><button data-v="stomp">🦶<small>Tepin</small></button><button data-v="grab">✋<small>Al/At</small></button>
+<div id="mechPow"><h4>🦖 Dev güçleri<button type="button" id="mechPowX">✕</button></h4><div id="mechPowL"></div></div>
+<div id="mechPad"><button data-v="pow">🦖<small>Güçler</small></button><button data-v="punch">👊<small>Yumruk</small></button><button data-h="beam">🔦<small>Lazer</small></button><button data-v="stomp">🦶<small>Tepin</small></button><button data-v="grab">✋<small>Al/At</small></button>
 <button data-h="up">🚀<small>Uç/Yüksel</small></button><button data-h="down">⬇️<small>Alçal</small></button><button data-t="run">🏃<small>Yıkım</small></button><button data-v="super">💥<small>Süper</small></button>
 <button data-v="land">🦸<small>İniş</small></button><button data-v="fp">👁️<small>1. şahıs</small></button><button data-v="zoom">🔍<small>Yakınlaş</small></button><button data-v="exit">🚪<small>İn</small></button></div>`;
   document.body.appendChild(d);
+  $('mechPow').addEventListener('pointerdown', e => e.stopPropagation()); $('mechPowX').onclick = () => powMenu(false);
+  $('mechPowL').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = POWERS[+b.dataset.p], M = MK.pilot; powMenu(false); if (p && M) p[5](M); });
   const ty = $('mechTy'); for (const k in TYPES) { const t = TYPES[k], b = document.createElement('button'); b.dataset.t = k; b.innerHTML = `${t.ic} ${tn(t)}<small>${adT(t.desc)}</small>`; b.onclick = () => pickSel(k); ty.appendChild(b); }
   const pr = $('mechPr'); for (const h of [24, 36, 50, 80, 120, 160]) { const b = document.createElement('button'); b.textContent = h + ' m'; b.onclick = () => { MK.pickH = h; pickSync(); }; pr.appendChild(b); }
   $('mechSz').oninput = e => { MK.pickH = +e.target.value; pickSync(); };
@@ -1663,7 +1774,7 @@ function ui() {
   $('mechSide').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.mk;
     if (k === 'call') say(callMech(true), 1.8); else if (k === 'bot') { MK.bot = !MK.bot; hudSync(); say(MK.bot ? adT('⚔️ Bot dövüş açık') : adT('🕊️ Bot dövüş kapalı (sadece takip)'), 1.4); }
     else if (k === 'board') { const M = nearMech(); if (M) { if (M.kind !== 'hum' || (M.st === 'offer' && M.stT > 1)) boardStart(M); else { M.st = 'offer'; M.stT = 0; } } else say(callMech(true), 1.8); } });
-  const pad = $('mechPad'), act = v => { const M = MK.pilot; if (!M) return; if (M.kind !== 'hum') { if (v === 'punch') { MK.vk.fire = true; vfire(M, 'pri'); } else if (v === 'stomp') vfire(M, 'spc'); else if (v === 'exit') exitMech(M); else if (v === 'fp') { if (G.fpToggle) G.fpToggle(); else fpToggle(); } return; } ({ punch: () => mouse(0, true), stomp: () => startStomp(M), grab: () => startGrab(M), super: () => startSuper(M), land: () => startHeroLand(M), fp: () => { if (G.fpToggle) G.fpToggle(); else fpToggle(); }, zoom: () => { if (MK.fp) MK.zoom = MK.zoom >= 6 ? 1 : MK.zoom * 2; else MK.camK = MK.camK > 1.5 ? .6 : MK.camK * 1.5; }, exit: () => exitMech(M) }[v] || (() => {}))(); };
+  const pad = $('mechPad'), act = v => { const M = MK.pilot; if (!M) return; if (M.kind !== 'hum') { if (v === 'punch') { MK.vk.fire = true; vfire(M, 'pri'); } else if (v === 'stomp') vfire(M, 'spc'); else if (v === 'exit') exitMech(M); else if (v === 'fp') { if (G.fpToggle) G.fpToggle(); else fpToggle(); } return; } ({ pow: () => powMenu(), punch: () => mouse(0, true), stomp: () => startStomp(M), grab: () => startGrab(M), super: () => startSuper(M), land: () => startHeroLand(M), fp: () => { if (G.fpToggle) G.fpToggle(); else fpToggle(); }, zoom: () => { if (MK.fp) MK.zoom = MK.zoom >= 6 ? 1 : MK.zoom * 2; else MK.camK = MK.camK > 1.5 ? .6 : MK.camK * 1.5; }, exit: () => exitMech(M) }[v] || (() => {}))(); };
   pad.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation();
     if (b.dataset.v) act(b.dataset.v); if (b.dataset.h) { MK.vk[b.dataset.h] = true; b.classList.add('on'); if (b.dataset.h === 'up' && MK.pilot && !MK.pilot.fly) startLaunch(MK.pilot); } if (b.dataset.t) { MK.vk[b.dataset.t] = !MK.vk[b.dataset.t]; b.classList.toggle('on', MK.vk[b.dataset.t]); } });
   const up = e => { const b = e.target.closest && e.target.closest('#mechPad button'); if (b && b.dataset.v === 'punch') MK.vk.fire = false; if (b && b.dataset.h) { MK.vk[b.dataset.h] = false; b.classList.remove('on'); } };
@@ -1674,7 +1785,7 @@ function pickSel(k) { MK.pickType = k; MK.pickH = TYPES[k].H; pickSync(); }
 function pickSync() {
   for (const b of $('mechTy').children) b.classList.toggle('on', b.dataset.t === MK.pickType);
   $('mechSz').value = MK.pickH; $('mechSz').min = TYPES[MK.pickType].kind ? 12 : 20; $('mechSzV').textContent = MK.pickH + ' m (~' + Math.round(MK.pickH / 3.2) + adT(' kat') + ')';
-  const t = TYPES[MK.pickType]; $('mechIn').textContent = t.enemy ? adT('👾 Düşman: senin mekalarınla dövüşür, insanlara dokunmaz.') : t.vrm ? adT('🌸 Mia iner, avucunu yere koyar: üstüne yürü → kolundan omzuna çıkarsın, omzundan onu yönetirsin.') : t.kind ? adT('🛗 İndikten sonra yanına git, E (ya da “Bin”) ile kokpite atla.') : adT('🛬 İnince avucunu yere koyar: üstüne yürü → kolundan kafasına çık → kokpit.');
+  const t = TYPES[MK.pickType]; $('mechIn').textContent = t.enemy ? adT('👾 Düşman: senin mekalarınla dövüşür, insanlara dokunmaz.') : t.vrm ? t.ic + ' ' + tn(t) + adT(' iner, avucunu yere koyar: üstüne yürü → kolundan omzuna çıkarsın, omzundan onu yönetirsin. Güçler: U')  : t.kind ? adT('🛗 İndikten sonra yanına git, E (ya da “Bin”) ile kokpite atla.') : adT('🛬 İnince avucunu yere koyar: üstüne yürü → kolundan kafasına çık → kokpit.');
 }
 function pick(type) {
   ui(); try { if (G.ADM && G.ADM.open && G.admToggle) G.admToggle(false); } catch (e) {}
@@ -1710,6 +1821,13 @@ try {
     ['mk_simsek', '⚡', 'Şimşek çağır', 'Summon Bolt', () => pick('simsek')],
     ['mk_kurt', '🐺', 'Kızıl Kurt çağır', 'Summon Red Wolf', () => pick('kurt')],
     ['mk_mia', '🌸', 'Mia çağır (aynı model, dev boy, Meta güçleri)', 'Summon Mia (same model, giant, Meta powers)', () => pick('mia')],
+    ['mk_cop', '🕴️', 'Çöp Adam meka çağır (dev boy, tüm güçler)', 'Summon Stickman mech (giant, all powers)', () => pick('cop')],
+    ['mk_sigma', '🗿', 'Sigma meka çağır', 'Summon Sigma mech', () => pick('sigma')],
+    ['mk_anime', '🎀', 'Anime Kız meka çağır', 'Summon Anime Girl mech', () => pick('anime')],
+    ['mk_luna', '🌙', 'Luna meka çağır', 'Summon Luna mech', () => pick('luna')],
+    ['mk_mita', '🖤', 'Mita meka çağır', 'Summon Mita mech', () => pick('mita')],
+    ['mk_boy', '🧢', 'Anime Erkek meka çağır', 'Summon Anime Boy mech', () => pick('boy')],
+    ['mk_custom', '🧩', 'Kendi modelimi meka yap', 'Make my own model a mech', () => pick('custom')],
     ['mk_orumcek', '🕷️', 'Örümcek Tank çağır', 'Summon Spider Tank', () => pick('orumcek')],
     ['mk_topcu', '🦿', 'Topçu Yürüteç çağır', 'Summon Artillery Walker', () => pick('topcu')],
     ['mk_kolos', '🛡️', 'Paletli Kolos çağır', 'Summon Tracked Colossus', () => pick('kolos')],

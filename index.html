@@ -511,7 +511,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 16.99</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.00</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9214,7 +9214,7 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
@@ -11709,6 +11709,7 @@ function update(dt) {
   if (inDungeon && window.__dg) try { __dg.cam(camTarget, camera.position); } catch (e) {}
   if (curKey === 'blok' && window.__blk) try { __blk.cam(camTarget, camera.position); } catch (e) {}   // 🟦 kamera duvarın / tavanın arkasına geçmesin
   if (inAtl && window.__atl) try { __atl.cam(camTarget, camera.position); } catch (e) {}
+  if (inCity && window.__polis) try { __polis.cam(camTarget, camera.position); } catch (e) {}   // ⛓️ hapishane: kamera duvarların içinde
   if (inCity && window.__metro) try { __metro.cam(camTarget, camera.position); } catch (e) {}   // 🚇 yer altı metrosu: kamera istasyonun içinde kalsın   // 🌊 kamera tabanın altına / yüzeyin üstüne çıkmasın   // 🗝️ kamera duvarın arkasına geçmesin
   if (inCloset) {   // giyinme odası: yuvarlak duvarın içinde, tavanın altında
     const R = AREAS.closet, c = camera.position, dx = c.x - R.cx, dz = c.z - R.cz, r = Math.hypot(dx, dz);
@@ -23724,6 +23725,7 @@ function cyCrime(lv, msg, at) {
   const P = at || player.position, w = cyWitness(P.x, P.z);
   if (!w && lv < 2) return;
   const was = CITY.wanted; CITY.wanted = 0; CITY.calm = 99; cyFame(-lv * 1.5);   // polis yıldız (aranma) sistemi kaldırıldı
+  try { if (window.__polis) __polis.crime(lv, msg, P); } catch (e) { sftErr(e); }   // 🚨 polis.js: arar, yakalar, tutuklar (asla vurmaz)
   if (w) cySay(w, cyLine('wanted'), 2.2);
   if (CITY.wanted > was) { showMsg(`🚨 ${adT('Aranıyorsun')}: ${'⭐'.repeat(CITY.wanted)}`, 1.6); play('whistle', { gain: .6 }); }
   if (msg && Math.random() < .5) cyNews(msg);
@@ -33047,6 +33049,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
 { const s = document.createElement('script'), ms = document.getElementById('sftKankaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kanka.js'; s.onerror = () => console.warn('🤝 kanka.js yüklenemedi'); document.head.appendChild(s); }   // 🤝 kanka sohbeti
 { const s = document.createElement('script'), ms = document.getElementById('sftKentekSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kentek.js'; s.onerror = () => console.warn('🚇 kentek.js yüklenemedi'); document.head.appendChild(s); }   // 🚇 yer altı metrosu, tabelalar, inşaatlar, şirketler
 { const s = document.createElement('script'), ms = document.getElementById('sftIskeletSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'iskelet.js'; s.onerror = () => console.warn('🦴 iskelet.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
+{ const s = document.createElement('script'), ms = document.getElementById('sftPolisSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'polis.js'; s.onerror = () => console.warn('🚨 polis.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
