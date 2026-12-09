@@ -30,3 +30,5 @@ Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çe
 
 👽 Uzaylılar artık varsayılan olarak gelmez: Ayarlar → 👽 Uzaylılar → "Uzaylılar gelsin" açılınca şehir istilası ve gece UFO'su başlar.
 
+🌐 Kankayı sitede de gerçek yapay zekâyla (ChatGPT) konuşturmak için: `kanka-worker.js` dosyasını Cloudflare Worker olarak kur, OpenAI API anahtarını Worker'a `OPENAI_API_KEY` adlı Secret olarak ekle (anahtar asla koda yazılmaz). Sonra oyunda kanka sohbetindeki ⚙️ düğmesine Worker adresini (…workers.dev/kanka) yapıştırıp 💾 ile kaydet. Sohbet başlığında 🌐 ChatGPT yazar; Worker'a ulaşılamazsa ⚡ hızlı mod devreye girer. Claude içinde açıldığında 🧠 Claude kullanılır.
+

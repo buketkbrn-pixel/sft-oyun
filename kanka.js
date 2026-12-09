@@ -8,7 +8,8 @@
 if (!G || !G.buddyAct) { console.warn('kanka: oyun hazır değil'); return; }
 const $ = id => document.getElementById(id), EN = () => G.LANG === 'en', tt = (tr, en) => EN() ? en : tr, pick = a => a[(Math.random() * a.length) | 0];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const K = { open: false, hist: [], busy: false, ai: null, aiState: 'none', backoff: 0, q: [], qT: 0, seen: false };
+const K = { open: false, hist: [], busy: false, ai: null, aiState: 'none', backoff: 0, q: [], qT: 0, seen: false, wk: '' };
+try { K.wk = localStorage.getItem('sftKankaAI') || ''; } catch (e) {}   // 🌐 kendi yapay zekâ adresin (Cloudflare Worker → ChatGPT)
 
 /* ---------- 🎨 görünüm ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -34,9 +35,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #kkF{display:flex;gap:6px;padding:8px 10px 10px}
 #kkT{flex:1;min-width:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 11px;font:15px system-ui;outline:none}
 #kkS{background:linear-gradient(135deg,#5b8cff,#b46bff);border:0;color:#fff;border-radius:12px;padding:0 14px;font-size:18px;cursor:pointer}
+#kkP .kh i.wk{background:linear-gradient(135deg,#10a37f,#0e7490)}#kkP .kh #kkG{margin-left:auto}#kkP .kh #kkX{margin-left:4px}
+#kkW{display:none;flex-direction:column;gap:6px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;color:#ccd}#kkW.on{display:flex}#kkW div{display:flex;gap:6px}
+#kkU{flex:1;min-width:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:7px 9px;font:13px system-ui;outline:none}#kkW button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:0 10px;cursor:pointer}
 </style>`);
 document.body.insertAdjacentHTML('beforeend', `<button id="kkBtn" type="button" aria-label="Kanka sohbeti">💬<b>!</b></button>
-<div id="kkP" role="dialog" aria-label="Kanka sohbeti"><div class="kh">🤝 <span id="kkTitle">Kanka</span><i id="kkMode">⚡</i><button id="kkX" type="button" aria-label="Kapat">✕</button></div>
+<div id="kkP" role="dialog" aria-label="Kanka sohbeti"><div class="kh">🤝 <span id="kkTitle">Kanka</span><i id="kkMode">⚡</i><button id="kkG" type="button" aria-label="Yapay zekâ ayarı">⚙️</button><button id="kkX" type="button" aria-label="Kapat">✕</button></div>
+<div id="kkW"><span id="kkWt"></span><div><input id="kkU" type="url" autocomplete="off" spellcheck="false" placeholder="https://....workers.dev/kanka"><button id="kkUs" type="button">💾</button><button id="kkUd" type="button">🗑️</button></div></div>
 <div id="kkM"></div><div id="kkI"></div><div id="kkC"></div>
 <div id="kkF"><input id="kkT" type="text" autocomplete="off" spellcheck="false" maxlength="200"><button id="kkS" type="button" aria-label="Gönder">➤</button></div></div>`);
 const P = $('kkP'), M = $('kkM'), T = $('kkT'), BTN = $('kkBtn');
@@ -46,6 +51,9 @@ P.addEventListener('keyup', e => e.stopPropagation());
 T.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (T.value.trim()) send(T.value); else close(); } });
 $('kkS').addEventListener('click', () => { if (T.value.trim()) send(T.value); T.focus(); });
 $('kkX').addEventListener('click', close);
+$('kkG').addEventListener('click', () => { const w = $('kkW'); w.classList.toggle('on'); $('kkU').value = K.wk; $('kkWt').textContent = tt('🌐 Kendi yapay zekân (ChatGPT): Cloudflare Worker adresini yapıştır, 💾 ile kaydet. Sitede ve indirilen dosyada kankan bununla konuşur. API anahtarını buraya yazma.', '🌐 Your own AI (ChatGPT): paste your Cloudflare Worker address and save with 💾. On the site and the downloaded file your buddy talks through it. Never paste your API key here.'); if (w.classList.contains('on')) setTimeout(() => $('kkU').focus(), 30); });
+$('kkUs').addEventListener('click', () => { const v = $('kkU').value.trim(); if (v && !/^https:\/\/[^\s"'<>]+$/.test(v)) { msg('s', tt('Adres https:// ile başlamalı (…workers.dev/kanka).', 'The address must start with https:// (…workers.dev/kanka).')); return; } if (/\b(sk-|AIza)[\w-]{10,}/.test(v)) { msg('s', tt('Bu bir API anahtarına benziyor! Anahtar buraya değil, Cloudflare Secret kutusuna girilir.', 'That looks like an API key! Keys go in the Cloudflare Secret box, not here.')); return; } K.wk = v; K.backoff = 0; try { localStorage.setItem('sftKankaAI', v); } catch (e) {} $('kkW').classList.remove('on'); badge(); msg('s', v ? tt('🌐 Yapay zekâ adresi kaydedildi. Bir şey yaz, deneyelim!', '🌐 AI address saved. Type something to try it!') : tt('Adres silindi.', 'Address removed.')); });
+$('kkUd').addEventListener('click', () => { K.wk = ''; try { localStorage.removeItem('sftKankaAI'); } catch (e) {} $('kkU').value = ''; badge(); msg('s', tt('🌐 Yapay zekâ adresi silindi, hızlı moda dönüldü.', '🌐 AI address removed, back to quick mode.')); });
 BTN.addEventListener('pointerdown', e => e.stopPropagation());
 BTN.addEventListener('click', e => { e.stopPropagation(); K.open ? close() : open(); });
 addEventListener('keydown', e => {   // Enter: sohbeti aç (çok oyunculu değilken; orada Enter genel sohbeti açar)
@@ -66,7 +74,7 @@ function chips() {
   $('kkI').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const it = IT[b.dataset.id]; $('kkI').classList.remove('on'); send(tt(it.tr + ' al', 'get the ' + it.en)); }));
 }
 function msg(cls, text) { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; M.appendChild(d); while (M.children.length > 80) M.firstChild.remove(); M.scrollTop = M.scrollHeight; return d; }
-function badge() { const m = $('kkMode'); const ai = K.ai && K.aiState === 'ok'; m.textContent = ai ? '🧠 ' + tt('Yapay zekâ', 'AI') : '⚡ ' + tt('Hızlı mod', 'Quick mode'); m.className = ai ? 'ai' : ''; T.placeholder = tt('Kankana yaz… (örn: kılıç al ve canavarlarla dövüş)', 'Message your buddy… (e.g. get a sword and fight monsters)'); $('kkTitle').textContent = tt('Kanka', 'Buddy'); }
+function badge() { const m = $('kkMode'); const ai = K.ai && K.aiState === 'ok', wk = !ai && !!K.wk; m.textContent = ai ? '🧠 ' + tt('Yapay zekâ', 'AI') : wk ? '🌐 ChatGPT' : '⚡ ' + tt('Hızlı mod', 'Quick mode'); m.className = ai ? 'ai' : wk ? 'wk' : ''; T.placeholder = tt('Kankana yaz… (örn: kılıç al ve canavarlarla dövüş)', 'Message your buddy… (e.g. get a sword and fight monsters)'); $('kkTitle').textContent = tt('Kanka', 'Buddy'); }
 function open() {
   if (!G.BUDDY.on) { try { G.buddyToggle(true); } catch (e) {} }
   K.open = true; P.classList.add('on'); BTN.querySelector('b').style.display = 'none'; chips(); badge(); aiInit();
@@ -74,7 +82,7 @@ function open() {
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
   setTimeout(() => T.focus(), 40);
 }
-function close() { K.open = false; P.classList.remove('on'); $('kkI').classList.remove('on'); T.blur(); }
+function close() { K.open = false; P.classList.remove('on'); $('kkI').classList.remove('on'); $('kkW').classList.remove('on'); T.blur(); $('kkU').blur(); }
 setInterval(() => { const show = !!(G.BUDDY && G.BUDDY.on && G.started && !G.paused && !G.photoMode); BTN.classList.toggle('on', show || K.open); if (!G.BUDDY.on && K.open) close(); }, 300);
 
 /* ---------- 🧠 yapay zekâ (yalnız Claude içinde açılınca) ---------- */
@@ -86,11 +94,11 @@ async function aiInit() {
 setTimeout(aiInit, 1500);
 const ACT_KEYS = ['come', 'follow', 'stay', 'free', 'goto', 'dance', 'sit', 'sleep', 'fly', 'land', 'run', 'fight', 'jump', 'flip', 'slide', 'spin', 'wave', 'cheer', 'punch', 'hug', 'five', 'play', 'emote', 'get', 'pick', 'fetch', 'drop', 'throw', 'give', 'use', 'bye'];
 const PLACES = { hub: 'köy', arena: 'arena', house: 'ev', home: 'ev (oyuncunun evi)', closet: 'gardırop', mall: 'AVM', desert: 'çöl', quest: 'görev diyarı', ice: 'buzullar', city: 'şehir', school: 'okul', uni: 'üniversite kampüsü', blok: 'blok salonları', miami: 'Miami', space: 'uzay', paint: 'resim atölyesi', gallery: 'galeri', yasam: 'Hayat Kasabası', royale: 'battle royale', dungeon: 'zindan', atl: 'Atlantis' };
-function instr() {
+function instr(mode) {
   const IT = G.BUDDY_ITEMS, items = Object.keys(IT).map(k => `${k}=${IT[k].ic}${IT[k].tr}`).join(', ');
   return `Sen "S.F.T" adlı 3B çöp adam oyununda oyuncunun kankasısın: aynı karakter görünümünde, oyuncunun yanında gezen samimi, esprili bir arkadaş.
 Konuşma: oyuncunun dilinde (Türkçe ise günlük, samimi Türkçe; "knk / kanka" diyebilirsin), en fazla 2 kısa cümle (25 kelimeyi geçme), arada emoji. Kibar ve aile dostu ol; romantik ya da flörtöz rol yapma, sen arkadaşsın.
-Oyuncu senden bir şey yapmanı isterse kanka_yap aracını çağır, birden çok işi sırayla tek çağrıda ver. Aracın sonucuna göre konuş: yapılamayanı yapılmış gibi anlatma, nedenini kısaca söyle. Sadece sohbet ediyorsa araç çağırma (istersen emote ile ifade yapabilirsin).
+${mode === 'json' ? 'Cevabını reply ve actions alanlarıyla ver. Oyuncu senden bir şey yapmanı isterse yapılacak eylemleri sırayla actions listesine yaz (her eylemde k; gerekiyorsa item, what, dir, dist, t, emoji; kullanmadığın alan null). Sadece sohbet ediyorsa actions boş kalsın. DURUM bilgisine bak: elinde olmayanı veremezsin, yakında canavar yoksa dövüşemezsin; yapamayacağın şeyi actions\'a koyma, reply\'da nedenini kısaca söyle.' : 'Oyuncu senden bir şey yapmanı isterse kanka_yap aracını çağır, birden çok işi sırayla tek çağrıda ver. Aracın sonucuna göre konuş: yapılamayanı yapılmış gibi anlatma, nedenini kısaca söyle. Sadece sohbet ediyorsa araç çağırma (istersen emote ile ifade yapabilirsin).'}
 Kurallar: yalnızca canavarlarla ve uzaylılarla dövüşürsün; insanlara, oyunculara, hayvanlara asla vurmazsın ve böyle bir isteği nazikçe reddedersin. Okulda ve kampüste kılıç / sopa yok.
 Eylemler (k): come=yanına gel, follow=takip et, stay=olduğun yerde bekle, free=kendi kafana göre takıl, goto=git (what: player/crate/rock/tree/bush/lamp/ball ya da dir: ileri/geri/sag/sol/look + dist metre; look=oyuncunun baktığı yer), dance (t sn), sit, sleep, fly (dist=yükseklik), land, run, fight=yakındaki canavarlarla dövüş, jump, flip=takla, slide, spin, wave=el salla, cheer=sevin, punch=havaya yumruk, hug=oyuncuya sarıl, five=beşlik çak, play=oyuncuyla top oyna, emote (emoji), get=eşya al (item), pick=yerden kaldır (what: crate/rock/tree/pine/bush/lamp/ball), fetch=topu getir, drop=bırak, throw=at / fırlat, give=oyuncuya ver (item), use=elindekini kullan (item verirsen önce alır), bye=eve git (oyundan çık; sadece açıkça isterse).
 Eşyalar (item): ${items}.`;
@@ -101,6 +109,7 @@ function state() {
   return `DURUM: yer=${PLACES[s.place] || s.place}${s.outdoor ? ' (dışarıda)' : ' (içeride)'}, ${s.night ? 'gece' : 'gündüz'}; elindeki=${nm(s.item) || 'yok'}; takılı=${nm(s.wear) || 'yok'}; taşıdığı=${s.carry || 'yok'}; şu anki emir=${s.cmd || 'yok (serbest)'}; oyuncuya uzaklık=${s.dist ?? '?'} m; yakındaki canavar sayısı=${s.foes || 0}; yakında kaldırılabilir=${Object.entries(s.props || {}).map(([k, v]) => k + '×' + v).join(', ') || 'yok'}; ortadaki top=${s.balls || 0}; oyuncu ${s.playerFlying ? 'uçuyor' : 'yerde'}${s.playerGiant ? ', dev boyutta' : ''}${s.noWeapons ? '; burada silah yasak' : ''}.`;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const TRAVEL = { come: ['come'], goto: ['goto'], give: ['give'], hug: ['hug'], five: ['five'], pick: ['pick'], fetch: ['fetch', 'give'] };
 const ONE = new Set(['jump', 'flip', 'slide', 'spin', 'wave', 'cheer', 'punch', 'emote', 'get', 'drop', 'throw', 'use', 'land']);
 async function runActions(list, fromAI) {   // sırayla yapar; uzun işler arasında biraz bekler
   const res = [];
@@ -108,7 +117,10 @@ async function runActions(list, fromAI) {   // sırayla yapar; uzun işler aras�
     const a = list[i]; if (!a || !ACT_KEYS.includes(a.k)) { res.push({ k: a && a.k, ok: false, msg: 'bilinmeyen eylem' }); continue; }
     let r; try { r = G.buddyAct(a); } catch (e) { r = { ok: false, msg: 'hata' }; console.warn('kanka eylem', e); }
     res.push({ k: a.k, item: a.item, what: a.what, ok: r.ok, msg: r.msg });
-    if (i < list.length - 1) await sleep(!r.ok ? 150 : ONE.has(a.k) ? (a.k === 'use' ? 1400 : 900) : a.k === 'dance' ? 3500 : 2400);
+    if (i < list.length - 1) {
+      if (r.ok && TRAVEL[a.k]) { const t0 = Date.now(); while (Date.now() - t0 < 12000) { await sleep(200); const c = G.BUDDY.cmd; if (!c || !TRAVEL[a.k].includes(c.k)) break; } await sleep(300); }   // yürüyerek yapılan işi bitirmesini bekle (getir, ver, git…)
+      else await sleep(!r.ok ? 150 : ONE.has(a.k) ? (a.k === 'use' ? 1400 : 900) : a.k === 'dance' ? 3500 : 2400);
+    }
   }
   return res;
 }
@@ -116,7 +128,7 @@ async function askAI(text) {
   const hist = K.hist.slice(-10), input = [];
   for (const h of hist) { if (input.length && input[input.length - 1].role === h.role) input[input.length - 1].content += '\n' + h.content; else input.push({ role: h.role, content: h.content }); }
   while (input.length && input[0].role !== 'user') input.shift();
-  const last = `${instr()}\n\n${state()}\n\nOyuncu şimdi diyor ki: ${text}`;
+  const last = `${instr('tool')}\n\n${state()}\n\nOyuncu şimdi diyor ki: ${text}`;
   if (input.length && input[input.length - 1].role === 'user') input[input.length - 1].content += '\n' + last; else input.push({ role: 'user', content: last });
   const IT = Object.keys(G.BUDDY_ITEMS);
   const tool = { name: 'kanka_yap', description: 'Kankaya (oyuncunun arkadaşı çöp adama) oyunda eylem yaptırır. Eylemler sırayla yapılır; her birinin sonucu döner.',
@@ -128,6 +140,23 @@ async function askAI(text) {
     execute: async inp => { const L = Array.isArray(inp && inp.eylemler) ? inp.eylemler : []; const r = await runActions(L, true); return { sonuc: r.map(x => `${x.k}${x.item ? '(' + x.item + ')' : ''}: ${x.ok ? 'tamam' : 'olmadı'} — ${x.msg}`) }; } };
   const out = await K.ai(input, { tools: [tool], modelTier: 'quick', cache: false });
   return String((out && out.text) || '').trim();
+}
+
+/* ---------- 🌐 kendi yapay zekân: Cloudflare Worker → ChatGPT (worker.js) ---------- */
+async function askWorker(text) {
+  const clip = s => String(s).slice(0, 990), msgs = [];
+  for (const h of K.hist.slice(-10)) { if (msgs.length && msgs[msgs.length - 1].role === h.role) msgs[msgs.length - 1].content = clip(msgs[msgs.length - 1].content + '\n' + h.content); else msgs.push({ role: h.role, content: clip(h.content) }); }
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+  if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content = clip(msgs[msgs.length - 1].content + '\n' + text); else msgs.push({ role: 'user', content: clip(text) });
+  while (msgs.length > 12) msgs.splice(0, 2);
+  const sys = (instr('json') + '\n\n' + state()).slice(0, 5900), ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+  let r; try { r = await fetch(K.wk, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ system: sys, messages: msgs }), signal: ac.signal }); } finally { clearTimeout(to); }
+  let d = null; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d || d.error) { const e = new Error((d && d.error) || ('HTTP ' + r.status)); e.code = r.status === 429 ? 'rate_limited' : 'worker'; e.status = r.status; throw e; }
+  const acts = (Array.isArray(d.actions) ? d.actions : []).filter(a => a && ACT_KEYS.includes(a.k)).slice(0, 8);
+  let reply = String(d.reply || '').trim();
+  if (acts.length) { const res = await runActions(acts, true), bad = res.filter(x => !x.ok); if (bad.length) reply += (reply ? ' ' : '') + '(' + tt('olmadı: ', 'couldn\'t: ') + bad.map(x => x.msg).join(', ') + ')'; }
+  return reply;
 }
 
 /* ---------- ⚡ hızlı mod: anahtar kelimelerle anlama ---------- */
@@ -237,19 +266,20 @@ async function send(raw) {
   msg('u', text); K.busy = true; const dots = msg('b dots', '•••');
   let reply = '', acts = parse(text);
   const words = fold(text).split(' ').length, simple = acts.length && !acts.some(a => a.k === 'say_no') && words <= 5;
-  const useAI = K.ai && K.aiState === 'ok' && Date.now() > K.backoff && !simple;
+  let wkOK = false; const claudeOK = K.ai && K.aiState === 'ok', useAI = (claudeOK || !!K.wk) && Date.now() > K.backoff && !simple;
   try {
-    if (useAI) { reply = await askAI(text); if (!reply) reply = pick(OKS)[EN() ? 1 : 0]; }
+    if (useAI) { reply = claudeOK ? await askAI(text) : await askWorker(text); if (!claudeOK) wkOK = true; if (!reply) reply = pick(OKS)[EN() ? 1 : 0]; }
     else reply = await localReply(text, acts);
   } catch (e) {
     const code = e && e.code; console.warn('kanka yz', code || e);
-    if (code === 'not_granted') { K.aiState = 'off'; badge(); } else if (code === 'rate_limited') K.backoff = Date.now() + 60000; else K.backoff = Date.now() + 20000;
+    if (code === 'not_granted') { K.aiState = 'off'; badge(); } else if (code === 'rate_limited') K.backoff = Date.now() + (claudeOK ? 60000 : 30000); else K.backoff = Date.now() + 20000;
+    if (!claudeOK && K.wk && !K.wkWarn) { K.wkWarn = true; msg('s', tt('🌐 Yapay zekâya ulaşılamadı (' + (e.status || e.name || 'bağlantı') + '), şimdilik hızlı moddayım. Worker adresini ve Cloudflare Secret ayarını kontrol et.', '🌐 Couldn\'t reach the AI (' + (e.status || e.name || 'network') + '), using quick mode for now. Check the Worker address and the Cloudflare Secret.')); }
     try { reply = await localReply(text, acts); } catch (e2) { reply = tt('Bir şey ters gitti knk 😅', 'Something went wrong bro 😅'); }
   }
-  dots.remove(); reply = reply.replace(/\s+/g, ' ').trim().slice(0, 400); msg('b', reply);
+  dots.remove(); reply = reply.replace(/\s+/g, ' ').trim().slice(0, 400); msg('b', reply); if (wkOK) K.wkWarn = false;
   K.hist.push({ role: 'user', content: text }, { role: 'assistant', content: reply }); if (K.hist.length > 16) K.hist.splice(0, K.hist.length - 16);
   try { G.buddyBubble(reply, Math.min(8, 2.5 + reply.length / 18), true); } catch (e) {}
   K.busy = false;
 }
-window.__kanka = { open, close, send, parse, K, log(t) { if (!M.children.length && !K.open) return; msg('b', t); if (!K.open) BTN.querySelector('b').style.display = 'block'; } };
+window.__kanka = { open, close, send, parse, K, askWorker, log(t) { if (!M.children.length && !K.open) return; msg('b', t); if (!K.open) BTN.querySelector('b').style.display = 'block'; } };
 })(window.__sftG);
