@@ -32,3 +32,5 @@ Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çe
 
 🌐 Kankayı sitede de gerçek yapay zekâyla (ChatGPT) konuşturmak için: `kanka-worker.js` dosyasını Cloudflare Worker olarak kur, OpenAI API anahtarını Worker'a `OPENAI_API_KEY` adlı Secret olarak ekle (anahtar asla koda yazılmaz). Sonra oyunda kanka sohbetindeki ⚙️ düğmesine Worker adresini (…workers.dev/kanka) yapıştırıp 💾 ile kaydet. Sohbet başlığında 🌐 ChatGPT yazar; Worker'a ulaşılamazsa ⚡ hızlı mod devreye girer. Claude içinde açıldığında 🧠 Claude kullanılır.
 
+💻 Cihazda yapay zekâ (anahtarsız, ücretsiz): kanka sohbetinde ⚙️ → 💻 bölümünden bir model seç (⚡ Gemma 3 1B ~0,7 GB · 🧠 Qwen 2.5 1.5B ~1 GB · 🚀 Gemma 4 E2B ~3 GB). Açık model WebLLM ile tarayıcıda, cihazın ekran kartında (WebGPU) çalışır; ilk seferde indirilir, sonra önbellekten açılır ve internetsiz çalışır. Sıra: Claude içinde 🧠 Claude → 💻 cihazdaki model → 🌐 ChatGPT (Worker) → ⚡ hızlı mod.
+

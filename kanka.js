@@ -10,6 +10,14 @@ const $ = id => document.getElementById(id), EN = () => G.LANG === 'en', tt = (t
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const K = { open: false, hist: [], busy: false, ai: null, aiState: 'none', backoff: 0, q: [], qT: 0, seen: false, wk: '' };
 try { K.wk = localStorage.getItem('sftKankaAI') || ''; } catch (e) {}   // 🌐 kendi yapay zekâ adresin (Cloudflare Worker → ChatGPT)
+// 💻 cihazda çalışan açık yapay zekâ (WebLLM + WebGPU): ilk seferde indirilir, sonra internetsiz çalışır
+const WL_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+const LLM_MODELS = [
+  { id: 'gemma3-1b-it-q4f16_1-MLC', ic: '⚡', tr: 'Küçük · Gemma 3 1B (~0,7 GB, telefona uygun)', en: 'Small · Gemma 3 1B (~0.7 GB, phone friendly)' },
+  { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', ic: '🧠', tr: 'Orta · Qwen 2.5 1.5B (~1 GB)', en: 'Medium · Qwen 2.5 1.5B (~1 GB)' },
+  { id: 'gemma-4-E2B-it-q4f16_1-MLC', ic: '🚀', tr: 'Büyük · Gemma 4 E2B (~3 GB, güçlü bilgisayar, en iyi Türkçe)', en: 'Large · Gemma 4 E2B (~3 GB, strong PC, best quality)' }];
+K.llm = { st: 'off', eng: null, id: '', pct: 0, txt: '', err: '' };
+try { K.llm.id = localStorage.getItem('sftKankaLLM') || ''; } catch (e) {}
 
 /* ---------- 🎨 görünüm ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -35,13 +43,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #kkF{display:flex;gap:6px;padding:8px 10px 10px}
 #kkT{flex:1;min-width:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 11px;font:15px system-ui;outline:none}
 #kkS{background:linear-gradient(135deg,#5b8cff,#b46bff);border:0;color:#fff;border-radius:12px;padding:0 14px;font-size:18px;cursor:pointer}
-#kkP .kh i.wk{background:linear-gradient(135deg,#10a37f,#0e7490)}#kkP .kh #kkG{margin-left:auto}#kkP .kh #kkX{margin-left:4px}
+#kkP .kh i.wk{background:linear-gradient(135deg,#10a37f,#0e7490)}#kkP .kh i.lm{background:linear-gradient(135deg,#f59e0b,#ef4444)}#kkP .kh #kkG{margin-left:auto}#kkP .kh #kkX{margin-left:4px}
 #kkW{display:none;flex-direction:column;gap:6px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;color:#ccd}#kkW.on{display:flex}#kkW div{display:flex;gap:6px}
+#kkW .lm{flex-wrap:wrap}#kkW .lm button{padding:6px 9px;font-size:12px}#kkW .lm button.on{background:linear-gradient(135deg,#f59e0b,#ef4444);border-color:transparent}#kkW b{color:#fff}#kkLP{color:#9fe0b0;min-height:14px}
 #kkU{flex:1;min-width:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:7px 9px;font:13px system-ui;outline:none}#kkW button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:0 10px;cursor:pointer}
 </style>`);
 document.body.insertAdjacentHTML('beforeend', `<button id="kkBtn" type="button" aria-label="Kanka sohbeti">💬<b>!</b></button>
 <div id="kkP" role="dialog" aria-label="Kanka sohbeti"><div class="kh">🤝 <span id="kkTitle">Kanka</span><i id="kkMode">⚡</i><button id="kkG" type="button" aria-label="Yapay zekâ ayarı">⚙️</button><button id="kkX" type="button" aria-label="Kapat">✕</button></div>
-<div id="kkW"><span id="kkWt"></span><div><input id="kkU" type="url" autocomplete="off" spellcheck="false" placeholder="https://....workers.dev/kanka"><button id="kkUs" type="button">💾</button><button id="kkUd" type="button">🗑️</button></div></div>
+<div id="kkW"><span id="kkWt"></span><div><input id="kkU" type="url" autocomplete="off" spellcheck="false" placeholder="https://....workers.dev/kanka"><button id="kkUs" type="button">💾</button><button id="kkUd" type="button">🗑️</button></div><b id="kkLT"></b><div class="lm" id="kkLM"></div><span id="kkLP"></span></div>
 <div id="kkM"></div><div id="kkI"></div><div id="kkC"></div>
 <div id="kkF"><input id="kkT" type="text" autocomplete="off" spellcheck="false" maxlength="200"><button id="kkS" type="button" aria-label="Gönder">➤</button></div></div>`);
 const P = $('kkP'), M = $('kkM'), T = $('kkT'), BTN = $('kkBtn');
@@ -51,7 +60,7 @@ P.addEventListener('keyup', e => e.stopPropagation());
 T.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (T.value.trim()) send(T.value); else close(); } });
 $('kkS').addEventListener('click', () => { if (T.value.trim()) send(T.value); T.focus(); });
 $('kkX').addEventListener('click', close);
-$('kkG').addEventListener('click', () => { const w = $('kkW'); w.classList.toggle('on'); $('kkU').value = K.wk; $('kkWt').textContent = tt('🌐 Kendi yapay zekân (ChatGPT): Cloudflare Worker adresini yapıştır, 💾 ile kaydet. Sitede ve indirilen dosyada kankan bununla konuşur. API anahtarını buraya yazma.', '🌐 Your own AI (ChatGPT): paste your Cloudflare Worker address and save with 💾. On the site and the downloaded file your buddy talks through it. Never paste your API key here.'); if (w.classList.contains('on')) setTimeout(() => $('kkU').focus(), 30); });
+$('kkG').addEventListener('click', () => { const w = $('kkW'); w.classList.toggle('on'); $('kkU').value = K.wk; $('kkWt').textContent = tt('🌐 Kendi yapay zekân (ChatGPT): Cloudflare Worker adresini yapıştır, 💾 ile kaydet. Sitede ve indirilen dosyada kankan bununla konuşur. API anahtarını buraya yazma.', '🌐 Your own AI (ChatGPT): paste your Cloudflare Worker address and save with 💾. On the site and the downloaded file your buddy talks through it. Never paste your API key here.'); llmUI(); if (w.classList.contains('on') && !K.wk) setTimeout(() => $('kkU').focus(), 30); });
 $('kkUs').addEventListener('click', () => { const v = $('kkU').value.trim(); if (v && !/^https:\/\/[^\s"'<>]+$/.test(v)) { msg('s', tt('Adres https:// ile başlamalı (…workers.dev/kanka).', 'The address must start with https:// (…workers.dev/kanka).')); return; } if (/\b(sk-|AIza)[\w-]{10,}/.test(v)) { msg('s', tt('Bu bir API anahtarına benziyor! Anahtar buraya değil, Cloudflare Secret kutusuna girilir.', 'That looks like an API key! Keys go in the Cloudflare Secret box, not here.')); return; } K.wk = v; K.backoff = 0; try { localStorage.setItem('sftKankaAI', v); } catch (e) {} $('kkW').classList.remove('on'); badge(); msg('s', v ? tt('🌐 Yapay zekâ adresi kaydedildi. Bir şey yaz, deneyelim!', '🌐 AI address saved. Type something to try it!') : tt('Adres silindi.', 'Address removed.')); });
 $('kkUd').addEventListener('click', () => { K.wk = ''; try { localStorage.removeItem('sftKankaAI'); } catch (e) {} $('kkU').value = ''; badge(); msg('s', tt('🌐 Yapay zekâ adresi silindi, hızlı moda dönüldü.', '🌐 AI address removed, back to quick mode.')); });
 BTN.addEventListener('pointerdown', e => e.stopPropagation());
@@ -74,10 +83,10 @@ function chips() {
   $('kkI').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const it = IT[b.dataset.id]; $('kkI').classList.remove('on'); send(tt(it.tr + ' al', 'get the ' + it.en)); }));
 }
 function msg(cls, text) { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; M.appendChild(d); while (M.children.length > 80) M.firstChild.remove(); M.scrollTop = M.scrollHeight; return d; }
-function badge() { const m = $('kkMode'); const ai = K.ai && K.aiState === 'ok', wk = !ai && !!K.wk; m.textContent = ai ? '🧠 ' + tt('Yapay zekâ', 'AI') : wk ? '🌐 ChatGPT' : '⚡ ' + tt('Hızlı mod', 'Quick mode'); m.className = ai ? 'ai' : wk ? 'wk' : ''; T.placeholder = tt('Kankana yaz… (örn: kılıç al ve canavarlarla dövüş)', 'Message your buddy… (e.g. get a sword and fight monsters)'); $('kkTitle').textContent = tt('Kanka', 'Buddy'); }
+function badge() { const m = $('kkMode'); const ai = K.ai && K.aiState === 'ok', lm = !ai && K.llm.st === 'ready', wk = !ai && !lm && !!K.wk; m.textContent = ai ? '🧠 ' + tt('Yapay zekâ', 'AI') : lm ? '💻 ' + tt('Cihazda YZ', 'On-device AI') : K.llm.st === 'loading' ? '📥 ' + Math.round(K.llm.pct * 100) + '%' : wk ? '🌐 ChatGPT' : '⚡ ' + tt('Hızlı mod', 'Quick mode'); m.className = ai ? 'ai' : lm || K.llm.st === 'loading' ? 'lm' : wk ? 'wk' : ''; T.placeholder = tt('Kankana yaz… (örn: kılıç al ve canavarlarla dövüş)', 'Message your buddy… (e.g. get a sword and fight monsters)'); $('kkTitle').textContent = tt('Kanka', 'Buddy'); }
 function open() {
   if (!G.BUDDY.on) { try { G.buddyToggle(true); } catch (e) {} }
-  K.open = true; P.classList.add('on'); BTN.querySelector('b').style.display = 'none'; chips(); badge(); aiInit();
+  K.open = true; P.classList.add('on'); BTN.querySelector('b').style.display = 'none'; chips(); badge(); aiInit(); llmAuto();
   if (!K.seen) { K.seen = true; msg('s', tt('Kankana ne istersen yaz, yapsın: "gel", "takip et", "şuraya git", "kılıç al ve canavarlarla dövüş", "topu getir", "sandığı kaldır", "gitar çal", "dans et sonra uç"… Sohbet de edebilirsin.', 'Tell your buddy anything: "come", "follow me", "go there", "get a sword and fight monsters", "fetch the ball", "lift the crate", "play guitar", "dance then fly"… You can also just chat.')); }
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
   setTimeout(() => T.focus(), 40);
@@ -153,6 +162,68 @@ async function askWorker(text) {
   let r; try { r = await fetch(K.wk, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ system: sys, messages: msgs }), signal: ac.signal }); } finally { clearTimeout(to); }
   let d = null; try { d = await r.json(); } catch (e) {}
   if (!r.ok || !d || d.error) { const e = new Error((d && d.error) || ('HTTP ' + r.status)); e.code = r.status === 429 ? 'rate_limited' : 'worker'; e.status = r.status; throw e; }
+  return modelReply(d);
+}
+
+/* ---------- 💻 cihazda yapay zekâ (WebLLM) ---------- */
+let WL = null; const wlGet = async () => WL || (WL = await import(WL_URL));
+function llmUI() {
+  const box = $('kkLM'); if (!box) return; $('kkLT').textContent = tt('💻 Cihazda yapay zekâ (ücretsiz, anahtarsız, ilk indirmeden sonra internetsiz):', '💻 On-device AI (free, no key, works offline after the first download):');
+  box.innerHTML = LLM_MODELS.map(m => `<button type="button" data-lm="${m.id}" class="${K.llm.id === m.id && K.llm.st !== 'off' ? 'on' : ''}">${m.ic} ${esc(tt(m.tr, m.en))}</button>`).join('') + (K.llm.id ? `<button type="button" data-lm="-">🗑️ ${esc(tt('Kaldır', 'Remove'))}</button>` : '');
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.lm === '-') llmRemove(); else llmLoad(b.dataset.lm, true); }));
+  const L = K.llm; $('kkLP').textContent = !navigator.gpu ? tt('⚠️ Bu tarayıcıda WebGPU yok: cihazda yapay zekâ çalışmaz (yeni Chrome / Edge ya da güncel Safari gerekir).', '⚠️ No WebGPU in this browser: on-device AI won\'t run (needs a recent Chrome / Edge or Safari).')
+    : L.st === 'loading' ? '📥 ' + Math.round(L.pct * 100) + '% · ' + (L.txt || '').slice(0, 90) : L.st === 'ready' ? '✅ ' + tt('Hazır', 'Ready') + ': ' + L.id.split('-q')[0] : L.st === 'error' ? '⚠️ ' + L.err : '';
+}
+async function llmLoad(id, user) {
+  const L = K.llm; if (L.st === 'loading') return; if (L.st === 'ready' && L.id === id) return;
+  if (!navigator.gpu) { llmUI(); if (user) msg('s', tt('Bu tarayıcıda WebGPU yok, cihazda yapay zekâ çalışamaz. Bilgisayarda yeni Chrome / Edge ile dene.', 'This browser has no WebGPU, so on-device AI can\'t run. Try a recent Chrome / Edge on a computer.')); return; }
+  if (L.eng) { try { await L.eng.unload(); } catch (e) {} L.eng = null; }
+  Object.assign(L, { st: 'loading', id, pct: 0, txt: tt('Hazırlanıyor…', 'Preparing…'), err: '' }); llmUI(); badge();
+  if (user) msg('s', tt('📥 Yapay zekâ indiriliyor. İlk sefer birkaç dakika sürebilir (Wi-Fi önerilir); sonraki açılışlar hızlı olur. Bu sırada oynamaya devam edebilirsin.', '📥 Downloading the AI. The first time can take a few minutes (Wi-Fi recommended); later starts are fast. You can keep playing meanwhile.'));
+  let last = Date.now(); const prog = p => { last = Date.now(); L.pct = p.progress || 0; L.txt = p.text || ''; llmUI(); badge(); };
+  const stall = (ms) => new Promise((_, rej) => { const iv = setInterval(() => { if (L.st !== 'loading') { clearInterval(iv); return; } if (Date.now() - last > ms) { clearInterval(iv); rej(new Error('stall')); } }, 2000); });
+  try {
+    const wl = await wlGet(); let eng = null;
+    try {   // ayrı iş parçacığında: oyun takılmasın
+      const code = `import * as w from '${WL_URL}'; const h = new w.WebWorkerMLCEngineHandler(); self.onmessage = m => h.onmessage(m);`;
+      const wk = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), { type: 'module' });
+      eng = await Promise.race([wl.CreateWebWorkerMLCEngine(wk, id, { initProgressCallback: prog }), stall(45000)]);
+    } catch (e) { console.warn('kanka llm worker', e); last = Date.now(); eng = await Promise.race([wl.CreateMLCEngine(id, { initProgressCallback: prog }), stall(90000)]); }
+    L.eng = eng; L.st = 'ready'; try { localStorage.setItem('sftKankaLLM', id); } catch (e) {}
+    llmUI(); badge(); msg('s', tt('✅ Cihazdaki yapay zekâ hazır! Artık kankan internet olmadan da düşünerek konuşur.', '✅ On-device AI ready! Your buddy now thinks and talks even offline.'));
+  } catch (e) {
+    console.warn('kanka llm', e); L.st = 'error'; L.eng = null; const m = String(e && e.message || e);
+    L.err = /shader-f16|feature/i.test(m) ? tt('Bu cihaz bu modeli desteklemiyor, daha küçük modeli dene.', 'This device can\'t run this model, try a smaller one.') : /memory|OOM|allocat|device lost|DeviceLost/i.test(m) ? tt('Ekran kartı belleği yetmedi, daha küçük modeli dene.', 'Not enough GPU memory, try a smaller model.') : /stall/.test(m) ? tt('İndirme durdu, internetini kontrol edip tekrar dene.', 'The download stalled, check your connection and retry.') : tt('Yüklenemedi: ', 'Failed to load: ') + m.slice(0, 80);
+    llmUI(); badge(); msg('s', '⚠️ ' + L.err);
+  }
+}
+async function llmAuto() {   // daha önce indirildiyse sohbet açılınca önbellekten sessizce yükle
+  const L = K.llm; if (!L.id || L.st !== 'off' || !navigator.gpu) return;
+  try { const wl = await wlGet(); if (await wl.hasModelInCache(L.id)) llmLoad(L.id, false); } catch (e) {}
+}
+async function llmRemove() {
+  const L = K.llm, id = L.id; if (L.eng) { try { await L.eng.unload(); } catch (e) {} } L.eng = null; L.st = 'off'; L.id = '';
+  try { localStorage.removeItem('sftKankaLLM'); } catch (e) {} try { const wl = await wlGet(); await wl.deleteModelAllInfoInCache(id); } catch (e) {}
+  llmUI(); badge(); msg('s', tt('🗑️ Cihazdaki yapay zekâ silindi, yer açıldı.', '🗑️ On-device AI removed, space freed.'));
+}
+const LLM_SCHEMA = { type: 'object', properties: { reply: { type: 'string' }, actions: { type: 'array', items: { type: 'object', properties: { k: { type: 'string', enum: ACT_KEYS }, item: { type: 'string' }, what: { type: 'string' }, dir: { type: 'string' }, dist: { type: 'number' }, t: { type: 'number' }, emoji: { type: 'string' } }, required: ['k'] } } }, required: ['reply', 'actions'] };
+async function askLocal(text) {
+  const clip = (s, n) => String(s).slice(0, n), msgs = [];
+  for (const h of K.hist.slice(-6)) { if (msgs.length && msgs[msgs.length - 1].role === h.role) msgs[msgs.length - 1].content = clip(msgs[msgs.length - 1].content + '\n' + h.content, 500); else msgs.push({ role: h.role, content: clip(h.content, 500) }); }
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+  if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content = clip(msgs[msgs.length - 1].content + '\n' + text, 700); else msgs.push({ role: 'user', content: clip(text, 700) });
+  const sys = instr('json') + '\n\n' + state() + '\nSADECE JSON yaz: {"reply": "kısa cevap", "actions": [{"k": "eylem", "item": "..."}]}. Örnek: oyuncu "kılıç al" derse {"reply": "Aldım knk! ⚔️", "actions": [{"k": "get", "item": "sword"}]}. Sohbetse actions boş: [].';
+  const eng = K.llm.eng, opt = { temperature: .7, max_tokens: 220 };
+  const gen = a => Promise.race([eng.chat.completions.create(a), new Promise((_, rej) => setTimeout(() => { try { eng.interruptGenerate(); } catch (e) {} rej(new Error('timeout')); }, 60000))]);   // çok uzarsa kes
+  let out = null;
+  try { out = await gen(Object.assign({ messages: [{ role: 'system', content: sys }, ...msgs], response_format: { type: 'json_object', schema: JSON.stringify(LLM_SCHEMA) } }, opt)); }
+  catch (e) { console.warn('kanka llm json', e); const m2 = msgs.slice(); m2[0] = { role: 'user', content: sys + '\n\n' + m2[0].content }; out = await gen(Object.assign({ messages: m2 }, opt)); }
+  const raw = String(out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content || '').trim();
+  let d = null; try { d = JSON.parse(raw); } catch (e) { const j = raw.match(/\{[\s\S]*\}/); if (j) try { d = JSON.parse(j[0]); } catch (e2) {} }
+  if (!d) d = { reply: raw.replace(/[{}"\[\]]/g, '').slice(0, 200), actions: [] };
+  return modelReply(d);
+}
+async function modelReply(d) {   // yapay zekânın {reply, actions} cevabını oyunda uygular
   const acts = (Array.isArray(d.actions) ? d.actions : []).filter(a => a && ACT_KEYS.includes(a.k)).slice(0, 8);
   let reply = String(d.reply || '').trim();
   if (acts.length) { const res = await runActions(acts, true), bad = res.filter(x => !x.ok); if (bad.length) reply += (reply ? ' ' : '') + '(' + tt('olmadı: ', 'couldn\'t: ') + bad.map(x => x.msg).join(', ') + ')'; }
@@ -266,14 +337,15 @@ async function send(raw) {
   msg('u', text); K.busy = true; const dots = msg('b dots', '•••');
   let reply = '', acts = parse(text);
   const words = fold(text).split(' ').length, simple = acts.length && !acts.some(a => a.k === 'say_no') && words <= 5;
-  let wkOK = false; const claudeOK = K.ai && K.aiState === 'ok', useAI = (claudeOK || !!K.wk) && Date.now() > K.backoff && !simple;
+  let wkOK = false; const claudeOK = K.ai && K.aiState === 'ok', lmOK = !claudeOK && K.llm.st === 'ready' && !!K.llm.eng, useAI = (claudeOK || lmOK || !!K.wk) && (lmOK || Date.now() > K.backoff) && !simple;
   try {
-    if (useAI) { reply = claudeOK ? await askAI(text) : await askWorker(text); if (!claudeOK) wkOK = true; if (!reply) reply = pick(OKS)[EN() ? 1 : 0]; }
+    if (useAI) { reply = claudeOK ? await askAI(text) : lmOK ? await askLocal(text) : await askWorker(text); if (!claudeOK && !lmOK) wkOK = true; if (!reply) reply = pick(OKS)[EN() ? 1 : 0]; }
     else reply = await localReply(text, acts);
   } catch (e) {
     const code = e && e.code; console.warn('kanka yz', code || e);
     if (code === 'not_granted') { K.aiState = 'off'; badge(); } else if (code === 'rate_limited') K.backoff = Date.now() + (claudeOK ? 60000 : 30000); else K.backoff = Date.now() + 20000;
-    if (!claudeOK && K.wk && !K.wkWarn) { K.wkWarn = true; msg('s', tt('🌐 Yapay zekâya ulaşılamadı (' + (e.status || e.name || 'bağlantı') + '), şimdilik hızlı moddayım. Worker adresini ve Cloudflare Secret ayarını kontrol et.', '🌐 Couldn\'t reach the AI (' + (e.status || e.name || 'network') + '), using quick mode for now. Check the Worker address and the Cloudflare Secret.')); }
+    if (lmOK) msg('s', tt('💻 Cihazdaki yapay zekâ cevap veremedi, bu sefer hızlı moddayım.', '💻 The on-device AI couldn\'t answer, using quick mode this time.'));
+    else if (!claudeOK && K.wk && !K.wkWarn) { K.wkWarn = true; msg('s', tt('🌐 Yapay zekâya ulaşılamadı (' + (e.status || e.name || 'bağlantı') + '), şimdilik hızlı moddayım. Worker adresini ve Cloudflare Secret ayarını kontrol et.', '🌐 Couldn\'t reach the AI (' + (e.status || e.name || 'network') + '), using quick mode for now. Check the Worker address and the Cloudflare Secret.')); }
     try { reply = await localReply(text, acts); } catch (e2) { reply = tt('Bir şey ters gitti knk 😅', 'Something went wrong bro 😅'); }
   }
   dots.remove(); reply = reply.replace(/\s+/g, ' ').trim().slice(0, 400); msg('b', reply); if (wkOK) K.wkWarn = false;
@@ -281,5 +353,5 @@ async function send(raw) {
   try { G.buddyBubble(reply, Math.min(8, 2.5 + reply.length / 18), true); } catch (e) {}
   K.busy = false;
 }
-window.__kanka = { open, close, send, parse, K, askWorker, log(t) { if (!M.children.length && !K.open) return; msg('b', t); if (!K.open) BTN.querySelector('b').style.display = 'block'; } };
+window.__kanka = { open, close, send, parse, K, askWorker, askLocal, llmLoad, LLM_MODELS, log(t) { if (!M.children.length && !K.open) return; msg('b', t); if (!K.open) BTN.querySelector('b').style.display = 'block'; } };
 })(window.__sftG);
