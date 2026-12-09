@@ -167,7 +167,7 @@ function invStart() {
   snd('portal', 1); news(adT('Gökyüzünde dev bir uzay kapısı açıldı!')); G.showMsg('📡 ' + adT('Gökyüzünde garip bir sinyal… Uzay kapısı açılıyor!'), 3.5); return true;
 }
 function invTick(dt, t) {
-  if (INV.st === 'off') { if (inCity() && !G.CITY.ev && !CER.on) { INV.coolT -= dt; if (INV.coolT <= 0) { INV.coolT = R(300, 480); invStart(); } } return; }
+  if (INV.st === 'off') { if (inCity() && !G.CITY.ev && !CER.on && G.ALIENS_ON) { INV.coolT -= dt; if (INV.coolT <= 0) { INV.coolT = R(300, 480); invStart(); } } return; }
   INV.t += dt; const P = G.player.position;
   if (INV.portal) { const pk = INV.st === 'won' ? Math.max(0, 1 - INV.t / 2) : Math.min(1, INV.t / 3); INV.portal.scale.setScalar(Math.max(.01, pk)); INV.portal.rotation.y += dt * .6; if (Math.random() < .5) emit(INV.portal.position.x + R(-40, 40), INV.portal.position.y, INV.portal.position.z + R(-40, 40), 0, -R(4, 12), 0, 2, 0x76ff03, .1); }
   if (INV.st === 'warn' && INV.t > 5) { INV.st = 'fight'; INV.t = 0; for (let k = 0; k < 3; k++) { const ang = k / 3 * 6.28 + R(-.4, .4), d = R(70, 120); alienSpawn(false, P.x + Math.sin(ang) * d, P.z + Math.cos(ang) * d); }
