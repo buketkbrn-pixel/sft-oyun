@@ -478,7 +478,7 @@ function onScroll(e) { const b = e.target, pg = S.page; if (!pg || !['feed', 'ex
 const PAGES = {
   home() { const F = FAME().v, k = tier(), u = unread(), top = S.news[0], d = new Date(), w = weather();
     const apps = [['gram', '📸', 'SFTgram', 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)', u.n], ['news', '📰', tt('Haberler', 'News'), '#d32f2f', u.nw], ['dms', '💬', tt('Mesajlar', 'Messages'), '#34c759', u.dm], ['camera', '📷', tt('Kamera', 'Camera'), '#424242', 0],
-      ['city', '🧭', tt('Şehir', 'City'), '#1976d2', 0], ['me', '👤', tt('Profilim', 'Profile'), '#7c4dff', 0], ['trends', '🔥', tt('Gündem', 'Trends'), '#ff6d00', 0], ['settings', '⚙️', tt('Ayarlar', 'Settings'), '#607d8b', 0]];
+      ['city', '🧭', tt('Şehir', 'City'), '#1976d2', 0], ['me', '👤', tt('Profilim', 'Profile'), '#7c4dff', 0], ['trends', '🔥', tt('Gündem', 'Trends'), '#ff6d00', 0], ['settings', '⚙️', tt('Ayarlar', 'Settings'), '#607d8b', 0], ['carry', '🤲', tt('Meka taşı', 'Mech ride'), '#00897b', 0]];
     return `<div class="sgB sgHome">${statusBar(true)}<div style="display:flex;justify-content:flex-end;padding:0 12px"><button data-a="close" style="color:#fff;font-size:22px">✕</button></div>
       <div class="sgClock">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</div><div class="sgDate">${w.c[0]} ${w.t}°C · ${tt(w.c[1], w.c[1])}</div>
       <div class="sgWid" data-a="open" data-p="me"><b>${tierName(k)}</b><br><small>@${esc(S.me.h)} · ${fmt(F)} ${tt('takipçi', 'followers')}</small></div>
@@ -539,7 +539,7 @@ PH0.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || !PH0.contains(el)) return; const a = el.dataset.a, id = +el.dataset.id, p = id ? S.byId.get(id) : null;
   switch (a) {
     case 'close': close(); break; case 'back': back(); break; case 'home': S.page = { p: 'home' }; S.stack = []; render(true); break; case 'nop': break;
-    case 'open': { const P = el.dataset.p; if (P === 'city') { close(); setTimeout(() => { try { G.cyMenuOpen('phone'); } catch (er) {} }, 30); break; } go({ p: P === 'gram' ? 'feed' : P }); break; }
+    case 'open': { const P = el.dataset.p; if (P === 'carry') { close(); setTimeout(() => { try { window.__meka && __meka.carryUI(); } catch (er) {} }, 30); break; } if (P === 'city') { close(); setTimeout(() => { try { G.cyMenuOpen('phone'); } catch (er) {} }, 30); break; } go({ p: P === 'gram' ? 'feed' : P }); break; }
     case 'tab': { const t = el.dataset.t; S.stack = []; S.page = { p: t === 'camera' ? 'camera' : t }; if (t === 'camera') S.stack.push({ p: 'feed' }); render(true); break; }
     case 'user': go({ p: 'user', h: el.dataset.h }); break;
     case 'tag': go({ p: 'tag', t: el.dataset.t }); break;

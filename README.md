@@ -42,3 +42,8 @@ Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çe
 
 🎮 Mekalarda VR modları (M tuşu ya da 🦖 Güçler): 🎮 VR el (kokpitten baktığın / dokunduğun yere el uzanır; araba, kaya, enkaz tutar, tutarken başka yere dokununca oraya bırakır, ✊ yumrukla binaya vurur, zeminden kaya söker, binadan kat parçası koparır; 1/2/3 sol / sağ / iki el, Z yumruk, Q fırlat, F bırak, tekerlek uzanma; uzaksa meka oraya yürür), 🧍 VR 2 tüm vücut (4 / 5 ayak seç, dokunduğun yere basar; 7 / 8 eğil, 9 / 0 gövdeyi döndür), 🥽 VR 3 360° (telefonu çevirerek bak, dokunduğun nesne küçülür, C ortala). İnsanlara uzanmaz, insanları tutmaz.
 
+🦶 Havada kay (Q / 🛝): ileri doğru uçan tekme — atılırken önündekilere vurur.
+
+🤖 Mekaya yeni güçler (🦖 Güçler menüsünde de var): 🚀 I füze yağmuru (nişanladığın yer kırmızı halkayla işaretlenir, oradaki herkes kaçar, gökten 8 füze düşer) · 🦾 Z sırttan 8 uzun robot kolu (F / sol tık: kollar uzayıp nişanladığın yere vurur, sağ tık: 8 kolun ucundan lazer) · ⚡ 4 çift güç lazeri (iki avucunu açar, şarj eder, iki avuçtan iki çok güçlü lazer; kamerayla süpürülür).
+🤲 Meka seni taşısın (Admin → Mekalar ya da telefonda 🤲 Meka taşı): mekayı (yanındaki ya da yeni çağrılan) ve gideceğin yeri (baktığın yer, şehrin yerleri, bölgenin ortası, uzak rastgele bir yer) seç → ara sahne: meka diz çöküp avucunu yan tutar, avucuna girersin, avucunu yumruk gibi kapatır, diğer elinin parmaklarıyla üstüne kubbe yapar; sonra seni uçarak götürür ve yere bırakır. Yolda düşman (düşman meka, uzaylı, canavar) görürse diğer elinin avucundan güçlü lazerle vurur. Space: sahneyi geç · X: hemen in. Füze ve lazerler insanlara isabet etmez: önce herkes kaçar.
+

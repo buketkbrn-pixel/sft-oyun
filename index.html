@@ -511,7 +511,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.10</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.20</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -10302,7 +10302,7 @@ const auraV = new THREE.Vector3(), trailO = new THREE.Vector3();
 let speedFov = 0;
 const flyDir = new THREE.Vector3();
 let flyTilt = 0, wasFlying = false;
-let slide = null, slideCooldown = 0, dustAcc = 0, camLow = 0;
+let slide = null, slideCooldown = 0, dustAcc = 0, camLow = 0, fkick = null;   // 🦶 fkick: havada kay (Q) = ileri uçan tekme
 let punch = null, punchSide = -1, shake = 0, elapsed = 0;
 let fieldMode = false, shielding = false, shieldAmt = 0, shieldFlash = 0, gunBlend = 0, fireCooldown = 0, hitMarkT = 0, portalFxT = 0;
 let HPMAX = 100; const CHEAT = { spd: 1, jmp: 1, pow: 1, grav: 1 };   // 🎛️ admin hile barları
@@ -11241,6 +11241,11 @@ function update(dt) {
       slide = { t: 0, dir: sd }; punch = null; play('slide');
       for (let i = 0; i < 16; i++) spawnDust(pos.x, pos.y, pos.z, .7, 1.4);
     }
+    else if (canAct && !onGround && !slide && !fkick && !shielding && !giant && !sitting && !HERO.on && !(HR.on && flying)) {   // 🦶 havada kay: ileri doğru uçan tekme
+      const sd = moving ? dir.clone().setY(0).normalize() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
+      fkick = { t: 0, dir: sd, hitT: .06 }; punch = null; vy = Math.max(vy, 2.2); play('swing', { heavy: true }); play('kick', { gain: .8 });
+      for (let i = 0; i < 10; i++) spawnDust(pos.x, pos.y + .6, pos.z, .4, 1.2, -sd.x * 3, -sd.z * 3, 0xffffff);
+    }
   }
   // Eşya: basılı tutunca yumruk / kılıç / sopa tekrar eder; dürbün basılıyken yakınlaştırır
   if (useHeld) {
@@ -11286,6 +11291,13 @@ function update(dt) {
 
   webPre(dt, moving, dir, running);   // 🕸️ ağ atıcı: takla zıplaması, duvara yapışma, seri atış
   if (HR.on && flying) hrFly(dt, moving, ix, iz, right);   // 🖐️ el ragdoll: hep süzülür
+  else if (fkick) {   // 🦶 uçan tekme: ileri atılır, önündekilere vurur, yere değince ya da 0,6 sn sonra biter
+    fkick.t += dt; const sp = 19 * (1 - Math.min(1, fkick.t / .65) * .45);
+    vel.set(fkick.dir.x * sp, 0, fkick.dir.z * sp); if (vy < -3) vy = -3;
+    fkick.hitT -= dt; if (fkick.hitT <= 0) { fkick.hitT = .11; try { doPunchHit(fkick.dir); } catch (e) { sftErr(e); } try { if (window.__sehir && inCity) __sehir.punch(fkick.dir); } catch (e) {} }
+    if (Math.random() < .6) spawnDust(pos.x - fkick.dir.x * .4, pos.y + .7, pos.z - fkick.dir.z * .4, .25, .8, -fkick.dir.x * 2, -fkick.dir.z * 2, 0xffffff);
+    if (fkick.t > .65 || (onGround && fkick.t > .12)) { fkick = null; slideCooldown = .2; }
+  }
   else if (slide) {
     slide.t += dt;
     const cosK = window.__cos && __cos.on();   // 🔮 kozmik kayma: daha uzun ve hızlı
@@ -11453,6 +11465,9 @@ function update(dt) {
                                                   : COMP.cheerMe > 0 ? CHEER_ARMS : COMP.sadMe > 0 ? SAD_ARMS : CHAT.laughMe > 0 && COMP.active ? laughArms(elapsed)
                                                   : !shielding && !slide && !sitting && !gSit && !carried && !dead && !giant && !reachK ? itemArms(THREE.MathUtils.clamp(pitch * .8 - .05, -1, 1)) : null });
   }
+  if (!charRig && fkick && playerRig) { const r = playerRig, k = Math.min(1, fkick.t / .1);   // 🦶 uçan tekme pozu: sağ bacak ileri dümdüz, sol diz kırık, gövde geri
+    r.legR.hip.rotation.x = -1.5 * k; r.legR.kn.rotation.x = .04; r.legL.hip.rotation.x = .45 * k; r.legL.kn.rotation.x = 1.75 * k; r.torso.rotation.x = -.38 * k;
+    r.armL.sh.rotation.set(-.5, 0, 1.25 * k); r.armR.sh.rotation.set(.55, 0, -1.1 * k); r.armL.el.rotation.x = -.6; r.armR.el.rotation.x = -.4; }
   if (!charRig) sigmaPost(dt);   // 🗿 Sigma katmanı (kasılmış yürüyüş, sinematik poz)
   if (!charRig && inAtl && window.__atl) try { __atl.pose(playerRig, dt); } catch (e) {}   // 🌊 yüzme pozu (pervane bacaklar)
   if (!charRig && window.__cos) try { __cos.pose(playerRig, dt); } catch (e) {}   // 🔮 kozmik el kol hareketleri
