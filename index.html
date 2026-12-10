@@ -511,7 +511,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.00</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.10</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9102,7 +9102,7 @@ function keyAction(code) {
   if (curKey === 'uni' && code === 'KeyE') { uniSit(!UNI.seat); return; }
   if (code === 'KeyE' && lifeOn() === 'city' && !HERO.on && !giant && !RIDE.on && miaInteract()) return;   // 🏙️ şehirde de: mekânlar, metro, bahşiş, dondurma
   if (curKey === 'miami' && !HERO.on && !giant && !RIDE.on) { if (code === 'KeyE' && miaInteract()) return; if (code === 'KeyU') { miaPhone(); return; } }   // 🌴 Miami: E etkileşim, U telefon
-  if (code === 'KeyU' && INV.eq !== 'speaker') { if (CITY.menu) cyMenuClose(); else cyMenuOpen(giant ? 'giant' : 'phone'); return; }   // 📱 telefon / 🦖 dev güçleri
+  if (code === 'KeyU' && INV.eq !== 'speaker') { if (CITY.menu) cyMenuClose(); else if (!giant && window.__sosyal) __sosyal.toggle(); else cyMenuOpen(giant ? 'giant' : 'phone'); return; }   // 📱 telefon (sosyal.js) / 🦖 dev güçleri   // 📱 telefon / 🦖 dev güçleri
   if (giant && gpKey(code)) return;
   if (giant && !flyingNow && giantKey(code)) return;
   if (code === 'KeyJ' && inCity && !giant && !RIDE.on) { const n = cyTalkNear(2.8); if (n) { cyTalkOpen(n); return; } }
@@ -9214,7 +9214,7 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
@@ -23361,7 +23361,7 @@ let CY_SEED = 1234567; const cyRnd = () => (CY_SEED = (CY_SEED * 16807) % 214748
 const cyPick = a => a[Math.floor(Math.random() * a.length)];
 function cySpend(n) { if (PROG.coins < n) { showMsg(adT('💸 Yeterli paran yok'), 1.4); return false; } PROG.coins -= n; progSave(); progHud(true); play('coin', { gain: .4 }); return true; }
 function cyFame(d, why) { CITY.sav.fame = THREE.MathUtils.clamp(CITY.sav.fame + d, 0, 100); cySave(); if (why) cyNews(why); }
-function cyNews(t) { CITY.news.unshift(t); CITY.news.length = Math.min(CITY.news.length, 6); const el = $('cyNews'); if (el) { el.innerHTML = '📰 ' + CITY.news.map(x => `<span>${x}</span>`).join(' · '); el.classList.remove('fl'); void el.offsetWidth; el.classList.add('fl'); } }
+function cyNews(t) { CITY.news.unshift(t); CITY.news.length = Math.min(CITY.news.length, 6); try { if (window.__sosyal) { __sosyal.news(t); if (!__sosyal.ticker()) return; } } catch (e) {}   /* 📰 olaylar telefondaki Haberler'e gider, ekrana düşmez */ const el = $('cyNews'); if (el) { el.innerHTML = '📰 ' + CITY.news.map(x => `<span>${x}</span>`).join(' · '); el.classList.remove('fl'); void el.offsetWidth; el.classList.add('fl'); } }
 
 /* ---------- özel yerler (blok -> ne var) ---------- */
 let CYL = null; const CY_LOTS = { '3,3': 'pond', '4,3': 'stage', '3,4': 'court', '4,4': 'plaza', '2,3': 'rest1', '5,4': 'rest2', '3,2': 'home', '4,2': 'jobs', '2,4': 'police', '5,3': 'hospital', '4,5': 'bank', '3,5': 'gym', '2,2': 'club', '5,2': 'art', '5,5': 'garage', '2,5': 'build' };
@@ -24177,7 +24177,7 @@ function cyDmgPlayer(n, dmg) { const P = player.position, q = n.holder.position,
 function cityUpdate(dt) {
   CITY.wanted = 0;   // polis yıldız sistemi kapalı
   gnFireTick(dt); gnJumpTick(); gnAnimTick(dt); gnBowCowerTick(dt); gnIdleTick(dt);
-  if ((FRAME & 15) === 0) { const tp = $('tbPhone'), tt = $('tbTalk'); if (tp) { tp.classList.toggle('hide', !(inCity || giant || curKey === 'yasam')); tp.innerHTML = giant ? '🦖<small>Güçler</small>' : '📱<small>Telefon</small>'; } if (tt) tt.classList.toggle('hide', !(inCity && !giant && !RIDE.on && cyTalkNear(2.8))); const tv = $('tbVR'); if (tv) { tv.classList.toggle('hide', !giant); tv.classList.toggle('on', GV.on); } const bc = document.body.classList; bc.toggle('vrmode', GV.on); bc.toggle('footmode', FM.on && FM.mode === 'joy'); bc.toggle('giantmode', giant); }
+  if ((FRAME & 15) === 0) { const tp = $('tbPhone'), tt = $('tbTalk'); if (tp) { tp.classList.toggle('hide', !(inCity || giant || curKey === 'yasam' || window.__sosyal)); tp.innerHTML = giant ? '🦖<small>Güçler</small>' : '📱<small>Telefon</small>' + (window.__sosyal ? __sosyal.dot() : ''); } if (tt) tt.classList.toggle('hide', !(inCity && !giant && !RIDE.on && cyTalkNear(2.8))); const tv = $('tbVR'); if (tv) { tv.classList.toggle('hide', !giant); tv.classList.toggle('on', GV.on); } const bc = document.body.classList; bc.toggle('vrmode', GV.on); bc.toggle('footmode', FM.on && FM.mode === 'joy'); bc.toggle('giantmode', giant); }
   for (let i = CITY.deb.length - 1; i >= 0; i--) { const d = CITY.deb[i]; d.t += dt; d.v.y -= 20 * dt; d.m.position.addScaledVector(d.v, dt); if (d.m.position.y < .1) { d.m.position.y = .1; d.v.multiplyScalar(.4); d.v.y = Math.abs(d.v.y) * .3; d.sp.multiplyScalar(.5); } d.m.rotation.x += d.sp.x * dt; d.m.rotation.y += d.sp.y * dt; if (d.t > 10) { scene.remove(d.m); CITY.deb.splice(i, 1); } }
   // konuşma balonları
   for (const b of CITY.bub) { if (!b.on) continue; b.t -= dt; if (b.t <= 0 || !b.n || !b.n.holder.visible) { b.on = false; b.s.visible = false; continue; } b.s.position.copy(b.n.holder.position).y += 2.75; b.s.material.opacity = Math.min(1, b.t / .4); }
@@ -24374,7 +24374,7 @@ CITY.sav.love = CITY.sav.love || {};
 const cyKey = n => n.name + n.role;
 function cyLove(n, d) { n.love = THREE.MathUtils.clamp((n.love || 0) + d, 0, 10); CITY.sav.love[cyKey(n)] = n.love; const P = CITY.sav.partner; if (P && P.key === cyKey(n)) P.love = n.love; cySave(); if (d > 0) hrEmo(n.holder, d >= 1.5 ? '💖' : '💕', 2.3, 1.2); }
 const cyIsPartner = n => !!(n && CITY.sav.partner && CITY.sav.partner.key === cyKey(n));
-function cyPost(text, big) { const likes = Math.round((big ? 40 : 2) * (1 + Math.random() * 9) * (1 + CITY.sav.fame / 25) * 100) / 100; cyNews(`📱 ${text} · ❤️ ${likes}${adT('B')}`); cyFame(big ? 2 : .6); }
+function cyPost(text, big) { const likes = Math.round((big ? 40 : 2) * (1 + Math.random() * 9) * (1 + CITY.sav.fame / 25) * 100) / 100; if (window.__sosyal) { try { __sosyal.lovePost(text, likes, big); } catch (e) {} } else cyNews(`📱 ${text} · ❤️ ${likes}${adT('B')}`); cyFame(big ? 2 : .6); }
 function cyEnsure(n) { if (!n.role) { n.role = 'walker'; n.name = cyPick(CY_NAMES); n.friend = 0; n.mood = Math.random(); n.say = 0; } if (n.love == null) n.love = CITY.sav.love[cyKey(n)] || 0; if (n.fear == null) n.fear = 0; return n; }
 function cyJealous(other) {   // sevgilin yanındayken başkasıyla flört edersen...
   const p = CITY.follow && cyIsPartner(CITY.follow) ? CITY.follow : null; if (!p || p === other) return;
@@ -33033,7 +33033,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
-  d('admToggle', () => admToggle); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
+  d('admToggle', () => admToggle); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftRaceSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'race.js'; s.onerror = () => console.warn('🗺️ race.js yüklenemedi'); document.head.appendChild(s); }   // 🏎️ yarış
@@ -33050,6 +33050,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
 { const s = document.createElement('script'), ms = document.getElementById('sftKentekSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kentek.js'; s.onerror = () => console.warn('🚇 kentek.js yüklenemedi'); document.head.appendChild(s); }   // 🚇 yer altı metrosu, tabelalar, inşaatlar, şirketler
 { const s = document.createElement('script'), ms = document.getElementById('sftIskeletSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'iskelet.js'; s.onerror = () => console.warn('🦴 iskelet.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 { const s = document.createElement('script'), ms = document.getElementById('sftPolisSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'polis.js'; s.onerror = () => console.warn('🚨 polis.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
+{ const s = document.createElement('script'), ms = document.getElementById('sftSosyalSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'sosyal.js'; s.onerror = () => console.warn('📱 sosyal.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer

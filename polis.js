@@ -26,6 +26,7 @@ const tierOf = v => { let t = -1; TIERS.forEach((x, i) => { if (v >= x[0]) t = i
 function fameAdd(k, v, label) {
   const F = window.__sehir && __sehir.FAME; if (!F) return; const now = performance.now();
   if (FM.cd[k] && now - FM.cd[k] < 45000) return; FM.cd[k] = now;
+  if (window.__sosyal) { __sosyal.fame(v, label); return; }   // 📱 bildirim olarak telefona düşer (ekrana mesaj çıkmaz)
   const t0 = tierOf(F.v); F.v += v; F.show = 4; try { localStorage.setItem('sftUn', String(F.v | 0)); } catch (e) {}
   toast('🌟 +' + fmt(v) + ' ' + tt('takipçi', 'followers') + ' · ' + label);
   const t1 = tierOf(F.v); if (t1 > t0) { const n = tt(TIERS[t1][1], TIERS[t1][2]); banner(n, tt('Artık ' + fmt(F.v) + ' takipçin var!', 'You now have ' + fmt(F.v) + ' followers!')); news(tt('📰 Herkes onu konuşuyor: ', '📰 Everyone is talking about them: ') + n); snd('magic', { gain: .9 }); }
@@ -146,7 +147,7 @@ function heliTick(dt) {
     for (const s of [-1, 1]) { const sk = new T.Mesh(new T.BoxGeometry(.1, .1, 3.2), M2(0x333333)); sk.position.set(s * .9, -1.3, 0); g.add(sk); }
     const tx = canvasTxt('POLİS', '#ffffff', '#1a237e'); for (const s of [-1, 1]) { const p = new T.Mesh(new T.PlaneGeometry(1.8, .45), new T.MeshBasicMaterial({ map: tx, side: T.DoubleSide })); p.position.set(s * 1.12, 0, 0); p.rotation.y = s * Math.PI / 2; g.add(p); }
     const beam = new T.Mesh(new T.ConeGeometry(2.6, 40, 20, 1, true).translate(0, -20, 0), new T.MeshBasicMaterial({ color: 0xfff6c8, transparent: true, opacity: .06, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); g.add(beam);
-    G.scene.add(g); W.heli = { g, rotor, beam, a: Math.random() * 6.28 }; say(tt('🚁 Polis helikopteri geldi!', '🚁 Police helicopter incoming!'), 2); }
+    G.scene.add(g); W.heli = { g, rotor, beam, a: Math.random() * 6.28 }; }
   const H = W.heli, P = G.player.position; H.a += dt * .35; const tx = P.x + Math.cos(H.a) * 22, tz = P.z + Math.sin(H.a) * 22, ty = Math.max(P.y, 0) + 34;
   H.g.position.lerp(V1.set(tx, ty, tz), 1 - Math.exp(-1.5 * dt)); H.g.lookAt(P.x, H.g.position.y, P.z); H.rotor.rotation.y += dt * 40;
   const d = V2.subVectors(P, H.g.position), L = d.length(); H.beam.quaternion.setFromUnitVectors(V3.set(0, -1, 0), d.normalize()); H.beam.quaternion.premultiply(H.g.quaternion.clone().invert()); H.beam.scale.set(1, L / 40, 1);
@@ -166,7 +167,7 @@ function copsTick(dt) {
       if (d > .01 && spd) { c.face = Math.atan2(dx, dz); const bx = c.pos.x, bz = c.pos.z; c.pos.x += dx / d * spd * dt; c.pos.z += dz / d * spd * dt; const v = V3.set(c.pos.x, c.pos.y + .3, c.pos.z), mx = v.x, mz = v.z; try { G.collideObstacles(v, .35, 0); } catch (e) {} c.pos.x = v.x; c.pos.z = v.z;
         const moved = Math.hypot(c.pos.x - bx, c.pos.z - bz); if (moved < spd * dt * .3) { c.stuck += dt; if (c.stuck > .8) { const a = c.face + (Math.random() < .5 ? 1.4 : -1.4); c.pos.x += Math.sin(a) * 1.2; c.pos.z += Math.cos(a) * 1.2; c.stuck = 0; } } else c.stuck = Math.max(0, c.stuck - dt); void mx; void mz; }
       if (d < 1.6 && canArrest) close++;
-      c.said -= dt; if (d < 18 && c.said <= 0 && Math.random() < dt * .4) { c.said = 8; say(tt(...pick(COP_LINES)), 1.6); snd('whistle', { at: c.pos, gain: .5 }); }
+      c.said -= dt; if (d < 18 && c.said <= 0 && Math.random() < dt * .4) { c.said = 8; try { G.cySay({ holder: c.h }, tt(...pick(COP_LINES)), 1.8); } catch (e) {} snd('whistle', { at: c.pos, gain: .5 }); }
     }
     c.pos.y = G.groundAt(c.pos.x, c.pos.z, c.pos.y + 1.2); c.h.rotation.y = c.face;
     const dd = Math.hypot(P.x - c.pos.x, P.z - c.pos.z), reach = dd < 3 && !W.cine;
@@ -177,7 +178,7 @@ function copsTick(dt) {
   // kaybolma
   if (W.stars > 0 && !W.cine) { const P2 = G.player.position, hidden = P2.y < -2 || !inCity(), seen = !hidden && (nearD < 45 || (W.heli && W.stars >= 4));
     if (seen) W.lose = Math.max(0, W.lose - dt * 2); else W.lose += dt * (hidden ? 2.5 : 1);
-    if (W.lose >= loseNeed()) { W.stars--; W.lose = 0; if (!W.stars) { say(tt('😮‍💨 Polisi atlattın!', '😮‍💨 You lost the police!'), 2); fameAdd('evade', 300, tt('🏃 Polisi atlattın', '🏃 You evaded the police')); carRemove(); } else say('🚨 ' + '⭐'.repeat(W.stars), 1.2); } }
+    if (W.lose >= loseNeed()) { W.stars--; W.lose = 0; if (!W.stars) { say(tt('😮‍💨 Polisi atlattın!', '😮‍💨 You lost the police!'), 2); fameAdd('evade', 300, tt('🏃 Polisi atlattın', '🏃 You evaded the police')); carRemove(); } } }
   // polis arabası
   if (W.stars >= 2 && inCity() && !W.jail && !W.esc) { if (!W.car && !W.cine && Math.random() < dt * .3) carEnsure(); } else if (!W.cine && W.car) carRemove();
   carTick(dt); heliTick(dt);
@@ -186,7 +187,7 @@ function copsTick(dt) {
 function crime(lv, msg) {
   if (!W.on || !inCity() || W.cine || W.jail || W.esc) return;
   const prev = W.stars; W.stars = Math.min(5, W.stars + Math.max(1, lv)); W.lose = 0;
-  if (W.stars > prev) { say('🚨 ' + tt('Aranıyorsun', 'Wanted') + ': ' + '⭐'.repeat(W.stars), 2); snd('whistle', { gain: .7 }); if (W.stars >= 3 && prev < 3) news(tt('🚨 Polis şehirde birini arıyor! ', '🚨 Police are hunting someone in the city! ') + '⭐'.repeat(W.stars)); }
+  if (W.stars > prev) { snd('whistle', { gain: .7 }); if (W.stars >= 3 && prev < 3) news(tt('🚨 Polis şehirde birini arıyor! ', '🚨 Police are hunting someone in the city! ') + '⭐'.repeat(W.stars)); }
   void msg;
 }
 
@@ -214,7 +215,7 @@ function poseHook(r, dt) {   // tutuklama ve hapiste oyuncunun pozu (çöp adam 
   }
     if (W.esc && W.esc.crawl) { torso.rotation.x = 1.2; neck.rotation.x = -1; const s = Math.sin(t * 8); armL.sh.rotation.x = -1.6 + s * .5; armR.sh.rotation.x = -1.6 - s * .5; legL.hip.rotation.x = -1.2 + s * .3; legR.hip.rotation.x = -1.2 - s * .3; legL.kn.rotation.x = legR.kn.rotation.x = 1.8; r.hips.position.y = .35; }
 }
-function hookPose() { const r = G.playerRig; if (!r || r.__polHook === r.post) return; const orig = r.post; r.post = function (rr, dt, o) { if (orig) orig.call(this, rr, dt, o); if (rr === G.playerRig) try { poseHook(rr, dt); } catch (e) {} }; r.__polHook = r.post; }
+function hookPose() { const r = G.playerRig; if (!r || (r.post && r.post.__tags && r.post.__tags.has('pol'))) return; const orig = r.post; const f = function (rr, dt, o) { if (orig) orig.call(this, rr, dt, o); if (rr === G.playerRig) try { poseHook(rr, dt); } catch (e) {} }; f.__tags = new Set([...((orig && orig.__tags) || []), 'pol']); r.post = f; }   // etiketli sarmalayıcı: diğer modüllerle (sosyal.js) üst üste sarılmaz
 function cineTick(dt) {
   const c = W.cine; if (!c) return; c.t += dt; const P = G.player.position;
   if (c.k === 'arrest') {
@@ -361,7 +362,7 @@ function jailTick(dt) {
   if (!W.esc) { jl.t -= dt * (jl.sleep ? 6 : 1); P.x = clamp(P.x, J.wx(-5.75), J.wx(-.25)); P.z = clamp(P.z, J.wz(2.3), J.wz(7.3)); if (P.y > J.FY + 3) P.y = J.FY + .05; }
   const s = Math.max(0, Math.ceil(jl.t)); $('polJT').textContent = W.esc ? '🔥 ' + tt('İSYAN! Havalandırma avlunun batı duvarında', 'RIOT! The vent is on the yard\'s west wall') : '⛓️ ' + tt('Hapis', 'Jail') + ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   $('polJS').style.display = W.esc ? 'none' : ''; $('polJR').style.display = W.esc ? 'none' : '';
-  jl.chat -= dt; if (jl.chat <= 0 && !W.esc) { jl.chat = R(7, 11); say(tt(...pick(PRISON_LINES)), 3); }
+  jl.chat -= dt; if (jl.chat <= 0 && !W.esc) { jl.chat = R(7, 11); const pr = J.peds.length ? pick(J.peds) : null; const ln = tt(...pick(PRISON_LINES)); try { if (pr) G.cySay({ holder: pr.h }, ln.replace(/^[^:]+:\s*/, '').replace(/"/g, ''), 3); else say(ln, 3); } catch (e) { say(ln, 3); } }
   if (jl.t <= 0 && !W.esc && !jl.out) { jl.out = true; release(); }
 }
 function release() {
@@ -415,7 +416,7 @@ function ventPrompt() {
 function escapeDone() {
   const J = W.J; W.esc = null; W.jail = null; $('polJ').classList.remove('on'); document.body.classList.remove('jailed'); lockOn(false);
   for (const b of J.bars) { b.o.pass = false; b.g.position.y = 0; } J.gate.pass = false; J.gateG.position.y = 0; J.barsUp = null; for (const p of J.peds) { p.riot = false; p.pos.set(J.wx(p.cellX + R(-1.5, 1.5)), J.FY, J.wz(R(3.5, 6.5))); } for (const gd of J.guards) { gd.pos.copy(gd.home); gd.alert = 0; }
-  W.stars = 3; W.lose = 0; fameAdd('escape', 3000, tt('🏃 Hapishaneden firar ettin!', '🏃 You broke out of jail!')); news(tt('⚠️ Bir tutuklu karakoldan kaçtı! Polis her yerde arıyor', '⚠️ A prisoner escaped! Police are searching everywhere'));
+  W.stars = 3; W.lose = 0; try { if (window.__sosyal) __sosyal.wanted(); } catch (e) {} fameAdd('escape', 3000, tt('🏃 Hapishaneden firar ettin!', '🏃 You broke out of jail!')); news(tt('⚠️ Bir tutuklu karakoldan kaçtı! Polis her yerde arıyor', '⚠️ A prisoner escaped! Police are searching everywhere'));
   try { if (W.buddyWas) { W.buddyWas = false; G.buddyToggle(true); } } catch (e) {}
 }
 

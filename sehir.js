@@ -7,7 +7,7 @@ const T = G.THREE, $ = id => document.getElementById(id), adT = s => G.adT(s), R
 const V1 = new T.Vector3(), V2 = new T.Vector3(), V3 = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
 const inCity = () => G.curKey === 'city' && G.CITY && G.CITY.built, CA = () => G.AREAS.city;
 const play = (n, o) => { try { G.play(n, o); } catch (e) {} };
-const news = t => { try { G.cyNews(t); } catch (e) {} ticker(t); };
+const news = t => { try { G.cyNews(t); } catch (e) {} if (!window.__sosyal || __sosyal.ticker()) ticker(t); };   // 📰 telefonda okunur
 const say = (n, t, d) => { try { G.cySay(n, t, d); } catch (e) {} };
 
 /* ---------- 🔊 sesler ---------- */

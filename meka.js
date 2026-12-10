@@ -945,6 +945,7 @@ function pose(M, dt) {
   if (M.sitK > .01) { const k2 = M.sitK; P.hy -= 4.0 * k2; P.llf += 1.45 * k2; P.rlf += 1.45 * k2; P.llk += .3 * k2; P.rlk += .3 * k2; P.lla += .12 * k2; P.rla += .12 * k2; P.lsf -= .5 * k2; P.rsf -= .5 * k2; P.lsa += .3 * k2; P.rsa += .3 * k2; P.le += .15 * k2; P.re += .15 * k2; P.sx -= .2 * k2; M.rate = Math.min(M.rate, 6); }
   if (M.dance && !M.fly) { const b = Math.sin(t * 6.2), c2 = Math.cos(t * 3.1); P.hx += b * .5; P.hrz += b * .07; P.hry += c2 * .2; P.hy -= .35 + Math.abs(b) * .25; P.llk += .3 + Math.max(0, b) * .4; P.rlk += .3 + Math.max(0, -b) * .4;
     P.lsf += 1.3 + b * 1.1; P.rsf += 1.3 - b * 1.1; P.lsa += .5; P.rsa += .5; P.le += .9; P.re += .9; P.cy += c2 * .25; P.ez = b * .15; M.rate = 12; if (((t * 2) | 0) !== M.danceN) { M.danceN = (t * 2) | 0; if (M.danceN % 4 === 0) snd('guitar', { gain: .5, at: M.pos }); } }
+  if (VR.m && M === MK.pilot) vrPose(M, P);   // 🎮 VR: eller / ayaklar hedefe
   // eylemler
   const A = M.act;
   if (A) {
@@ -1095,7 +1096,7 @@ function enterPilot(M) {
   hudSync();
 }
 const KEYS = {
-  hum: 'WASD yürü · Shift yıkım koşusu · Sol tık / F yumruk · Sağ tık parmak lazeri · Q tepin · E altındaki her şeyi al / fırlat · Space uç (C alçal) · G havalı iniş · R süper · U 🦖 dev güçleri (T kükre, J alkış, B ateş, K deprem, N süper zıplama, L otur, V dans, P poz, Y kahkaha, O seslen, 1-3 ye, +/− boy) · ` / F4 1. şahıs · X in',
+  hum: 'WASD yürü · Shift yıkım koşusu · Sol tık / F yumruk · Sağ tık parmak lazeri · Q tepin · E altındaki her şeyi al / fırlat · Space uç (C alçal) · G havalı iniş · R süper · U 🦖 dev güçleri (T kükre, J alkış, B ateş, K deprem, N süper zıplama, L otur, V dans, P poz, Y kahkaha, O seslen, 1-3 ye, +/− boy) · M 🎮 VR el → 🧍 VR 2 → 🥽 VR 3 · ` / F4 1. şahıs · X in',
   spider: 'WASD yürü · Shift hızlı · Sol tık (basılı) plazma topu · Sağ tık lazer · Q hedefe sıçra-ez · Space zıpla · ` / F4 kokpit · X in',
   walker: 'WASD yürü · Shift hızlı · Sol tık güdümlü füze yağmuru · Sağ tık (basılı) seri plazma · Q şok dalgası · Space jet zıplama · ` / F4 kokpit · X in',
   tank: 'WASD sür · Shift hızlı · Sol tık dev top mermisi · Sağ tık (basılı) plazma püskürtme · Q ezerek hücum · ` / F4 kokpit · X in',
@@ -1611,6 +1612,7 @@ function tick(dt) {
   for (const M of MK.list.slice()) { try { mechTick(M, dt); } catch (e) { console.warn('meka', e); } }
   projTick(dt); fxTick(dt); shotsTick(dt); try { netTick(dt); gameTick(dt); } catch (e) { console.warn('meka net', e); }
   const M = MK.pilot;
+  try { vrTick(M, dt); } catch (e) { console.warn('meka vr', e); }
   if (M && M.st === 'pilot') { const p = G.player.position; if (M.vrm) { p.copy(M.J.ride.position); try { G.facing = M.h; } catch (e) {} if (M.plat) platUpd(M); } else p.set(M.pos.x, gnd(M.pos.x, M.pos.z), M.pos.z); G.vel.set(0, 0, 0); G.vy = 0; G.onGround = true; G.charHolder.visible = !!M.vrm; G.RACE_LOCK = true; }
   if (MK.cine) { MK.cine.t += dt; const C = MK.cine; if (C.skip && C.M.st === 'arrive') { C.M.stT = 99; } if (C.skip && C.t < 99) { C.t = 99; } if ((C.M.st !== 'arrive' && C.M.st !== 'landing') || C.t > 99.5 || C.M.st === 'dead') cineEnd(); else if (C.M.st === 'landing' && C.M.act && C.M.act.t > (C.skip ? .2 : 2.2)) cineEnd(); }
   if (MK.boarding && MK.boarding.st !== 'board') MK.boarding = null;
@@ -1636,7 +1638,7 @@ function cam(camera, dt) {
   const M = MK.pilot;
   if (M && (M.st === 'pilot' || M.st === 'exit')) {
     if (M.st === 'exit') { const a = M.h + .9; camera.position.set(M.pos.x + Math.sin(a) * M.H * .9, M.pos.y + M.H * .35, M.pos.z + Math.cos(a) * M.H * .9); MK.look.copy(M.pos).y += M.H * .25; return true; }
-    if (MK.fp) { const e = M.J.eye.getWorldPosition(TV[0]); camera.position.copy(e); const y = G.yaw, p = G.pitch; MK.look.set(e.x - Math.sin(y) * Math.cos(p) * 10, e.y - Math.sin(p) * 10, e.z - Math.cos(y) * Math.cos(p) * 10); return true; }
+    if (MK.fp || VR.m) { const e = M.J.eye.getWorldPosition(TV[0]); camera.position.copy(e); const y = G.yaw, p = G.pitch; MK.look.set(e.x - Math.sin(y) * Math.cos(p) * 10, e.y - Math.sin(p) * 10, e.z - Math.cos(y) * Math.cos(p) * 10); return true; }
     const tgt = M.kind === 'hum' ? (M.J.camT || M.J.chest).getWorldPosition(TV[1]) : TV[1].copy(M.pos).setY(M.pos.y + M.H * M.t.camY); if (M.kind === 'hum') tgt.y += M.S * 1.2;
     const y = G.yaw, p = G.pitch, d = M.H * (M.kind === 'hum' ? 1.15 : M.kind === 'tank' ? 1.9 : 1.6) * MK.camK * (1 + M.runK * .15 + (M.fly ? .25 : 0)), side = (M.beam || M.hold) && M.kind === 'hum' ? M.S * 2.2 : 0;
     camera.position.set(tgt.x + Math.sin(y) * Math.cos(p) * d + Math.cos(y) * side, tgt.y + Math.sin(p) * d, tgt.z + Math.cos(y) * Math.cos(p) * d - Math.sin(y) * side);
@@ -1657,10 +1659,135 @@ function fpToggle() {
 }
 function wheel(dy) {
   const M = MK.pilot; if (!M || M.st !== 'pilot') return false;
+  if (VR.m) { VR.reach = clamp(VR.reach * Math.exp(-dy * .0012), .6, 1.6); vrUI(); return true; }
   if (MK.fp) MK.zoom = clamp(MK.zoom * Math.exp(-dy * .0018), 1, 8); else MK.camK = clamp(MK.camK * Math.exp(dy * .0012), .45, 3);
   return true;
 }
 function pinch(dd) { const M = MK.pilot; if (!M || M.st !== 'pilot') return false; if (MK.fp) MK.zoom = clamp(MK.zoom * Math.exp(dd * .006), 1, 8); else MK.camK = clamp(MK.camK * Math.exp(-dd * .004), .45, 3); return true; }
+
+
+/* =========================================================================================
+   🎮 VR MODLARI (devdeki gibi, her insansı mekada): M tuşu ya da 🦖 Güçler → 🎮 / 🧍 / 🥽
+   🎮 VR el: kokpitten bakarsın; baktığın / dokunduğun yere el uzanır: arabayı, kayayı, enkazı tutar, tutarken başka yere dokununca oraya bırakır,
+      ✊ yumrukla binaya vurur, boş zemine dokununca asfalttan kaya söker, binaya dokununca kat parçası koparır. 1/2/3: sol / sağ / iki el,
+      Z: yumruk / açık el, Q ya da sağ tık: fırlat, F: bırak, tekerlek: uzanma mesafesi. Uzaksa meka oraya yürür.
+   🧍 VR 2 (tüm vücut): ayrıca 4 / 5 ile sol / sağ ayağı seç, dokunduğun yere basar (yakınsa tepiniş, uzaksa adım atar); 7 / 8 eğil, 9 / 0 gövdeyi döndür.
+   🥽 VR 3 (360°): telefonu çevirerek bakarsın (jiroskop; bilgisayarda fare), dokunduğun nesne küçülür (insanlara işlemez), eller yine çalışır.
+   İnsanlara asla uzanmaz, insanları tutmaz: yakındaki insanlar önce kaçar. */
+const VR = { m: 0, side: 1, reach: 1, fist: false, tgt: null, tgtK: 0, hold: [null, null], foot: -1, step: null, pend: null, lean: 0, turn: 0, gy: { on: false, has: false, a: 0, b: 0, g: 0, off: 0, ref: null }, shr: [], tap: null };
+const VR_N = ['', '🎮 VR el', '🧍 VR 2 · tüm vücut', '🥽 VR 3 · 360°'];
+function vrSet(m) {
+  const M = MK.pilot; if (m && (!M || M.st !== 'pilot' || M.kind !== 'hum')) { say(adT('🎮 VR için insansı bir mekaya bin'), 1.6); return; }
+  if (!m) { for (const s of [0, 1]) vrDrop(s, true); VR.tgt = null; VR.pend = null; VR.step = null; VR.foot = -1; VR.lean = VR.turn = 0; }
+  VR.m = m; if (m) { MK.fp = true; MK.zoom = 1; }
+  if (m === 3) vrGyro(true); else vrGyro(false);
+  document.body.classList.toggle('mechVR', !!m); vrUI(); hudSync();
+  say(m ? VR_N[m] + ' · ' + (G.touchMode ? adT('ekrana dokun: uzan / tut / bırak') : adT('sol tık: uzan / tut / bırak · Q: fırlat · F: bırak · M: mod')) : adT('🎮 VR kapalı'), 2.2);
+}
+function vrGyro(on) {
+  const g = VR.gy; if (on === g.on) return; g.on = on; g.has = false; g.ref = null;
+  if (on) { const add = () => addEventListener('deviceorientation', vrDev); try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') add(); }).catch(() => {}); else add(); } catch (e) {} }
+  else removeEventListener('deviceorientation', vrDev);
+}
+function vrDev(e) { if (e.alpha == null && e.beta == null) return; const g = VR.gy; g.a = e.alpha || 0; g.b = e.beta || 0; g.g = e.gamma || 0; g.has = true; }
+const VQ = new T.Quaternion(), VQ1 = new T.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5)), VE = new T.Euler(), VZ = new V3(0, 0, 1);
+function vrGyroLook() {   // telefonun duruşu → bakış yönü (yaw / pitch)
+  const g = VR.gy; if (!g.has) return; const D = Math.PI / 180, orient = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D;
+  VE.set(g.b * D, g.a * D, -g.g * D, 'YXZ'); VQ.setFromEuler(VE); VQ.multiply(VQ1); VQ.multiply(TQ.setFromAxisAngle(VZ, -orient));
+  const f = TV[7].set(0, 0, -1).applyQuaternion(VQ), yaw = Math.atan2(-f.x, -f.z), pitch = -Math.asin(clamp(f.y, -1, 1));
+  if (g.ref == null) g.off = wrap(G.yaw - yaw), g.ref = 1;
+  G.yaw = wrap(yaw + g.off); G.pitch = clamp(pitch, -1.3, 1.3);
+}
+function vrRecenter() { VR.gy.ref = null; say(adT('🎯 Ortalandı'), .8); }
+function vrRay(nx, ny) {   // ekrandaki noktadan dünyaya ışın: zemin / bina / nesne
+  const cam = G.camera; if (!cam) return null; const o = cam.position.clone(), d = TV[6].set(nx, ny, .5).unproject(cam).sub(o).normalize().clone();
+  const L = inCity() ? G.CITY.obs : []; let s = .5; const p = new V3();
+  for (let i = 0; i < 520 && s < 1400; i++) { s += Math.max(.35, s * .025); p.copy(o).addScaledVector(d, s); const g = gnd(p.x, p.z);
+    if (p.y <= g) { p.y = g; return { p, k: 'ground' }; }
+    for (const ob of L) { if (!ob.box || ob.pass || ob.jail) continue; if (Math.abs(p.x - ob.x) < ob.hx && Math.abs(p.z - ob.z) < ob.hz && p.y < (ob.top ?? 0) && p.y > (ob.y0 || 0) - .5 && (ob.top ?? 0) > 3) return { p, k: 'bld' }; } }
+  return { p: o.addScaledVector(d, 60), k: 'air' };
+}
+function vrAction(nx, ny, why) {
+  const M = MK.pilot; if (!VR.m || !M || M.st !== 'pilot') return; const h = vrRay(nx, ny); if (!h || h.k === 'air') { say(adT('🎮 Oraya uzanılamıyor'), .9); return; }
+  VR.tgt = h.p.clone(); VR.tgtK = 1.2; vrMark(h.p);
+  if (VR.m >= 2 && VR.foot >= 0 && h.k === 'ground') { VR.pend = { k: 'foot', p: h.p.clone(), s: VR.foot }; VR.foot = -1; vrUI(); return; }
+  VR.pend = { k: why || 'hand', p: h.p.clone(), hit: h.k };
+}
+function vrSides() { return VR.side === 2 ? [0, 1] : [VR.side]; }
+function vrReachR(M) { return M.H * .62 * VR.reach; }
+function vrDo(M, pd) {   // hedef yakınsa eli / ayağı çalıştır
+  const p = pd.p, H = M.H;
+  if (pd.k === 'foot') { VR.step = { s: pd.s, p, t: 0, d: .7, hit: false }; return; }
+  const sides = vrSides(), held = sides.filter(s => VR.hold[s]);
+  if (pd.k === 'throw') { for (const s of held) vrThrow(M, s, p); return; }
+  if (held.length) { for (const s of held) vrPlace(M, s, p); return; }
+  if (VR.m === 3 && !VR.fist) { const C = grabCands(M, p, H * .14); if (C.length) { for (const c of C.slice(0, 3)) VR.shr.push({ o: c.o, t: 0, s0: c.o.scale.clone() }); snd('magic', { at: p, gain: .8 }); say(adT('🥽 Küçüldü!'), .8); return; } }
+  clearPeople(p.x, p.z, H * .2);
+  if (VR.fist && pd.hit === 'bld') { try { for (const k of G.cyBldAt(p.x, p.z, H * .08).slice(0, 1)) bldHit(k, 900, p.clone()); } catch (e) {} blast(p, H * .07, 160, M, { bld: 500 }); shake(.3); snd('hit', { at: p, gain: 1 }); for (let i = 0; i < 14; i++) dust(p.x, p.y, p.z, H * .05, 4, rnd(-6, 6), rnd(-6, 6), 0x9e9e9e); return; }
+  if (VR.fist) { blast(p, H * .08, 140, M, { bld: 300 }); crater(p, H * .06); shake(.25); snd('hit', { at: p }); return; }
+  for (const s of sides) { if (VR.hold[s]) continue; const C = grabCands(M, p, H * .12); let it = null;
+    if (C.length) { const c = C[0], o = c.o; if (c.car) { carEject(c.car); c.car.wreck = true; c.car.wreckT = 0; } if (c.deb) MK.debris.splice(MK.debris.indexOf(c.deb), 1); else try { G.handTakeObj(o); } catch (e) { o.userData.flying = true; } const bb = new T.Box3().setFromObject(o), sz = bb.getSize(TV[5]); it = { o, kind: c.deb ? 'deb' : c.car ? 'car' : 'obj', car: c.car || null, sz: Math.max(sz.x, sz.y, sz.z, 1) }; }
+    else if (pd.hit === 'bld') { try { for (const k of G.cyBldAt(p.x, p.z, H * .1).slice(0, 1)) bldHit(k, 700, p.clone()); } catch (e) {} const sz = H * .07, m = chunkMesh(sz, sz * .7, sz); m.position.copy(p); it = { o: m, kind: 'chunk', sz }; snd('crunch', { at: p }); }
+    else { const o = new T.Mesh(geo('rock', () => new T.IcosahedronGeometry(1, 1)), new T.MeshStandardMaterial({ color: inCity() ? 0x5b5d62 : 0x7c7268, roughness: .95, flatShading: true })), sz = H * .055; o.scale.set(sz, sz * .8, sz * .9); o.castShadow = true; o.position.copy(p); G.scene.add(o); it = { o, kind: 'rock', sz }; crater(p, sz * 1.3); snd('uproot', { at: p }); }
+    VR.hold[s] = it; for (let i = 0; i < 10; i++) dust(p.x, p.y + .4, p.z, H * .04, 3, rnd(-4, 4), rnd(-4, 4), 0x7a6a55); }
+  snd('squash', { gain: .6 }); vrUI();
+}
+function vrHoldTick(M) { for (const s of [0, 1]) { const it = VR.hold[s]; if (!it) continue; const A = M.J.arm[s], p = A.palm.getWorldPosition(TV[0]); it.o.position.copy(p).y -= it.sz * .25; if (it.kind === 'car' || it.kind === 'obj') it.o.rotation.y = M.h; } }
+function vrThrow(M, s, aim) { const it = VR.hold[s]; if (!it) return; VR.hold[s] = null; const from = M.J.arm[s].palm.getWorldPosition(new V3()), d = aim.clone().sub(from), dist = d.length(), sp = 45 + M.H * 1.1; d.normalize(); const v = d.multiplyScalar(sp); v.y += Math.min(60, dist / sp * 11);
+  MK.proj.push(Object.assign({ v, w: new V3(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), t: 0, src: M }, it)); snd('throw', { gain: 1 }); vrUI(); }
+function vrPlace(M, s, p) { const it = VR.hold[s]; if (!it) return; VR.hold[s] = null; const from = M.J.arm[s].palm.getWorldPosition(new V3()), t = .55, v = p.clone().sub(from).divideScalar(t); v.y += 11 * t;   // hedefe yumuşakça bırak
+  MK.proj.push(Object.assign({ v, w: new V3(), t: 0, src: M, soft: true }, it)); snd('swing', { gain: .5 }); vrUI(); }
+function vrDrop(s, soft) { const it = VR.hold[s]; if (!it) return; VR.hold[s] = null; MK.proj.push(Object.assign({ v: new V3(rnd(-2, 2), -4, rnd(-2, 2)), w: new V3(), t: 0, src: MK.pilot, soft: !!soft }, it)); }
+let vrMk = null;
+function vrMark(p) { if (!vrMk) { vrMk = new T.Mesh(new T.RingGeometry(.8, 1, 32), new T.MeshBasicMaterial({ color: 0x69f0ae, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })); vrMk.rotation.x = -PI / 2; G.scene.add(vrMk); } const M = MK.pilot; vrMk.scale.setScalar(M ? M.H * .05 : 2); vrMk.position.set(p.x, p.y + .3, p.z); vrMk.visible = true; vrMk.material.opacity = .9; }
+function vrTick(M, dt) {
+  if (!VR.m) return; if (!M || M.st !== 'pilot' || M.kind !== 'hum') { vrSet(0); return; }
+  MK.fp = true; if (VR.m === 3 && VR.gy.has) vrGyroLook();
+  vrHoldTick(M); if (vrMk && vrMk.visible) { vrMk.material.opacity -= dt * .6; if (vrMk.material.opacity <= 0) vrMk.visible = false; }
+  VR.tgtK -= dt; if (VR.tgtK <= 0 && !VR.pend && !VR.step) VR.tgt = null;
+  for (let i = VR.shr.length - 1; i >= 0; i--) { const S2 = VR.shr[i]; S2.t += dt; const k = Math.max(.35, 1 - S2.t * 1.3); S2.o.scale.copy(S2.s0).multiplyScalar(k); if (S2.t > .5) VR.shr.splice(i, 1); }
+  const pd = VR.pend; if (pd) { const sp = M.J.arm[vrSides()[0]].sh.getWorldPosition(TV[0]), dH = Math.hypot(pd.p.x - M.pos.x, pd.p.z - M.pos.z), need = pd.k === 'foot' ? M.H * .5 : vrReachR(M);
+    if (pd.k === 'throw' || sp.distanceTo(pd.p) < need * 1.15 || dH < M.H * .25) { VR.pend = null; vrDo(M, pd); }
+    else { const a = Math.atan2(pd.p.x - M.pos.x, pd.p.z - M.pos.z); M.h = M.h + wrap(a - M.h) * Math.min(1, dt * 4); const v = M.H * .55 * dt; M.pos.x += Math.sin(a) * v; M.pos.z += Math.cos(a) * v; M.sp = M.H * .4; M.ph += dt * 4; clearPeople(M.pos.x, M.pos.z, M.H * .45); if ((pd.wt = (pd.wt || 0) + dt) > 8) VR.pend = null; } }
+  const st = VR.step; if (st) { st.t += dt; if (!st.hit && st.t > st.d * .62) { st.hit = true; const p = st.p, H = M.H; clearPeople(p.x, p.z, H * .25); crater(p, H * .09); ring(p, 1, H * .3, 0xffffff, .6); blast(p, H * .12, 200, M, { bld: 400 }); shake(.45); snd('stomp', { at: p, gain: 1 }); for (let i = 0; i < 20; i++) dust(p.x, p.y + .5, p.z, H * .06, 4, rnd(-7, 7), rnd(-7, 7), 0x7a6a55); try { G.fzCarKnock && G.fzCarKnock(p, H * .25); } catch (e) {} }
+    if (st.t > st.d) VR.step = null; }
+}
+function vrPose(M, P) {   // eller hedefe uzanır, ayak hedefe basar, gövde eğilir / döner
+  if (VR.m >= 2) { P.sx += VR.lean; P.hy -= Math.max(0, VR.lean) * .6; P.cy += VR.turn; }
+  const tg = VR.tgt || (VR.pend && VR.pend.p);
+  for (const s of [0, 1]) { const p = s ? 'r' : 'l', held = VR.hold[s], act = (VR.side === 2 || VR.side === s) && tg && !(VR.pend && VR.pend.k === 'foot');
+    if (act) { armAim(M, s, tg, AO); const sp = M.J.arm[s].sh.getWorldPosition(TV[2]), L = vrReachR(M), d = sp.distanceTo(tg), ext = clamp(d / L, .25, 1); P[p + 'sf'] = clamp(AO.sf, -.6, 3.05); P[p + 'sa'] = clamp(AO.sa, -.5, 1.5); P[p + 'e'] = (1 - ext) * 2.1; P[p + 'wf'] = .1; }
+    else if (held) { P[p + 'sf'] = 1.25; P[p + 'sa'] = .25; P[p + 'e'] = 1.0; P[p + 'wf'] = -.3; }
+    const cl = held ? .85 : VR.fist ? 1 : act ? .1 : null; if (cl != null) for (let f = 0; f < 5; f++) P[p + 'c' + f] = cl; }
+  const st = VR.step; if (st) { const u = st.t / st.d, l = st.s ? 'r' : 'l', lift = u < .62 ? Math.sin(u / .62 * PI / 2) : 1 - (u - .62) / .38; P[l + 'lf'] += lift * 1.1; P[l + 'lk'] += lift * 1.3; P.hy -= lift * .3; P.sx += lift * .12; }
+  else if (VR.pend && VR.pend.k === 'foot') { const l = VR.pend.s ? 'r' : 'l'; P[l + 'lf'] += .35; P[l + 'lk'] += .4; }
+}
+function vrKey(code) {   // VR açıkken öncelikli tuşlar
+  if (!VR.m) return false; const M = MK.pilot;
+  switch (code) {
+    case 'Digit1': VR.side = 0; break; case 'Digit2': VR.side = 1; break; case 'Digit3': VR.side = 2; break;
+    case 'Digit4': if (VR.m >= 2) VR.foot = 0; else return false; break; case 'Digit5': if (VR.m >= 2) VR.foot = 1; else return false; break;
+    case 'Digit7': if (VR.m >= 2) VR.lean = clamp(VR.lean + .15, -.6, .9); else return false; break; case 'Digit8': if (VR.m >= 2) VR.lean = clamp(VR.lean - .15, -.6, .9); else return false; break;
+    case 'Digit9': if (VR.m >= 2) VR.turn = clamp(VR.turn + .2, -1.2, 1.2); else return false; break; case 'Digit0': if (VR.m >= 2) VR.turn = clamp(VR.turn - .2, -1.2, 1.2); else return false; break;
+    case 'KeyZ': VR.fist = !VR.fist; say(VR.fist ? adT('✊ Yumruk') : adT('🖐️ Açık el'), .8); break;
+    case 'KeyQ': VR.pend = { k: 'throw', p: (VR.tgt || vrRay(0, 0) && vrRay(0, 0).p || M.pos).clone() }; break;
+    case 'KeyF': for (const s of [0, 1]) vrDrop(s, true); VR.tgt = null; VR.lean = VR.turn = 0; break;
+    case 'KeyG': vrAction(0, 0); break;
+    case 'KeyC': if (VR.m === 3) vrRecenter(); else return false; break;
+    default: return false;
+  }
+  vrUI(); return true;
+}
+function vrUI() {
+  let el = $('mechVR'); if (!el) return; const on = !!VR.m && MK.pilot && MK.pilot.st === 'pilot'; el.classList.toggle('on', !!on); $('mechVRx').classList.toggle('on', !!on && !G.touchMode); if (!on) return;
+  const b = (v, l, cur) => `<button data-vr="${v}" class="${cur ? 'on' : ''}">${l}</button>`;
+  el.innerHTML = `<div class="vrh">${VR_N[VR.m]}</div><div class="vrr">${b('m1', '🎮', VR.m === 1)}${b('m2', '🧍', VR.m === 2)}${b('m3', '🥽', VR.m === 3)}${b('off', '✖', false)}</div>
+    <div class="vrr">${b('s0', '✋<small>1 sol</small>', VR.side === 0)}${b('s1', '✋<small>2 sağ</small>', VR.side === 1)}${b('s2', '🙌<small>3 iki</small>', VR.side === 2)}${b('fist', (VR.fist ? '✊' : '🖐️') + '<small>Z</small>', VR.fist)}</div>
+    <div class="vrr">${b('throw', '🎯<small>Q fırlat</small>', false)}${b('drop', '🫳<small>F bırak</small>', false)}${VR.m >= 2 ? b('f0', '🦶<small>4 sol</small>', VR.foot === 0) + b('f1', '🦶<small>5 sağ</small>', VR.foot === 1) : ''}</div>
+    ${VR.m >= 2 ? `<div class="vrr">${b('l+', '⤵<small>7 eğil</small>', false)}${b('l-', '⤴<small>8 doğrul</small>', false)}${b('t+', '↺<small>9</small>', false)}${b('t-', '↻<small>0</small>', false)}</div>` : ''}
+    ${VR.m === 3 ? `<div class="vrr">${b('rc', '🎯<small>C ortala</small>', false)}<span style="font-size:11px;opacity:.8;align-self:center">${VR.gy.has ? '📱 ' + adT('jiroskop açık') : adT('fareyle bak')}</span></div>` : ''}
+    <label class="vrr" style="font-size:11px">📏 ${adT('uzanma')}<input type="range" min="60" max="160" value="${Math.round(VR.reach * 100)}" data-vr="reach"></label>`;
+}
 
 /* ---------- ⌨️ girdi ---------- */
 function key(code) {
@@ -1668,6 +1795,8 @@ function key(code) {
   if (MK.boarding) return true;
   const M = MK.pilot; if (!M || M.st !== 'pilot') return !!M;
   if (M.kind !== 'hum') { if (code === 'KeyX') exitMech(M); else if (code === 'KeyQ') vfire(M, 'spc'); else if (code === 'KeyF') vfire(M, 'pri'); else if (code === 'KeyH') { MK.hint = !MK.hint; hudSync(); } return true; }
+  if (code === 'KeyM') { vrSet((VR.m + 1) % 4); return true; }
+  if (vrKey(code)) return true;
   switch (code) {
     case 'KeyX': exitMech(M); break;
     case 'KeyQ': startStomp(M); break;
@@ -1689,6 +1818,7 @@ function mouse(btn, down) {
   if (btn === 0) MK.lmb = down;
   if (btn === 2) MK.beamHeld = down;
   if (M.kind !== 'hum') { if (btn === 0 && down) vfire(M, 'pri'); return true; }
+  if (VR.m) { if (G.touchMode) return true; if (btn === 0 && down) vrAction(0, 0); else if (btn === 2 && down) vrKey('KeyQ'); return true; }   // 🎮 VR: ortadaki nişana uzan
   if (btn === 0 && down) { if (M.hold) startThrow(M); else startPunch(M); }
   return true;
 }
@@ -1699,7 +1829,8 @@ const POWERS = [
   ['💥', 'Süper mod', 'R', 'KeyR', null, startSuper], ['🦸', 'Havalı iniş', 'G', 'KeyG', null, startHeroLand], ['🪑', 'Otur / kalk', 'L', 'KeyL', null, powSit], ['🕺', 'Dans et', 'V', 'KeyV', null, powDance],
   ['💪', 'Poz ver', 'P', 'KeyP', null, powFlex], ['😂', 'Alay et (kahkaha)', 'Y', 'KeyY', null, powLaugh], ['📢', 'Şehre seslen', 'O', 'KeyO', null, powShout],
   ['🍔', 'Hamburger ye', '1', 'Digit1', 'Numpad1', M => powEat(M, 'burger')], ['🍕', 'Pizza ye', '2', 'Digit2', 'Numpad2', M => powEat(M, 'pizza')], ['🍦', 'Dondurma ye', '3', 'Digit3', 'Numpad3', M => powEat(M, 'icecream')],
-  ['➕', 'Büyü', '+', 'Equal', 'NumpadAdd', M => powSize(M, 1.2)], ['➖', 'Küçül', '−', 'Minus', 'NumpadSubtract', M => powSize(M, 1 / 1.2)]];
+  ['➕', 'Büyü', '+', 'Equal', 'NumpadAdd', M => powSize(M, 1.2)], ['➖', 'Küçül', '−', 'Minus', 'NumpadSubtract', M => powSize(M, 1 / 1.2)],
+  ['🎮', 'VR el (uzan, tut, bırak)', 'M', null, null, () => vrSet(1)], ['🧍', 'VR 2 · tüm vücut (ayaklar da)', 'M ×2', null, null, () => vrSet(2)], ['🥽', 'VR 3 · 360° (telefonu çevir)', 'M ×3', null, null, () => vrSet(3)]];
 function powMenu(open = !MK.powOpen) {
   ui(); const el = $('mechPow'), M = MK.pilot; if (open && !(M && M.st === 'pilot' && M.kind === 'hum')) open = false; MK.powOpen = open; el.classList.toggle('on', open);
   if (open) { $('mechPowL').innerHTML = POWERS.map((p, i) => `<button type="button" data-p="${i}">${p[0]} ${adT(p[1])}<small>${p[2]}</small></button>`).join(''); try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} }
@@ -1749,6 +1880,9 @@ body.mechCine #mechBars:before,body.mechCine #mechBars:after{height:11%}
 body.touch.mechPilot #mechPad{display:grid}body.touch.mechPilot #touchUI .tb{display:none!important}
 #mechPad button{height:54px;border-radius:14px;border:1px solid rgba(0,229,255,.5);background:rgba(6,12,24,.72);color:#fff;font:20px system-ui;touch-action:none;line-height:1}#mechPad button small{display:block;font-size:9px;opacity:.8;margin-top:2px}#mechPad button.on{background:rgba(0,229,255,.35)}
 body.touch #mechHud .k{display:none}
+#mechVR{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));z-index:8;display:none;flex-direction:column;gap:5px;padding:8px;border-radius:14px;background:rgba(6,12,24,.72);border:1px solid rgba(105,240,174,.55);color:#fff;font:12px system-ui;max-width:250px}#mechVR.on{display:flex}#mechVR .vrh{font-weight:800;font-size:13px}#mechVR .vrr{display:flex;gap:5px;flex-wrap:wrap}#mechVR button{min-width:44px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:16px system-ui;touch-action:none;line-height:1;padding:0 5px}#mechVR button small{display:block;font-size:9px;opacity:.85}#mechVR button.on{background:rgba(105,240,174,.45)}#mechVR input{flex:1}
+#mechVRx{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(105,240,174,.9);border-radius:50%;z-index:7;display:none;pointer-events:none;box-shadow:0 0 8px rgba(105,240,174,.6)}#mechVRx.on{display:block}#mechVRx:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#69f0ae}
+body.touch.mechVR #mechPad{opacity:.55}
 #mechPow{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:none;width:min(520px,94vw);max-height:80vh;overflow:auto;padding:12px 14px;border-radius:16px;background:rgba(6,10,20,.9);border:1px solid rgba(0,229,255,.55);color:#e8fbff;font:14px system-ui,sans-serif;box-shadow:0 0 30px rgba(0,229,255,.3)}#mechPow.on{display:block}#mechPow h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center}#mechPow h4 button{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:8px;width:30px;height:28px;cursor:pointer}
 #mechPowL{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}#mechPowL button{padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 13px system-ui;text-align:left;cursor:pointer}#mechPowL button small{float:right;opacity:.6;font-weight:500}
 `;
@@ -1759,13 +1893,21 @@ function ui() {
 <div id="mechCross"></div><div id="mechCock"></div><div id="mechBars"></div><div id="mechSkip">Space / dokun: geç ⏭</div><div id="mechPrompt"></div>
 <div id="mechSide"><button data-mk="call">📣 Yanıma gel</button><button data-mk="board">🛗 Bin</button><button data-mk="bot">⚔️ Bot dövüş: açık</button></div>
 <div id="mechPick"><div class="bx"><h3>🤖 Meka çağır</h3><div class="ty" id="mechTy"></div><label>Boy: <b id="mechSzV"></b></label><input type="range" id="mechSz" min="20" max="160" step="1"><div class="pr" id="mechPr"></div><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="mechEn"> 👾 Düşman olarak çağır (senin mekalarınla dövüşür)</label><div class="in" id="mechIn"></div><div class="go"><button id="mechGo">🚀 Gökten indir</button><button id="mechNo">İptal</button></div></div></div>
-<div id="mechPow"><h4>🦖 Dev güçleri<button type="button" id="mechPowX">✕</button></h4><div id="mechPowL"></div></div>
+<div id="mechPow"><h4>🦖 Dev güçleri<button type="button" id="mechPowX">✕</button></h4><div id="mechPowL"></div></div><div id="mechVR"></div><div id="mechVRx"></div>
 <div id="mechPad"><button data-v="pow">🦖<small>Güçler</small></button><button data-v="punch">👊<small>Yumruk</small></button><button data-h="beam">🔦<small>Lazer</small></button><button data-v="stomp">🦶<small>Tepin</small></button><button data-v="grab">✋<small>Al/At</small></button>
 <button data-h="up">🚀<small>Uç/Yüksel</small></button><button data-h="down">⬇️<small>Alçal</small></button><button data-t="run">🏃<small>Yıkım</small></button><button data-v="super">💥<small>Süper</small></button>
 <button data-v="land">🦸<small>İniş</small></button><button data-v="fp">👁️<small>1. şahıs</small></button><button data-v="zoom">🔍<small>Yakınlaş</small></button><button data-v="exit">🚪<small>İn</small></button></div>`;
   document.body.appendChild(d);
   $('mechPow').addEventListener('pointerdown', e => e.stopPropagation()); $('mechPowX').onclick = () => powMenu(false);
   $('mechPowL').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = POWERS[+b.dataset.p], M = MK.pilot; powMenu(false); if (p && M) p[5](M); });
+  { const vp = $('mechVR'); for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) vp.addEventListener(ev, e => e.stopPropagation());
+    vp.addEventListener('click', e => { const b = e.target.closest('[data-vr]'); if (!b || b.tagName === 'INPUT') return; const v = b.dataset.vr;
+      if (v[0] === 'm' && v.length === 2) vrSet(+v[1]); else if (v === 'off') vrSet(0); else if (v[0] === 's') { VR.side = +v[1]; vrUI(); } else if (v === 'fist') vrKey('KeyZ'); else if (v === 'throw') vrKey('KeyQ'); else if (v === 'drop') vrKey('KeyF');
+      else if (v === 'f0') vrKey('Digit4'); else if (v === 'f1') vrKey('Digit5'); else if (v === 'l+') vrKey('Digit7'); else if (v === 'l-') vrKey('Digit8'); else if (v === 't+') vrKey('Digit9'); else if (v === 't-') vrKey('Digit0'); else if (v === 'rc') vrKey('KeyC'); });
+    vp.addEventListener('input', e => { if (e.target.dataset.vr === 'reach') VR.reach = +e.target.value / 100; });
+    // 👆 dokunmatik: ekrana dokun → o noktaya uzan
+    const cv = G.renderer && G.renderer.domElement; if (cv) { cv.addEventListener('pointerdown', e => { if (VR.m && G.touchMode) VR.tap = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+      cv.addEventListener('pointerup', e => { const tp = VR.tap; VR.tap = null; if (!tp || !VR.m || !G.touchMode) return; if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > 14 || performance.now() - tp.t > 380) return; const r = cv.getBoundingClientRect(); vrAction((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }, true); } }
   const ty = $('mechTy'); for (const k in TYPES) { const t = TYPES[k], b = document.createElement('button'); b.dataset.t = k; b.innerHTML = `${t.ic} ${tn(t)}<small>${adT(t.desc)}</small>`; b.onclick = () => pickSel(k); ty.appendChild(b); }
   const pr = $('mechPr'); for (const h of [24, 36, 50, 80, 120, 160]) { const b = document.createElement('button'); b.textContent = h + ' m'; b.onclick = () => { MK.pickH = h; pickSync(); }; pr.appendChild(b); }
   $('mechSz').oninput = e => { MK.pickH = +e.target.value; pickSync(); };
@@ -1845,7 +1987,7 @@ try {
   if (G.ADM_LIST && G.ADM_F) { G.ADM_LIST.splice(0, 0, cat); for (const [id, ic, tr, en, fn] of items) G.ADM_F[id] = { id, ic, tr, en, fn }; }
 } catch (e) {}
 
-window.__meka = { net, mpStart, rpCap, rpSet, rpHide, rpObjs, MK, TYPES, tick, cam, fovK, fpToggle, wheel, pinch, key, mouse, on, spawn, pick, callMech, removeMech, ui: () => MK.ui, fp: () => !!(MK.pilot && MK.fp && MK.pilot.st === 'pilot'), pilot: () => MK.pilot,
+window.__meka = { VR, vrSet, vrAction, net, mpStart, rpCap, rpSet, rpHide, rpObjs, MK, TYPES, tick, cam, fovK, fpToggle, wheel, pinch, key, mouse, on, spawn, pick, callMech, removeMech, ui: () => MK.ui, fp: () => !!(MK.pilot && MK.fp && MK.pilot.st === 'pilot'), pilot: () => MK.pilot,
   T: { rayHit, targets, apply, smooth, boardStart, enterPilot, exitMech, startPunch, startStomp, startGrab, startThrow, startSuper, startLaunch, startHeroLand, blast, clearPeople, pose, build } };
 try { ui(); } catch (e) {}
 })();
