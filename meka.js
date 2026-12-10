@@ -96,6 +96,34 @@ function plate(par, mt, prof, k, y0, y1, ph0, phL, sx, sz, grow = 1.07, sh = tru
   if (trim && phL < 6) for (const ph of [ph0 + .025, ph0 + phL - .025]) mesh(lathe(`tr${prof.length}_${k.toFixed(3)}_${y0}_${y1}_${grow}`, slice(sc(prof, k), y0 + .04, y1 - .04, grow + .025), 2, ph - .022, .044), trim, par, 0, 0, 0, sx, 1, sz);
   return o; }
 function nline(par, mt, prof, k, y0, y1, ph, sx, sz, grow = 1.11, w = .075) { return mesh(lathe(`nl${prof.length}_${k.toFixed(3)}_${y0}_${y1}_${grow}`, slice(sc(prof, k), y0, y1, grow), 2, ph - w / 2, w), mt, par, 0, 0, 0, sx, 1, sz); }
+
+/* ---------- 🔩 ayrıntı katmanı (Meta): birleştirilmiş küçük parçalar + hareketli hidrolik pistonlar ---------- */
+const TEX = {};
+function texOf(k, f) { if (TEX[k]) return TEX[k]; const c = document.createElement('canvas'); f(c); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t; }
+const hazardTex = () => texOf('hz', c => { c.width = 128; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#ffc400'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#111'; for (let x = -32; x < 160; x += 24) { g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 12, 32); g.lineTo(x + 44, 0); g.lineTo(x + 32, 0); g.fill(); } });
+const decalTex = (txt, col) => texOf('dc' + txt + col, c => { c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#20252e'; g.fillRect(0, 0, 256, 128); g.strokeStyle = col; g.lineWidth = 6; g.strokeRect(6, 6, 244, 116); g.fillStyle = col; g.font = '900 54px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(txt, 128, 70); g.fillStyle = '#cfd8dc'; for (let i = 0; i < 26; i++) g.fillRect(24 + i * 8, 88, i % 3 ? 3 : 5, 22); });
+const screenTex = col => { const t = texOf('scr' + col, c => { c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#02060c'; g.fillRect(0, 0, 256, 128); g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= 256; x += 4) g.lineTo(x, 64 + Math.sin(x / 13) * 22 + Math.sin(x / 5) * 6); g.stroke(); g.fillStyle = col; for (let i = 0; i < 10; i++) g.fillRect(8 + i * 25, 112 - (i * 37 % 40), 14, (i * 37 % 40) + 8); g.globalAlpha = .25; for (let y = 0; y < 128; y += 4) g.fillRect(0, y, 256, 1); }); t.wrapS = T.RepeatWrapping; return t; };
+function detBag() {
+  const map = new Map(), M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P3 = new V3(), S3 = new V3();
+  const put = (par, mt, g, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => { E.set(rx, ry, rz); Q.setFromEuler(E); M4.compose(P3.set(x, y, z), Q, S3.set(sx, sy, sz));
+    const gg = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(gg.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') gg.deleteAttribute(k); gg.applyMatrix4(M4);
+    const key = par.uuid + '|' + mt.uuid; let e = map.get(key); if (!e) map.set(key, e = { par, mt, L: [] }); e.L.push(gg); };
+  const done = () => { for (const e of map.values()) { let g = null; try { g = G.mergeGeometries(e.L, false); } catch (er) {} if (!g) continue; const o = new T.Mesh(g, e.mt); o.castShadow = true; e.par.add(o); for (const x of e.L) x.dispose(); } map.clear(); };
+  return { put, done };
+}
+const gSlv = () => geo('slv', () => new T.CylinderGeometry(1, 1, 1, 12).translate(0, .5, 0));
+function piston(root, mS, mR, aPar, a, bPar, b, r) {   // a: gövde tarafı (kovan), b: uzuv tarafı (mil) — her karede iki uç arasına uzanır
+  const A = joint(aPar, a[0], a[1], a[2]), B = joint(bPar, b[0], b[1], b[2]);
+  const sl = mesh(gSlv(), mS, root, 0, 0, 0, r, 1, r, true), rd = mesh(gSlv(), mR, root, 0, 0, 0, r * .55, 1, r * .55, true), cA = mesh(gSph(), mR, root, 0, 0, 0, r * 2.2, r * 2.2, r * 2.2), cB = mesh(gSph(), mR, root, 0, 0, 0, r * 2, r * 2, r * 2);
+  return { A, B, sl, rd, cA, cB, r, root };
+}
+const PV = [new V3(), new V3(), new V3()];
+function pistTick(M) {
+  const B = M.B; if (!B || !B.pist) return; const R0 = M.J.root;
+  for (const p of B.pist) { const a = R0.worldToLocal(p.A.getWorldPosition(PV[0])), b = R0.worldToLocal(p.B.getWorldPosition(PV[1])), d = PV[2].subVectors(b, a), L = d.length(); if (L < 1e-4) continue; d.divideScalar(L);
+    p.sl.position.copy(a); p.sl.quaternion.setFromUnitVectors(UP, d); p.sl.scale.y = L * .62; p.rd.position.copy(b); p.rd.quaternion.setFromUnitVectors(UP, d.negate()); p.rd.scale.y = L * .62; p.cA.position.copy(a); p.cB.position.copy(b); }
+  const t = G.elapsed; for (const x of B.anim || []) { if (x.k === 'spin') x.o.rotation[x.ax || 'z'] = t * x.sp; else if (x.k === 'pulse') x.o.material.emissiveIntensity = x.b + Math.sin(t * x.sp) * x.a; else if (x.k === 'scroll') x.o.material.map.offset.x = (t * x.sp) % 1; else if (x.k === 'glow') x.o.material.opacity = x.b + Math.sin(t * x.sp) * x.a; }
+}
 function build(type) {
   const t = TYPES[type], fem = !!t.fem, b = t.bulk || 1, m = mkMats(t), sb = Math.sqrt(b);
   const HIP = fem ? 5.58 : 5.38, root = new T.Group(), tilt = joint(root, 0, HIP, 0), hips = joint(tilt);
@@ -277,8 +305,83 @@ function build(type) {
     const flc = mesh(gCone(), m.fl, sole, 0, -.35, 0, .15, .7, .15); flc.rotation.x = PI; flc.visible = false;
     J.leg[s] = { hip, kn, an, sole, flame, flc };
   }
+
+  /* ---- 🔩 META AYRINTI KATMANI: hidrolik pistonlar, perçinler, panel çizgileri, havalandırma ızgaraları, kablolar, LED'ler, ekran,
+     reaktör çekirdeği, sırt itici paketi, anten, eklem dişlileri, parmak eklem halkaları ---- */
+  let DP = null, DA = null;
+  if (type === 'meta') { const res = (() => {
+    const D = detBag(), env = envMap(), dk = m.jt, sil = new T.MeshStandardMaterial({ color: 0xb8c4cf, metalness: .92, roughness: .22, envMap: env, envMapIntensity: 1.3 }), blk = new T.MeshStandardMaterial({ color: 0x0c0f14, metalness: .5, roughness: .6 });
+    const hz = new T.MeshStandardMaterial({ map: hazardTex(), metalness: .3, roughness: .5 }), dec = new T.MeshStandardMaterial({ map: decalTex('META', '#' + new T.Color(t.neon).getHexString()), metalness: .4, roughness: .4 });
+    const scr = new T.MeshBasicMaterial({ map: screenTex('#' + new T.Color(t.neon).getHexString()), toneMapped: false }), led = new T.MeshStandardMaterial({ color: t.neon, emissive: t.neon, emissiveIntensity: 2.6 }), led2 = new T.MeshStandardMaterial({ color: t.neon2, emissive: t.neon2, emissiveIntensity: 2.4 });
+    const glw = new T.MeshBasicMaterial({ color: t.neon, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false });
+    const P = [], AN = [{ k: 'pulse', o: { material: led }, b: 2.4, a: .9, sp: 3.1 }, { k: 'pulse', o: { material: led2 }, b: 2.2, a: .8, sp: 2.3 }];
+    const B1 = gBox(), S1 = gSph(), C1 = cyl(.5, .5, 1, 12), T1 = tor(.5, .09), hx = hex();
+    const ring = (par, mt, y, rad, th = .03) => D.put(par, mt, tor(.5, Math.max(.01, Math.round(th / (2 * rad) * 1000) / 1000)), 0, y, 0, 2 * rad, 2 * rad, 2 * rad, PI / 2);
+    const grille = (par, x, y, z, n, w, h, d, ry = 0, rz = 0, gap = .085) => { D.put(par, led2, B1, x, y, z - Math.sign(z || 1) * .005, w * .9, n * gap, d * .25, 0, ry, rz); for (let i = 0; i < n; i++) D.put(par, blk, B1, x, y - (n - 1) * gap / 2 + i * gap, z, w, h, d, 0, ry, rz); };
+    const bolts = (par, pts, r = .028) => { for (const p of pts) D.put(par, sil, S1, p[0], p[1], p[2], r * 2, r * 2, r * 1.2); };
+    /* — KOLLAR — */
+    for (const s of [0, 1]) { const sg = s ? -1 : 1, Ar = J.arm[s], sh = Ar.sh, el = Ar.el, hb = Ar.hb, rU = y => rAt(PROF.ua, y) * ak * .82, rF = y => rAt(PROF.fa, y) * ak * .82;
+      // omuz: üst yüzgeç, perçin yayı, yan ızgara, omuz feneri, tehlike şeridi
+      D.put(sh, A2, B1, sg * .1 * ak, .4, -.04, .035, .32, .5, 0, 0, sg * -.38); D.put(sh, N, B1, sg * .155 * ak, .52, -.04, .012, .1, .46, 0, 0, sg * -.38);
+      bolts(sh, Array.from({ length: 9 }, (_, i) => { const a = -1.15 + i * .29; return [sg * (.1 + Math.cos(a) * .2) * ak, .2 + Math.cos(a) * .04, Math.sin(a) * .3 * ak]; }));
+      grille(sh, sg * .44 * ak, -.18, 0, 5, .03, .035, .26, 0, sg * -.25);
+      D.put(sh, led, S1, sg * .34 * ak, .02, .27 * ak, .07, .07, .05); D.put(sh, sil, T1, sg * .34 * ak, .02, .265 * ak, .1, .1, .1);
+      D.put(sh, hz, B1, sg * .2 * ak, -.06, .31 * ak, .2, .07, .012, 0, sg * .45, 0);
+      // pazı: seri numarası levhası, panel çizgileri, sırt kablosu
+      D.put(sh, dec, B1, sg * (rU(-.8) + .012), -.8, 0, .012, .26, .16); bolts(sh, [[sg * (rU(-.65) + .01), -.65, .07], [sg * (rU(-.65) + .01), -.65, -.07], [sg * (rU(-.95) + .01), -.95, .07], [sg * (rU(-.95) + .01), -.95, -.07]], .018);
+      for (const y of [-.45, -1.15]) ring(sh, dk, y, rU(y) * 1.12, .018);
+      for (const [dx, mt] of [[-.045, blk], [0, led], [.045, blk]]) D.put(sh, mt, C1, dx, -.9, -rU(-.9) * 1.05 - .02, mt === led ? .022 : .035, 1.2, mt === led ? .022 : .035);
+      // eklem dişlisi (dirseğin iki yanında)
+      for (const z of [-1, 1]) { D.put(el, sil, C1, z * .27 * ak, 0, 0, .34 * ak, .05, .34 * ak, 0, 0, PI / 2); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; D.put(el, dk, B1, z * .27 * ak, Math.cos(a) * .19 * ak, Math.sin(a) * .19 * ak, .05, .05, .045, a, 0, 0); } D.put(el, led2, C1, z * .3 * ak, 0, 0, .1, .02, .1, 0, 0, PI / 2); }
+      // ön kol: havalandırma ızgarası, LED dizisi, bilgi ekranı, kanat, bilek döner halkası cıvataları
+      grille(el, sg * (rF(-.8) + .01), -.8, 0, 6, .02, .03, .2, 0, 0, .075);
+      for (let i = 0; i < 7; i++) { const y = -.5 - i * .12; D.put(el, led, S1, 0, y, rF(y) * .95 + .015, .045, .045, .03); }
+      const scrM = mesh(B1, scr, el, sg * -.06 * ak, -1.02, rF(-1.02) * .95 + .02, .15, .26, .01); scrM.rotation.y = sg * -.12; AN.push({ k: 'scroll', o: scrM, sp: .35 });
+      D.put(el, A2, B1, sg * (rF(-.85) * .7), -.85, -rF(-.85) * .9, .04, .72, .13, 0, 0, sg * .08); D.put(el, N, B1, sg * (rF(-.85) * .7 + .03), -.85, -rF(-.85) * .9 - .06, .012, .66, .02, 0, 0, sg * .08);
+      bolts(el, Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU; return [Math.cos(a) * .165 * ak, -1.43, Math.sin(a) * .155 * ak]; }), .016);
+      // el: altıgen amblem, avuç yayıcı halkası, parmak eklem halkaları, boğum cıvataları, başparmak koruması
+      D.put(hb, led, hx, 0, -.25, -.118, .14, .02, .14, PI / 2); D.put(hb, led2, T1, 0, -.27, .085, .26, .26, .26);
+      for (const segs of Ar.f) segs.forEach((j, k) => { D.put(j, k ? dk : sil, tor(.5, .12), 0, 0, 0, .12 - k * .012, .12 - k * .012, .12 - k * .012, PI / 2); });
+      for (let f = 0; f < 4; f++) D.put(hb, sil, S1, (s ? -1 : 1) * (.15 - f * .1), -.45, -.105, .035, .035, .02);
+      D.put(Ar.th[0], A, B1, 0, -.06, -.05, .11, .16, .04);
+      // hidrolik pistonlar: ön (pazı) ve arka (arka kol), kovan omuzda, mil ön kolda
+      P.push(piston(root, A2, sil, sh, [sg * .03, -.42, rU(-.42) * 1.08], el, [sg * .03, -.42, rF(-.42) * 1.02], .042));
+      P.push(piston(root, A2, sil, sh, [sg * .06, -.55, -rU(-.55) * 1.05], el, [sg * .04, -.2, -rF(-.2) * 1.05], .036));
+    }
+    /* — GÖVDE — */
+    const rc = mesh(geo('rcr', () => new T.TorusGeometry(.5, .06, 6, 24)), led2, chest, 0, 1.05, zF(1.05) + .1, .48, .48, .48); AN.push({ k: 'spin', o: rc, sp: 1.6 });   // dönen reaktör halkası
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; D.put(chest, A2, B1, Math.cos(a) * .3, 1.05 + Math.sin(a) * .3, zF(1.05) + .06, .09, .03, .04, 0, 0, a); }
+    for (const sgn of [-1, 1]) { grille(chest, sgn * cw * .34, 1.22, zF(1.22) - .02, 5, .14, .025, .05, sgn * .55, 0, .06); D.put(chest, hz, B1, sgn * cw * .23, .62, zF(.62) + .01, .18, .05, .012, -.1, sgn * .32, 0); }
+    bolts(chest, Array.from({ length: 12 }, (_, i) => { const a = -1.4 + i * (2.8 / 11); return [Math.sin(a) * cw * .42, 1.42, Math.cos(a) * cd * .5]; }), .025);
+    for (const y of [.55, .85]) D.put(chest, dk, B1, 0, y, zF(y) + .005, .5, .012, .01);
+    // sırt itici paketi + nozullar + anten + omurga kabloları
+    const bz = -zF(.95) - .14; D.put(chest, A2, B1, 0, .95, bz, cw * .42, .78, .3); D.put(chest, A, B1, 0, 1.28, bz - .02, cw * .44, .14, .34); grille(chest, 0, .95, bz - .155, 6, cw * .3, .03, .02, 0, 0, .08);
+    for (const sgn of [-1, 1]) { D.put(chest, dk, cyl(.5, .38, 1, 14), sgn * .2, .5, bz - .05, .2, .3, .2); const gl = mesh(geo('ndisc', () => new T.CircleGeometry(.5, 18)), glw, chest, sgn * .2, .345, bz - .05, .16, .16, .16); gl.rotation.x = PI / 2; AN.push({ k: 'glow', o: gl, b: .55, a: .3, sp: 7 + sgn });
+      D.put(chest, sil, cyl(.5, .5, 1, 6), sgn * .26, 1.62, bz - .02, .025, .5, .025, -.25, 0, sgn * .18); D.put(chest, led2, S1, sgn * .3, 1.86, bz - .08, .06, .06, .06);
+      for (let k = 0; k < 2; k++) D.put(chest, k ? led : blk, C1, sgn * (.06 + k * .05), .3, -zF(.3) - .04, .035, .7, .035); }
+    // bel: yan pistonlar (kalçadan göğse), kemer çantaları
+    for (const sgn of [-1, 1]) { P.push(piston(root, A2, sil, hips, [sgn * pw * .4, .12, -.12], chest, [sgn * cw * .36, .4, -.08], .045));
+      for (const z of [.38, -.3]) { D.put(hips, A2, B1, sgn * pw * .36, .02, z, .2, .16, .1, 0, sgn * (z > 0 ? -.45 : .45), 0); D.put(hips, sil, S1, sgn * pw * .36, .06, z + Math.sign(z) * .055, .035, .035, .02); } }
+    /* — BACAKLAR — */
+    for (const s of [0, 1]) { const sg = s ? -1 : 1, L = J.leg[s], rT = y => rAt(PROF.th, y) * lk * .82, rS = y => rAt(PROF.sh, y) * lk * .82;
+      D.put(L.hip, hz, B1, sg * (rT(-1.0) * .96 + .015), -1.0, 0, .012, .1, .3); D.put(L.hip, dec, B1, sg * (rT(-1.5) * .96 + .015), -1.5, 0, .012, .2, .14);
+      for (const y of [-.75, -1.75]) ring(L.hip, dk, y, rT(y) * 1.12, .02);
+      bolts(L.hip, [-.9, -1.25, -1.6].flatMap(y => [[sg * rT(y) * .97, y, .1], [sg * rT(y) * .97, y, -.1]]), .02);
+      for (const z of [-1, 1]) { D.put(L.kn, sil, C1, z * .27 * lk, 0, 0, .3 * lk, .05, .3 * lk, 0, 0, PI / 2); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; D.put(L.kn, dk, B1, z * .27 * lk, Math.cos(a) * .17 * lk, Math.sin(a) * .17 * lk, .05, .045, .04, a, 0, 0); } }
+      for (let i = 0; i < 3; i++) D.put(L.kn, A2, B1, 0, -.55 - i * .32, rS(-.55 - i * .32) * 1.08 + .02, .17 - i * .02, .22, .05, -.08);
+      grille(L.kn, sg * (rS(-1.2) * 1.02), -1.2, 0, 5, .02, .03, .16, 0, 0, .07);
+      for (let i = 0; i < 5; i++) D.put(L.kn, led, S1, sg * rS(-.5 - i * .25) * .7, -.5 - i * .25, -rS(-.5 - i * .25) * .75, .04, .04, .03);
+      P.push(piston(root, A2, sil, L.hip, [sg * .05, -1.75, rT(-1.75) * 1.05], L.kn, [sg * .05, -.5, rS(-.5) * 1.12], .05));
+      P.push(piston(root, A2, sil, L.kn, [sg * -.04, -1.5, -rS(-1.5) * 1.1], L.an, [0, .08, -.24], .035));
+      D.put(L.an, dk, cyl(0, .5, 1, 8), 0, -.25, -.32, .1, .22, .1, -2.3); D.put(L.an, sil, B1, 0, -.12, .45, .2, .04, .3, -.35);
+    }
+    /* — KAFA — */
+    for (const sgn of [-1, 1]) { D.put(hg, sil, cyl(.5, .3, 1, 8), sgn * .36, .82, -.2, .035, .62, .035, -.55, 0, sgn * .32); D.put(hg, led2, S1, sgn * .47, 1.06, -.38, .07, .07, .07);
+      D.put(hg, A2, cyl(.5, .5, 1, 18), sgn * .4, .44, -.04, .26, .05, .26, 0, 0, PI / 2); for (let i = 0; i < 3; i++) D.put(hg, blk, B1, sgn * .43, .38 + i * .06, -.04, .02, .025, .16); }
+    D.put(hg, A2, B1, 0, .98, -.2, .03, .1, .5, -.35); D.put(hg, N, B1, 0, 1.03, -.2, .012, .03, .46, -.35); D.put(vis, A2, B1, 0, -.78, .2, .2, .06, .1, .3);
+    D.done(); return { P, AN }; })(); DP = res.P; DA = res.AN; }
   root.traverse(o => { if (o.isMesh) o.userData.mk = 1; });
-  return { J, m, SW: SW.filter(e => e[0] && e[0].scale).map(([o, k]) => ({ o, k, sx: o.scale.x, sz: o.scale.z, sy: o.scale.y })), VIS, cw, cd, fem };
+  return { J, m, pist: DP, anim: DA, SW: SW.filter(e => e[0] && e[0].scale).map(([o, k]) => ({ o, k, sx: o.scale.x, sz: o.scale.z, sy: o.scale.y })), VIS, cw, cd, fem };
 }
 
 /* ---------- 🌸 MİA: oyundaki karakterimizin aynı modeli, dev boyda, Meta'nın tüm güçleriyle ----------
@@ -1595,7 +1698,7 @@ function mechTick(M, dt) {
   }
   if (M.bigJump) { if (M.fly) { M.bigJump += dt; if (M.bigJump > 1.25) { M.dive = true; M.bigJump = 0; } } else if (!M.act) M.bigJump = 0; }
   pose(M, dt); smooth(M, dt); if (M.vrm) { const R0 = M.J.root; R0.position.copy(M.pos); R0.rotation.y = M.h; applyVrm(M); } else apply(M);
-  const R = M.J.root; R.position.copy(M.pos); R.rotation.y = M.h; R.visible = !(MK.fp && MK.pilot === M && false); R.updateMatrixWorld(true);
+  const R = M.J.root; R.position.copy(M.pos); R.rotation.y = M.h; R.visible = !(MK.fp && MK.pilot === M && false); R.updateMatrixWorld(true); if (M.B && M.B.pist) try { pistTick(M); } catch (e) {}
   if (!M.vrm) M.J.headG.visible = !(MK.fp && MK.pilot === M);
   beamTick(M, dt, M.aimP); holdTick(M); hairTick(M, dt); try { barmsTick(M, dt); twinTick(M, dt); } catch (e) { console.warn('meka güç', e); }
   if (M.plat) platUpd(M);
@@ -1845,10 +1948,21 @@ function powArms(M) { if (!M) return; const B = M.barms || (M.barms = barmsBuild
 function barmsBuild(M) {
   const g = new T.Group(), arms = [], S0 = M.H / 10, neon = M.t.neon || 0x00e5ff;
   const mat = new T.MeshStandardMaterial({ color: 0x263238, metalness: .85, roughness: .3 }), jm = new T.MeshStandardMaterial({ color: neon, emissive: neon, emissiveIntensity: 1.6 }), tipM = new T.MeshStandardMaterial({ color: 0xff1744, emissive: 0xff1744, emissiveIntensity: 2.6 });
+  const am = new T.MeshStandardMaterial({ color: 0x90a4ae, metalness: .8, roughness: .28, envMap: envMap(), envMapIntensity: 1.1 }), sv = new T.MeshStandardMaterial({ color: 0xcfd8dc, metalness: .92, roughness: .2, envMap: envMap() }), S1b = gSph(), gCl = () => geo('claw', () => new T.ConeGeometry(1, 1, 8).translate(0, .5, 0));
   for (let i = 0; i < 8; i++) { const side = i % 2 ? -1 : 1, row = i >> 1, root = new T.Group(); root.position.set(side * S0 * .32, S0 * (.35 - row * .14), -S0 * .3);
     const segs = []; let par = root; const L = S0 * 2.3;
-    for (let k = 0; k < 3; k++) { const sg = new T.Group(); if (k) sg.position.y = L; const m = new T.Mesh(new T.CylinderGeometry(S0 * (.085 - k * .016), S0 * (.1 - k * .016), L, 8), mat); m.position.y = L / 2; m.castShadow = true; sg.add(m, new T.Mesh(new T.SphereGeometry(S0 * (.095 - k * .014), 10, 8), jm)); par.add(sg); segs.push(sg); par = sg; }
-    const tip = new T.Group(); tip.position.y = L; par.add(tip); const cl = new T.Mesh(new T.ConeGeometry(S0 * .085, S0 * .32, 8), tipM); cl.position.y = S0 * .13; tip.add(cl);
+    const D = detBag();
+    for (let k = 0; k < 3; k++) { const sg = new T.Group(); if (k) sg.position.y = L; par.add(sg); segs.push(sg); par = sg; const r0 = S0 * (.085 - k * .016), r1 = S0 * (.1 - k * .016);
+      D.put(sg, mat, cyl(.5, .5, 1, 10), 0, L / 2, 0, r0 * 2, L, r0 * 2);   // iç gövde
+      D.put(sg, am, cyl(.5, .45, 1, 10), 0, L * .38, 0, r1 * 2.5, L * .5, r1 * 2.5); D.put(sg, am, cyl(.45, .5, 1, 10), 0, L * .8, 0, r1 * 2.2, L * .22, r1 * 2.2);   // zırh kovanları
+      for (const q of [-1, 1]) D.put(sg, sv, cyl(.5, .5, 1, 6), q * r1 * 1.45, L * .55, 0, r0 * .5, L * .78, r0 * .5);   // yan hidrolik miller
+      D.put(sg, jm, tor(.5, .08), 0, L * .64, 0, r1 * 2.7, r1 * 2.7, r1 * 2.7, PI / 2); D.put(sg, jm, S1b, 0, 0, 0, r1 * 2, r1 * 2, r1 * 2);   // neon halka + eklem
+      D.put(sg, sv, cyl(.5, .5, 1, 14), 0, 0, 0, r1 * 2.6, r1 * .7, r1 * 2.6, 0, 0, PI / 2);   // eklem diski
+      for (let i = 0; i < 4; i++) D.put(sg, jm, S1b, Math.cos(i * PI / 2) * r1 * 1.25, L * .2 + i * L * .12, Math.sin(i * PI / 2) * r1 * 1.25, r0 * .35, r0 * .35, r0 * .35);   // LED noktaları
+      D.done(); }
+    const tip = new T.Group(); tip.position.y = L; par.add(tip);
+    for (let q = 0; q < 3; q++) { const a = q / 3 * TAU, pr = new T.Mesh(gCl(), tipM); pr.position.set(Math.cos(a) * S0 * .07, S0 * .1, Math.sin(a) * S0 * .07); pr.scale.set(S0 * .05, S0 * .3, S0 * .05); pr.rotation.set(Math.sin(a) * .45, 0, -Math.cos(a) * .45); tip.add(pr); }   // üç çatallı pençe
+    const lens = new T.Mesh(S1b, new T.MeshBasicMaterial({ color: 0xff5252 })); lens.scale.setScalar(S0 * .07); lens.position.y = S0 * .04; tip.add(lens); const tr = new T.Mesh(tor(.5, .1), sv); tr.scale.setScalar(S0 * .2); tr.rotation.x = PI / 2; tip.add(tr);   // lazer merceği
     const dir = new V3(side * (.95 + row * .15), .9 - row * .45, -.6).normalize(); root.quaternion.setFromUnitVectors(UPY, dir);
     root.scale.setScalar(.001); g.add(root); arms.push({ root, segs, tip, side, row, ph: Math.random() * TAU, q0: root.quaternion.clone(), st: -1, stP: null, hit: false, L: L * 3 }); }
   G.scene.add(g); return { g, arms, on: false, k: 0, beams: [], bT: 0, S0 };
