@@ -314,7 +314,7 @@ function build(type) {
 
   /* ---- 🔩 META AYRINTI KATMANI: hidrolik pistonlar, perçinler, panel çizgileri, havalandırma ızgaraları, kablolar, LED'ler, ekran,
      reaktör çekirdeği, sırt itici paketi, anten, eklem dişlileri, parmak eklem halkaları ---- */
-  let DP = null, DA = null;
+  let DP = null, DA = null, KT = null;
   if (type === 'meta') { const res = (() => {
     const D = detBag(), env = envMap(), dk = m.jt, sil = new T.MeshStandardMaterial({ color: 0xb8c4cf, metalness: .92, roughness: .22, envMap: env, envMapIntensity: 1.3 }), blk = new T.MeshStandardMaterial({ color: 0x0c0f14, metalness: .5, roughness: .6 });
     const hz = new T.MeshStandardMaterial({ map: hazardTex(), metalness: .3, roughness: .5 }), dec = new T.MeshStandardMaterial({ map: decalTex('META', '#' + new T.Color(t.neon).getHexString()), metalness: .4, roughness: .4 });
@@ -404,9 +404,109 @@ function build(type) {
     for (const sgn of [-1, 1]) { D.put(hg, sil, cyl(.5, .3, 1, 8), sgn * .36, .82, -.2, .035, .62, .035, -.55, 0, sgn * .32); D.put(hg, led2, S1, sgn * .47, 1.06, -.38, .07, .07, .07);
       D.put(hg, A2, cyl(.5, .5, 1, 18), sgn * .4, .44, -.04, .26, .05, .26, 0, 0, PI / 2); for (let i = 0; i < 3; i++) D.put(hg, blk, B1, sgn * .43, .38 + i * .06, -.04, .02, .025, .16); }
     D.put(hg, A2, B1, 0, .98, -.2, .03, .1, .5, -.35); D.put(hg, N, B1, 0, 1.03, -.2, .012, .03, .46, -.35); D.put(vis, A2, B1, 0, -.78, .2, .2, .06, .1, .3);
-    D.done(); return { P, AN }; })(); DP = res.P; DA = res.AN; }
+    /* — 3. kat (örnek görseller): ışıklı omuz diskleri, yüksek yaka, kulak kanatları, kalça podları, uyluk yazıları + III izleri,
+       diz koruması, şevronlu kaval, topuk mahmuzu, dirsek halkaları, hortumlar, turuncu vurgular, belde kınlı katana — */
+    const org = new T.MeshStandardMaterial({ color: 0xff7a2a, emissive: 0xff5a10, emissiveIntensity: 2.3, roughness: .4 }), orgP = new T.MeshStandardMaterial({ color: 0xe0642c, metalness: .35, roughness: .42, envMap: env, envMapIntensity: .8 });
+    const wht = new T.MeshStandardMaterial({ color: 0xe9eef4, emissive: 0x9aa6b4, emissiveIntensity: .35, roughness: .5 });
+    const txt = (s, col) => new T.MeshStandardMaterial({ map: texOf('tx' + s + col, c => { c.width = 512; c.height = 96; const g = c.getContext('2d'); g.fillStyle = col; g.font = '900 66px system-ui,sans-serif'; g.textBaseline = 'middle'; g.fillText(s, 8, 50); }), transparent: true, alphaTest: .3, depthWrite: false, roughness: .5, metalness: .2, side: T.DoubleSide });
+    const tx1 = txt('META-01', '#d9e2ec'), tx2 = txt('SFT ◆ MK', '#' + new T.Color(t.neon).getHexString()), PL = geo('pl1', () => new T.PlaneGeometry(1, 1));
+    AN.push({ k: 'pulse', o: { material: org }, b: 2.1, a: .7, sp: 1.7 });
+    const EU = new T.Euler(), QU = new T.Quaternion(), AXv = new V3(), Y0 = new V3(0, 1, 0), Z0 = new V3(0, 0, 1);
+    const RO = (x, y, z, ord) => { EU.set(x, y, z, ord); QU.setFromEuler(EU); EU.setFromQuaternion(QU, 'XYZ'); return [EU.x, EU.y, EU.z]; };   // istenen sırada döndür → XYZ
+    const toAx = (from, ax) => { QU.setFromUnitVectors(from, ax); EU.setFromQuaternion(QU, 'XYZ'); return [EU.x, EU.y, EU.z]; };
+    // ışıklı yuvarlak pod: dış kasnak, siyah yuva, (turuncu) ışık, ince gümüş halka — eksen yönünde dışa bakar
+    const pod = (par, x, y, z, ax, ay, az, r, lm = org) => { AXv.set(ax, ay, az).normalize(); const a = AXv.clone(), [rx, ry, rz] = toAx(Y0, a), [tx, ty, tz] = toAx(Z0, a), at = d => [x + a.x * d, y + a.y * d, z + a.z * d];
+      D.put(par, A2, C1, ...at(0), r * 2, r * .55, r * 2, rx, ry, rz); D.put(par, blk, C1, ...at(r * .26), r * 1.55, r * .1, r * 1.55, rx, ry, rz);
+      D.put(par, lm, C1, ...at(r * .3), r * .95, r * .1, r * .95, rx, ry, rz); D.put(par, sil, T1, ...at(r * .28), r * 1.75, r * 1.75, r * 1.75, tx, ty, tz); };
+    const tube = (par, mt, pts, r, n = 20) => D.put(par, mt, geo('tb' + pts.flat().map(v => v.toFixed(2)).join(',') + r, () => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new V3(...p))), n, r, 6)), 0, 0, 0);
+    const finG = geo('finB', () => { const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(.17, .03); s.lineTo(.1, .5); s.lineTo(-.04, 1); s.lineTo(-.05, .45); s.lineTo(0, 0);
+      const g = new T.ExtrudeGeometry(s, { depth: .035, bevelEnabled: true, bevelThickness: .01, bevelSize: .012, bevelSegments: 1 }); g.translate(0, 0, -.0175); return g; });
+    /* omuzlar + kollar */
+    for (const s of [0, 1]) { const sg = s ? -1 : 1, Ar = J.arm[s], sh = Ar.sh, el = Ar.el, rU = y => rAt(PROF.ua, y) * ak * .82, rF = y => rAt(PROF.fa, y) * ak * .82;
+      pod(sh, sg * .44 * ak, -.08, .02, sg, .42, .05, .17);   // omuzluk yan ışık diski (turuncu)
+      D.put(sh, sil, tor(.5, .06), sg * .12 * ak, .08, 0, .74 * ak, .58 * ak, .8 * ak, PI / 2 - .12, 0, sg * -.35);   // omuzluk kenar halkası (katman)
+      D.put(sh, A, dome(), sg * .1 * ak, .26, -.02, .42 * ak, .24 * ak, .5 * ak, 0, 0, sg * -.3);   // üst kat kabuk
+      for (let i = 0; i < 4; i++) D.put(sh, blk, B1, sg * (.36 + i * .035) * ak, .28 - i * .1, .26 * ak, .02, .05, .1, 0, sg * .5, sg * -.9);   // omuz yarıkları
+      D.put(sh, orgP, B1, sg * .2 * ak, .3, .22 * ak, .2, .035, .012, -.5, sg * .3, sg * -.35); D.put(sh, orgP, B1, sg * .2 * ak, .25, .25 * ak, .2, .02, .012, -.5, sg * .3, sg * -.35);   // turuncu şerit
+      D.put(sh, N, tor(.5, .1), 0, -1.68, 0, rU(-1.6) * 2.3, rU(-1.6) * 2.3, rU(-1.6) * 2.3, PI / 2);   // dirsek üstü camgöbeği eklem halkası
+      D.put(el, N, tor(.5, .1), 0, .1, 0, .34 * ak, .34 * ak, .34 * ak, PI / 2);   // açık dirsek eklemi halkası
+      for (const z of [-1, 1]) D.put(el, blk, C1, z * .2 * ak, 0, 0, .1, .42 * ak, .1, 0, 0, PI / 2);   // dirsek mili
+      // eldiven dış zırhı: kalkık blok + turuncu ışık + şevron
+      const gx = sg * (rF(-.9) * 1.3 * 1.06 + .05); D.put(el, A, B1, gx, -.9, -.02, .1, .62, .26, 0, 0, sg * .06); D.put(el, A2, B1, gx + sg * .05, -.9, -.02, .03, .5, .18, 0, 0, sg * .06);
+      pod(el, gx + sg * .065, -.68, -.02, sg, 0, 0, .055);
+      for (let i = 0; i < 3; i++) for (const k of [-1, 1]) D.put(el, wht, B1, gx + sg * .069, -.95 - i * .07, -.02 + k * .03, .006, .018, .065, k * .55 * sg, 0, 0);
+      tube(el, blk, [[sg * .04, -.12, -rF(-.12) * 1.3], [sg * .1, -.6, -rF(-.6) * 1.4], [sg * .06, -1.1, -rF(-1.1) * 1.45], [0, -1.36, -.15]], .026);   // ön kol hortumu
+    }
+    /* yüksek yaka + boğaz ışık çizgileri + göğüs katmanları */
+    for (let i = 0; i < 10; i++) { const a = .55 + i / 9 * (TAU - 1.1), r = .33, [rx, ry, rz] = RO(-.32, a, 0, 'YXZ');
+      D.put(chest, i % 2 ? A2 : A, B1, Math.sin(a) * r, 1.78, Math.cos(a) * r * .95, .2, .34, .045, rx, ry, rz);
+      if (i % 3 === 1) { const [qx, qy, qz] = RO(-.32, a, 0, 'YXZ'); D.put(chest, N, B1, Math.sin(a) * (r + .03), 1.8, Math.cos(a) * (r + .03) * .95, .02, .26, .01, qx, qy, qz); } }
+    for (const sgn of [-1, 1]) { const [rx, ry, rz] = RO(-.4, sgn * .75, sgn * -.25, 'YXZ'); D.put(chest, A, B1, sgn * .23, 1.72, .27, .1, .24, .04, rx, ry, rz); D.put(chest, N, B1, sgn * .245, 1.73, .29, .012, .2, .012, rx, ry, rz); }   // ön yaka kanatları (V açıklık)
+    for (const x of [-.035, .035]) D.put(neck, N, B1, x, .2, .165, .012, .2, .01, -.12);   // boğazda ışık çizgileri
+    D.put(neck, blk, B1, 0, .08, .17, .1, .06, .02);
+    for (const sgn of [-1, 1]) {
+      pod(chest, sgn * cw * .3, 1.27, zF(1.27) + .01, sgn * .35, .3, 1, .1);   // köprücük ışık podları
+      for (let i = 0; i < 3; i++) D.put(chest, orgP, B1, sgn * (cw * .17 + i * .055), 1.5, zF(1.5) + .015, .03, .1, .012, -.45, sgn * .25, sgn * .55);   // turuncu /// izleri
+      const [rx, ry, rz] = RO(-.18, sgn * .32, sgn * .1, 'YXZ'); D.put(chest, A2, B1, sgn * cw * .16, 1.2, zF(1.2) + .02, .34, .24, .05, rx, ry, rz);   // üst göğüs kat plakası
+      D.put(chest, N, B1, sgn * cw * .16, 1.07, zF(1.07) + .05, .3, .012, .012, rx, ry, rz);
+      tube(chest, blk, [[sgn * cw * .27, 1.56, -zF(1.56) * .7], [sgn * cw * .33, 1.35, bz + .02], [sgn * cw * .25, 1.0, bz - .18], [sgn * cw * .17, .62, bz - .14]], .032);   // sırt hortumları
+      tube(chest, dk, [[sgn * cw * .22, 1.6, -zF(1.6) * .6], [sgn * cw * .28, 1.38, bz - .02], [sgn * cw * .2, 1.05, bz - .2], [sgn * cw * .12, .6, bz - .15]], .02);
+    }
+    for (const sgn of [-1, 1]) { plate(chest, A, PROF.ch, 1, .74, 1.34, sgn > 0 ? .34 : -1.3, .96, csx, csz, 1.06, true, N);   // katmanlı göğüs zırhı (ortası açık: çekirdek görünür)
+      plate(chest, A2, PROF.ch, 1, .5, .76, sgn > 0 ? .4 : -1.2, .8, csx, csz, 1.045); }   // alt kaburga plakası
+    D.put(waist, A2, B1, 0, .62, zF(.1) * .92, .1, .5, .05);   // karın orta sırtı
+    pod(waist, 0, .3, rAt(PROF.wa, .3) * wz + .04, 0, 0, 1, .07);
+    /* kafa: kulak kanatları + turuncu uç ışıkları, şakak plakası */
+    for (const sgn of [-1, 1]) { const [rx, ry, rz] = RO(-.5, sgn * (PI / 2 - .18), sgn * -.18, 'YXZ'); D.put(hg, A2, finG, sgn * .4, .5, -.08, 1, .62, 1, rx, ry, rz);
+      D.put(hg, N, finG, sgn * .415, .5, -.08, .5, .5, .4, rx, ry, rz); D.put(hg, org, S1, sgn * .42, .78, -.3, .045, .045, .045);
+      D.put(hg, A2, B1, sgn * .33, .62, .12, .05, .16, .22, -.2, sgn * .2, 0); D.put(hg, N, B1, sgn * .36, .62, .12, .01, .12, .18, -.2, sgn * .2, 0); }
+    /* kalça podları + kınlı katana (sol bel) */
+    for (const sgn of [-1, 1]) { pod(hips, sgn * pw * .5, -.1, .06, sgn, -.1, .2, .19); D.put(hips, A2, B1, sgn * pw * .46, -.1, -.1, .08, .42, .3, 0, 0, sgn * -.12); }
+    /* bacaklar */
+    for (const s of [0, 1]) { const sg = s ? -1 : 1, L = J.leg[s], rA = y => rAt(PROF.th, y) * lk * .82 * 1.3, rS = y => rAt(PROF.sh, y) * lk * .82 * 1.3;
+      const onT = (ph, y, o = .015) => [Math.sin(ph) * (rA(y) * .96 + o), y, Math.cos(ph) * (rA(y) * 1.08 + o)];
+      // uyluk: dikey "META-01" yazısı, III izleri, dış uzun plaka, küçük etiket
+      { const ph = sg * .55, p = onT(ph, -1.35, .02), [rx, ry, rz] = RO(-.1, ph, PI / 2, 'YXZ'); D.put(L.hip, tx1, PL, ...p, .95, .15, 1, rx, ry, rz); }
+      for (let i = 0; i < 3; i++) { const ph = sg * (.05 + i * .085), p = onT(ph, -.62, .02); D.put(L.hip, wht, B1, ...p, .035, .14, .012, -.12, ph, 0); }
+      { const ph = sg * 1.45, p = onT(ph, -1.1, .04); D.put(L.hip, A, B1, ...p, .06, 1.15, .34, 0, ph, 0); const q = onT(ph, -1.1, .08); D.put(L.hip, orgP, B1, ...q, .015, .7, .03, 0, ph, 0);
+        bolts(L.hip, [-.6, -1.6].map(y => onT(ph, y, .08)), .022); }
+      { const ph = sg * .95, p = onT(ph, -.5, .03), [rx, ry, rz] = RO(-.15, ph, sg * -.35, 'YXZ'); D.put(L.hip, tx2, PL, ...p, .4, .075, 1, rx, ry, rz); }
+      tube(L.hip, blk, [[sg * .18, -.3, -rA(-.3) * 1.02], [sg * .28, -1.0, -rA(-1.0) * 1.05], [sg * .2, -1.8, -rA(-1.8) * 1.08], [sg * .06, -2.25, -.2]], .03);   // uyluk arka hortumu
+      // diz: koruma plakası, turuncu kapak ışıkları, açık siyah eklem milleri
+      { const [rx, ry, rz] = RO(-.25, 0, 0, 'YXZ'); D.put(L.kn, A2, B1, 0, .22, .27 * lk + .05, .34, .3, .09, rx, ry, rz); D.put(L.kn, A, B1, 0, .25, .27 * lk + .1, .24, .2, .05, rx, ry, rz); D.put(L.kn, org, B1, 0, .12, .27 * lk + .11, .14, .02, .02, rx, ry, rz); }
+      for (const z of [-1, 1]) { D.put(L.kn, org, C1, z * (.27 * lk + .035), 0, 0, .1, .02, .1, 0, 0, PI / 2); D.put(L.kn, blk, C1, z * .16, -.3, -.15, .06, .55, .06, .15); }
+      // kaval: bölüm yarıkları + şevronlar
+      for (const y of [-1.35, -1.62, -1.9]) D.put(L.kn, blk, B1, 0, y, rS(y) * 1.05 + .005, .2, .018, .02);
+      for (let i = 0; i < 3; i++) { const y = -1.47 - i * .085; for (const k of [-1, 1]) D.put(L.kn, wht, B1, k * .035, y, rS(y) * 1.05 + .015, .085, .018, .012, 0, 0, k * .6); }
+      pod(L.kn, sg * rS(-1.0) * .95, -1.0, -.02, sg, 0, -.15, .06);
+      // çizme: bilek manşeti, yan turuncu halka, topuk mahmuzu, burun plakası
+      ring(L.an, A2, .14, .19, .05); ring(L.an, N, .2, .17, .015);
+      pod(L.an, sg * .16, -.02, 0, sg, 0, 0, .08);
+      D.put(L.an, sil, cyl(0, .5, 1, 4), 0, -.5, -.3, .07, .34, .05, -2.35); D.put(L.an, org, S1, 0, -.36, -.16, .04, .04, .04);
+      { const c = Math.cos(.42), s2 = Math.sin(.42), rot = (y, z) => [0, y * c - z * s2, y * s2 + z * c]; D.put(L.an, A, S1, ...rot(-.14, .7), .22, .1, .2, .42); D.put(L.an, N, B1, ...rot(-.08, .5), .015, .015, .3, .42); }
+    }
+    /* ⚔️ katana: kını sol belde; "Katana" gücüyle sağ ele geçer (yalnız mekalara / binalara keser) */
+    const KD = detBag(), kat = new T.Group(), KL = 2.95, cv = y => -.07 * (y / KL) ** 2;
+    const bladeG = geo('katBl', () => { const s = new T.Shape(), N2p = 14; for (let i = 0; i <= N2p; i++) { const y = i / N2p * (KL - .3); s[i ? 'lineTo' : 'moveTo'](.06 - y * .004 + cv(y), y); }
+      s.lineTo(.035 + cv(KL - .12), KL - .12); s.lineTo(-.045 + cv(KL), KL); for (let i = N2p; i >= 0; i--) { const y = i / N2p * (KL - .22); s.lineTo(-.06 + cv(y), y); }
+      const g = new T.ExtrudeGeometry(s, { depth: .018, bevelEnabled: true, bevelThickness: .008, bevelSize: .012, bevelSegments: 1 }); g.translate(0, .06, -.009); return g; });
+    KD.put(kat, sil, bladeG, 0, 0, 0);
+    KD.put(kat, N, geo('katHm', () => new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 8 }, (_, i) => { const y = .12 + i / 7 * (KL - .45); return new V3(.045 - y * .004 + cv(y), y + .06, 0); })), 24, .009, 5)), 0, 0, 0);   // parlayan ağız çizgisi
+    KD.put(kat, sil, B1, 0, .05, 0, .15, .1, .055); KD.put(kat, dk, C1, 0, 0, 0, .36, .045, .3); KD.put(kat, org, tor(.5, .06), 0, 0, 0, .33, .33, .28, PI / 2);   // habaki + tsuba
+    KD.put(kat, blk, C1, 0, -.5, 0, .11, .92, .09);   // sap
+    for (let i = 0; i < 9; i++) for (const z of [-1, 1]) KD.put(kat, i % 2 ? org : wht, B1, 0, -.1 - i * .1, z * .046, .045, .045, .012, 0, 0, PI / 4);   // sap sargısı (elmas)
+    KD.put(kat, sil, C1, 0, -.98, 0, .13, .07, .11); KD.put(kat, org, S1, 0, -1.02, 0, .05, .03, .05);   // kashira
+    KD.done();
+    const saya = joint(hips, pw * .52, -.04, .38), sdir = new V3(.3, -.5, -.81).normalize(); saya.quaternion.setFromUnitVectors(Y0, sdir); saya.add(kat);
+    D.put(saya, A2, geo('katSy', () => { const g = new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 8 }, (_, i) => { const y = .02 + i / 7 * (KL + .08); return new V3(cv(y), y, 0); })), 28, .1, 10, false); g.scale(1, 1, .5); return g; }), 0, 0, 0);
+    for (const y of [.05, .9, 1.9]) D.put(saya, y < .1 ? sil : dk, tor(.5, .1), cv(y), y, 0, .24, .24, .13, PI / 2);
+    D.put(saya, org, S1, cv(KL + .1), KL + .1, 0, .2, .14, .1); D.put(saya, N, B1, .02, 1.5, .05, .012, 2.2, .01);
+    D.put(hips, dk, B1, pw * .47, -.02, .2, .1, .16, .34, 0, -.25, 0);   // kın askısı
+    const katH = joint(J.arm[1].hb, .02, -.43, .1); katH.rotation.z = PI / 2;
+    KT = { kat, saya, hand: katH, on: false };
+    D.done(); return { P, AN, KT }; })(); DP = res.P; DA = res.AN; KT = res.KT; }
   root.traverse(o => { if (o.isMesh) o.userData.mk = 1; });
-  return { J, m, pist: DP, anim: DA, SW: SW.filter(e => e[0] && e[0].scale).map(([o, k]) => ({ o, k, sx: o.scale.x, sz: o.scale.z, sy: o.scale.y })), VIS, cw, cd, fem };
+  return { J, m, pist: DP, anim: DA, kat: KT, SW: SW.filter(e => e[0] && e[0].scale).map(([o, k]) => ({ o, k, sx: o.scale.x, sz: o.scale.z, sy: o.scale.y })), VIS, cw, cd, fem };
 }
 
 /* ---------- 🌸 MİA: oyundaki karakterimizin aynı modeli, dev boyda, Meta'nın tüm güçleriyle ----------
@@ -812,6 +912,7 @@ function fxTick(dt) {
 function startPunch(M) {
   if (M.barms && M.barms.on && armsStrike(M)) { if (M.act) return; }
   if (M.downT > 0 || M.hold) { if (M.hold) startThrow(M); return; }
+  if (M.B && M.B.kat && M.B.kat.on) return startSlash(M);   // 🗡️ kılıç elde: yumruk yerine kesik
   if (M.act && M.act.k !== 'punch') return;
   if (M.act && M.act.t < M.act.d * .55) { M.queue = true; return; }
   const sup = M.sup > 0; M.combo = (M.combo + 1) % 4;
@@ -916,7 +1017,7 @@ function pilotInput(M) {
   I.run = !!(k.ShiftLeft || k.ShiftRight || vk.run); I.up = !!(k.Space || vk.up); I.down = !!(k.KeyC || k.ControlLeft || vk.down);
   if (M.fly) { const p = G.pitch; if (iz) I.mv.y = -Math.sin(p) * iz * .9; }
   const camH = Math.atan2(fx, fz);
-  if (MK.fp || M.beam || M.sup > 0 || (M.act && (M.act.k === 'punch' || M.act.k === 'throw'))) I.face = camH;
+  if (MK.fp || M.beam || M.sup > 0 || (M.act && (M.act.k === 'punch' || M.act.k === 'throw' || M.act.k === 'slash'))) I.face = camH;
   M.beam = !!(MK.beamHeld || vk.beam) && !M.hold;
   if (M.beam || M.hold || (M.act && M.act.k === 'throw')) { MK.aimT -= 1; if (MK.aimT <= 0 || !M.aimP) { MK.aimT = 4; const c = G.camera, d = c.getWorldDirection(TV[5]); M.aimP = rayHit(c.position, d, 1600, M, MK.fp ? M.S : M.H * 1.2 * MK.camK * .8).p; } }
   return I;
@@ -1079,7 +1180,8 @@ function pose(M, dt) {
   if (M.dance && !M.fly) { const b = Math.sin(t * 6.2), c2 = Math.cos(t * 3.1); P.hx += b * .5; P.hrz += b * .07; P.hry += c2 * .2; P.hy -= .35 + Math.abs(b) * .25; P.llk += .3 + Math.max(0, b) * .4; P.rlk += .3 + Math.max(0, -b) * .4;
     P.lsf += 1.3 + b * 1.1; P.rsf += 1.3 - b * 1.1; P.lsa += .5; P.rsa += .5; P.le += .9; P.re += .9; P.cy += c2 * .25; P.ez = b * .15; M.rate = 12; if (((t * 2) | 0) !== M.danceN) { M.danceN = (t * 2) | 0; if (M.danceN % 4 === 0) snd('guitar', { gain: .5, at: M.pos }); } }
   if (VR.m && M === MK.pilot) vrPose(M, P);   // 🎮 VR: eller / ayaklar hedefe
-  if (CAR.M === M) carryPose(M, P); twinPose(M, P); if (M.atk) atkPose(M, P); if (M.st === 'board') shoulderPose(M, P); if (M.pin) pinchPose(M, P); else if (M.rm && M.st === 'bot' && !M.cmd) roamPose(M, P);   // 🤲 taşıma · ⚡ çift lazer
+  if (CAR.M === M) carryPose(M, P); twinPose(M, P); if (M.atk) atkPose(M, P); if (M.st === 'board') shoulderPose(M, P); if (M.pin) pinchPose(M, P); else if (M.rm && M.st === 'bot' && !M.cmd) roamPose(M, P);
+  if (M.B && M.B.kat) katPose(M, P);   // 🗡️ katana tutuş / çekiş / kesik  ·  🤲 taşıma · ⚡ çift lazer
   // eylemler
   const A = M.act;
   if (A) {
@@ -1728,7 +1830,7 @@ function mechTick(M, dt) {
     if (A.k === 'fire') fireTick(M, A, dt);
     if (A.k === 'eat') eatTick(M, A);
     if (A.k === 'launch' && A.t > A.d * .7 && !M.fly) { M.fly = true; M.vy = M.H * (M.bigJump ? 3.4 : 1.4); M.pos.y += 1; dust(M.pos.x, M.pos.y, M.pos.z, M.S * 2, 2, 0, 0, 0x9a8f80); ring(M.pos, M.S, M.H * .8, M.t.neon, .5); shake(.4); }
-    if (A.t >= A.d) { M.act = null; if (A.k === 'punch' && M.queue) { M.queue = false; startPunch(M); } if (A.k === 'fire' && M.fireM) M.fireM.visible = false; if (A.k === 'eat' && A.food) { G.scene.remove(A.food); say('😋 ' + adT('Mmm, nefis!'), 1.4); fame('mk_eat', 200, adT('🍔 Dev yemek molası')); } }
+    if (A.t >= A.d) { M.act = null; if (A.k === 'punch' && M.queue) { M.queue = false; startPunch(M); } if (A.k === 'slash' && M.queue) { M.queue = false; startSlash(M); } if (A.k === 'fire' && M.fireM) M.fireM.visible = false; if (A.k === 'eat' && A.food) { G.scene.remove(A.food); say('😋 ' + adT('Mmm, nefis!'), 1.4); fame('mk_eat', 200, adT('🍔 Dev yemek molası')); } }
   }
   if (M.bigJump) { if (M.fly) { M.bigJump += dt; if (M.bigJump > 1.25) { M.dive = true; M.bigJump = 0; } } else if (!M.act) M.bigJump = 0; }
   pose(M, dt); smooth(M, dt); if (M.vrm) { const R0 = M.J.root; R0.position.copy(M.pos); R0.rotation.y = M.h; applyVrm(M); } else apply(M);
@@ -1749,7 +1851,7 @@ function tick(dt) {
   try { if (MK.lastKey && MK.lastKey !== G.curKey) areaChanged(); MK.lastKey = G.curKey; } catch (e) {}
   if (!MK.list.length && !MK.proj.length && !MK.fx.length && !MK.shots.length && !MK.game && !MIS.length) { if (CAR.on) carryEnd(); try { netTick(dt); } catch (e) {} hudTick(); return; }
   for (const M of MK.list.slice()) { try { mechTick(M, dt); } catch (e) { console.warn('meka', e); } }
-  for (const M of MK.list) { try { decoTick(M); } catch (e) {} } try { cmdWatch(); edTick(); } catch (e) { console.warn('meka atölye', e); }
+  for (const M of MK.list) { try { decoTick(M); katTick(M, dt); } catch (e) { console.warn('meka katana', e); } } try { cmdWatch(); edTick(); } catch (e) { console.warn('meka atölye', e); }
   projTick(dt); fxTick(dt); shotsTick(dt); try { misTick(dt); carryTick(dt); } catch (e) { console.warn('meka füze/taşı', e); } try { netTick(dt); gameTick(dt); } catch (e) { console.warn('meka net', e); }
   const M = MK.pilot;
   try { vrTick(M, dt); } catch (e) { console.warn('meka vr', e); }
@@ -2541,6 +2643,64 @@ function edInput(el, commit) {
 }
 function edKey(code) { if (code === 'Escape' || code === 'KeyM') { edClose(); return true; } if ((code === 'Delete' || code === 'Backspace') && ED.sel >= 0) { edCmd({ e: 'del' }); return true; } return true; }
 
+/* ---------- 🗡️ Meta katanası: çek / kına koy, kesik (yalnız düşman mekalar, canavarlar, binalar — insanlar önce kaçar) ---------- */
+function katSet(M, on) { const K = M.B && M.B.kat; if (!K) return; K.on = on; (on ? K.hand : K.saya).add(K.kat); K.kat.position.set(0, 0, 0); K.kat.quaternion.identity(); }
+function powKatana(M) {
+  const K = M.B && M.B.kat; if (!K) { say('🗡️ ' + adT('Katana yalnız Meta mekada var'), 2); return; }
+  if (M.act || M.hold || M.downT > 0) return; M.act = { k: 'katana', t: 0, d: 1.0, on: !K.on, sw: false }; snd('roboarm', { at: M.pos, gain: .5 });
+}
+function startSlash(M) {
+  if (M.act && M.act.k !== 'slash') return; if (M.act) { if (M.act.t > M.act.d * .5) M.queue = true; return; }
+  M.combo = (M.combo + 1) % 3; M.act = { k: 'slash', t: 0, d: M.sup > 0 ? .48 : .62, n: M.combo, hit: false }; snd('swing', { at: M.pos, gain: .9 });
+}
+const KSW = [   // kesik türleri: [kalkış (sf, sa, cy), vuruş sonu (sf, sa, cy)]
+  { a: [2.6, .45, .4], b: [.25, -.55, -.5] },    // yukarıdan çapraz iniş
+  { a: [1.25, 1.0, .55], b: [1.15, -.7, -.6] },  // yatay süpürme
+  { a: [.1, .6, .3], b: [2.3, -.35, -.35] },     // aşağıdan yükselen
+];
+function katPose(M, P) {
+  const K = M.B.kat, A = M.act; if (!K) return;
+  const hold = k => { for (let f = 0; f < 5; f++) P['rc' + f] = lerp(P['rc' + f], 1, k); };
+  if (A && A.k === 'katana') { const u = A.t / A.d, r1 = ss(Math.min(1, u / .42)), r2 = u < .42 ? 0 : ss((u - .42) / .58), reach = A.on ? r1 * (1 - r2) : r1 * (1 - r2);
+    // sağ el sol beldeki sapa uzanır → çeker (ya da kına sokar)
+    P.rsf += .55 * reach; P.rsa -= .75 * reach; P.re += 1.25 * reach; P.rwf += .3 * reach; P.cy -= .3 * reach; P.sx += .06 * reach; P.lsa += .2 * reach;
+    const pose = A.on ? r2 : 1 - r1; P.rsf += .45 * pose; P.re += .35 * pose; P.rsa += .1 * pose;
+    hold(u > .36 && (A.on || u < .5) ? 1 : (A.on ? .3 : 1) * (u < .36 ? 1 : 0)); return; }
+  if (!K.on) return;
+  if (A && A.k === 'slash') { M.rate = 30; const S = KSW[A.n % 3], u = A.t / A.d, w = u < .3 ? ss(u / .3) : 0, st = u < .3 ? 0 : u < .55 ? ss((u - .3) / .25) : 1, rc = u > .55 ? ss((u - .55) / .45) : 0;
+    const k = u < .3 ? w : 1 - rc, sf = lerp(S.a[0], S.b[0], st), sa = lerp(S.a[1], S.b[1], st), cy = lerp(S.a[2], S.b[2], st);
+    P.rsf += sf * k + .45 * (1 - k); P.rsa += sa * k; P.cy += cy * k; P.re = lerp(P.re + .35, lerp(.9, .15, st), k); P.rwf += lerp(.4, -.2, st) * k;
+    P.sx += .12 * st * k; P.lsa += .35 * k; P.lsf += .3 * k; P.le += .5 * k; P.llf += .2 * k; P.rlk += .2 * k; hold(1); return; }
+  // tutuş: bilek hafif yukarı, kılıç öne-aşağı
+  P.rsf += .45; P.re += .35; P.rwf -= .15; hold(1);
+}
+function katHit(M) {
+  const K = M.B.kat, sup = M.sup > 0, V = new V3(); K.kat.updateWorldMatrix(true, false);
+  for (const y of [.9, 1.8, 2.7]) { V.set(0, y, 0); K.kat.localToWorld(V); blast(V.clone(), M.H * (sup ? .1 : .075), sup ? 300 : 150, M, { bld: sup ? 1100 : 520, quiet: true }); }
+  snd('hit', { at: M.pos, gain: .7 }); shake(sup ? .3 : .14);
+}
+const KTR = { n: 18 };
+function katTrail(M) {
+  const K = M.B.kat; if (K.tm) return K.tm; const n = KTR.n, g = new T.BufferGeometry(), pos = new Float32Array(n * 2 * 3), col = new Float32Array(n * 2 * 3), idx = [];
+  for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(idx); g.setDrawRange(0, 0);
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.frustumCulled = false; G.scene.add(m); K.tm = m; K.tr = []; return m;
+}
+function katTick(M, dt) {
+  const K = M.B && M.B.kat; if (!K) return; const A = M.act;
+  if (A && A.k === 'katana' && !A.sw && A.t > A.d * .42) { A.sw = true; katSet(M, A.on); snd(A.on ? 'swing' : 'roboarm', { at: M.pos, gain: .7 }); }
+  if (K.on && !A && M.st !== 'pilot') katSet(M, false);   // pilot inince kılıç kına girer
+  if (A && A.k === 'slash' && !A.hit && A.t > A.d * .42) { A.hit = true; katHit(M); }
+  const live = A && A.k === 'slash' && A.t > A.d * .22 && A.t < A.d * .7;
+  if (!live && !(K.tr && K.tr.length)) return;
+  const m = katTrail(M), tr = K.tr;
+  if (live) { K.kat.updateWorldMatrix(true, false); tr.push([K.kat.localToWorld(new V3(0, .2, 0)), K.kat.localToWorld(new V3(0, 3.0, 0))]); if (tr.length > KTR.n) tr.shift(); }
+  else tr.shift();
+  const pa = m.geometry.attributes.position, ca = m.geometry.attributes.color, c = new T.Color(M.t.neon), c2 = new T.Color(0xffffff), L = tr.length;
+  for (let i = 0; i < L; i++) { const [b, t2] = tr[i], k = (i + 1) / L; pa.setXYZ(i * 2, b.x, b.y, b.z); pa.setXYZ(i * 2 + 1, t2.x, t2.y, t2.z); ca.setXYZ(i * 2, c.r * k * .5, c.g * k * .5, c.b * k * .5); const cc = c.clone().lerp(c2, k * .5); ca.setXYZ(i * 2 + 1, cc.r * k, cc.g * k, cc.b * k); }
+  pa.needsUpdate = ca.needsUpdate = true; m.geometry.setDrawRange(0, Math.max(0, (L - 1) * 6)); m.visible = L > 1;
+}
+
 /* ---------- ⌨️ girdi ---------- */
 function key(code) {
   if (ED.on) return edKey(code);
@@ -2587,7 +2747,7 @@ const POWERS = [
   ['💪', 'Poz ver', 'P', 'KeyP', null, powFlex], ['😂', 'Alay et (kahkaha)', 'Y', 'KeyY', null, powLaugh], ['📢', 'Şehre seslen', 'O', 'KeyO', null, powShout],
   ['🍔', 'Hamburger ye', '1', 'Digit1', 'Numpad1', M => powEat(M, 'burger')], ['🍕', 'Pizza ye', '2', 'Digit2', 'Numpad2', M => powEat(M, 'pizza')], ['🍦', 'Dondurma ye', '3', 'Digit3', 'Numpad3', M => powEat(M, 'icecream')],
   ['➕', 'Büyü', '+', 'Equal', 'NumpadAdd', M => powSize(M, 1.2)], ['➖', 'Küçül', '−', 'Minus', 'NumpadSubtract', M => powSize(M, 1 / 1.2)],
-  ['🚀', 'Füze yağmuru (nişanladığın yere)', 'I', 'KeyI', null, powMissile], ['🦾', '8 sırt kolu (aç / kapat)', 'Z', 'KeyZ', null, powArms], ['⚡', 'Çift güç lazeri (iki avuçtan)', '4', 'Digit4', 'Numpad4', powTwin],
+  ['🗡️', 'Katana (çek / kına koy) · sonra F = kesik', '6', 'Digit6', 'Numpad6', powKatana], ['🚀', 'Füze yağmuru (nişanladığın yere)', 'I', 'KeyI', null, powMissile], ['🦾', '8 sırt kolu (aç / kapat)', 'Z', 'KeyZ', null, powArms], ['⚡', 'Çift güç lazeri (iki avuçtan)', '4', 'Digit4', 'Numpad4', powTwin],
   ['🎮', 'VR el (uzan, tut, bırak)', 'M', null, null, () => vrSet(1)], ['🧍', 'VR 2 · tüm vücut (ayaklar da)', 'M ×2', null, null, () => vrSet(2)], ['🥽', 'VR 3 · 360° (telefonu çevir)', 'M ×3', null, null, () => vrSet(3)]];
 function powMenu(open = !MK.powOpen) {
   ui(); const el = $('mechPow'), M = MK.pilot; if (open && !(M && M.st === 'pilot' && M.kind === 'hum')) open = false; MK.powOpen = open; el.classList.toggle('on', open);
@@ -2749,7 +2909,7 @@ try {
   if (G.ADM_LIST && G.ADM_F) { G.ADM_LIST.splice(0, 0, cat); for (const [id, ic, tr, en, fn] of items) G.ADM_F[id] = { id, ic, tr, en, fn }; }
 } catch (e) {}
 
-window.__meka = { crushCmd, edOpen, edClose, ED, PIN, pinchStart, safeHigh, DESN, decoAll, decoBuild, roamPick, grabThrow, palmSeat, atkStart, shoulderStart, leaveMech, VR, vrSet, vrAction, CAR, carryUI, carryStart, powMissile, powArms, powTwin, MIS, net, mpStart, rpCap, rpSet, rpHide, rpObjs, MK, TYPES, tick, cam, fovK, fpToggle, wheel, pinch, key, mouse, on, spawn, pick, callMech, removeMech, ui: () => MK.ui, fp: () => !!(MK.pilot && MK.fp && MK.pilot.st === 'pilot'), pilot: () => MK.pilot,
+window.__meka = { powKatana, katSet, startSlash, crushCmd, edOpen, edClose, ED, PIN, pinchStart, safeHigh, DESN, decoAll, decoBuild, roamPick, grabThrow, palmSeat, atkStart, shoulderStart, leaveMech, VR, vrSet, vrAction, CAR, carryUI, carryStart, powMissile, powArms, powTwin, MIS, net, mpStart, rpCap, rpSet, rpHide, rpObjs, MK, TYPES, tick, cam, fovK, fpToggle, wheel, pinch, key, mouse, on, spawn, pick, callMech, removeMech, ui: () => MK.ui, fp: () => !!(MK.pilot && MK.fp && MK.pilot.st === 'pilot'), pilot: () => MK.pilot,
   T: { rayHit, targets, apply, smooth, boardStart, enterPilot, exitMech, startPunch, startStomp, startGrab, startThrow, startSuper, startLaunch, startHeroLand, blast, clearPeople, pose, build } };
 try { ui(); } catch (e) {}
 })();
