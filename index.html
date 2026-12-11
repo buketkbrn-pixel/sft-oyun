@@ -513,7 +513,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.50</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.60</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -5225,13 +5225,9 @@ function updateItems4(dt, canAct) {
 // Kalkan efekti (kolların önünde altıgen enerji kalkanı)
 const shieldMat = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
 const shieldEdgeMat = new THREE.MeshBasicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
-const shieldFx = new THREE.Group(); shieldFx.position.set(0, .78, .55);   // 🛡️ tam boy kalkan: çömelen karakteri baştan ayağa örter
-{ const tw = (w, h, c) => { const S = new THREE.Shape(); S.moveTo(0, h); S.lineTo(w, h - c); S.lineTo(w, -h + c); S.lineTo(0, -h); S.lineTo(-w, -h + c); S.lineTo(-w, h - c); S.closePath(); return S; };
-  const outer = tw(.52, .8, .2), edge = tw(.52, .8, .2); edge.holes.push(tw(.46, .74, .18));
-  shieldFx.add(new THREE.Mesh(new THREE.ShapeGeometry(outer), shieldMat), new THREE.Mesh(new THREE.ShapeGeometry(edge), shieldEdgeMat));
-  const ln = new THREE.Mesh(new THREE.RingGeometry(.15, .19, 6), shieldEdgeMat); ln.rotation.z = Math.PI / 6; ln.position.z = .005; shieldFx.add(ln);
-  for (const y of [-.42, .42]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.8, .025), shieldEdgeMat); b.position.set(0, y, .005); shieldFx.add(b); } }
-shieldFx.visible = false;
+const shieldFx = new THREE.Group(); shieldFx.position.set(0, 1.45, .45);
+shieldFx.add(new THREE.Mesh(new THREE.CircleGeometry(.5, 6), shieldMat), new THREE.Mesh(new THREE.RingGeometry(.46, .53, 6), shieldEdgeMat));
+shieldFx.rotation.z = Math.PI / 6; shieldFx.visible = false;
 charHolder.add(shieldFx);
 
 /* ---------- NPC'ler (bizimle aynı çöp adam, farklı renkler) ---------- */
@@ -9187,7 +9183,7 @@ addEventListener('keydown', e => {
   if (INV.open) { if (e.code === 'KeyI' || e.code === 'Escape') closeInv(); return; }
   if (paused) { if (e.code === 'KeyF') toggleFullscreen(); return; }
   if (e.code === 'Backquote' || e.code === 'F4') { e.preventDefault(); fpToggle(); return; }   // 👁️ 1. şahıs aç / kapa
-  if (RACE_LOCK) { if (window.__meka && __meka.on()) __meka.key(e.code); else if (window.__race) __race.key(e.code); return; }   // 🏎️ yarışta tuşlar arabaya · 🤖 mekada tuşlar mekaya
+  if (RACE_LOCK) { if (window.__mac && __mac.key && __mac.key(e.code)) return; if (window.__meka && __meka.on()) __meka.key(e.code); else if (window.__race) __race.key(e.code); return; }   // 🏎️ yarışta tuşlar arabaya · 🤖 mekada tuşlar mekaya
   keyAction(e.code);
 });
 addEventListener('keyup', e => { if (TET.open) tetrisKey(e, false); keyRelease(e.code); });
@@ -9221,7 +9217,7 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__mac && __mac.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
@@ -9942,6 +9938,7 @@ function groundAt(x, z, y) {   // her eşyanın üstünde durulabilir (ağaçlar
   if (curKey === 'yasam' && window.__yk) g = __yk.ground(x, z, y, g);   // 🏘️ Hayat Kasabası: kıyıda deniz tabanı
   if (inCity && window.__kent) g = __kent.ground(x, z, y, g);   // ⛰️ şehir: dağlar, üst yollar, katlar
   if (window.__ed && __ed.n) g = __ed.ground(x, z, y, g);   // 🛠️ çalışma modunda eklenenler
+  if (window.__mac && __mac.gOn) g = __mac.ground(x, z, y, g);   // 🌟 Süper Macera: canavarın içi
   if (inRace && window.__race) g = __race.ground(x, z, y, g);   // 🏎️ pist yüksekliği   // 🗺️ harita rampaları / merdivenleri
   return g;
 }
@@ -10415,12 +10412,14 @@ function cosTargets() {   // 🔮 kozmik mod: her bölgeden vurulabilir düşman
   try { if (inSpace && window.__spc && __spc.targets) L.push(...__spc.targets()); } catch (e) {}
   try { if (inCity && window.__sehir) L.push(...__sehir.targets()); } catch (e) {}   // 👽 dev uzaylılar
   try { if (window.__ed && __ed.n) L.push(...__ed.targets()); } catch (e) {}   // 🛠️ çalışma modunda eklenen kırılabilirler
+  try { if (window.__mac && __mac.on()) L.push(...__mac.targets()); } catch (e) {}   // 🌟 Süper Macera düşmanları
   return L;
 }
 function doPunchHit(dir) {
   if (window.__cos && __cos.on()) { __cos.punch(dir); return; }   // 🔮 kozmik yumruk
   if (INV.eq === 'bolt' && window.__cos) try { __cos.boltPunch(dir); } catch (e) {}   // ⚡ vurduğuna şimşek çakar
   if (inCity && window.__sehir) try { __sehir.punch(dir); } catch (e) {}   // 👽
+  if (window.__mac && __mac.on()) try { __mac.punch(dir); } catch (e) {}   // 🌟 Süper Macera
   if (INV.eq === 'ice' && window.__cos) try { __cos.icePunch(dir); } catch (e) {}   // ❄️ vurduğunu dondurur
   if (inMaker && window.__mk) __mk.punch(dir);   // 🗺️ haritadaki canavarlar / NPC'ler
   if (inDungeon && window.__dg) { __dg.attack(dir); return; }   // 🗝️ zindan iskeletleri
@@ -10488,6 +10487,7 @@ function shoot() {
   if (inDungeon && window.__dg) { const td = __dg.ray(shotO, shotD, best, BULLET_DMG * 2); if (td !== null) { best = td; kind = 'dg'; shotP.copy(shotO).addScaledVector(shotD, best); hitMarkT = .08; } }   // 🗝️ iskelet
   if (inSpace && window.__spc) { const td = __spc.ray(shotO, shotD, best, BULLET_DMG * 2); if (td !== null) { best = td; kind = 'spc'; shotP.copy(shotO).addScaledVector(shotD, best); hitMarkT = .08; } }   // 🌌 uzay canavarı
   if (inCity && window.__sehir) { const td = __sehir.ray(shotO, shotD, best, BULLET_DMG * 2); if (td !== null) { best = td; kind = 'spc'; shotP.copy(shotO).addScaledVector(shotD, best); hitMarkT = .08; } }   // 👽 dev uzaylı
+  if (window.__mac && __mac.on()) { const td = __mac.ray(shotO, shotD, best, BULLET_DMG * 2); if (td !== null) { best = td; kind = 'spc'; shotP.copy(shotO).addScaledVector(shotD, best); hitMarkT = .08; } }   // 🌟 Süper Macera
   if (window.__ed && __ed.n) { const td = __ed.ray(shotO, shotD, best, BULLET_DMG * 2); if (td !== null) { best = td; kind = 'spc'; shotP.copy(shotO).addScaledVector(shotD, best); hitMarkT = .08; } }   // 🛠️ eklenen hedefler
   (gi.id === 'rifle' ? rifleMuzzle : muzzle).getWorldPosition(muzzleW);
   spawnTracer(muzzleW, shotP);
@@ -11334,7 +11334,7 @@ function update(dt) {
     } else vel.lerp(tmp.set(0, 0, 0), kf);
     vy = THREE.MathUtils.lerp(vy, vyT, kf);
   } else {
-    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 1.5) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1));   // ❄️ buz yolunda daha hızlı
+    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 2.2) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1));   // ❄️ buz yolunda daha hızlı
     if (PIT.jumpT > 0) PIT.jumpT -= dt;   // çukura atlayışta havada yön korunur
     else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) vel.lerp(target, 1 - Math.exp(-(onGround ? 10 : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt));
   }
@@ -11470,6 +11470,7 @@ function update(dt) {
     else playAnim(charRig, 'idle');
   } else {
     const roboHang = ROBO.lift > .3, skating = INV.skate && INV.eq === 'skate' && !giant;
+    if (window.__mac && __mac.ctl()) { try { __mac.pose(playerRig, dt); } catch (e) { sftErr(e); } } else   // 🌟 hikâye sahnesi karakteri oynatır
     animateStick(playerRig, dt, { speed: roboHang || skating ? 0 : speed / giantS, running: running && !roboHang && !skating, airborne: !onGround && !roboHang, vy, sliding: !!slide, down: dead || lieK > .3,
       shield: shielding, field: fieldMode, gun: aiming || wandAim, rifle: INV.eq === 'rifle', aimPitch: THREE.MathUtils.clamp(pitch * .8 - .05, -1, 1), fly: inRoyale && BR.drop === 'fall' ? 'super' : roboHang && !flyMode ? 'hover' : flyMode,
       slamT: slam ? slam.t : null, carry: !!carried, sit: !!sitting, gsit: !!gSit && gSit.mode === 'sit' && lieK < .3, stompT: stomp ? stomp.t : null, reach: reachK, arms: DRESS.poseT > 0 ? DRESS.pose : inHome && HOME.arms ? HOME.arms : sitting && inHouse ? (CHAT.laughMe > 0 ? laughArms(elapsed) : TEA.drinkArms)
@@ -11481,9 +11482,6 @@ function update(dt) {
     sA.sh.rotation.set(-.5, 0, q * 1.25 * k); sB.sh.rotation.set(.55, 0, -q * 1.1 * k); sA.el.rotation.x = -.6; sB.el.rotation.x = -.4; }
   if (!charRig && JCH.k > 0 && playerRig) { const r = playerRig, k = JCH.k, w = Math.sin(performance.now() / 45) * .015 * k;   // ⤒ şarjlı zıplama: çömelir, titrer
     r.hips.position.y -= .32 * k; for (const L of [r.legL, r.legR]) { L.hip.rotation.x = -.95 * k; L.kn.rotation.x = 1.85 * k; } r.torso.rotation.x = .38 * k + w; r.armL.sh.rotation.set(.5 * k, 0, .35 * k); r.armR.sh.rotation.set(.5 * k, 0, -.35 * k); r.armL.el.rotation.x = r.armR.el.rotation.x = -.5 * k; }
-  if (!charRig && shieldAmt > .02 && !fieldMode && playerRig && !flying) { const r = playerRig, k = Math.min(1, shieldAmt * 1.15);   // 🛡️ kalkanı tutunca çömelir (yürürken bacak salınımı küçülür)
-    r.hips.position.y -= .47 * k; for (const L of [r.legL, r.legR]) { L.hip.rotation.x = L.hip.rotation.x * (1 - .6 * k) - 1.2 * k; L.kn.rotation.x = Math.max(L.kn.rotation.x, 2.3 * k); } r.torso.rotation.x = r.torso.rotation.x * (1 - k) + .32 * k;
-    r.armL.sh.rotation.set(-1.3 * k, 0, -.18 * k); r.armR.sh.rotation.set(-1.2 * k, 0, .18 * k); r.armL.el.rotation.x = r.armR.el.rotation.x = -.7 * k; }
   if (!charRig) sigmaPost(dt);   // 🗿 Sigma katmanı (kasılmış yürüyüş, sinematik poz)
   if (!charRig && inAtl && window.__atl) try { __atl.pose(playerRig, dt); } catch (e) {}   // 🌊 yüzme pozu (pervane bacaklar)
   if (!charRig && window.__cos) try { __cos.pose(playerRig, dt); } catch (e) {}   // 🔮 kozmik el kol hareketleri
@@ -11528,7 +11526,7 @@ function update(dt) {
   shieldFx.visible = !fieldMode && shieldAmt > .02; updateForceField(dt);   // normalde tek yönlü altıgen kalkan; süper dövüşte her yönü kapatan güç alanı
   shieldMat.opacity = .25 * shieldAmt + .3 * shieldFlash;
   shieldEdgeMat.opacity = .7 * shieldAmt + .3 * shieldFlash;
-  { const k = .35 + .65 * shieldAmt + .1 * shieldFlash; shieldFx.scale.set(k, .25 + .75 * shieldAmt + .08 * shieldFlash, k); }
+  shieldFx.scale.setScalar(.6 + .4 * shieldAmt + .15 * shieldFlash);
 
   // Dünya: köyde NPC'ler, çocuklar ve çalılar; arenada canavarlar; evde içerideki NPC
   if (!inHouse && !inMall && !inHome && !COMP.active) chatAnsEl.style.display = 'none';
@@ -11631,6 +11629,7 @@ function update(dt) {
     else if (RIDE.on === 'dragon') { const D = VEH.dragon; promptText = `🐉 ${Math.round(Math.max(0, D.pos.y - terrH(D.pos.x, D.pos.z)))} m  ·  ` + adT('V — İn · E ateş · B yere çakıl'); vAction = rideExit; }
     else if (nvIs(RIDE.on)) { promptText = nvHud(); vAction = rideExit; }
     else if (RIDE.on) { promptText = 'V — İn'; vAction = rideExit; }
+    else if (window.__mac && (__mac.P = __mac.prompt())) { promptText = __mac.P[0]; vAction = __mac.P[1]; }   // 🌟 Süper Macera ışınlanma noktası
     else if (!flying && (VEH.p = vehPrompt(pos))) { promptText = VEH.p[0]; vAction = VEH.p[1]; }
     else if (INV.eq === 'cosmic' && window.__cos && (__cos.P = __cos.prompt())) { promptText = __cos.P[0]; vAction = __cos.P[1]; }   // 🔮 küreyi kullan
     else if (inCity && window.__sehir && (__sehir.P = __sehir.prompt())) { promptText = __sehir.P[0]; vAction = __sehir.P[1]; }
@@ -11766,6 +11765,7 @@ function update(dt) {
   if (CINE && cineCamera(camera)) fpLook.copy(CINE.look);
   if (window.__sehir && __sehir.cam(camera)) fpLook.copy(__sehir.CER.look);   // 🎖️ tören kamerası
   try { if (window.__meka && __meka.cam(camera, dt)) fpLook.copy(__meka.MK.look); } catch (e) { sftErr(e); }   // 🤖 meka: dış kamera / kokpit / ara sahne
+  try { if (window.__mac && __mac.cam(camera, dt)) fpLook.copy(__mac.look); } catch (e) { sftErr(e); }   // 🌟 Süper Macera ara sahneleri
   shake *= Math.exp(-8 * dt);
   if (DRESS.open) shake = 0;
   camera.position.x += (Math.random() - .5) * shake;
@@ -33056,7 +33056,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('speckleTexture', () => speckleTexture); d('started', () => started, v => { started = v; }); d('staticPH', () => staticPH); d('teleportTo', () => teleportTo);
   d('teleporting', () => teleporting, v => { teleporting = v; }); d('touchMode', () => touchMode, v => { touchMode = v; }); d('tryLock', () => tryLock); d('vel', () => vel);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
-  d('INV', () => INV); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
+  d('INV', () => INV); d('AU', () => AU); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);   // 🔮
   d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
@@ -33082,6 +33082,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
 { const s = document.createElement('script'), ms = document.getElementById('sftIskeletSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'iskelet.js'; s.onerror = () => console.warn('🦴 iskelet.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 { const s = document.createElement('script'), ms = document.getElementById('sftPolisSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'polis.js'; s.onerror = () => console.warn('🚨 polis.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 { const s = document.createElement('script'), ms = document.getElementById('sftSosyalSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'sosyal.js'; s.onerror = () => console.warn('📱 sosyal.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
+{ const s = document.createElement('script'), ms = document.getElementById('sftMaceraSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'macera.js'; s.onerror = () => console.warn('🌟 macera.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
@@ -33113,7 +33114,8 @@ const sftLoop = dtF => {
   try { if (window.__blk) __blk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🟦 blok salonları
   try { if (window.__gor) __gor.tick(paused ? 0 : dt); } catch (e) { sftErr(e); }   // 🦍 goril: kollarla hareket, kamera
   try { if (window.__yk) __yk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
-  try { if (window.__meka) __meka.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🤖 mekalar   // 🏘️ Hayat Kasabası   // 🌌 uzay (AVM'nin arkasındaki düğme de)
+  try { if (window.__meka) __meka.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
+  try { if (window.__mac) __mac.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🌟 Süper Macera   // 🤖 mekalar   // 🏘️ Hayat Kasabası   // 🌌 uzay (AVM'nin arkasındaki düğme de)
   try { islTick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // ☁️ uçan adalar   // 🗺️ harita oluşturucu
   updateDay(paused || photoMode || ADM.freeze ? 0 : dt * (ADM.daySpeed ? 40 : 1));
   updateWeather(paused || photoMode || ADM.freeze ? 0 : dt);

@@ -57,5 +57,14 @@ Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çe
 ⚔️ Saldır (5 / ⚔️ düğmesi, tüm mekalar): en yakın düşmana (düşman meka, uzaylı, canavar — insanlar asla) saldırır. Düşman yeterince küçükse ayağını üstüne getirip kaldırır ve ezer ("💥 EZİLDİ!"); büyükse yanına gidip yumruklar, ardından çift lazer atar. Araç mekalar hedefe ateş eder.
 📏 Meka boy sınırı iki katı: çağırırken 320 m'ye kadar, + güçle 440 m'ye kadar.
 💠 Meta çizgileri düzgün: eşit panel ızgarası ve köşe perçinleri, ince düzenli karbon örgü, daha pürüzsüz neon hatlar.
-🛡️ Kalkan (R basılı): karakter çömelir, baştan ayağa tam boy kalkan; çömelerek yavaşça yürüyebilirsin.
 
+🌟 SÜPER MACERA (S.F.T HISTORY) — sinematik hikâye modu. Köyde ve şehirde 🌟 ışınlanma noktası var: yanına git, V → Baştan başla / Devam et.
+  1) Çöldeki taş: karakter çölde gezer, parlayan taşı bulur; Gölge taşı elinden kapar.
+  2) Biz yokken: Gölge taşı eski tapınaktaki yuvaya takar; yer yarılır, dev canavar yükselir.
+  3) Pusu: yürürken canavar bizi bulur; sinematik dövüş (kaçış, yumruklar, uçan tekme, şok dalgası); karakter bir anda taramalıyı çıkarıp bitirir. Canavar spor saçar → "S.F.T HISTORY" reklam kartı → kontrol bize geçer.
+  4) Bozulma: karakter S.F.T boyutları arasında kayar. Sporlar dev ağaca sarılır, Spor Ağacı peşimize düşer. 4 boyutta dövüş (Neon, Ters, Gri, Kızıl): kökler yerden fışkırır, spor topları atar. Neon Koşucu, Gri Şövalye, Kızıl Büyücü yardıma gelir.
+  5) Çarpık Boyut: boyut karışımı 6 dost, 6 yardım (piksel küpleri, yankı taşları, spor yumruları, kayıp kedi, fenerler, boyut çatlağı). Uzun zaman geçer, aile oluruz.
+  6) Spor taşa bulaşır → devasalar ötesi canavar (~260 m) yükselir, minik canavarlar doğurur, bizi savaş alanına ışınlar; dostlar portaldan gelir. Kızıl Büyücü orijinalleri çağırır: insanlar, canavarlar, İskelet Kral ve iskeletleri, uzaylılar ve UFO; 200 m Meta iner. Yenilmeye başlayınca Meta bizi avucuna alıp canavarın göğsündeki açıklıktan içeri fırlatır.
+  7) Canavarın içi: 4 bekçiyle dövüş, taşa git → V → hızlı hızlı bas (Space / E / 💪 ÇEK!) ve taşı söküp çıkar → final. +5000 💰
+  Arkada gerilim müziği (WebAudio ile anlık üretilir), ara sahneler Space / Enter / ⏭ Geç ile geçilir. Kaldığın bölüm kaydedilir. İnsanlara saldırı yok: dost insanlar yere düşer, kalkar.
+🛡️ Kalkan eski hâline döndü (R basılıyken çömelme ve tam boy kalkan kaldırıldı).
