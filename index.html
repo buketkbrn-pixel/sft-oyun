@@ -513,7 +513,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.80</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.90</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -10060,6 +10060,7 @@ function hitNPC(n, dir) {
 const toP = new THREE.Vector3(), npcTarget = new THREE.Vector3();
 const npcSolid = n => n.state !== 'down' && n.state !== 'held' && n.state !== 'thrown';
 function updateNPC(n, dt) {
+  if (n.mekRide) { try { if (window.__meka && __meka.rideNpc(n, dt)) return; } catch (e) {} n.mekRide = null; }   // 👥 mekanın omzunda / ışık asansöründe
   if (n.possessed) return;   // 🧢 başındasın: onu sen yönetiyorsun
   if (n.grp && window.__sehir && __sehir.npc(n, dt)) return;   // 👥 arkadaş grubu / telefonla çeken
   if (window.__mp && window.__mp.npc(n, dt)) return;   // 👥 ev sahibinin NPC'si
@@ -21959,6 +21960,7 @@ function buddyUpdate(dt) {
   if (B.hc && (B.item || B.carry)) B.hc.visible = false;   // kendi eşyası varken senin elindekini göstermez
   const fl = B.flipT > 0 ? -(1 - B.flipT / .75) * 6.283 : 0, tl = B.tilt + fl, ly = B.tilt < -.3 ? .86 * Math.min(1, -B.tilt / 1.45) : 0;
   const C = B.clone; C.position.set(-Math.sin(B.face) * Math.sin(tl), 1 - Math.cos(tl) - ly + (B.skate ? .12 : 0), -Math.cos(B.face) * Math.sin(tl)); C.rotation.set(tl, B.face, 0, 'YXZ'); C.scale.copy(charHolder.scale); C.visible = !FLY.on;
+  if (B.mekRide) { try { if (window.__meka) __meka.rideBuddy(B, dt); } catch (e) { B.mekRide = null; } }   // 👥 kanka meka omzunda
   B.root.position.copy(B.pos); B.root.updateMatrixWorld(true);
   if (B.vb && B.vw && B.vw.visible) buddyVrmPose();
   B.bub.position.set(0, 2.6 * Math.max(.6, charHolder.scale.y), 0);
