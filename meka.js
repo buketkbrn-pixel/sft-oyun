@@ -103,6 +103,14 @@ function texOf(k, f) { if (TEX[k]) return TEX[k]; const c = document.createEleme
 const hazardTex = () => texOf('hz', c => { c.width = 128; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#ffc400'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#111'; for (let x = -32; x < 160; x += 24) { g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 12, 32); g.lineTo(x + 44, 0); g.lineTo(x + 32, 0); g.fill(); } });
 const decalTex = (txt, col) => texOf('dc' + txt + col, c => { c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#20252e'; g.fillRect(0, 0, 256, 128); g.strokeStyle = col; g.lineWidth = 6; g.strokeRect(6, 6, 244, 116); g.fillStyle = col; g.font = '900 54px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(txt, 128, 70); g.fillStyle = '#cfd8dc'; for (let i = 0; i < 26; i++) g.fillRect(24 + i * 8, 88, i % 3 ? 3 : 5, 22); });
 const screenTex = col => { const t = texOf('scr' + col, c => { c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#02060c'; g.fillRect(0, 0, 256, 128); g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= 256; x += 4) g.lineTo(x, 64 + Math.sin(x / 13) * 22 + Math.sin(x / 5) * 6); g.stroke(); g.fillStyle = col; for (let i = 0; i < 10; i++) g.fillRect(8 + i * 25, 112 - (i * 37 % 40), 14, (i * 37 % 40) + 8); g.globalAlpha = .25; for (let y = 0; y < 128; y += 4) g.fillRect(0, y, 256, 1); }); t.wrapS = T.RepeatWrapping; return t; };
+const panelTex = () => texOf('panel', c => {   // panel dikişleri, perçin noktaları, küçük ızgaralar ve yazılar (zırh yüzeyi)
+  c.width = c.height = 512; const g = c.getContext('2d'), r = (() => { let a = 7; return () => (a = (a * 16807) % 2147483647) / 2147483647; })(); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 512);
+  const cell = (x, y, w, h, d) => { if (d < 3 && w > 60 && h > 60 && r() < .8) { if (w > h) { const k = w * (.3 + r() * .4); cell(x, y, k, h, d + 1); cell(x + k, y, w - k, h, d + 1); } else { const k = h * (.3 + r() * .4); cell(x, y, w, k, d + 1); cell(x, y + k, w, h - k, d + 1); } return; }
+    g.strokeStyle = 'rgba(40,46,56,.85)'; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1; g.strokeRect(x + 4, y + 4, w - 8, h - 8);
+    g.fillStyle = 'rgba(60,66,78,.9)'; for (const [px, py] of [[x + 9, y + 9], [x + w - 9, y + 9], [x + 9, y + h - 9], [x + w - 9, y + h - 9]]) { g.beginPath(); g.arc(px, py, 2.6, 0, 6.3); g.fill(); }
+    const q = r(); if (q < .18) { g.fillStyle = 'rgba(30,34,42,.75)'; for (let i = 0; i < 5; i++) g.fillRect(x + w * .25, y + h * .3 + i * 8, w * .5, 3); } else if (q < .3) { g.fillStyle = 'rgba(30,34,42,.6)'; g.font = '700 11px monospace'; g.fillText('M-' + ((r() * 900 + 100) | 0), x + 12, y + h - 14); } else if (q < .38) { g.fillStyle = 'rgba(200,205,214,.9)'; g.fillRect(x + 8, y + h * .5 - 2, w - 16, 4); } };
+  cell(0, 0, 512, 512, 0); });
+const weaveTex = () => texOf('weave', c => { c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#b8bcc4'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 16) for (let x = 0; x < 128; x += 16) { const o = ((x + y) / 16) % 2; const gr = g.createLinearGradient(x, y, o ? x + 16 : x, o ? y : y + 16); gr.addColorStop(0, '#6d727c'); gr.addColorStop(.5, '#e6e9ee'); gr.addColorStop(1, '#6d727c'); g.fillStyle = gr; g.fillRect(x + 1, y + 1, 14, 14); } });
 function detBag() {
   const map = new Map(), M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P3 = new V3(), S3 = new V3();
   const put = (par, mt, g, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => { E.set(rx, ry, rz); Q.setFromEuler(E); M4.compose(P3.set(x, y, z), Q, S3.set(sx, sy, sz));
@@ -122,7 +130,7 @@ function pistTick(M) {
   const B = M.B; if (!B || !B.pist) return; const R0 = M.J.root;
   for (const p of B.pist) { const a = R0.worldToLocal(p.A.getWorldPosition(PV[0])), b = R0.worldToLocal(p.B.getWorldPosition(PV[1])), d = PV[2].subVectors(b, a), L = d.length(); if (L < 1e-4) continue; d.divideScalar(L);
     p.sl.position.copy(a); p.sl.quaternion.setFromUnitVectors(UP, d); p.sl.scale.y = L * .62; p.rd.position.copy(b); p.rd.quaternion.setFromUnitVectors(UP, d.negate()); p.rd.scale.y = L * .62; p.cA.position.copy(a); p.cB.position.copy(b); }
-  const t = G.elapsed; for (const x of B.anim || []) { if (x.k === 'spin') x.o.rotation[x.ax || 'z'] = t * x.sp; else if (x.k === 'pulse') x.o.material.emissiveIntensity = x.b + Math.sin(t * x.sp) * x.a; else if (x.k === 'scroll') x.o.material.map.offset.x = (t * x.sp) % 1; else if (x.k === 'glow') x.o.material.opacity = x.b + Math.sin(t * x.sp) * x.a; }
+  const t = G.elapsed; for (const x of B.anim || []) { if (x.k === 'spin') x.o.rotation[x.ax || 'z'] = t * x.sp; else if (x.k === 'pulse') x.o.material.emissiveIntensity = x.b + Math.sin(t * x.sp) * x.a; else if (x.k === 'scroll') x.o.material.map.offset.x = (t * x.sp) % 1; else if (x.k === 'glow') x.o.material.opacity = x.b + Math.sin(t * x.sp) * x.a; else if (x.k === 'scan') x.o.position.x = Math.sin(t * x.sp) * x.a; }
 }
 function build(type) {
   const t = TYPES[type], fem = !!t.fem, b = t.bulk || 1, m = mkMats(t), sb = Math.sqrt(b);
@@ -355,7 +363,7 @@ function build(type) {
     bolts(chest, Array.from({ length: 12 }, (_, i) => { const a = -1.4 + i * (2.8 / 11); return [Math.sin(a) * cw * .42, 1.42, Math.cos(a) * cd * .5]; }), .025);
     for (const y of [.55, .85]) D.put(chest, dk, B1, 0, y, zF(y) + .005, .5, .012, .01);
     // sırt itici paketi + nozullar + anten + omurga kabloları
-    const bz = -zF(.95) - .14; D.put(chest, A2, B1, 0, .95, bz, cw * .42, .78, .3); D.put(chest, A, B1, 0, 1.28, bz - .02, cw * .44, .14, .34); grille(chest, 0, .95, bz - .155, 6, cw * .3, .03, .02, 0, 0, .08);
+    const bz = -zF(.95) - .14, bzz = () => bz; D.put(chest, A2, B1, 0, .95, bz, cw * .42, .78, .3); D.put(chest, A, B1, 0, 1.28, bz - .02, cw * .44, .14, .34); grille(chest, 0, .95, bz - .155, 6, cw * .3, .03, .02, 0, 0, .08);
     for (const sgn of [-1, 1]) { D.put(chest, dk, cyl(.5, .38, 1, 14), sgn * .2, .5, bz - .05, .2, .3, .2); const gl = mesh(geo('ndisc', () => new T.CircleGeometry(.5, 18)), glw, chest, sgn * .2, .345, bz - .05, .16, .16, .16); gl.rotation.x = PI / 2; AN.push({ k: 'glow', o: gl, b: .55, a: .3, sp: 7 + sgn });
       D.put(chest, sil, cyl(.5, .5, 1, 6), sgn * .26, 1.62, bz - .02, .025, .5, .025, -.25, 0, sgn * .18); D.put(chest, led2, S1, sgn * .3, 1.86, bz - .08, .06, .06, .06);
       for (let k = 0; k < 2; k++) D.put(chest, k ? led : blk, C1, sgn * (.06 + k * .05), .3, -zF(.3) - .04, .035, .7, .035); }
@@ -375,6 +383,25 @@ function build(type) {
       P.push(piston(root, A2, sil, L.kn, [sg * -.04, -1.5, -rS(-1.5) * 1.1], L.an, [0, .08, -.24], .035));
       D.put(L.an, dk, cyl(0, .5, 1, 8), 0, -.25, -.32, .1, .22, .1, -2.3); D.put(L.an, sil, B1, 0, -.12, .45, .2, .04, .3, -.35);
     }
+
+    // 🧩 yüzey ayrıntısı: zırhta panel dikişleri + perçinler (map + kabartma), kaslarda karbon örgü
+    try { const pt = panelTex().clone(); pt.needsUpdate = true; pt.wrapS = pt.wrapT = T.RepeatWrapping; pt.repeat.set(3, 2); for (const mt of [A, A2]) { mt.map = pt; mt.bumpMap = pt; mt.bumpScale = 1.4; mt.needsUpdate = true; }
+      const wv = weaveTex().clone(); wv.needsUpdate = true; wv.wrapS = wv.wrapT = T.RepeatWrapping; wv.repeat.set(8, 6); mu.map = wv; mu.bumpMap = wv; mu.bumpScale = 1; mu.needsUpdate = true; } catch (e) {}
+    /* — ek ayrıntılar (2. kat) — */
+    for (const s of [0, 1]) { const sg = s ? -1 : 1, Ar = J.arm[s], sh = Ar.sh, el = Ar.el, hb = Ar.hb, rF = y => rAt(PROF.fa, y) * ak * .82;
+      P.push(piston(root, A2, sil, chest, [sg * cw * .3, 1.0, -.16], sh, [sg * .02, -.55, -.12 * ak], .04));   // koltuk altı: göğüsten pazıya omuz pistonu
+      D.put(el, dk, cyl(.5, .38, 1, 12), sg * (rF(-1.25) * .9), -1.25, -.05, .12, .14, .12, 0, 0, sg * -1.35); const wg = mesh(geo('ndisc', () => new T.CircleGeometry(.5, 18)), glw, el, sg * (rF(-1.25) * .9 + .075), -1.25, -.05, .08, .08, .08); wg.rotation.y = sg * PI / 2; AN.push({ k: 'glow', o: wg, b: .5, a: .35, sp: 9 });   // bilek iticisi
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; D.put(el, sil, hx, Math.cos(a) * .14 * ak, -.52, Math.sin(a) * .13 * ak, .045, .02, .045); }   // dirsek altı altıgen cıvatalar
+      D.put(hb, blk, B1, 0, -.25, .078, .3, .3, .02); for (let f = 0; f < 4; f++) D.put(hb, led, S1, (s ? -1 : 1) * (.15 - f * .1), -.42, -.1, .025, .025, .015);   // avuç tutma pedi + boğum LED'leri
+      for (const segs of Ar.f) D.put(segs[2], A, B1, 0, -.06, .03, .06, .07, .02);   // parmak ucu pedleri
+    }
+    for (const sgn of [-1, 1]) { for (let i = 0; i < 7; i++) D.put(chest, A2, B1, sgn * cw * .45, .5 + i * .1, -.05, .1, .018, .34, 0, sgn * .25, sgn * -.3);   // yan soğutma kanatçıkları
+      D.put(neck, sil, cyl(.5, .5, 1, 8), sgn * .14, .2, -.06, .035, .32, .035, .2, 0, sgn * .3);   // boyun hidrolikleri
+      for (const L of [J.leg[sgn > 0 ? 0 : 1]]) { D.put(L.kn, dk, cyl(.5, .38, 1, 12), sgn * .04, -1.15, -rAt(PROF.sh, -1.15) * lk * .82 - .05, .16, .16, .16, PI / 2 + .3); const cg = mesh(geo('ndisc', () => new T.CircleGeometry(.5, 18)), glw, L.kn, sgn * .04, -1.2, -rAt(PROF.sh, -1.15) * lk * .82 - .14, .12, .12, .12); cg.rotation.x = -PI / 2 + .3; AN.push({ k: 'glow', o: cg, b: .45, a: .3, sp: 6 + sgn });   // baldır iticisi
+        D.put(L.an, led2, tor(.5, .1), 0, -.33, -.12, .2, .2, .2, PI / 2); }   // topuk itici halkası
+      D.put(hips, A2, B1, sgn * .22, -.05, -pz * .62, .16, .2, .06, .2); grille(hips, sgn * .22, -.05, -pz * .66, 4, .12, .02, .02, 0, 0, .05); }   // kalça arka iticileri
+    D.put(chest, dec, B1, 0, 1.12, bzz() - .17, .34, .17, .012);   // sırt paketinde "META" yazısı
+    const scan = mesh(B1, led, vis, 0, -.3, .335, .05, .03, .012); AN.push({ k: 'scan', o: scan, a: .2, sp: 1.6 });   // vizörde gezen tarama ışığı
     /* — KAFA — */
     for (const sgn of [-1, 1]) { D.put(hg, sil, cyl(.5, .3, 1, 8), sgn * .36, .82, -.2, .035, .62, .035, -.55, 0, sgn * .32); D.put(hg, led2, S1, sgn * .47, 1.06, -.38, .07, .07, .07);
       D.put(hg, A2, cyl(.5, .5, 1, 18), sgn * .4, .44, -.04, .26, .05, .26, 0, 0, PI / 2); for (let i = 0; i < 3; i++) D.put(hg, blk, B1, sgn * .43, .38 + i * .06, -.04, .02, .025, .16); }
