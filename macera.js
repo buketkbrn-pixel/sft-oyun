@@ -452,10 +452,6 @@ function mkMinion(s) {
 }
 function minPose(m, ph, w, dt) { m.b.position.y = .72 + Math.abs(Math.sin(ph * 2)) * .12 * w; m.legs.forEach((l, i) => { l.rotation.x = Math.sin(ph * 2 + (i % 2 ? PI : 0) + (i < 2 ? 0 : PI)) * .7 * w; }); }
 
-/* 🛸 UFO */
-function mkUfo() { const g = new THREE.Group(); mk(new THREE.SphereGeometry(9, 24, 12), MS(0xb8c2d0, { metalness: .85, roughness: .25 }), 0, 0, 0, g).scale.set(1, .22, 1); mk(new THREE.SphereGeometry(3.6, 16, 10, 0, TAU, 0, PI / 2), MS(0x7df9ff, { emissive: 0x1aa6c9, emissiveIntensity: .8, transparent: true, opacity: .8 }), 0, 1.4, 0, g);
-  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mk(new THREE.SphereGeometry(.45, 8, 6), MB(i % 2 ? 0x7dff5a : 0xffe14a, { toneMapped: false }), Math.cos(a) * 8.2, -.6, Math.sin(a) * 8.2, g); }
-  const b = new THREE.Mesh(new THREE.ConeGeometry(7, 40, 24, 1, true).translate(0, -20, 0), ADD(0x7dff9a, { opacity: .18, side: THREE.DoubleSide })); g.add(b); g.userData.beam = b; noShadow(g); G.scene.add(g); return g; }
 
 /* 🫀 canavarın içi: göğüs açıklığından girilen organik oda (gökyüzünde ayrı bir zemin) */
 const FL = 900;
@@ -528,26 +524,28 @@ function allyTick(u, dt, t) {
   if (B) B.P.crouch = lerp(B.P.crouch, 0, 1 - Math.exp(-4 * dt));
   u.rt -= dt; if (u.rt <= 0) { u.rt = rnd(.4, .8); u.tgt = nearEnemy(u.pos, u.sight || 150, u.wpn !== 'big'); }
   let T = u.tgt; if (T && (!T.alive || !T.g.parent)) T = u.tgt = null;
-  if (u.fly) { u.pos.y = lerp(u.pos.y, (u.home ? u.home.y : gnd(u.pos.x, u.pos.z) + 30), 1 - Math.exp(-dt)); }
+  if (u.fly) { u.pos.y = lerp(u.pos.y, gnd(u.pos.x, u.pos.z) + (u.alt || 24), 1 - Math.exp(-dt)); }
   if (!T) { if (A) { A.gun = A.rifle = false; } const H = u.home; if (H && Math.hypot(H.x - u.pos.x, H.z - u.pos.z) > 4) mv(u, H.x, H.z, u.spd * .6, dt); else idle(u); return; }
   const d = Math.hypot(T.pos.x - u.pos.x, T.pos.z - u.pos.z) - T.r, rng = u.rng;
   if (d > rng) { const tx = T.pos.x + Math.cos(u.oa) * (T.r + rng * .7), tz = T.pos.z + Math.sin(u.oa) * (T.r + rng * .7); mv(u, tx, tz, u.spd, dt); if (A && u.wpn === 'gun' && d < rng * 2.2) { A.gun = A.rifle = true; } else if (A) A.gun = A.rifle = false; }
-  else { idle(u); u.h = Math.atan2(T.pos.x - u.pos.x, T.pos.z - u.pos.z); if (A) { A.h = u.h; A.gun = A.rifle = u.wpn === 'gun' || u.wpn === 'ray'; A.rifle = u.wpn === 'gun'; } if (B) B.g.rotation.y = u.h;
+  else { idle(u); u.h = Math.atan2(T.pos.x - u.pos.x, T.pos.z - u.pos.z); if (A) { A.h = u.h; A.gun = A.rifle = u.wpn === 'gun' || u.wpn === 'ray'; A.rifle = u.wpn === 'gun'; } if (B) B.g.rotation.y = u.h; if (u.g && !u.m) u.g.rotation.y = u.h;
     u.cd -= dt; if (u.cd <= 0) { u.cd = u.rate * rnd(.8, 1.2); attack(u, T); } }
 }
 function mv(u, x, z, spd, dt) {
   const dx = x - u.pos.x, dz = z - u.pos.z, d = Math.hypot(dx, dz); if (d < .3) { idle(u); return; } const v = Math.min(spd, d / dt);
   u.pos.x += dx / d * v * dt; u.pos.z += dz / d * v * dt; if (!u.fly) u.pos.y = gnd(u.pos.x, u.pos.z); u.h = Math.atan2(dx, dz);
-  if (u.A) { u.A.h = u.h; u.A.spd = spd; u.A.run = spd > 4.2; } if (u.B) { u.B.g.rotation.y = u.h; u.B.P.wk = Math.min(1, u.B.P.wk + dt * 3); u.B.P.ph += dt * spd * 1.2 / u.B.s; } if (u.m) { u.g.rotation.y = u.h; u.ph = (u.ph || 0) + dt * spd * 2.4; u.wk = 1; } if (u.g && u.fly) u.g.rotation.y += 0;
+  if (u.A) { u.A.h = u.h; u.A.spd = spd; u.A.run = spd > 4.2; } if (u.B) { u.B.g.rotation.y = u.h; u.B.P.wk = Math.min(1, u.B.P.wk + dt * 3); u.B.P.ph += dt * spd * 1.2 / u.B.s; } if (u.m) { u.g.rotation.y = u.h; u.ph = (u.ph || 0) + dt * spd * 2.4; u.wk = 1; } else if (u.g && !u.B) { if (!u.fly) u.g.rotation.y = u.h; u.ph = (u.ph || 0) + dt * spd * .9 / (u.sc || 1); u.wk = Math.min(1, (u.wk || 0) + dt * 4); }
 }
-function idle(u) { if (u.A) { u.A.spd = 0; u.A.run = false; } if (u.B) u.B.P.wk = Math.max(0, u.B.P.wk - .1); if (u.m) u.wk = Math.max(0, (u.wk || 0) - .1); }
+function idle(u) { if (u.A) { u.A.spd = 0; u.A.run = false; } if (u.B) u.B.P.wk = Math.max(0, u.B.P.wk - .1); if (u.m || u.g) u.wk = Math.max(0, (u.wk || 0) - .1); }
 function muzzle(u, out) { if (u.A) { handOf(u.A, out); return out.addScaledVector(TV[3].set(Math.sin(u.h), 0, Math.cos(u.h)), .5 * u.A.s); } return out.copy(u.pos).setY(u.pos.y + (u.fly ? -1 : 2)); }
 function attack(u, T) {
   const tp = TV[2].copy(T.pos).setY(T.pos.y + Math.min(T.ht, 3) * .5), dir = TV[1].set(T.pos.x - u.pos.x, 0, T.pos.z - u.pos.z).normalize(); const near = Math.hypot(u.pos.x - G.player.position.x, u.pos.z - G.player.position.z) < 60;
   if (u.wpn === 'gun') { const a = muzzle(u, new V3()); for (let i = 0; i < 2; i++) tracer(a, TV[0].copy(tp).add(TV[4].set(rnd(-.3, .3), rnd(-.3, .3), rnd(-.3, .3)))); dmgE(T, u.dmg, dir); if (near && Math.random() < .5) snd('rifle', { at: u.pos, gain: .18, range: 70 }); }
   else if (u.wpn === 'ray' || u.wpn === 'ufo') { const a = muzzle(u, new V3()); line(a, tp.clone(), u.wpn === 'ufo' ? 0x7dff5a : 0xb6ff3a, u.wpn === 'ufo' ? .45 : .07, .16); dmgE(T, u.dmg, dir); sparks(tp, 5, 0xb6ff3a, 4); if (near) snd('laser', { at: u.pos, gain: .2 }); }
   else if (u.wpn === 'magic') { const a = muzzle(u, new V3()); a.y += .6; const v = tp.clone().sub(a); const tt = Math.max(.35, v.length() / 26); proj({ p: a, v: v.divideScalar(tt).add(TV[5].set(0, 4.9 * tt, 0)), g: 9.8, r: .6, ar: 2.6, dmg: u.dmg, team: 'al', col: u.col || 0xff6a2a, size: .32 }); if (u.A) u.A.arms = { R: [-2.6, .1, -.1], k: 18 }; setTimeout(() => { if (u.A) u.A.arms = null; }, 300); }
-  else if (u.wpn === 'claw') { if (u.B) { if (Math.random() < .5) u.B.P.swL = .01; else u.B.P.swR = .01; } setTimeout(() => { if (T.alive) { dmgE(T, u.dmg, dir); sparks(tp, 8, 0xffffff, 5); } }, 350); }
+  else if (u.wpn === 'eyes') { const m = u.am, e = m.eyes[2] || m.eyes[0]; const a = e.getWorldPosition(new V3()); line(a, tp.clone(), u.am && u.sc > 1.8 ? 0xff2e63 : 0xffa000, .12 * (u.sc || 1), .2); dmgE(T, u.dmg, dir); sparks(tp, 8, 0xffa000, 5); u.at = .6; if (near) snd('laser', { at: u.pos, gain: .25 }); }
+  else if (u.wpn === 'fire') { const D = u.D, a = D.head.getWorldPosition(new V3()); u.at = .9; for (let i = 0; i < 3; i++) { const q = tp.clone().add(TV[5].set(rnd(-2, 2), 0, rnd(-2, 2))), v = q.sub(a), tt = Math.max(.4, v.length() / 30); proj({ p: a.clone(), v: v.divideScalar(tt).add(TV[6].set(0, 4.9 * tt, 0)), g: 9.8, r: .8, ar: 3.2, dmg: u.dmg, team: 'al', col: 0xff7a2a, size: .7 }); } line(a, tp.clone(), 0xff9a2e, .5, .25); if (near) snd('boom', { at: u.pos, gain: .35 }); }
+  else if (u.wpn === 'claw') { u.at = .5; if (u.B) { if (Math.random() < .5) u.B.P.swL = .01; else u.B.P.swR = .01; } setTimeout(() => { if (T.alive) { dmgE(T, u.dmg, dir); sparks(tp, 8, 0xffffff, 5); } }, 350); }
   else if (u.wpn === 'big') { if (u.A) { actPunch(u.A); } setTimeout(() => { for (const X of TG) { const e = X.id; if (e.min && Math.hypot(e.pos.x - T.pos.x, e.pos.z - T.pos.z) < 4.5) dmgE(e, u.dmg, dir); } ring(T.pos, 1, 6, 0xffe1a0, .45); dust(T.pos.x, T.pos.y, T.pos.z, 5, 2.5); if (near) snd('slam', { at: T.pos, gain: .5 }); }, 160); }
   else { if (u.A) actPunch(u.A); dmgE(T, u.dmg, dir); sparks(tp, 6, 0xffffff, 4); if (near && Math.random() < .4) snd(u.wpn === 'sword' ? 'swing' : 'punch', { at: u.pos, gain: .3 }); }
 }
@@ -557,7 +555,7 @@ function minTick(u, dt, t) {
   if (u.rt <= 0) { u.rt = rnd(.35, .7); let best = null, bd = u.sight || 90; const P = G.player.position; if (MC.plTgt) { const d = Math.hypot(P.x - u.pos.x, P.z - u.pos.z); if (d < bd) { bd = d; best = 'pl'; } }
     for (const a of UN) if (a.team === 'al' && !a.down && !a.fly) { const d = Math.hypot(a.pos.x - u.pos.x, a.pos.z - u.pos.z); if (d < bd) { bd = d; best = a; } } u.tgt = best; }
   const T = u.tgt; let tx, tz, tr = 1.5;
-  if (T === 'pl') { tx = G.player.position.x; tz = G.player.position.z; } else if (T && !T.down) { tx = T.pos.x; tz = T.pos.z; tr = T.B ? 2.6 * T.B.s / .6 : T.king ? 3 : 1.4; } else if (MC.rally) { tx = MC.rally.x + Math.cos(u.oa) * 10; tz = MC.rally.z + Math.sin(u.oa) * 10; } else { idle(u); minPose(u, u.ph || 0, 0, dt); return; }
+  if (T === 'pl') { tx = G.player.position.x; tz = G.player.position.z; } else if (T && !T.down) { tx = T.pos.x; tz = T.pos.z; tr = T.B ? 2.6 * T.B.s / .6 : T.king ? 3 : T.kind === 'alien' ? 2.4 * (T.sc || 1) : T.kind === 'mon' ? 1.8 : 1.4; } else if (MC.rally) { tx = MC.rally.x + Math.cos(u.oa) * 10; tz = MC.rally.z + Math.sin(u.oa) * 10; } else { idle(u); minPose(u, u.ph || 0, 0, dt); return; }
   const d = Math.hypot(tx - u.pos.x, tz - u.pos.z);
   if (d > tr) mv(u, tx, tz, u.spd, dt); else { idle(u); u.h = Math.atan2(tx - u.pos.x, tz - u.pos.z); u.g.rotation.y = u.h; u.cd -= dt; if (u.cd <= 0 && T) { u.cd = 1.15 * rnd(.8, 1.3); u.b.position.z = .35; setTimeout(() => { u.b.position.z = 0; }, 140); if (T === 'pl') hurt(u.dmg, u.pos); else uHurt(T, u.dmg + 2); } }
   minPose(u, u.ph || 0, u.wk || 0, dt);
@@ -897,17 +895,31 @@ function segBattle1() {
   MC.plTgt = true; MC.rally = BF(); MC.kills = 0; MC.far = 2400; mood('action'); ensureCol(1);
   seg('savas1', { start() {}, tick(dt) { colAI(dt, 14, 1.5); obj('⚔️ Minik canavarları durdur: ' + Math.min(MC.kills, 15) + '/15'); if (MC.kills >= 15) ch7(); }, retry() { G.hp = G.HPMAX; } });
 }
-function army(bf, h) {
+function army(bf, h) {   // 🧙 orijinaller: oyuna daha önce eklediklerimiz (köylüler, Mia ve arkadaşları, arena canavarları, zombiler, İskelet Kral, dev uzaylılar, ejderha)
   const L = [], back = (x, z) => TV[0].copy(bf).addScaledVector(fwd(h), z).add(TV[1].set(Math.cos(h) * x, 0, -Math.sin(h) * x)).clone();
   const P4 = [-36, -12, 12, 36].map(x => back(x, -34));
-  for (let i = 0; i < 10; i++) { const A = stick(0x2d5aa8, pick([0xf1c27d, 0xc68642, 0x8d5524, 0xffdbac])); hat(A, 'army'); held(A, 'gun'); const u = unit({ team: 'al', kind: 'human', A, pos: A.pos, wpn: 'gun', spd: 4.6, rng: 22, dmg: 4, rate: .45, hpMax: 50, grp: 0 }); L.push(u); }
-  for (let i = 0; i < 4; i++) { const B = mkBeast({ s: .55, body: 0x2a5a78, spike: 0x5ad8ff, eye: 0x7df9ff }); own(B.g); const u = unit({ team: 'al', kind: 'beast', B, pos: B.g.position, wpn: 'claw', spd: 5.6, rng: 2.4, dmg: 11, rate: 1.1, hpMax: 140, grp: 1 }); L.push(u); }
-  { const A = wrapRig(G.makeThemeRig('skeleton'), { s: 2.6 }); hat(A, 'crown'); cape(A, 0x8a0a1a, .9); const u = unit({ team: 'al', kind: 'king', A, pos: A.pos, wpn: 'big', spd: 4.2, rng: 3.6, dmg: 20, rate: 1.3, hpMax: 400, grp: 2 }); u.king = true; L.push(u); S.king = u; }
-  for (let i = 0; i < 8; i++) { const A = wrapRig(G.makeThemeRig('skeleton')); const u = unit({ team: 'al', kind: 'skel', A, pos: A.pos, wpn: 'sword', spd: 5.3, rng: 1.6, dmg: 6, rate: .7, hpMax: 40, grp: 2 }); L.push(u); }
-  for (let i = 0; i < 6; i++) { const A = stick(0x6dff8e, 0x9dff9a); hat(A, 'alien'); held(A, 'ray'); const u = unit({ team: 'al', kind: 'alien', A, pos: A.pos, wpn: 'ray', spd: 4.5, rng: 18, dmg: 5, rate: .7, hpMax: 45, grp: 3 }); L.push(u); }
-  { const g = mkUfo(); own(g); const u = unit({ team: 'al', kind: 'ufo', g, pos: g.position, wpn: 'ufo', spd: 7, rng: 45, dmg: 9, rate: 1, hpMax: 999, fly: true, grp: 3, sight: 200 }); u.inv = true; L.push(u); S.ufo = u; }
-  L.forEach((u, i) => { const pp = P4[u.grp]; const p = pp.clone().add(TV[2].set(rnd(-4, 4), 0, rnd(-3, 3))); u.pos.copy(p); u.pos.y = u.fly ? p.y + 80 : gnd(p.x, p.z); u.h = h; if (u.A) { u.A.h = h; u.A.g.visible = false; } if (u.B) { u.B.g.visible = false; u.B.g.rotation.y = h; } if (u.g) u.g.visible = false; u.home = TV[3].copy(bf).add(TV[4].set(rnd(-40, 40), 0, rnd(-30, 5))).clone(); u.start = p.clone(); u.out = p.clone().addScaledVector(fwd(h), 9); });
+  let NC = []; try { NC = (G.npcs || []).map(n => n.color).filter(c => c != null); } catch (e) {} if (NC.length < 4) NC = [0xe53935, 0x1e88e5, 0x43a047, 0xfdd835, 0x8e24aa, 0xfb8c00, 0x00acc1, 0x6d4c41];
+  for (let i = 0; i < 10; i++) { const A = stick(NC[i % NC.length]); L.push(unit({ team: 'al', kind: 'human', A, pos: A.pos, wpn: 'melee', spd: 4.8, rng: 1.6, dmg: 6, rate: .65, hpMax: 50, grp: 0 })); }
+  for (const [k, n] of [['girlA', 'Mia'], ['girlB', 'Luna'], ['girlC', 'Mita'], ['boy', 'Anime Erkek']]) { const A = stick(0xffffff); A.r.stick.visible = false; const u = unit({ team: 'al', kind: 'vrm', vk: k, nm: n, A, pos: A.pos, wpn: 'melee', spd: 5.4, rng: 1.7, dmg: 9, rate: .55, hpMax: 90, grp: 0 }); u.tag = nameTag(n); A.g.add(u.tag); L.push(u); }
+  for (let i = 0; i < 4; i++) { let g = null; try { g = G.PLACEHOLDERS.monster(); } catch (e) {} if (!g) continue; const w = new THREE.Group(); w.add(g); w.scale.setScalar(1.6); own(w); L.push(unit({ team: 'al', kind: 'mon', g: w, parts: g.userData.parts, pos: w.position, wpn: 'claw', spd: 5, rng: 2.2, dmg: 10, rate: 1, hpMax: 120, grp: 1 })); }
+  for (let i = 0; i < 3; i++) { let r = null; try { r = G.makeThemeRig('zombie'); } catch (e) {} if (!r) continue; r.stick.visible = true; const A = wrapRig(r); L.push(unit({ team: 'al', kind: 'zombie', A, pos: A.pos, wpn: 'melee', spd: 3.4, rng: 1.5, dmg: 7, rate: .9, hpMax: 70, grp: 1 })); }
+  { let r = null; try { r = G.makeThemeRig('skeleton'); } catch (e) {} if (r) { r.stick.visible = true; const A = wrapRig(r, { s: 2.6 }); const gold = MS(0xd4a73a, { metalness: .8, roughness: .3, emissive: 0x3a2a00 }); const cr = new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, .1, 8, 1, true), gold); cr.position.y = .2; r.head.add(cr); for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.025, .08, 4), gold); sp.position.set(Math.sin(i * 1.256) * .13, .28, Math.cos(i * 1.256) * .13); r.head.add(sp); }
+    const u = unit({ team: 'al', kind: 'king', A, pos: A.pos, wpn: 'big', spd: 4.2, rng: 3.6, dmg: 20, rate: 1.3, hpMax: 480, grp: 2 }); u.king = true; u.tag = nameTag('İskelet Kral', '#ffd54f'); u.tag.position.y = 2.6; A.g.add(u.tag); L.push(u); S.king = u; } }
+  for (let i = 0; i < 8; i++) { let r = null; try { r = G.makeThemeRig('skeleton'); } catch (e) {} if (!r) continue; r.stick.visible = true; const A = wrapRig(r); L.push(unit({ team: 'al', kind: 'skel', A, pos: A.pos, wpn: 'sword', spd: 5.3, rng: 1.6, dmg: 6, rate: .7, hpMax: 60, grp: 2 })); }
+  const mkA = window.__sehir && __sehir.makeAlien;
+  if (mkA) for (let i = 0; i < 4; i++) { const lead = i === 3, m = mkA(lead), sc = lead ? 2.1 : 1.5; m.root.scale.setScalar(sc); own(m.root); const u = unit({ team: 'al', kind: 'alien', g: m.root, am: m, pos: m.root.position, wpn: 'eyes', spd: 4.2, rng: 32, dmg: 8, rate: .9, hpMax: 600, grp: 3, sc }); if (lead) { u.tag = nameTag('Uzaylı Lider', '#ff8ad6'); u.tag.position.y = 12.5; u.tag.scale.multiplyScalar(1 / sc * 4); m.root.add(u.tag); } L.push(u); }
+  if (G.buildDragon) { try { const D = G.buildDragon(), w = new THREE.Group(); w.add(D.g); w.scale.setScalar(3); own(w); const u = unit({ team: 'al', kind: 'dragon', g: w, D, pos: w.position, wpn: 'fire', spd: 10, rng: 34, dmg: 12, rate: 1.3, hpMax: 999, fly: true, grp: 3, sight: 220 }); u.inv = true; u.ph = 0; L.push(u); S.dragon = u; } catch (e) { console.warn('ejderha', e); } }
+  L.forEach(u => { const pp = P4[u.grp]; const p = pp.clone().add(TV[2].set(rnd(-4, 4), 0, rnd(-3, 3))); u.pos.copy(p); u.pos.y = u.fly ? p.y + 80 : gnd(p.x, p.z); u.h = h; if (u.A) { u.A.h = h; u.A.g.visible = false; } if (u.g) { u.g.visible = false; u.g.rotation.y = h; } u.home = TV[3].copy(bf).add(TV[4].set(rnd(-40, 40), 0, rnd(-30, 5))).clone(); u.start = p.clone(); u.out = p.clone().addScaledVector(fwd(h), 9); });
   return { L, P4 };
+}
+function nameTag(t, col) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.font = 'bold 34px system-ui,sans-serif'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.7)'; x.strokeText(adT(t), 128, 44); x.fillStyle = col || '#ffffff'; x.fillText(adT(t), 128, 44); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(1.6, .4, 1); s.position.y = 2.3; return s; }
+function kindTick(u, dt, t) {   // orijinallerin kendi animasyonları
+  const w = u.wk || 0; u.at = Math.max(0, (u.at || 0) - dt);
+  if (u.kind === 'vrm' && u.A) { if (!u.av && !u.vf) { let r = null; try { r = G.vrmAvatarMake(u.vk, u.A.r); } catch (e) { r = null; } if (r && r !== 'wait') { u.A.g.add(r.o); u.av = r.av; } else if (!r) { u.vf = true; u.A.r.stick.visible = true; } } if (u.av && u.A.g.visible) { u.A.g.updateMatrixWorld(true); try { G.vrmAvatarPose(u.av); } catch (e) {} } return; }
+  if (u.kind === 'mon') { const P = u.parts, ph = u.ph || 0, a = u.at > 0 ? Math.sin((1 - u.at / .5) * PI) : 0; P.legL.rotation.x = Math.sin(ph * 2) * .6 * w; P.legR.rotation.x = -Math.sin(ph * 2) * .6 * w; P.armL.rotation.x = -Math.sin(ph * 2) * .4 * w - a * 2.2; P.armR.rotation.x = Math.sin(ph * 2) * .4 * w - a * 2.2; P.torso.rotation.x = .1 * w + a * .3; P.head.rotation.y = Math.sin(t * .8 + u.oa) * .3; P.body.position.y = Math.abs(Math.sin(ph * 2)) * .06 * w; if (u.down > 0) { u.g.rotation.x = -1.3; } else u.g.rotation.x = 0; return; }
+  if (u.kind === 'alien') { const m = u.am, ph = u.ph || 0; m.legs.forEach((L, i) => { L.hip.rotation.x = Math.sin(ph * 1.4 + i * PI) * .5 * w; L.kn.rotation.x = Math.max(0, Math.sin(ph * 1.4 + i * PI + 1)) * .7 * w; }); m.arms.forEach((A, i) => { A.sh.rotation.x = Math.sin(ph * 1.4 + i * PI) * .35 * w - (u.at > 0 ? 1.3 : 0); }); m.neck.rotation.y = Math.sin(t * .5 + u.oa) * .25; m.body.position.y = u.down > 0 ? -3 : 0; m.body.rotation.x = u.down > 0 ? -1.2 : 0; return; }
+  if (u.kind === 'dragon') { const D = u.D; u.ph += dt * 3.2 * PI; const cur = Math.sin(u.ph); for (const Wn of [D.wingL, D.wingR]) { Wn.root.rotation.z = Wn.s * (cur * .75 + .1); Wn.root.rotation.y = 0; Wn.outer.rotation.z = -Wn.s * Math.sin(u.ph - .7) * .6; }
+    D.neck.forEach((p, i) => { p.rotation.y = Math.sin(t * 1.3 - i * .5) * .08; p.rotation.x = (i ? -.12 : -.55) + .08 + Math.sin(t * 2 - i * .4) * .03; }); D.tail.forEach((p, i) => { p.rotation.y = Math.sin(t * 2.6 - i * .55) * .1; }); D.jaw.rotation.x = .1 + (u.at > 0 ? .55 : 0); u.g.rotation.y = u.h; return; }
 }
 function showU(u, on) { if (u.A) u.A.g.visible = on; if (u.B) u.B.g.visible = on; if (u.g) u.g.visible = on; }
 function spawnMeta() {
@@ -919,9 +931,9 @@ function ch7() {
   cine([
     { d: 3.6, cap: '🧙 Kızıl Büyücü: “Orijinalleri çağırıyorum!”', s: () => { PC.pos.copy(P); PC.h = h; wz.g.visible = true; wz.pos.copy(wp); wz.h = h + PI; snd('magic', { gain: 1 }); circ = own(mk(new THREE.RingGeometry(.8, 1, 64).rotateX(-PI / 2), ADD(0xff6a2a, { opacity: .9, side: THREE.DoubleSide }), wp.x, wp.y + .2, wp.z)); },
       u: (k, t) => { wz.arms = { R: [-3, .1, 0], L: [-2.4, -.4, -.2], k: 8 }; wz.spd = 0; circ.scale.setScalar(1 + ss(k) * 26); circ.rotation.y += .02; if (wz.orb) { wz.orb.scale.setScalar(1 + k * 2); sparks(wz.orb.getWorldPosition(TV[6]), 3, 0xff8a3a, 3); } }, cam: k => camSet(TV[0].copy(wp).addScaledVector(fwd(h + PI), 3.4).add(TV[1].set(Math.cos(h) * 1.2, 0, -Math.sin(h) * 1.2)).setY(wp.y + .7), TV[2].copy(wp).setY(wp.y + 2)) },
-    { d: 7.8, cap: 'İnsanlar · Canavarlar · İskelet Kral · Uzaylılar', s: () => { AR = army(P, h); for (const pp of AR.P4) { const g = own(new THREE.Group()); g.position.copy(pp).setY(pp.y + 4.5); g.rotation.y = h; mk(new THREE.TorusGeometry(4.2, .4, 10, 40), MB(0xffa24a, { toneMapped: false }), 0, 0, 0, g); mk(new THREE.CircleGeometry(4, 32), ADD(0xff8a3a, { opacity: .45, side: THREE.DoubleSide }), 0, 0, 0, g); g.scale.setScalar(.01); portals.push(g); } snd('portal', { gain: 1 }); riser(7.8, .7); },
+    { d: 7.8, cap: 'Köylüler · Mia, Luna, Mita · Arena canavarları · İskelet Kral · Dev uzaylılar · Ejderha', s: () => { AR = army(P, h); for (const pp of AR.P4) { const g = own(new THREE.Group()); g.position.copy(pp).setY(pp.y + 4.5); g.rotation.y = h; mk(new THREE.TorusGeometry(4.2, .4, 10, 40), MB(0xffa24a, { toneMapped: false }), 0, 0, 0, g); mk(new THREE.CircleGeometry(4, 32), ADD(0xff8a3a, { opacity: .45, side: THREE.DoubleSide }), 0, 0, 0, g); g.scale.setScalar(.01); portals.push(g); } snd('portal', { gain: 1 }); riser(7.8, .7); },
       u: (k, t) => { portals.forEach((g, i) => { g.scale.setScalar(Math.max(.01, Math.min(1, (k - i * .08) * 5))); g.rotation.z += .02; }); const th = [.12, .3, .48, .64]; for (const u of AR.L) { const q = clamp((k - th[u.grp]) / .3, 0, 1); if (q > 0 && !u.shown) { u.shown = true; showU(u, true); sparks(u.pos.clone().setY(u.pos.y + 1), 6, 0xffa24a, 4); }
-        if (u.fly) { u.pos.copy(u.start).setY(lerp(u.start.y + 80, gnd(u.start.x, u.start.z) + 28, ss(q))); } else if (q > 0) { u.pos.lerpVectors(u.start, u.out, q); u.pos.y = gnd(u.pos.x, u.pos.z); if (u.A) { u.A.spd = q < 1 ? 3.2 : 0; } if (u.B) { u.B.P.wk = q < 1 ? 1 : 0; u.B.P.ph += .1; } } } wz.arms = { R: [-3, .1, 0], k: 6 }; },
+        if (u.fly) { u.pos.copy(u.start).setY(lerp(u.start.y + 80, gnd(u.start.x, u.start.z) + 24, ss(q))); } else if (q > 0) { u.pos.lerpVectors(u.start, u.out, q); u.pos.y = gnd(u.pos.x, u.pos.z); if (u.A) { u.A.spd = q < 1 ? 3.2 : 0; } if (u.B) { u.B.P.wk = q < 1 ? 1 : 0; u.B.P.ph += .1; } if (u.g) { u.wk = q < 1 ? 1 : 0; u.ph = (u.ph || 0) + .08; } } } wz.arms = { R: [-3, .1, 0], k: 6 }; },
       e: () => { for (const u of AR.L) { showU(u, true); u.shown = true; } portals.forEach(g => { g.visible = false; }); circ.visible = false; wz.arms = null; },
       cam: k => { const a = TV[0].copy(AR.P4[0]).addScaledVector(fwd(h), 26), b = TV[1].copy(AR.P4[3]).addScaledVector(fwd(h), 26); CAM.on = true; CAM.p.lerpVectors(a, b, ss(k)); CAM.p.y = Math.max(P.y, gnd(CAM.p.x, CAM.p.z)) + 9; CAM.l.lerpVectors(AR.P4[0], AR.P4[3], ss(k)); CAM.l.y = P.y + 3.5; } },
     { d: 5.8, cap: '🤖 200 METRE META!', s: () => { const M = spawnMeta(); hitBoom(1); mood('epic'); snd('jet', { gain: 1 }); S.mp0 = M ? M.pos.clone() : cp.clone(); }, u: (k, t) => { G.shake = Math.max(G.shake, .25); },
@@ -966,7 +978,7 @@ function ch8() {
 /* ---------- 7) CANAVARIN İÇİ: bekçiler + taşı zorla sök ---------- */
 function battleHide(on) { for (const u of UN) showU(u, !on); if (S.col) S.col.g.visible = !on; if (S.meta && S.meta.J && S.meta.J.root) S.meta.J.root.visible = !on; }
 function battleBase() {   // bölüm 5'ten devam: savaş alanı hazır
-  ensureCol(1); FRD.forEach(f => friendActor(f.id)); battleFriends(); const bf = BF(), h = ang(bf, S.col.g.position); const AR = army(bf, h); for (const u of AR.L) { showU(u, true); u.pos.copy(u.out); if (!u.fly) u.pos.y = gnd(u.pos.x, u.pos.z); else u.pos.y = gnd(u.pos.x, u.pos.z) + 28; u.down = 8; }
+  ensureCol(1); FRD.forEach(f => friendActor(f.id)); battleFriends(); const bf = BF(), h = ang(bf, S.col.g.position); const AR = army(bf, h); for (const u of AR.L) { showU(u, true); u.pos.copy(u.out); if (!u.fly) u.pos.y = gnd(u.pos.x, u.pos.z); else u.pos.y = gnd(u.pos.x, u.pos.z) + 24; u.down = u.fly ? 0 : 8; }
   if (!S.meta) spawnMeta(); MC.rally = bf; MC.plTgt = true;
 }
 function insideStart() {
@@ -1087,10 +1099,10 @@ function tick(dt) {
   tgBuild(); const t = G.elapsed, live = !CS.L || MC.liveCine;
   for (const u of UN.slice()) {
     if (u.dying != null) { u.dying -= dt; u.g.scale.multiplyScalar(Math.pow(.02, dt)); if (u.dying <= 0) { uDel(u); const i = EN.indexOf(u); if (i >= 0) EN.splice(i, 1); } continue; }
-    if (!live) { if (u.A) u.A.spd = 0; if (u.B) u.B.P.wk = 0; continue; } if (u.team === 'al') allyTick(u, dt, t); else minTick(u, dt, t);
-    if (u.kind === 'ufo') { u.g.rotation.y += dt * .9; u.g.userData.beam.visible = !!u.tgt; }
+    if (live) { if (u.team === 'al') allyTick(u, dt, t); else minTick(u, dt, t); } else { if (u.A) u.A.spd = 0; if (u.B) u.B.P.wk = 0; }
+    if (u.team === 'al' && u.kind !== 'vrm') kindTick(u, dt, t);
   }
-  for (const A of ACT) actTick(A, dt); for (const B of BEASTS) if (B.g.parent && B.g.visible) beastPose(B, dt, t);
+  for (const A of ACT) actTick(A, dt); for (const u of UN) if (u.kind === 'vrm') kindTick(u, dt, t); for (const B of BEASTS) if (B.g.parent && B.g.visible) beastPose(B, dt, t);
   if (S.tree && S.tree.g.visible) treePose(S.tree, dt, t); if (S.col && S.col.g.visible) colPose(S.col, dt, t);
   warnTick(dt); spikeTick(dt); prTick(dt); ringTick(dt); lineTick(dt); dimTick(dt);
   pcApply(); holdTick(); envTick(); if (PC.on && PC.rifle) try { G.INV.holders.rifle.visible = true; } catch (e) {}
