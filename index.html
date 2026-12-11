@@ -513,7 +513,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.90</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.00</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9939,6 +9939,7 @@ function groundAt(x, z, y) {   // her eşyanın üstünde durulabilir (ağaçlar
   if (inCity && window.__kent) g = __kent.ground(x, z, y, g);   // ⛰️ şehir: dağlar, üst yollar, katlar
   if (window.__ed && __ed.n) g = __ed.ground(x, z, y, g);   // 🛠️ çalışma modunda eklenenler
   if (window.__mac && __mac.gOn) g = __mac.ground(x, z, y, g);   // 🌟 Süper Macera: canavarın içi
+  if (window.__meka && __meka.gOn && __meka.gOn()) g = __meka.ground(x, z, y, g);   // 🛋️ meka kokpit odası
   if (inRace && window.__race) g = __race.ground(x, z, y, g);   // 🏎️ pist yüksekliği   // 🗺️ harita rampaları / merdivenleri
   return g;
 }
@@ -33038,7 +33039,7 @@ function updateRTree() {
 /* 🗺️ Harita oluşturucu: maker.js ayrı dosyadır (sayfa boyutu sınırı). Oyunun içindeki değişkenlere bu G tablosuyla erişir. */
 var inMaker = false, inRace = false, inDungeon = false, inAtl = false, inSpace = false, RACE_LOCK = false, GOR_ON = false;   // 🦍 GOR_ON: goril (kollarla hareket) seçili   // 🏎️ yarış: arabadayken oyuncunun kendi hareketleri kapalı
 window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G, k, st ? { get: g, set: st, enumerable: true } : { get: g, enumerable: true });
-  d('$', () => $); d('ADM', () => ADM); d('ADM_UNLOCK', () => ADM_UNLOCK); d('RACE_LOCK', () => RACE_LOCK, v => { RACE_LOCK = !!v; }); d('GOR_ON', () => GOR_ON, v => { GOR_ON = !!v; }); d('ALIENS_ON', () => ALIENS_ON, v => { ALIENS_ON = !!v; }); d('BUDDY', () => BUDDY); d('BUDDY_ITEMS', () => BUDDY_ITEMS); d('BUDDY_PROPS', () => BUDDY_PROPS); d('buddyAct', () => buddyAct); d('buddyInfo', () => buddyInfo); d('buddyBubble', () => buddyBubble); d('buddyToggle', () => buddyToggle); d('buddyRebuild', () => () => { if (BUDDY.on) buddyBuild(); }); d('SKEL', () => SKEL); d('CYGRID', () => ({ CG, CB, CR, CS, blk: cyBlk, road: cyRoad })); d('collideObstacles', () => collideObstacles); d('SKP', () => SKP); d('applyBodyShape', () => applyBodyShape); d('keys', () => keys); d('joy', () => joy); d('charHolder', () => charHolder); d('playerRig', () => playerRig); d('spawnTracer', () => spawnTracer); d('GLTFLoader', () => GLTFLoader); d('ADM_LIST', () => ADM_LIST); d('ADM_F', () => ADM_F); d('MP', () => MP); d('mpSend', () => mpSend); d('AREAS', () => AREAS); d('BAKED_BUSH', () => BAKED_BUSH);
+  d('$', () => $); d('ADM', () => ADM); d('ADM_UNLOCK', () => ADM_UNLOCK); d('RACE_LOCK', () => RACE_LOCK, v => { RACE_LOCK = !!v; }); d('sitting', () => sitting, v => { sitting = v; }); d('GOR_ON', () => GOR_ON, v => { GOR_ON = !!v; }); d('ALIENS_ON', () => ALIENS_ON, v => { ALIENS_ON = !!v; }); d('BUDDY', () => BUDDY); d('BUDDY_ITEMS', () => BUDDY_ITEMS); d('BUDDY_PROPS', () => BUDDY_PROPS); d('buddyAct', () => buddyAct); d('buddyInfo', () => buddyInfo); d('buddyBubble', () => buddyBubble); d('buddyToggle', () => buddyToggle); d('buddyRebuild', () => () => { if (BUDDY.on) buddyBuild(); }); d('SKEL', () => SKEL); d('CYGRID', () => ({ CG, CB, CR, CS, blk: cyBlk, road: cyRoad })); d('collideObstacles', () => collideObstacles); d('SKP', () => SKP); d('applyBodyShape', () => applyBodyShape); d('keys', () => keys); d('joy', () => joy); d('charHolder', () => charHolder); d('playerRig', () => playerRig); d('spawnTracer', () => spawnTracer); d('GLTFLoader', () => GLTFLoader); d('ADM_LIST', () => ADM_LIST); d('ADM_F', () => ADM_F); d('MP', () => MP); d('mpSend', () => mpSend); d('AREAS', () => AREAS); d('BAKED_BUSH', () => BAKED_BUSH);
   d('BAKED_TREE', () => BAKED_TREE); d('BENCHES', () => BENCHES); d('CLOSET', () => CLOSET); d('DAY', () => DAY);
   d('DEG', () => DEG); d('DT_LAST', () => DT_LAST, v => { DT_LAST = v; }); d('FLY', () => FLY); d('HOUSE_VARIANTS', () => HOUSE_VARIANTS);
   d('HPMAX', () => HPMAX, v => { HPMAX = v; }); d('LOAD_NAMES', () => LOAD_NAMES); d('M', () => M); d('NV_DEF', () => NV_DEF, v => { NV_DEF = v; });
