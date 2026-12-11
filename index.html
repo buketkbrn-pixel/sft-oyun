@@ -513,7 +513,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.40</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 17.50</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -5225,9 +5225,13 @@ function updateItems4(dt, canAct) {
 // Kalkan efekti (kolların önünde altıgen enerji kalkanı)
 const shieldMat = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
 const shieldEdgeMat = new THREE.MeshBasicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
-const shieldFx = new THREE.Group(); shieldFx.position.set(0, 1.45, .45);
-shieldFx.add(new THREE.Mesh(new THREE.CircleGeometry(.5, 6), shieldMat), new THREE.Mesh(new THREE.RingGeometry(.46, .53, 6), shieldEdgeMat));
-shieldFx.rotation.z = Math.PI / 6; shieldFx.visible = false;
+const shieldFx = new THREE.Group(); shieldFx.position.set(0, .78, .55);   // 🛡️ tam boy kalkan: çömelen karakteri baştan ayağa örter
+{ const tw = (w, h, c) => { const S = new THREE.Shape(); S.moveTo(0, h); S.lineTo(w, h - c); S.lineTo(w, -h + c); S.lineTo(0, -h); S.lineTo(-w, -h + c); S.lineTo(-w, h - c); S.closePath(); return S; };
+  const outer = tw(.52, .8, .2), edge = tw(.52, .8, .2); edge.holes.push(tw(.46, .74, .18));
+  shieldFx.add(new THREE.Mesh(new THREE.ShapeGeometry(outer), shieldMat), new THREE.Mesh(new THREE.ShapeGeometry(edge), shieldEdgeMat));
+  const ln = new THREE.Mesh(new THREE.RingGeometry(.15, .19, 6), shieldEdgeMat); ln.rotation.z = Math.PI / 6; ln.position.z = .005; shieldFx.add(ln);
+  for (const y of [-.42, .42]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.8, .025), shieldEdgeMat); b.position.set(0, y, .005); shieldFx.add(b); } }
+shieldFx.visible = false;
 charHolder.add(shieldFx);
 
 /* ---------- NPC'ler (bizimle aynı çöp adam, farklı renkler) ---------- */
@@ -11330,7 +11334,7 @@ function update(dt) {
     } else vel.lerp(tmp.set(0, 0, 0), kf);
     vy = THREE.MathUtils.lerp(vy, vyT, kf);
   } else {
-    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 2.2) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1));   // ❄️ buz yolunda daha hızlı
+    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 1.5) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1));   // ❄️ buz yolunda daha hızlı
     if (PIT.jumpT > 0) PIT.jumpT -= dt;   // çukura atlayışta havada yön korunur
     else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) vel.lerp(target, 1 - Math.exp(-(onGround ? 10 : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt));
   }
@@ -11477,6 +11481,9 @@ function update(dt) {
     sA.sh.rotation.set(-.5, 0, q * 1.25 * k); sB.sh.rotation.set(.55, 0, -q * 1.1 * k); sA.el.rotation.x = -.6; sB.el.rotation.x = -.4; }
   if (!charRig && JCH.k > 0 && playerRig) { const r = playerRig, k = JCH.k, w = Math.sin(performance.now() / 45) * .015 * k;   // ⤒ şarjlı zıplama: çömelir, titrer
     r.hips.position.y -= .32 * k; for (const L of [r.legL, r.legR]) { L.hip.rotation.x = -.95 * k; L.kn.rotation.x = 1.85 * k; } r.torso.rotation.x = .38 * k + w; r.armL.sh.rotation.set(.5 * k, 0, .35 * k); r.armR.sh.rotation.set(.5 * k, 0, -.35 * k); r.armL.el.rotation.x = r.armR.el.rotation.x = -.5 * k; }
+  if (!charRig && shieldAmt > .02 && !fieldMode && playerRig && !flying) { const r = playerRig, k = Math.min(1, shieldAmt * 1.15);   // 🛡️ kalkanı tutunca çömelir (yürürken bacak salınımı küçülür)
+    r.hips.position.y -= .47 * k; for (const L of [r.legL, r.legR]) { L.hip.rotation.x = L.hip.rotation.x * (1 - .6 * k) - 1.2 * k; L.kn.rotation.x = Math.max(L.kn.rotation.x, 2.3 * k); } r.torso.rotation.x = r.torso.rotation.x * (1 - k) + .32 * k;
+    r.armL.sh.rotation.set(-1.3 * k, 0, -.18 * k); r.armR.sh.rotation.set(-1.2 * k, 0, .18 * k); r.armL.el.rotation.x = r.armR.el.rotation.x = -.7 * k; }
   if (!charRig) sigmaPost(dt);   // 🗿 Sigma katmanı (kasılmış yürüyüş, sinematik poz)
   if (!charRig && inAtl && window.__atl) try { __atl.pose(playerRig, dt); } catch (e) {}   // 🌊 yüzme pozu (pervane bacaklar)
   if (!charRig && window.__cos) try { __cos.pose(playerRig, dt); } catch (e) {}   // 🔮 kozmik el kol hareketleri
@@ -11521,7 +11528,7 @@ function update(dt) {
   shieldFx.visible = !fieldMode && shieldAmt > .02; updateForceField(dt);   // normalde tek yönlü altıgen kalkan; süper dövüşte her yönü kapatan güç alanı
   shieldMat.opacity = .25 * shieldAmt + .3 * shieldFlash;
   shieldEdgeMat.opacity = .7 * shieldAmt + .3 * shieldFlash;
-  shieldFx.scale.setScalar(.6 + .4 * shieldAmt + .15 * shieldFlash);
+  { const k = .35 + .65 * shieldAmt + .1 * shieldFlash; shieldFx.scale.set(k, .25 + .75 * shieldAmt + .08 * shieldFlash, k); }
 
   // Dünya: köyde NPC'ler, çocuklar ve çalılar; arenada canavarlar; evde içerideki NPC
   if (!inHouse && !inMall && !inHome && !COMP.active) chatAnsEl.style.display = 'none';

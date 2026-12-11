@@ -53,3 +53,9 @@ Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çe
 ⤒ Şarjlı zıplama: zıplamaya dokunursan normal zıplarsın; basılı tutarsan karakterin üstünde yavaş dolan bir bar çıkar, karakter çömelir ve titrer; bar ne kadar dolarsa bırakınca o kadar yükseğe zıplarsın (en fazla normalin 5 katı yükseklik, bar üstünde kaç kat olduğu yazar).
 💠 Meta bir kat daha ayrıntılı: zırhta panel dikişleri, perçin noktaları, küçük ızgaralar ve seri yazıları (kabartmalı yüzey), kaslarda karbon örgü dokusu, koltuk altında göğüsten pazıya omuz pistonu, bilek ve baldır iticileri (nabız gibi parlar), topuk itici halkaları, kalça arka iticileri, dirsek altı altıgen cıvatalar, avuç tutma pedi, boğum LED'leri, parmak ucu pedleri, yan soğutma kanatçıkları, boyun hidrolikleri, sırt paketinde "META" yazısı ve vizörde gezen tarama ışığı.
 
+📣 Meka çağırınca sadece o gelir: senin diğer mekaların göğe uçup gider. İnince seni omzuna alır (ara sahne: önüne yürür, diz çöküp avucunu uzatır, avucunda kaldırır, omzuna geçersin · Space ile geçilir). Sürerken omzunda durursun, kamera seni ortalar.
+⚔️ Saldır (5 / ⚔️ düğmesi, tüm mekalar): en yakın düşmana (düşman meka, uzaylı, canavar — insanlar asla) saldırır. Düşman yeterince küçükse ayağını üstüne getirip kaldırır ve ezer ("💥 EZİLDİ!"); büyükse yanına gidip yumruklar, ardından çift lazer atar. Araç mekalar hedefe ateş eder.
+📏 Meka boy sınırı iki katı: çağırırken 320 m'ye kadar, + güçle 440 m'ye kadar.
+💠 Meta çizgileri düzgün: eşit panel ızgarası ve köşe perçinleri, ince düzenli karbon örgü, daha pürüzsüz neon hatlar.
+🛡️ Kalkan (R basılı): karakter çömelir, baştan ayağa tam boy kalkan; çömelerek yavaşça yürüyebilirsin.
+
