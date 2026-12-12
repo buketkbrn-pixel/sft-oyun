@@ -281,6 +281,7 @@ function spawnPeople() {
   for (let i = 0; i < SET.n; i++) { const a = mkActor('stu', pick(SHIRT), pick(SKIN), R(.82, .92), NAMES_S[ni++ % NAMES_S.length]); a.cls = cls[i % 4]; a.seatI = Math.floor(i / 4); a.locker = i; a.friend = null; placeAt(a, R(-30, 30), R(14, 34)); OK.stu.push(a); }
   for (let i = 0; i < OK.stu.length; i++) OK.stu[i].friend = OK.stu[(i + 1 + (i % 3)) % OK.stu.length];
   for (const [room, name, ic, col] of TEACH) { const a = mkActor('tea', col, pick(SKIN), room === 'mud' ? 1.04 : R(.98, 1.03), name); a.room = room; a.ic = ic; const r = ROOMS[room].r; placeAt(a, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2); OK.tea.push(a); if (room === 'mud') OK.prin = a; }
+  try { if (M3.st === 'ready') for (const a of OK.acts) m3Attach(a); } catch (e) { console.warn('okul 3D', e); }
 }
 function placeAt(a, x, z) { W(x, z, 0, a.pos); a.zone = zoneAt(x, z); a.path = []; }
 const loc = (a) => [a.pos.x - A.cx, a.pos.z - A.cz];
@@ -296,6 +297,54 @@ function route(a, x, z) {
   P.push([x, z]); a.path = P.map(([px, pz]) => W(px, pz)); a.sit = false;
 }
 function goTo(a, x, z, run = false, onArr = null, face = null) { route(a, x, z); a.run = run; a.onArr = onArr; a.face = face; a.st = 'walk'; }
+/* ---------- 🧍 3D insanlar (Quaternius "Ultimate Animated Character Pack", CC0) — çöp adamın yerine; yüklenemezse çöp adam kalır ---------- */
+const M3 = OK.m3 = { st: 'none', lib: {}, clips: {}, n: 0 };
+if (SET.m3 == null) SET.m3 = true;
+const FEM_N = new Set(['Ava', 'Mia', 'Emma', 'Zoe', 'Lily', 'Chloe', 'Ella', 'Grace', 'Ayşe', 'Elif', 'Selin', 'Yuki', 'Sofia', 'Nora', 'Ivy', 'Ruby', 'Aria', 'Luna', 'Maya', 'Isla', 'Deniz']);
+const STU_M = ['Casual_Male', 'Casual2_Male', 'Casual3_Male'], STU_F = ['Casual_Female', 'Casual2_Female'];
+const TEA_M = { mat: 'Suit_Male', fen: 'Doctor_Male_Young', res: 'Casual2_Female', tar: 'OldClassy_Male', spo: 'Casual_Bald', kut: 'OldClassy_Female', mud: 'Suit_Male', ida: 'Suit_Female', kaf: 'Worker_Female' };
+const P3 = { Shirt: [0xe53935, 0x1e88e5, 0x43a047, 0xfdd835, 0x8e24aa, 0xfb8c00, 0x00acc1, 0xf06292, 0xffffff, 0x3949ab, 0x6d4c41, 0x212121, 0x7cb342, 0xff7043], Pants: [0x2c4a6e, 0x3f51b5, 0x212121, 0x5d4037, 0x9e9e9e, 0x1a237e, 0x795548, 0x37474f],
+  Skin: [0xffd3b0, 0xf6c29a, 0xe0a477, 0xc68351, 0x9b6038, 0x6a3f24], Hair: [0x1b1410, 0x3b2617, 0x6b4426, 0xc9a26b, 0xe6c47a, 0x8c3b1f, 0x2b1d14] };
+const b64buf = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+function m3Load() {
+  if (M3.st !== 'none' || !SET.m3) return; M3.st = 'loading';
+  const go = async () => { const S = window.SFT_OKUL3D; if (!S) { M3.st = 'fail'; return; }
+    for (const k of Object.keys(S)) { try { const g = await new Promise((res, rej) => G.gltfLoader.parse(b64buf(S[k]), '', res, rej)); const root = g.scene; root.updateMatrixWorld(true);
+        const box = new T.Box3().setFromObject(root); M3.lib[k] = { root, h: (box.max.y - box.min.y) || 1, minY: box.min.y }; for (const c of g.animations) M3.clips[c.name.split('|').pop()] = c; } catch (e) { console.warn('okul 3D', k, e); } }
+    M3.st = Object.keys(M3.lib).length && M3.clips.Idle ? 'ready' : 'fail'; if (M3.st === 'ready') for (const a of OK.acts) m3Attach(a); else G.showMsg('⚠️ ' + adT('3D öğrenciler yüklenemedi — çöp adamlar kaldı'), 2); };
+  if (window.SFT_OKUL3D) go(); else { const s = document.createElement('script'); s.src = 'okul3d.js'; s.onload = go; s.onerror = () => { M3.st = 'fail'; }; document.head.appendChild(s); }
+}
+const MC3 = {};
+function m3Mat(m, hex) { const k = m.name + ':' + hex; if (!MC3[k]) { const c = m.clone(); c.color.setHex(hex); c.metalness = 0; c.roughness = Math.max(.6, c.roughness || 0); if (c.emissive) { c.emissive.setHex(hex); c.emissiveIntensity = m.name === 'Skin' ? .16 : .08; } MC3[k] = c; } return MC3[k]; }
+function m3Attach(a) {
+  if (a.m3 || M3.st !== 'ready' || !SET.m3) return; const stu = a.kind === 'stu', fem = stu ? FEM_N.has(a.name) : /Bayan|Sekreter|Aşçı|Rivera|Lee|Kim|Rosa/.test(a.name);
+  const key = stu ? (fem ? STU_F : STU_M)[(a.name.length + (a.locker || 0)) % (fem ? STU_F : STU_M).length] : (TEA_M[a.room] || (fem ? 'Suit_Female' : 'Suit_Male')), L = M3.lib[key] || M3.lib.Casual_Male; if (!L) return;
+  const inst = G.SkeletonUtils.clone(L.root), H = stu ? R(1.5, 1.66) : (a.room === 'mud' ? 1.86 : R(1.72, 1.84)), k = H / L.h / a.s; inst.scale.multiplyScalar(k); inst.position.y = -L.minY * k;
+  const col = { Shirt: stu ? pick(P3.Shirt) : null, Pants: stu ? pick(P3.Pants) : null, Skin: pick(P3.Skin), Face: 0x231a14, Hair: pick(P3.Hair) };   // not: bu pakette 'Skin' = ten, 'Face' = gözler
+  inst.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = false; o.userData.okul = 1; const ms = Array.isArray(o.material) ? o.material : [o.material];
+    const nm = ms.map(m => m3Mat(m, col[m.name] != null ? col[m.name] : m.color.getHex())); o.material = Array.isArray(o.material) ? nm : nm[0]; });
+  const bones = {}; inst.traverse(o => { if (o.isBone) bones[o.name.replace(/[._]/g, '')] = o; });
+  const mx = new T.AnimationMixer(inst), act = {}; for (const n in M3.clips) { const c = mx.clipAction(M3.clips[n]); if (/SitDown|StandUp|PickUp|Jump|Defeat/.test(n)) { c.setLoop(T.LoopOnce, 1); c.clampWhenFinished = true; } act[n] = c; }
+  act.Idle.play(); a.g.add(inst); a.m3 = { inst, mx, act, cur: 'Idle', bones, w: 0, k, armT: null, sitY: 0 }; a.r.stick.visible = false; M3.n++;
+}
+function m3Detach(a) { if (!a.m3) return; a.g.remove(a.m3.inst); a.m3.mx.stopAllAction(); a.m3 = null; a.r.stick.visible = true; }
+function m3Set(on) { SET.m3 = on; save(); if (on) { if (M3.st === 'none') m3Load(); else for (const a of OK.acts) m3Attach(a); } else for (const a of OK.acts) m3Detach(a); }
+/* kol / gövde ayarı: oynayan animasyonun üstüne (yön tabanlı, kemik eksenlerinden bağımsız) */
+const V3a = new T.Vector3(), V3b = new T.Vector3(), V3c = new T.Vector3(), Q3a = new T.Quaternion(), Q3b = new T.Quaternion(), Q3c = new T.Quaternion(), YAX = new T.Vector3(0, 1, 0);
+function armDir(p, h, side, out) { const [sx, sz] = p, y = -Math.cos(sz); out.set(Math.sin(sz), y * Math.cos(sx), y * Math.sin(sx)); return out.applyAxisAngle(YAX, h).normalize(); }
+function aim(bone, child, dir, w) { if (!bone || !child || w <= 0) return; bone.updateWorldMatrix(true, false); child.updateWorldMatrix(false, false); const p0 = bone.getWorldPosition(V3a), cur = child.getWorldPosition(V3b).sub(p0).normalize();
+  Q3a.setFromUnitVectors(cur, dir); bone.getWorldQuaternion(Q3b); Q3a.multiply(Q3b); bone.parent.getWorldQuaternion(Q3c).invert(); Q3c.multiply(Q3a); bone.quaternion.slerp(Q3c, w); }
+function lean(bone, ang, h, w) { if (!bone || !ang) return; bone.updateWorldMatrix(true, false); V3c.set(1, 0, 0).applyAxisAngle(YAX, h); Q3a.setFromAxisAngle(V3c, ang * w); bone.getWorldQuaternion(Q3b); Q3a.multiply(Q3b); bone.parent.getWorldQuaternion(Q3c).invert(); bone.quaternion.copy(Q3c.multiply(Q3a)); }
+function anim3(a, dt, o) {
+  const m = a.m3, B = m.bones; let want = o.sit ? 'SitDown' : o.airborne ? 'Jump' : o.speed > 2.6 ? 'Run' : o.speed > .12 ? 'Walk' : (a.pose3 || 'Idle');
+  if (!m.act[want]) want = 'Idle';
+  if (want !== m.cur) { const n = m.act[want], p = m.act[m.cur]; n.reset(); n.setEffectiveWeight(1); n.play(); if (p) n.crossFadeFrom(p, want === 'SitDown' || m.cur === 'SitDown' ? .35 : .22, false); m.cur = want; }
+  if (want === 'Walk') m.act.Walk.timeScale = clamp(o.speed / 1.5, .7, 1.6); if (want === 'Run') m.act.Run.timeScale = clamp(o.speed / 4, .8, 1.4);
+  m.mx.update(dt);
+  const ar = a.pose3 === 'Victory' ? null : o.arms; m.w += ((ar ? 1 : 0) - m.w) * Math.min(1, dt * 8); if (m.w < .02) return; const A2 = ar || m.armT; if (ar) m.armT = ar; if (!A2) return; const h = a.h;
+  if (A2.torso) lean(B.Torso || B.Abdomen, A2.torso * .6, h, m.w); if (A2.neck) lean(B.Neck, A2.neck * .7, h, m.w);
+  for (const s of ['R', 'L']) { const p = A2[s]; if (!p) continue; const up = B['UpperArm' + s], lo = B['LowerArm' + s], fi = B['Fist' + s]; aim(up, lo, armDir(p, h, s, V3c.clone()), m.w); aim(lo, fi, armDir([p[0] + (p[2] || 0), p[1]], h, s, V3c.clone()), m.w); }
+}
 /* ---------- 🔔 ders programı + davranışlar ---------- */
 const PER = () => [['ders', SET.ders], ['ten', SET.ten], ['ders', SET.ders], ['ogle', SET.ogle], ['ders', SET.ders], ['ten', SET.ten]];
 const PNAME = { ders: '📚 Ders', ten: '🔔 Teneffüs', ogle: '🍕 Öğle arası', yangin: '🚒 Yangın tatbikatı', parti: '🎉 Okul partisi' };
@@ -349,7 +398,7 @@ function actTick(a, dt) {
   const near = nearP(a, 32);
   switch (a.act) {
     case 'cls': { if (Math.random() < dt * .03 && near) { const o = OK.stu.find(b => b !== a && b.cls === a.cls && b.act === 'cls' && Math.abs(b.pos.x - a.pos.x) < 3.5 && Math.abs(b.pos.z - a.pos.z) < 2.5); if (o) { bubble(a, pick(CHAT), 2.5); a.h += .6; later(() => { if (a.act === 'cls') a.h = PI; }, 1800); const te = OK.tea.find(t2 => t2.room === a.cls); if (te && Math.random() < .5) later(() => bubble(te, pick(['Sessiz olun lütfen! 🤫', a.name + ', dikkat!', 'Şşşt!']), 2.4), 1200); } }
-      if (a.hand > 0) { a.hand -= dt; a.arms = { R: [-2.9, -.15, -.1], k: 10 }; } if (a.sleepy > 0) { a.sleepy -= dt; a.arms = { torso: .5, neck: .5, R: [-1.2, 0, -1.8], L: [-1.2, 0, -1.8] }; } else if (Math.random() < dt * .004) a.sleepy = 6;
+      if (a.hand > 0) { a.hand -= dt; a.arms = { R: [-2.85, -.4, -.1], k: 10 }; } if (a.sleepy > 0) { a.sleepy -= dt; a.arms = { torso: .5, neck: .5, R: [-1.2, 0, -1.8], L: [-1.2, 0, -1.8] }; } else if (Math.random() < dt * .004) a.sleepy = 6;
       if (subjOf(a.cls) === 'resim' && a.t % 4 < 2.5) a.arms = { R: [-1.1 + Math.sin(a.t * 6) * .25, -.2, -.9], k: 14 }; break; }
     case 'teach': teachTick(a, dt, near); break;
     case 'eat': if (a.t % 3 < 1) a.arms = { R: [-1.6, 0, -2.2], k: 9 }; if (Math.random() < dt * .03 && near) bubble(a, pick(['Bu pizza harika! 🍕', 'Patatesimi ister misin?', pick(GOSSIP), ...OK.rum.slice(0, 2)]), 3); break;
@@ -370,7 +419,8 @@ function actTick(a, dt) {
   }
   if (a.vy || a.air > 0) { a.air = (a.air || 0) + a.vy * dt; a.vy -= 12 * dt; if (a.air <= 0) { a.air = 0; a.vy = 0; } air = a.air > .01; }
   a.pos.y = a.air || 0; a.g.rotation.y = a.h;
-  if (near || a.kind === 'tea') { try { G.animateStick(a.r, dt, { speed, running: a.run && speed > 2, airborne: air, vy: a.vy, sit, arms: a.arms }); } catch (e) {} }
+  a.pose3 = a.act === 'dance' ? 'Victory' : null;
+  if (near || a.kind === 'tea') { try { if (a.m3) anim3(a, dt, { speed, airborne: air, sit, arms: a.arms }); else G.animateStick(a.r, dt, { speed, running: a.run && speed > 2, airborne: air, vy: a.vy, sit, arms: a.arms }); } catch (e) { console.warn('okul anim', e); } }
 }
 const wrapA = v => { while (v > PI) v -= TAU; while (v < -PI) v += TAU; return v; };
 const LES = {
@@ -449,7 +499,7 @@ function padTick(dt) {
 }
 const nearPad = p => p && p.visible && Math.hypot(G.player.position.x - p.position.x, G.player.position.z - p.position.z) < 3.2;
 function enter() {
-  build(); if (!OK.acts.length) spawnPeople(); if (!OK.pk) { OK.pi = 0; const [k, d] = PER()[0]; startPeriod(k, d); }
+  build(); m3Load(); if (!OK.acts.length) spawnPeople(); if (!OK.pk) { OK.pi = 0; const [k, d] = PER()[0]; startPeriod(k, d); }
   try { if (G.giant) G.giant = false; } catch (e) {} OK.back = { k: G.curKey, x: G.player.position.x, z: G.player.position.z };
   G.teleportTo('school', A.cx + 2, A.cz + 44, PI, '🏫 ' + adT('SFT Middle School — hoş geldin! Zil çalınca derse gir (V: sırana otur) · ⚙️ okul ayarları sol üstte'));
 }
@@ -494,6 +544,7 @@ function setRender() { const P = $('okulSet'); if (!P) return; const bt = (k, v,
   let h = `<b>⚙️ ${adT('Okul ayarları (sandbox)')}</b> <button data-k="close">✖</button><h4>🔔 ${adT('Zaman')}</h4>${bt('next', 1, '⏭️ ' + adT('Sonraki zil'))}${bt('pause', 1, OK.frz ? '▶️ ' + adT('Devam') : '⏸️ ' + adT('Zamanı durdur'), OK.frz)}${[60, 150, 300].map(v => bt('ders', v, adT('Ders ') + v + ' sn', SET.ders === v)).join('')}${[30, 60, 120].map(v => bt('ten', v, adT('Teneffüs ') + v + ' sn', SET.ten === v)).join('')}`;
   h += `<h4>👥 ${adT('Öğrenci sayısı')}</h4>${[12, 24, 36].map(v => bt('n', v, v + ' ' + adT('öğrenci'), SET.n === v)).join('')}`;
   h += `<h4>📚 ${adT('Dersler')}</h4>${CLS.map((c, i) => `<div>${adT(ROOMS[c].ad)}: ${Object.keys(SUBJ).map(s => bt('sub', i + ':' + s, SUBJ[s].join(' '), SET.subj[i] === s)).join('')}</div>`).join('')}`;
+  h += `<h4>🧍 ${adT('Karakterler')}</h4>${bt('m3', 1, '🧑 ' + adT('3D insanlar') + (M3.st === 'loading' ? ' ⏳' : M3.st === 'fail' ? ' ⚠️' : ''), SET.m3)}${bt('m3', 0, '✏️ ' + adT('Çöp adamlar'), !SET.m3)}`;
   h += `<h4>👩‍🏫 ${adT('Öğretmenler')}</h4>${['😊 ' + adT('Yumuşak'), '🙂 ' + adT('Normal'), '😠 ' + adT('Sert')].map((t, i) => bt('sert', i, t, SET.sert === i)).join('')}${bt('ceza', 1, SET.ceza ? '⚠️ ' + adT('Cezalar açık') : '😇 ' + adT('Cezalar kapalı'), SET.ceza)}`;
   h += `<h4>🎬 ${adT('Etkinlik')}</h4>${bt('fire', 1, '🚒 ' + adT('Yangın tatbikatı'))}${bt('party', 1, '🎉 ' + adT('Okul partisi'))}${bt('quiz', 1, '📝 ' + adT('Sürpriz sınav'))}${bt('mud', 1, '🏢 ' + adT('Müdür odasına git'))}${bt('reset', 1, '🔄 ' + adT('Uyarıları sıfırla'))}`;
   h += `<h4>📍 ${adT('Hızlı git')}</h4>${Object.keys(ROOMS).map(k => bt('go', k, adT(ROOMS[k].ad))).join('')}${bt('go', 'hall', adT('Koridor'))}${bt('go', 'yard', adT('Bahçe'))}${bt('go', 'court', adT('Basketbol sahası'))}`;
@@ -501,6 +552,7 @@ function setRender() { const P = $('okulSet'); if (!P) return; const bt = (k, v,
 function setCmd(d) {
   const k = d.k, v = d.v; if (k === 'close') { setOpen(false); return; }
   if (k === 'next') OK.perT = 0; else if (k === 'pause') OK.frz = !OK.frz; else if (k === 'ders' || k === 'ten') { SET[k] = +v; save(); } else if (k === 'n') { SET.n = +v; save(); spawnPeople(); startPeriod(OK.pk || 'ten', OK.perT || 30); }
+  else if (k === 'm3') m3Set(v === '1' || v === 1);
   else if (k === 'sub') { const [i, s] = v.split(':'); SET.subj[+i] = s; save(); } else if (k === 'sert') { SET.sert = +v; save(); } else if (k === 'ceza') { SET.ceza = !SET.ceza; save(); }
   else if (k === 'fire') { OK.fire = 40; snd('horn', { gain: .6 }); say('🚒 ' + adT('YANGIN TATBİKATI! Herkes sakince bahçeye, sıraya!'), 3); for (const a of OK.stu) studentFor(a, 'yangin'); for (const a of OK.tea) goTo(a, R(-14, 14), 17.5, true, () => { a.h = 0; a.act = 'watch'; }); }
   else if (k === 'party') { OK.party = 45; say('🎉 ' + adT('OKUL PARTİSİ spor salonunda! 🪩'), 3); for (const a of OK.acts) { if (a.room === 'mud' && OK.det) continue; studentFor(a, 'parti'); } }
@@ -546,5 +598,5 @@ const SPK = [];
 function spark(p, col) { let s = SPK.find(q => !q.sp.visible); if (!s) { if (SPK.length > 40) return; s = { sp: new T.Sprite(new T.SpriteMaterial({ color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), t: 0, v: new T.Vector3() }; OK.g.parent.add(s.sp); SPK.push(s); }
   s.sp.material.color.setHex(col); s.sp.visible = true; s.sp.position.copy(p).add(new T.Vector3(R(-.2, .2), .2, R(-.2, .2))); s.v.set(R(-.3, .3), R(1, 2), R(-.3, .3)); s.t = 0; s.sp.scale.setScalar(.18); }
 function sparkTick(dt) { for (const s of SPK) { if (!s.sp.visible) continue; s.t += dt; s.sp.position.addScaledVector(s.v, dt); s.sp.material.opacity = 1 - s.t / 1.4; s.sp.scale.setScalar(.18 + s.t * .3); if (s.t > 1.4) s.sp.visible = false; } }
-window.__okul = { tick: dt => { tick(dt); sparkTick(dt || 0); }, prompt, cam, P: null, OK, SET, ROOMS, enter, leave, toPrincipal, action, quizAns, detAns, knock, setOpen, setCmd, zoneAt, build, spawnPeople, startPeriod, sitAt, stand, warn };
+window.__okul = { m3Set, M3, m3Attach, anim3, tick: dt => { tick(dt); sparkTick(dt || 0); }, prompt, cam, P: null, OK, SET, ROOMS, enter, leave, toPrincipal, action, quizAns, detAns, knock, setOpen, setCmd, zoneAt, build, spawnPeople, startPeriod, sitAt, stand, warn };
 })(window.__sftG);
