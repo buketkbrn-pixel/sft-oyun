@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.27</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.28</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -555,10 +555,55 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
 </script>
 <script>
 (function () {
-  var shown = {};
+  var shown = {}, hits = [];
+  // 💥 Çökme ekranı: üstte S.F.T jeneriği (karakter + yazı), altta eski hata yazısı; Yeniden dene · Sıfırla · Devam et
+  window.__sftCrash = function (msg) {
+    try {
+      var tr = (function () { try { return localStorage.getItem('sftDil') !== 'en'; } catch (e) { return true; } })();
+      var sc = document.getElementById('sftCrash');
+      if (!sc) {
+        if (!document.getElementById('sftCrashCss')) {
+          var cs = document.createElement('style'); cs.id = 'sftCrashCss';
+          cs.textContent = '#sftCrash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0a0e14;color:#fff;font:14px/1.45 system-ui,sans-serif;padding:16px;box-sizing:border-box;overflow:auto}'
+            + '#sftCrash .cBrk{font:800 13px system-ui,sans-serif;letter-spacing:3px;opacity:.8;text-align:center}#sftCrash .cBrk b{color:#ffb43b}'
+            + '#sftCrash .cId{display:flex;align-items:center;justify-content:center;gap:14px}#sftCrash .cId img{height:min(26vh,200px);width:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}'
+            + '#sftCrash .cT{font:900 clamp(44px,12vw,120px) system-ui,sans-serif;letter-spacing:4px;text-shadow:0 4px 22px rgba(90,160,255,.55)}'
+            + '#sftCrash .cMsg{width:min(560px,94vw);background:rgba(120,10,20,.94);border-radius:14px;padding:12px 14px;box-sizing:border-box}'
+            + '#sftCrash .cH{font-weight:800;font-size:16px;margin-bottom:6px}#sftCrash .cTx{font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:24vh;overflow:auto;opacity:.92}'
+            + '#sftCrash .cBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#sftCrash .cBtns button{flex:1 1 120px;padding:10px 12px;border-radius:10px;border:0;font:800 14px system-ui,sans-serif;cursor:pointer;color:#111}'
+            + '#sftCrash [data-c=re]{background:#ffb43b}#sftCrash [data-c=rs]{background:#7fc8ff}#sftCrash [data-c=go]{background:rgba(255,255,255,.85)}#sftCrash .cNote{font-size:11px;opacity:.75;margin-top:8px}';
+          (document.head || document.documentElement).appendChild(cs);
+        }
+        sc = document.createElement('div'); sc.id = 'sftCrash';
+        sc.innerHTML = '<div class="cTop"><div class="cBrk"><b>BRK</b> GAMES</div><div class="cId"><img src="intro/cop1.webp" alt=""><div class="cT">S.F.T</div></div></div>'
+          + '<div class="cMsg"><div class="cH">' + (tr ? '⚠️ Oyun çöktü' : '⚠️ The game crashed') + '</div>'
+          + '<div class="cTx" id="sftCrashTx">' + (tr ? 'Ekran görüntüsünü gönder, düzelteyim.' : 'Send a screenshot so it can be fixed.') + '</div>'
+          + '<div class="cBtns"><button data-c="re">🔄 ' + (tr ? 'Yeniden dene' : 'Try again') + '</button><button data-c="rs">♻️ ' + (tr ? 'Sıfırla' : 'Reset') + '</button><button data-c="go">▶ ' + (tr ? 'Devam et' : 'Continue') + '</button></div>'
+          + '<div class="cNote">' + (tr ? '♻️ Sıfırla: grafik ayarlarını güvenli moda alır (düşük kalite, 3D modeller kapalı) ve yeniden başlatır. İlerlemen silinmez.' : '♻️ Reset: safe graphics (low quality, 3D models off) and restart. Your progress is kept.') + '</div></div>';
+        var stop = function (e) { e.stopPropagation(); };
+        ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) { sc.addEventListener(ev, stop); });
+        sc.addEventListener('click', function (e) {
+          var b = e.target.closest && e.target.closest('[data-c]'); if (!b) return; e.stopPropagation(); var c = b.getAttribute('data-c');
+          if (c === 're') location.reload();
+          else if (c === 'rs') { try { localStorage.setItem('copAdamGrafik', 'low'); localStorage.setItem('sftModeller', '0'); localStorage.removeItem('sftGorus'); } catch (x) {} location.reload(); }
+          else { sc.remove(); var bt = document.getElementById('boot'); if (bt && !window.__sftReady) bt.classList.add('hide'); }
+        });
+        (document.body || document.documentElement).appendChild(sc);
+        var old = document.getElementById('sftErrBox'), tx0 = document.getElementById('sftCrashTx');   // eski kırmızı kutudaki yazılar buraya
+        if (old) { var ln = old.textContent.split('\n').slice(1).join('\n'); if (ln && tx0) tx0.textContent += '\n' + ln; old.remove(); }
+        try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
+      }
+      var tx = document.getElementById('sftCrashTx'); if (msg && tx) tx.textContent += '\n• ' + String(msg).slice(0, 400);
+    } catch (e) {}
+  };
   window.__sftErr = function (msg) {
     if (window.__sftNoGLon) return;
-    msg = String(msg || 'Bilinmeyen hata').slice(0, 400); if (shown[msg]) return; shown[msg] = 1;
+    msg = String(msg || 'Bilinmeyen hata').slice(0, 400);
+    var now = Date.now(); hits.push(now); while (hits.length && now - hits[0] > 3000) hits.shift();
+    if (document.getElementById('sftCrash')) { if (!shown[msg]) { shown[msg] = 1; window.__sftCrash(msg); } return; }
+    if (window.__sftReady && hits.length >= 30) { var dup = shown[msg]; shown[msg] = 1; window.__sftCrash(dup ? null : msg); return; }   // döngü sürekli hata veriyor = oyun çöktü
+    if (!window.__sftReady) { clearTimeout(window.__sftBootCrashT); window.__sftBootCrashT = setTimeout(function () { if (!window.__sftReady) window.__sftCrash(); }, 20000); }   // yüklenirken hata + 20 sn hâlâ açılmadı
+    if (shown[msg]) return; shown[msg] = 1;
     var box = document.getElementById('sftErrBox');
     if (!box) {
       box = document.createElement('div'); box.id = 'sftErrBox';
@@ -1450,6 +1495,7 @@ const renderer = (() => {
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); sftGpuLost(); });
 function sftGpuLost() {   // ekran kartı çöktü / zorlandı: kaliteyi bir kademe düşür, yeniden başlatmayı öner
   try { const q = localStorage.getItem('copAdamGrafik') || (matchMedia('(pointer: coarse)').matches ? 'mid' : 'high'); localStorage.setItem('copAdamGrafik', q === 'ultra' ? 'high' : q === 'high' ? 'mid' : 'low'); } catch (e) {}
+  if (window.__sftCrash) { window.__sftCrash(adT('🖥️ Ekran kartı zorlandı ve 3D görüntü durdu. Grafik kalitesini bir kademe düşürdüm. Düzelmezse tarayıcıyı tamamen kapatıp yeniden aç.')); return; }
   if (document.getElementById('gpuLost')) return;
   document.body.insertAdjacentHTML('beforeend', '<div id="gpuLost" style="position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:rgba(3,6,12,.85);color:#fff;font:15px/1.55 system-ui,sans-serif;text-align:center;padding:20px"><div>🖥️ Ekran kartı zorlandı ve 3D görüntü durdu.<br>Grafik kalitesini bir kademe düşürdüm.<br><button onclick="location.reload()" style="margin-top:12px;padding:10px 18px;border-radius:12px;border:0;background:#ffb43b;font-weight:800;font-size:16px">🔄 Oyunu yeniden başlat</button><br><small style="opacity:.7">Düzelmezse tarayıcıyı tamamen kapatıp yeniden aç.</small></div></div>');
 }
@@ -10420,19 +10466,38 @@ function loaderHide(done) {   // en az 0,6 sn görünür; o arada yeni ışıkla
     setTimeout(() => { LOADER.el.style.display = 'none'; if (done) done(); }, Math.max(80, 600 - (performance.now() - LOADER.t0)));
   });
 }
-const DRONE = { on: false, t: 0, dur: 2.0, start: new THREE.Vector3(), look: new THREE.Vector3(), endP: new THREE.Vector3() };
-const DRONE_OUT = { hub: 1, city: 1, desert: 1, ice: 1, quest: 1, royale: 1, arena: 1, parkour: 1, atlantis: 1, maker: 1, race: 1, blank: 1 };
+// 🚁 Harita turu (dronshot): yeni haritaya girerken kamera o haritanın üstünde kuş gibi süzülerek bir tur atar, sonra karakterin arkasına iner. Dokununca geçilir.
+const DRONE = { on: false, t: 0, dur: 5.2, curve: null, gy: 0, H: 40, look: new THREE.Vector3(), aim: new THREE.Vector3(), head: new THREE.Vector3(), tan: new THREE.Vector3() };
+const DRONE_OUT = { hub: 1, city: 1, desert: 1, ice: 1, quest: 1, royale: 1, arena: 1, parkour: 1, maker: 1, race: 1, blank: 1, yasam: 1, blok: 1 };
 function droneEligible(key) { return window.__sftDrone !== false && DRONE_OUT[key] && !FLY.on && !(typeof MP !== 'undefined' && MP.on); }
-function startDrone(x, z, face) { DRONE.on = true; DRONE.t = 0; DRONE.start.set(x - Math.sin(face) * 5, 46, z - Math.cos(face) * 5); }
-function droneCam(dt) {
-  DRONE.t += Math.min(dt || 1/60, .05);
-  const p = Math.min(1, DRONE.t / DRONE.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-  const f = facing, d = 7.5;
-  DRONE.endP.set(player.position.x - Math.sin(f) * d, player.position.y + 3, player.position.z - Math.cos(f) * d);
-  camera.position.copy(DRONE.start).lerp(DRONE.endP, e);
-  DRONE.look.copy(player.position); DRONE.look.y += 1; camera.lookAt(DRONE.look);
-  if (p >= 1) { DRONE.on = false; teleporting = false; const ff = $('fade'); if (ff) ff.style.opacity = 0; }
+function startDrone(key, x, z, face) {
+  const A = AREAS[key] || { cx: x, cz: z, r: 150 }, fogFar = (A.fog && A.fog[1]) || 400;
+  const rT = Math.max(60, Math.min(320, A.r || 150, fogFar * .7));          // tur yarıçapı: haritaya ve sise göre
+  let cx = A.cx, cz = A.cz; const d = Math.hypot(x - cx, z - cz);
+  if (d > rT * 1.2) { cx = x + (cx - x) / d * rT * .8; cz = z + (cz - z) / d * rT * .8; }   // büyük haritada indiğin yerin çevresinde gez
+  const gy = player.position.y, H = key === 'city' ? 120 : Math.max(32, Math.min(65, rT * .2));
+  const a0 = Math.atan2(x - cx, z - cz) + Math.PI;                         // indiğin yerin karşı tarafından başla
+  const P = (a, k, h) => new THREE.Vector3(cx + Math.sin(a) * rT * k, gy + h, cz + Math.cos(a) * rT * k);
+  const pts = [P(a0, 1, H * 1.45), P(a0 + .95, .8, H * 1.15), P(a0 + 1.9, .55, H), P(a0 + 2.7, .35, H * .8),
+    new THREE.Vector3(x - Math.sin(face) * 24, gy + H * .35, z - Math.cos(face) * 24),
+    new THREE.Vector3(x - Math.sin(face) * 7.5, gy + 3, z - Math.cos(face) * 7.5)];
+  DRONE.curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  DRONE.gy = gy; DRONE.H = H; DRONE.t = 0; DRONE.on = true;
+  try { showMsg(adT('🚁 Harita turu · geçmek için dokun'), 2.4); } catch (e) {}
 }
+function droneCam(dt) {
+  DRONE.t += Math.min(dt || 1 / 60, .05);
+  const p = Math.min(1, DRONE.t / DRONE.dur), u = (1 - Math.cos(Math.PI * p)) / 2, c = DRONE.curve;
+  if (!c) { DRONE.on = false; teleporting = false; return; }
+  c.getPointAt(u, camera.position);
+  c.getTangentAt(Math.min(.999, u), DRONE.tan); DRONE.tan.y = 0; if (DRONE.tan.lengthSq() < 1e-6) DRONE.tan.set(0, 0, -1); DRONE.tan.normalize();
+  DRONE.aim.copy(camera.position).addScaledVector(DRONE.tan, DRONE.H * 1.3); DRONE.aim.y = DRONE.gy;   // ileri ve aşağı: haritaya kuş bakışı
+  DRONE.head.copy(player.position); DRONE.head.y += 1;
+  const w = p < .64 ? 0 : Math.min(1, (p - .64) / .3), ww = w * w * (3 - 2 * w);                       // sonda karaktere dön
+  DRONE.look.copy(DRONE.aim).lerp(DRONE.head, ww); camera.lookAt(DRONE.look);
+  if (p >= 1) { DRONE.on = false; DRONE.curve = null; teleporting = false; const ff = $('fade'); if (ff) ff.style.opacity = 0; }
+}
+{ const droneSkip = () => { if (DRONE.on && DRONE.t > .5) DRONE.t = DRONE.dur; }; addEventListener('pointerdown', droneSkip, true); addEventListener('keydown', droneSkip, true); }
 function teleportTo(key, x, z, face, msg, onArrive) {
   if (teleporting) return;
   if (window.__mp && window.__mp.gate(key, x, z, face, msg, onArrive)) return;   // 👥 çok oyunculu: bölge değişimi oylamaya gider
@@ -10463,7 +10528,7 @@ function teleportTo(key, x, z, face, msg, onArrive) {
     if (onArrive) onArrive();
     if (!inHouse && !inMall && !inCloset && !inHome && !inParkour) for (let i = 0; i < 20; i++) spawnDust(x, 0, z, 1.5, 2, 0, 0, 0xc9a2ff);
     if (msg) showMsg(msg, 1.4);
-    const arriveDone = () => { $('fade').style.opacity = 0; if (droneEligible(key)) startDrone(x, z, face); else teleporting = false; };
+    const arriveDone = () => { $('fade').style.opacity = 0; if (droneEligible(key)) startDrone(key, x, z, face); else teleporting = false; };
     if (heavy) loaderHide(arriveDone);
     else setTimeout(arriveDone, 150);
   }, 260);
