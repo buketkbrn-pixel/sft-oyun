@@ -420,7 +420,8 @@ function actTick(a, dt) {
   if (a.vy || a.air > 0) { a.air = (a.air || 0) + a.vy * dt; a.vy -= 12 * dt; if (a.air <= 0) { a.air = 0; a.vy = 0; } air = a.air > .01; }
   a.pos.y = a.air || 0; a.g.rotation.y = a.h;
   a.pose3 = a.act === 'dance' ? 'Victory' : null;
-  if (near || a.kind === 'tea') { try { if (a.m3) anim3(a, dt, { speed, airborne: air, sit, arms: a.arms }); else G.animateStick(a.r, dt, { speed, running: a.run && speed > 2, airborne: air, vy: a.vy, sit, arms: a.arms }); } catch (e) { console.warn('okul anim', e); } }
+  const cb = G.camera.position, cdx = a.pos.x - cb.x, cdz = a.pos.z - cb.z, behind = cdx * CAMF.x + cdz * CAMF.z < -3 && cdx * cdx + cdz * cdz > 36;   // 🎥 kameranın arkasındakiler canlandırılmaz
+  if ((near || a.kind === 'tea') && !behind) { const d2 = dt + (a.dtAcc || 0); a.dtAcc = 0; try { if (a.m3) anim3(a, d2, { speed, airborne: air, sit, arms: a.arms }); else G.animateStick(a.r, d2, { speed, running: a.run && speed > 2, airborne: air, vy: a.vy, sit, arms: a.arms }); } catch (e) { console.warn('okul anim', e); } } else if (behind) a.dtAcc = Math.min(.3, (a.dtAcc || 0) + dt);
 }
 const wrapA = v => { while (v > PI) v -= TAU; while (v < -PI) v += TAU; return v; };
 const LES = {
@@ -572,6 +573,8 @@ const OKV = new T.Vector3(), ALLOW = new Set(['fist', 'skate', 'umbrella']);
 function tick(dt) {
   try { padTick(dt); } catch (e) {} if (!OK.built) return; const on = inS(); OK.g.visible = on; OK.ag.visible = on; if (!on) { ui(); if (UI_SET_OPEN()) setOpen(false); return; } if (!dt) return;
   if (!OK.frz && !OK.fire && !OK.party) { OK.perT -= dt; if (OK.perT <= 0) { OK.pi = ((OK.pi || 0) + 1) % PER().length; const [k, d] = PER()[OK.pi]; startPeriod(k, d); } }
+  try { netTick(dt); } catch (e) {}   // 👥 çok oyunculu: zil, tatbikat ve parti herkes için aynı
+  { G.camera.getWorldDirection(CAMF); CAMF.y = 0; const l = Math.hypot(CAMF.x, CAMF.z) || 1; CAMF.x /= l; CAMF.z /= l; }
   if (OK.fire > 0) { OK.fire -= dt; if (OK.fire <= 0) { OK.fire = 0; say('✅ ' + adT('Tatbikat bitti — herkes yerine'), 2); startPeriod(OK.pk, Math.max(20, OK.perT)); } }
   if (OK.party > 0) { OK.party -= dt; MAT.lamp.emissive.setHSL((G.elapsed * .4) % 1, 1, .5); if (OK.party <= 0) { OK.party = 0; MAT.lamp.emissive.setHex(0xfff6e0); startPeriod(OK.pk, Math.max(20, OK.perT)); } }
   for (let i = LATER.length - 1; i >= 0; i--) if (LATER[i][0] <= G.elapsed) { const f = LATER[i][1]; LATER.splice(i, 1); try { f(); } catch (e) { console.warn('okul', e); } }
@@ -598,5 +601,19 @@ const SPK = [];
 function spark(p, col) { let s = SPK.find(q => !q.sp.visible); if (!s) { if (SPK.length > 40) return; s = { sp: new T.Sprite(new T.SpriteMaterial({ color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending })), t: 0, v: new T.Vector3() }; OK.g.parent.add(s.sp); SPK.push(s); }
   s.sp.material.color.setHex(col); s.sp.visible = true; s.sp.position.copy(p).add(new T.Vector3(R(-.2, .2), .2, R(-.2, .2))); s.v.set(R(-.3, .3), R(1, 2), R(-.3, .3)); s.t = 0; s.sp.scale.setScalar(.18); }
 function sparkTick(dt) { for (const s of SPK) { if (!s.sp.visible) continue; s.t += dt; s.sp.position.addScaledVector(s.v, dt); s.sp.material.opacity = 1 - s.t / 1.4; s.sp.scale.setScalar(.18 + s.t * .3); if (s.t > 1.4) s.sp.visible = false; } }
-window.__okul = { m3Set, M3, m3Attach, anim3, tick: dt => { tick(dt); sparkTick(dt || 0); }, prompt, cam, P: null, OK, SET, ROOMS, enter, leave, toPrincipal, action, quizAns, detAns, knock, setOpen, setCmd, zoneAt, build, spawnPeople, startPeriod, sitAt, stand, warn };
+
+/* 👥 çok oyunculu okul: okuldaki en küçük sıralı oyuncu zili belirler; diğerleri ona uyar (ders / teneffüs / öğle, tatbikat, parti) */
+const NET = { t: 0 }, CAMF = new T.Vector3(0, 0, 1);
+function netTick(dt) {
+  const MP = G.MP; if (!MP || !MP.on || !G.mpSend) return; NET.t -= dt; if (NET.t > 0) return; NET.t = 2.5;
+  G.mpSend({ t: 'okul', pi: OK.pi || 0, pt: Math.round(OK.perT * 10) / 10, ls: OK.lesson || 0, fi: Math.round(OK.fire || 0), pa: Math.round(OK.party || 0), sl: MP.me.slot || 0 });
+}
+function net(m) {
+  const MP = G.MP; if (!OK.built || !inS() || !MP || (m.sl | 0) >= (MP.me.slot | 0)) return;   // yalnız benden önce gelen oyuncuya uyarım
+  const L = PER(); if (!L.length) return; const pi = (m.pi | 0) % L.length;
+  if (pi !== (OK.pi || 0)) { OK.pi = pi; OK.lesson = Math.max(0, (m.ls | 0) - (L[pi][0] === 'ders' ? 1 : 0)); startPeriod(L[pi][0], L[pi][1]); OK.perT = m.pt; }
+  else if (Math.abs(OK.perT - m.pt) > 2) OK.perT = m.pt;
+  if (m.fi > 0 && !OK.fire) setCmd({ k: 'fire' }); if (m.pa > 0 && !OK.party) setCmd({ k: 'party' });
+}
+window.__okul = { net, m3Set, M3, m3Attach, anim3, tick: dt => { tick(dt); sparkTick(dt || 0); }, prompt, cam, P: null, OK, SET, ROOMS, enter, leave, toPrincipal, action, quizAns, detAns, knock, setOpen, setCmd, zoneAt, build, spawnPeople, startPeriod, sitAt, stand, warn };
 })(window.__sftG);

@@ -359,7 +359,9 @@ function start(key, ci) {
 }
 function load(ci) { cleanup(); const st = ST[DS.key]; DS.ci = ci; DS.ch = st.ch[ci]; DS.gi = 0; DS.ph = 'tp'; DS.tpT = 0; hud();
   const A = G.AREAS[DS.ch.a], sp = DS.ch.sp || [0, -200], g0 = DS.ch.g[0].at, face = Math.atan2(g0[0] - sp[0], g0[1] - sp[1]);
-  DS.normal = false; G.teleportTo(DS.ch.a, A.cx + sp[0], A.cz + sp[1], face, null, () => { DS.tpOk = true; }); DS.tpOk = false; DS.face = face; }
+  DS.normal = false; DS.face = face;
+  const go = () => { G.teleportTo(DS.ch.a, A.cx + sp[0], A.cz + sp[1], face, null, () => { DS.tpOk = true; }); DS.tpOk = false; };
+  if (G.sftIdent) G.sftIdent(go); else go(); }
 function setup() { const ch = DS.ch; DS.g = new T.Group(); DS.g.name = 'devsim'; G.scene.add(DS.g);
   for (const e of ch.env || []) try { ENV[e](ch); } catch (er) { console.warn('devsim env', e, er); }
   ch.g.forEach((gl, i) => { const o = {}; DS.gst[i] = o; const [x, z] = WX(gl.at[0], gl.at[1]); try { FX[gl.fx].pre(o, x, z, gl); } catch (er) { console.warn('devsim pre', gl.fx, er); } });
