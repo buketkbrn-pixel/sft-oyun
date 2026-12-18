@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.30</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.31</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -3982,7 +3982,7 @@ for (const [id, p, rx] of [['rifle', [0, 0, 0], 0], ['sword', [0, -.01, 0], 0], 
   slotHolders[id] = [h]; INV.holders[id] = wrap;
 }
 // 🧩 Eklenti eşyalar (esyalar.js): her birinin kendi 3D modeli, kol duruşu ve işi var
-const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null, post: null, aim: false };
+const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null, post: null, aim: false }, FXN = { out: null, in: null, av: null };   // FXN: 🌐 eşyaların çok oyunculu kancaları
 function fxAddItem(def) {
   if (!def || !def.id || ITEM_BY[def.id]) return null;
   const it = Object.assign({ kind: 'fx' }, def); ITEMS.push(it); ITEM_BY[it.id] = it; FXI.push(it);
@@ -4020,6 +4020,7 @@ const FXA = {
   // 👁️ 1. şahıs
   get FPT() { return FPT; }, fpToggle: () => fpToggle(), get fpBlend() { return fpBlend; }, get dist() { return dist; }, set dist(v) { dist = v; }, get DIST_MIN() { return DIST_MIN; }, get FP_DIST() { return FP_DIST; },
   get paused() { return paused; }, get giant() { return giant; }, get inSchool() { return !!(window.__okul && __okul.inside && __okul.inside()); },
+  net: { get on() { return !!MP.on; }, get me() { return MP.me.id; }, get players() { return MP.players; }, send(m) { m.t = 'fxi'; mpSend(m); }, to(id, m) { m.t = 'fxi'; mpTo(id, m); }, hook: FXN },
   fling(n, v, up) { if (!n || !npcSolid(n) || n.state === 'thrown' || n.state === 'held') return false; n.state = 'thrown'; flyers.push({ type: 'npc', ref: n, vel: v.clone(), vy: up, strong: false }); return true; },
 };
 const rifleMuzzle = new THREE.Object3D(); rifleMuzzle.position.set(0, .085, .63); INV.holders.rifle.add(rifleMuzzle);
@@ -28570,6 +28571,7 @@ function mpOnMsg(m) {
     case 'lk': mpLookRecv(f, m); break;
     case 'lkq': if (MP_LK.msg) mpTo(f, Object.assign({}, MP_LK.msg)); break;
     case 'fx': mpFx(m); break;
+    case 'fxi': try { if (FXN.in) FXN.in(m); } catch (e) { console.warn('fxi', e); } break;   // 🎒 eşyalar: kurulan şeyler, atılanlar
     case 'gs': mpGameState(m); break;
     case 'ge': mpGameEnd(m); break;
   }
@@ -28594,6 +28596,7 @@ function mpState() {
   try { const k = RIDE.on, V = k && k !== 'sft' && (k === 'car' || k === 'dragon' || nvIs(k)) ? VEH[k] : null; if (V && V.g && V.g.visible) m.rv = [k, r2(V.g.position.x), r2(V.g.position.y), r2(V.g.position.z), r2(V.g.rotation.y), r2(V.g.rotation.x), r2(V.g.rotation.z), V.paint && V.paint.color ? V.paint.color.getHex() : 0, r2(V.g.scale.x)]; } catch (e) {}   // 🚗 bindiğin araç karşı tarafta da görünür
   if (carried && carried.type === 'mp') { const o = carried.ref.av && carried.ref.av.holder; if (o) m.hp = [r2(o.position.x), r2(o.position.y), r2(o.position.z)]; }
   const ob = mpObjOut(); if (ob.length) m.ob = ob; try { sftMpOut(m); } catch (e) {}
+  try { if (FXN.out) FXN.out(m); } catch (e) {}   // 🎒 elindeki eşya, kol fırlatıcı
   try { const vr = mpxVrMode(); if (vr) m.vr = vr; const xf = mpxFlags(); if (xf) m.x = xf; if (MPX.sign && mpxHas('sign')) m.sg = MPX.sign; mpxHandsOut(m); } catch (e) {}   // ✨ süsler, 🥽 VR, eller
   return m;
 }
@@ -28613,7 +28616,7 @@ function mpAvLabel(p) {
 }
 function mpAvTick(p, dt) {
   const st = p.st; if (!st) return; const av = p.av || mpAvatar(p), H = av.holder;
-  const here = st.a === curKey && (!inHouse || st.h === MP.myHouse) && !st.iv && elapsed - (p.stT || 0) < 6 && !(curKey === 'race' && window.__race && __race.hideAv(p)); H.visible = here; if (!here) { if (p.rvM) p.rvM.g.visible = false; return; }
+  const here = st.a === curKey && (!inHouse || st.h === MP.myHouse) && !st.iv && elapsed - (p.stT || 0) < 6 && !(curKey === 'race' && window.__race && __race.hideAv(p)); H.visible = here; try { if (FXN.av) FXN.av(p, av, st, dt, here); } catch (e) { console.warn('fx ağ', e); } if (!here) { if (p.rvM) p.rvM.g.visible = false; return; }
   const held = carried && carried.type === 'mp' && carried.ref === p, k = Math.min(1, dt * 12);
   let loc = false; if (!held && p.net) try { loc = mpNetPose(p, av, st, dt); } catch (e) { console.warn('mp ağ', e); }
   else if (!held) { H.position.x += (st.p[0] - H.position.x) * k; H.position.y += (st.p[1] - H.position.y) * k; H.position.z += (st.p[2] - H.position.z) * k; H.rotation.y += wrapAng(st.ry - H.rotation.y) * k; }

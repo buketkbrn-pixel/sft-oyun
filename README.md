@@ -120,3 +120,9 @@ Işıklar baştan kurulan 4 ışıklık havuzdan kiralanır (oyun takılmaz). İ
 👊 yumruk (bas: yumruk fırlar · uzun basılı: titrer, alev alır, çok uzağa çok güçlü vurur),
 🔫 silah (her elde bir tabanca · bas: tek atış · basılı: taramalı). Vurulan insanlar devrilir ya da uçar, sonra kalkar.
 🕴️ Çöp adam karakterinin adı artık Men, 🗿 Sigma'nın adı artık Faruk.
+
+🌐 Çok oyunculuda eşyalar (18.31): arkadaşının elindeki eşya (50 eşyanın hepsi) onun elinde görünür.
+Kol Fırlatıcının fırlayan elleri, kabloları, alevli yumrukları ve atış izleri de görünür. Kurulan şeyler (disko topu, blok, duba,
+tabela, bayrak, kamp ateşi, çadır, trambolin, dart tahtası, merdiven, çiçek, kardan adam) herkeste çıkar; sonradan gelene de
+gönderilir. Arkadaşının merdiveninden tırmanabilir, trambolininde zıplayabilirsin. Kartopu ve su balonu herkeste uçar.
+Kol Fırlatıcının el modunda eller havada durur: avuçlar öne dönük, parmaklar açık.
