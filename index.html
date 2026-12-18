@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.28</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.29</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -3981,72 +3981,40 @@ for (const [id, p, rx] of [['rifle', [0, 0, 0], 0], ['sword', [0, -.01, 0], 0], 
   const h = new THREE.Group(), ph = ITEM_BUILD[id](); h.add(ph); h.userData.ph = ph; wrap.add(h);
   slotHolders[id] = [h]; INV.holders[id] = wrap;
 }
-// 🎒 50 yeni eşya (çöp adam elinde emoji olarak görünür; kılıçlar savurur, silahlar ateş eder)
-const NEW50 = [
-  { id: "balta", name: "Balta", icon: "🪓", kind: "swing", desc: "Ağır savurma, iter", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "cekic", name: "Çekiç", icon: "🔨", kind: "swing", desc: "Vurduğunu uçurur", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "kazma2", name: "Sivri kazma", icon: "⛏️", kind: "swing", desc: "Delici darbe", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "anahtar", name: "İngiliz anahtarı", icon: "🔧", kind: "swing", desc: "Sert ve hızlı", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "testere", name: "Testere", icon: "🪚", kind: "swing", desc: "Keskin, hızlı", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "bicak", name: "Bıçak", icon: "🔪", kind: "swing", desc: "Çok hızlı, kısa menzil", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "odun", name: "Odun kütüğü", icon: "🪵", kind: "swing", desc: "Ağır, geniş", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "hokey", name: "Hokey sopası", icon: "🏑", kind: "swing", desc: "Uzun menzil", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "buzhokey", name: "Buz hokeyi sopası", icon: "🏒", kind: "swing", desc: "Hızlı savurur", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "lakros", name: "Lakros sopası", icon: "🥍", kind: "swing", desc: "Uzun erişim", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "masatenis", name: "Masa tenisi raketi", icon: "🏓", kind: "swing", desc: "Çok hızlı, hafif", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "badminton", name: "Badminton raketi", icon: "🏸", kind: "swing", desc: "Hafif, hızlı", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "banco", name: "Banço", icon: "🪕", kind: "swing", desc: "Kafaya iner", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "supurge2", name: "Süpürge sopası", icon: "🧹", kind: "swing", desc: "Uzun, hafif iter", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "baston", name: "Baston", icon: "🦯", kind: "swing", desc: "İnce ve hızlı", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "cekickazma", name: "Çekiç-kazma", icon: "⚒️", kind: "swing", desc: "Ağır çifte darbe", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "alet", name: "Tamir aleti", icon: "🛠️", kind: "swing", desc: "Orta güç", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "tornavida", name: "Dev tornavida", icon: "🪛", kind: "swing", desc: "Delici, hızlı", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "miknatis", name: "Dev mıknatıs", icon: "🧲", kind: "swing", desc: "İter, savurur", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "ucchatal", name: "Üç çatallı mızrak", icon: "🔱", kind: "swing", desc: "Uzun, delici", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "capa", name: "Çapa", icon: "⚓", kind: "swing", desc: "Çok ağır, uçurur", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "mengene", name: "Mengene", icon: "🗜️", kind: "swing", desc: "Ağır darbe", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "cubuk", name: "Dev çubuklar", icon: "🥢", kind: "swing", desc: "Uzun, hızlı", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "tava", name: "Tava", icon: "🍳", kind: "swing", desc: "Vurduğunu sersemletir", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "kepce", name: "Dev kepçe", icon: "🥄", kind: "swing", desc: "Geniş savurma", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "catalbicak", name: "Dev çatal", icon: "🍴", kind: "swing", desc: "Delici", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "baget", name: "Baget ekmek", icon: "🥖", kind: "swing", desc: "Komik ama sert", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "kemik", name: "İri kemik", icon: "🦴", kind: "swing", desc: "Ağır sopa", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "olta", name: "Olta", icon: "🎣", kind: "swing", desc: "Uzun menzil, hafif", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "yangin", name: "Yangın tüpü", icon: "🧯", kind: "swing", desc: "Ağır, iter", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "sandalye", name: "Sandalye", icon: "🪑", kind: "swing", desc: "Çok ağır, uçurur", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "duba", name: "Trafik dubası", icon: "🚧", kind: "swing", desc: "Geniş savurma", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "kizak2", name: "Kızak", icon: "🛷", kind: "swing", desc: "Ağır, iter", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "tugla", name: "Tuğla", icon: "🧱", kind: "swing", desc: "Kısa, sert", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "flut", name: "Dev flüt", icon: "🪈", kind: "swing", desc: "İnce, hızlı", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "bowling", name: "Bowling topu", icon: "🎳", kind: "swing", desc: "Çok ağır, uçurur", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "kaya2", name: "Kaya parçası", icon: "🪨", kind: "swing", desc: "Ezici darbe", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "davul", name: "Davul tokmağı", icon: "🥁", kind: "swing", desc: "Geniş, iter", T: 0.46, hitT: 0.18, reach: 2.35, arc: 70, push: 2.1, up: 1.5, dmg: 42 },
-  { id: "aletcanta", name: "Alet çantası", icon: "🧰", kind: "swing", desc: "Ağır çanta", T: 0.66, hitT: 0.3, reach: 2.1, arc: 80, push: 4.0, up: 3.3, dmg: 62 },
-  { id: "kanca2", name: "Dev kanca", icon: "🪝", kind: "swing", desc: "Çeker, savurur", T: 0.33, hitT: 0.12, reach: 1.9, arc: 58, push: 1.3, up: 0.9, dmg: 28 },
-  { id: "dartgun", name: "Dart tabancası", icon: "🎯", kind: "gun", rate: 0.3, spread: 0.004, snd: "gun", desc: "İsabetli dart" },
-  { id: "makineli", name: "Makineli tüfek", icon: "🔫", kind: "gun", rate: 0.06, spread: 0.03, snd: "rifle", desc: "Çok seri atış" },
-  { id: "cifte", name: "Çifte", icon: "🔫", kind: "gun", rate: 0.5, spread: 0.06, snd: "gun", desc: "Geniş saçma" },
-  { id: "civitabanca", name: "Çivi tabancası", icon: "🔫", kind: "gun", rate: 0.12, spread: 0.02, snd: "rifle", desc: "Hızlı çivi" },
-  { id: "bilyeli", name: "Bilyeli tüfek", icon: "🔫", kind: "gun", rate: 0.2, spread: 0.015, snd: "gun", desc: "Orta hız" },
-  { id: "keskin", name: "Keskin nişancı", icon: "🔭", kind: "gun", rate: 0.7, spread: 0.001, snd: "rifle", desc: "Çok isabetli, yavaş" },
-  { id: "uzi", name: "Uzi", icon: "🔫", kind: "gun", rate: 0.05, spread: 0.04, snd: "rifle", desc: "En seri, dağınık" },
-  { id: "fisektab", name: "Fişek tabancası", icon: "🎆", kind: "gun", rate: 0.6, spread: 0.02, snd: "gun", desc: "Yavaş ama gürültülü" },
-  { id: "lazertab", name: "Lazer tabancası", icon: "🔫", kind: "gun", rate: 0.1, spread: 0.003, snd: "rifle", desc: "Hızlı ve isabetli" },
-  { id: "revolver", name: "Toplu tabanca", icon: "🔫", kind: "gun", rate: 0.32, spread: 0.005, snd: "gun", desc: "İsabetli, güçlü" }
-];
-function emojiHeldMesh(emoji) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d');
-  cx.font = '96px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(emoji, 64, 72);
-  const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-  m.position.set(0, .3, -.05); return m;
-}
-for (const it of NEW50) {
-  ITEMS.push(it); ITEM_BY[it.id] = it;
+// 🧩 Eklenti eşyalar (esyalar.js): her birinin kendi 3D modeli, kol duruşu ve işi var
+const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null };
+function fxAddItem(def) {
+  if (!def || !def.id || ITEM_BY[def.id]) return null;
+  const it = Object.assign({ kind: 'fx' }, def); ITEMS.push(it); ITEM_BY[it.id] = it; FXI.push(it);
   const wrap = new THREE.Group(); wrap.visible = false; HAND.add(wrap);
-  const h = new THREE.Group(), ph = emojiHeldMesh(it.icon); h.add(ph); h.userData.ph = ph; wrap.add(h);
-  slotHolders[it.id] = [h]; INV.holders[it.id] = wrap;
+  if (def.hp) wrap.position.set(def.hp[0], def.hp[1], def.hp[2]); if (def.hr) wrap.rotation.set(def.hr[0], def.hr[1], def.hr[2]);
+  const h = new THREE.Group(); let ph = null; try { ph = it.build ? it.build() : null; } catch (e) { sftErr(e); }
+  ph = ph || new THREE.Group(); h.add(ph); h.userData.ph = ph; wrap.add(h);
+  slotHolders[it.id] = [h]; INV.holders[it.id] = wrap; it.model = ph; it.wrap = wrap;
+  INV.thumbs = null;   // envanter kartlarının resimleri yeniden çekilsin
+  return it;
 }
+const fxCur = () => { const it = curItem(); return it && it.kind === 'fx' ? it : null; };
+function fxCall(it, fn, a, b) { try { return it && it[fn] ? it[fn](a, b) : undefined; } catch (e) { sftErr(e); } }
+function fxTickAll(dt) {
+  const it = fxCur();
+  if (it) { if (it.held) it.heldT = (it.heldT || 0) + dt; fxCall(it, 'tick', dt, FXA); }
+  for (const f of FXT) try { f(dt, FXA); } catch (e) { sftErr(e); }
+}
+const FXA = {
+  get THREE() { return THREE; }, get scene() { return scene; }, get camera() { return camera; }, get renderer() { return renderer; }, get player() { return player; }, get playerRig() { return playerRig; }, get HAND() { return HAND; }, get npcs() { return npcs; }, get PETS() { return PETS; }, get obstacles() { return obstacles; }, get AREAS() { return AREAS; }, get DAY() { return DAY; }, get AU() { return AU; }, get keys() { return keys; }, get FXS() { return FXS; }, get canvas() { return canvas; }, get play() { return play; }, get showMsg() { return showMsg; }, get spawnDust() { return spawnDust; }, get adT() { return adT; }, get groundAt() { return groundAt; }, get teleportTo() { return teleportTo; }, get progAdd() { return progAdd; }, get buildPet() { return buildPet; }, get sftErr() { return sftErr; }, get hitNPC() { return hitNPC; }, get npcSolid() { return npcSolid; }, get equip() { return equip; }, npcHuman: n => npcHuman(n),
+  get pos() { return player.position; }, get vel() { return vel; }, get facing() { return facing; }, get yaw() { return yaw; }, get pitch() { return pitch; },
+  get vy() { return vy; }, set vy(v) { vy = v; }, get onGround() { return onGround; }, set onGround(v) { onGround = v; },
+  get hp() { return hp; }, set hp(v) { hp = Math.max(0, Math.min(HPMAX, v)); }, get HPMAX() { return HPMAX; },
+  get shake() { return shake; }, set shake(v) { shake = v; }, get time() { return elapsed; },
+  get curKey() { return curKey; }, get curArea() { return curArea; }, get touch() { return touchMode; },
+  get canAct() { return !dead && !teleporting && !FLY.on && !giant && !DRESS.open && !TET.open && !photoMode && !sitting && !HR.on && !HERO.on; },
+  get mp() { return MP.on; }, get night() { return DAY.N > .5; }, get eq() { return INV.eq; },
+  aimDir(o) { camera.getWorldDirection(o); return o; },
+  fwd(o) { return o.set(Math.sin(facing), 0, Math.cos(facing)); },
+  handPos(o) { HAND.updateWorldMatrix(true, false); HAND.getWorldPosition(o); return o; },
+  setCam(fn) { FXS.cam = fn || null; },
+};
 const rifleMuzzle = new THREE.Object3D(); rifleMuzzle.position.set(0, .085, .63); INV.holders.rifle.add(rifleMuzzle);
 // Dürbün: kullanmazken boynunda asılı, kullanırken gözlerinde
 const binoWrap = new THREE.Group(); binoWrap.visible = false;
@@ -4109,6 +4077,7 @@ function doMeleeHit(dir, it) {
 // Eşyaya göre kol pozu (savurma sırasında zamanlamalı); null = oyunun kendi pozu
 function itemArms(ap) {
   const id = INV.eq;
+  { const fi = fxCur(); if (fi && fi.arms) { const a = fxCall(fi, 'arms', ap, FXA); if (a !== undefined) return a; } }
   if (swing) {
     const t = swing.t;
     if (swing.it.id === 'sword') return t < .12 ? { R: [-2.75, -.45, -.7], k: 26 } : t < .26 ? { R: [-.75, .6, -.12], torso: .15, k: 30 } : { R: [-.55, .05, -.7], k: 10 };
@@ -4146,7 +4115,7 @@ function updateItems(dt, show, aiming) {
   pistolMount.visible = aiming && id === 'pistol';
   INV.holders.rifle.visible = aiming && id === 'rifle';
   for (const k of ['sword', 'bat', 'pickaxe', 'torch', 'umbrella', 'grenade', 'wand', 'apple', 'guitar', 'water', 'confetti', 'firework', 'horn', 'boomerang', 'grapple', 'bubbles', 'blink', 'jetpack']) INV.holders[k].visible = show && id === k;
-  for (const it of NEW50) { const w = INV.holders[it.id]; if (w) w.visible = show && id === it.id; }
+  for (const it of FXI) it.wrap.visible = show && id === it.id && !it.noHeld;
   INV.holders.skate.visible = show && id === 'skate' && INV.skate;
   binoWrap.visible = show && id === 'bino' && fpBlend < .5; placeBino(binoOn && show);
   // şemsiye kubbesi açılır / kapanır
@@ -4815,6 +4784,7 @@ function startAppleEat() { if (INV.eatT >= 0) return; INV.eatT = 0; INV.actT = 0
 // Her kare: mermiler, patlamalar, büyüler, notalar, elma, kaykay
 function updateItems2(dt) {
   INV.actT += dt;
+  fxTickAll(dt);
   try { wandUpdate(dt); } catch (e) { sftErr(e); }
   for (let i = NADES.length - 1; i >= 0; i--) {
     const n = NADES[i]; n.t += dt; n.vel.y -= 20 * dt; n.pos.addScaledVector(n.vel, dt);
@@ -9795,12 +9765,14 @@ function useDown() {
   else if (k === 'web') webDown();
   else if (k === 'super') superDown('punch');
   else if (k === 'shrink') shrinkShoot();
+  else if (k === 'fx') { const it = fxCur(); if (it) { it.held = true; it.heldT = 0; fxCall(it, 'down', FXA); } }
   else punchReq = true;
 }
-function useUp() { useHeld = false; mouseHeld = false; if (WEB.aHold) webShotUp(); }
+function useUp() { useHeld = false; mouseHeld = false; if (WEB.aHold) webShotUp(); { const it = fxCur(); if (it && it.held) { it.held = false; fxCall(it, 'up', FXA); } } }
 function equip(id) {
   if (!ITEM_BY[id]) id = 'fist';
-  const it = ITEM_BY[id]; INV.eq = id;
+  const it = ITEM_BY[id], prevIt = curItem(); INV.eq = id;
+  if (prevIt !== it) { if (prevIt && prevIt.kind === 'fx') { prevIt.held = false; fxCall(prevIt, 'off', FXA); } if (it.kind === 'fx') fxCall(it, 'on', FXA); }
   gunMode = it.kind === 'gun'; mouseHeld = false; swing = null;
   if (gunMode) INV.lastGun = id;
   if (id !== 'torch') INV.torch = false;
@@ -9826,8 +9798,8 @@ function makeItemThumbs() {
     renderer.setScissorTest(true);
     for (const it of ITEMS) {
       const src = slotHolders[it.id] && slotHolders[it.id][0]; if (!src) continue;
-      const obj = src.clone(true); obj.visible = true; obj.position.set(0, 0, 0); obj.rotation.set(...(ROT[it.id] || [0, 0, 0])); obj.scale.setScalar(1);
-      obj.traverse(o => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; });
+      const obj = src.clone(true); obj.visible = true; obj.position.set(0, 0, 0); obj.rotation.set(...(ROT[it.id] || it.thumbRot || [0, 0, 0])); obj.scale.setScalar(1);
+      obj.traverse(o => { if (o.userData && o.userData.thumbOnly) o.visible = true; if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; });
       const piv = new THREE.Group(); piv.add(obj); sc.add(piv); piv.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
       const d = Math.max(sz.x, sz.y, sz.z * .6) / (2 * Math.tan(14 * DEG)) * 1.25;
@@ -11486,9 +11458,9 @@ function update(dt) {
     } else vel.lerp(tmp.set(0, 0, 0), kf);
     vy = THREE.MathUtils.lerp(vy, vyT, kf);
   } else {
-    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 2.2) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1));   // ❄️ buz yolunda daha hızlı
+    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 2.2) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1) * (giant ? 1 : FXS.spd));   // ❄️ buz yolunda daha hızlı · 🧩 eşyalar (enerji içeceği, kızak…)
     if (PIT.jumpT > 0) PIT.jumpT -= dt;   // çukura atlayışta havada yön korunur
-    else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) vel.lerp(target, 1 - Math.exp(-(onGround ? 10 : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt));
+    else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) vel.lerp(target, 1 - Math.exp(-(onGround ? 10 * FXS.grip : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt));
   }
   pos.x += vel.x * dt; pos.z += vel.z * dt;
   if (sitting) { pos.x = sitting.x; pos.z = sitting.z; vel.set(0, 0, 0); }          // sandalyede oturuyor
@@ -13166,6 +13138,7 @@ function updatePets(dt, hub) {
       }
       if (dog && p.follow <= 0 && dP < 7 && Math.random() < dt * .08) { p.follow = 14 + Math.random() * 10; play('bark', { at: pos }); }
     }
+    if (p.goto) { tx = p.goto.x; tz = p.goto.z; spd = p.goto.spd || 6.5; sit = false; }   // 🧩 eşyalar: kemik getir, flüte gel
     let sx = 0, sz = 0;
     if (tx !== null) { const dx = tx - pos.x, dz = tz - pos.z, d = Math.hypot(dx, dz); if (d > .05) { sx = dx / d * spd; sz = dz / d * spd; } }
     p.vel.lerp(PETV.set(sx, 0, sz), 1 - Math.exp(-6 * dt));
@@ -33357,7 +33330,7 @@ window.__sftG = (() => { const G = {}, d = (k, g, st) => Object.defineProperty(G
   d('photoMode', () => photoMode, v => { photoMode = v; }); d('pitch', () => pitch, v => { pitch = v; }); d('play', () => play); d('player', () => player);
   d('progAdd', () => progAdd); d('resumeGame', () => resumeGame); d('rideExit', () => rideExit); d('scene', () => scene);
   d('separate', () => separate); d('shake', () => shake, v => { shake = v; }); d('showMsg', () => showMsg); d('spawnDust', () => spawnDust);
-  d('speckleTexture', () => speckleTexture); d('started', () => started, v => { started = v; }); d('staticPH', () => staticPH); d('teleportTo', () => teleportTo);
+  d('speckleTexture', () => speckleTexture); d('started', () => started, v => { started = v; }); d('staticPH', () => staticPH); d('teleportTo', () => teleportTo); d('fx', () => ({ add: fxAddItem, api: FXA, onTick: f => FXT.push(f), items: FXI }));
 function sftIdent(cb) {
   let el = document.getElementById('sftId');
   if (!el) { el = document.createElement('div'); el.id = 'sftId'; el.innerHTML = '<div class="idIn"><img src="intro/cop1.webp" alt=""><div class="idT">S.F.T</div></div>'; document.body.appendChild(el); }
@@ -33397,7 +33370,8 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftSosyalSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'sosyal.js'; s.onerror = () => console.warn('📱 sosyal.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 { const s = document.createElement('script'), ms = document.getElementById('sftMaceraSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'macera.js'; s.onerror = () => console.warn('🌟 macera.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftDevsimSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'devsim.js'; s.onerror = () => console.warn('🦶 devsim.js yüklenemedi'); document.head.appendChild(s); }
-{ const s = document.createElement('script'), ms = document.getElementById('sftOkulSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'okul.js'; s.onerror = () => console.warn('🏫 okul.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
+{ const s = document.createElement('script'), ms = document.getElementById('sftOkulSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'okul.js'; s.onerror = () => console.warn('🏫 okul.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftEsyaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'esyalar.js'; s.onerror = () => console.warn('🎒 esyalar.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
@@ -33448,6 +33422,7 @@ const sftLoop = dtF => {
   try { if (window.__rp && !paused && !photoMode) __rp.rec(dt); } catch (e) {}   // 🎬 son saniyeleri kaydet
   } catch (e) { sftErr(e); }
   if (DRONE.on) try { droneCam(DT_LAST); } catch (e) { sftErr(e); }
+  else if (FXS.cam) try { FXS.cam(DT_LAST); } catch (e) { sftErr(e); FXS.cam = null; }
   try { renderFrame(); } catch (e) { sftErr(e); }
 };
 renderer.setAnimationLoop(() => sftLoop());

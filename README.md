@@ -108,3 +108,8 @@ Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çe
 🚁 Harita turu (18.28): bir haritadan diğerine geçerken kamera o haritanın üstünde kuş gibi süzülerek bir tur atar (~5 sn), sonra karakterin arkasına iner. Dokununca veya bir tuşa basınca tur geçilir. Köy, şehir, çöl, buz, macera, royale, parkur, maker, yarış, yaşam, blok haritalarında çalışır; iç mekanlarda ve çok oyunculuda çalışmaz.
 
 💥 Çökme ekranı (18.28): oyun çökerse (yüklenemezse, ekran kartı durursa ya da oyun döngüsü sürekli hata verirse) üstte S.F.T jeneriği (karakter + yazı), altta hata yazısı çıkar. Düğmeler: 🔄 Yeniden dene · ♻️ Sıfırla (grafiği güvenli moda alır: düşük kalite, 3D modeller kapalı; ilerleme silinmez) · ▶ Devam et. Tek seferlik küçük hatalar eskisi gibi alttaki küçük kutuda kalır.
+
+🎒 50 özel eşya (18.29): envanterdeki yeni 50 eşya artık `esyalar.js` modülünde; her birinin kendi 3D modeli (elde ve envanter kartında),
+kendi tutuşu ve kendi işi var — balta ağaç keser, olta balık tutar, kürek hazine çıkarır, dedektör öter, çekiç blok çakar,
+merdivenle çatıya çıkılır, bayrağa ışınlanılır, drone kuş bakışı kamera açar, disko topu herkesi dans ettirir…
+Işıklar baştan kurulan 4 ışıklık havuzdan kiralanır (oyun takılmaz). İnsanlara zarar yok; okulda eşya kullanılmaz.
