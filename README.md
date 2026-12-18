@@ -113,3 +113,10 @@ Telefonda ağ atıcı düğmeleri doğrudan ekrandadır: 🪝 Kanca (kendini çe
 kendi tutuşu ve kendi işi var — balta ağaç keser, olta balık tutar, kürek hazine çıkarır, dedektör öter, çekiç blok çakar,
 merdivenle çatıya çıkılır, bayrağa ışınlanılır, drone kuş bakışı kamera açar, disko topu herkesi dans ettirir…
 Işıklar baştan kurulan 4 ışıklık havuzdan kiralanır (oyun takılmaz). İnsanlara zarar yok; okulda eşya kullanılmaz.
+
+🦾 Kol Fırlatıcı (18.30): iki bilek fırlatıcısı — sarı sol el, mavi sağ el (özgün tasarım). Takınca kamera yakınlaşarak
+1. şahısa geçer. Sol tık sol eli, sağ tık sağ eli fırlatır (telefonda SOL / SAĞ / MOD düğmeleri). R ile üç mod:
+✋ el (85 m'ye kadar tutun: yukarıdaysa sallan, alçaktaysa oraya çekil; insanı / topu kendine çek),
+👊 yumruk (bas: yumruk fırlar · uzun basılı: titrer, alev alır, çok uzağa çok güçlü vurur),
+🔫 silah (her elde bir tabanca · bas: tek atış · basılı: taramalı). Vurulan insanlar devrilir ya da uçar, sonra kalkar.
+🕴️ Çöp adam karakterinin adı artık Men, 🗿 Sigma'nın adı artık Faruk.
