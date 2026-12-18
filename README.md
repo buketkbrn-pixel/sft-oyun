@@ -126,3 +126,11 @@ Kol Fırlatıcının fırlayan elleri, kabloları, alevli yumrukları ve atış 
 tabela, bayrak, kamp ateşi, çadır, trambolin, dart tahtası, merdiven, çiçek, kardan adam) herkeste çıkar; sonradan gelene de
 gönderilir. Arkadaşının merdiveninden tırmanabilir, trambolininde zıplayabilirsin. Kartopu ve su balonu herkeste uçar.
 Kol Fırlatıcının el modunda eller havada durur: avuçlar öne dönük, parmaklar açık.
+
+🎮 Mini oyunlar (18.32) — Durdurma menüsü → 🎮 Mini oyunlar (oyunlar.js):
+🎨 Boya topu savaşı (2 dk, herkes herkese; yeni 🎨 Boya tabancası; arkadaşlar aynı bölgedeyse onlarla, yoksa 3 botla),
+🚩 Bayrak kapmaca (🔵 sen + Can ↔ 🔴 Ece + Mert; 3 sayı), 🗼 Parkur kulesi (köyde 16 katlı kule; Kol Fırlatıcıyla
+halkalara tutunup tırmanılır; 3 kontrol noktası, süre, rekor; bitirince arkadaşlara süren gider).
+🌄 Gerçekçi görüntü (💎 Ultra / 🚀 RTX, gercek.js): hava pusu, 🎨 canlı filtre (ayarlardan aç/kapa), gerçekçi gökyüzü,
+kümeli yapraklar, yumuşak gölge. ⚡ Kasma önleyici (varsayılan açık): ekranda olmayan insanlar yavaşlar, gölge ve çimen
+kare hızına göre seyrekleşir, çözünürlük kendiliğinden ayarlanır.

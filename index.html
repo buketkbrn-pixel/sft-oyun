@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.31</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.32</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -998,7 +998,7 @@ Object.assign(L_EN, {"🔐 Admin": "🔐 Admin", "Admin paneli şifreli. Açmak 
 const LANG_ORIG = new WeakMap();   // çeviri öncesi özgün metinler (dil İngilizceyken açılışta erken kullanılır)
 const BODYSZ = { v: 1 };
 try { const v = +localStorage.getItem('sftVucutBoyu'); if (v >= .0001 && v <= 2.5) BODYSZ.v = v; } catch (e) {}
-try { const r = parseFloat(localStorage.getItem('sftKeskinlik')); if (r >= .7 && r <= 1.5) DYN.user = r; DYN.auto = localStorage.getItem('sftOtoKeskinlik') === '1'; } catch (e) {}
+try { const r = parseFloat(localStorage.getItem('sftKeskinlik')); if (r >= .7 && r <= 1.5) DYN.user = r; DYN.auto = localStorage.getItem('sftOtoKeskinlik') !== '0'; } catch (e) {}
 const CLIMB = { on: false, o: null, t: 0, top: 0, nx: 0, nz: 0 };
 const FLY = { on: false, ph: '', t: 0, eng: 0, dest: null, pl: null, rw: null, skip: false, prevDist: 6, x: 0, y: 0, z: 0, v: 0, dz: -1, pitch: 0 }, AIRP = { p: null };   // uçuş durumu
 
@@ -9380,8 +9380,9 @@ Object.assign(L_EN, {"Faruk, Men'in kaslı hâli: kas hatları belirgin, kaşlar
 function fpBtnSync() { const b = $('btnFp'); if (b) { b.textContent = FPT.on ? '🎥 3' : '👁️ 1'; b.setAttribute('aria-label', FPT.on ? adT('🎥 3. şahıs') : adT('👁️ 1. şahıs')); } }
 // 👁️ menü düğmesinin yanında aynı biçimde 1. şahıs düğmesi (yakınlaştırma: tekerlek / iki parmak)
 { const b = $('btnFp'); if (b) { b.addEventListener('click', e => { e.stopPropagation(); if (!started) return; if (paused && !anyPanelOpen()) resumeGame(); fpToggle(); }); for (const ev of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); } }
-const FOCUS = { fr: new THREE.Frustum(), m: new THREE.Matrix4(), sp: new THREE.Sphere(), f: -1, on: false };
-function focusOn() { return !!(ADM.focusAll || (fpBlend > .5 && (FPT.on || dist < FP_DIST)) || (window.__meka && __meka.fp())); }
+const FOCUS = { fr: new THREE.Frustum(), m: new THREE.Matrix4(), sp: new THREE.Sphere(), f: -1, on: false, always: true, hard: false };
+FOCUS.always = (() => { try { return localStorage.getItem('sftOdak') !== '0'; } catch (e) { return true; } })();   // 🎯 kasma önleyici: ekranda olmayanlar yavaşlar (varsayılan açık)
+function focusOn() { return !!(ADM.focusAll || FOCUS.always || (fpBlend > .5 && (FPT.on || dist < FP_DIST)) || (window.__meka && __meka.fp())); }
 function inView(p, r = 2) {
   if (FOCUS.f !== FRAME) { FOCUS.f = FRAME; camera.updateMatrixWorld(); FOCUS.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FOCUS.fr.setFromProjectionMatrix(FOCUS.m); }
   FOCUS.sp.center.copy(p); FOCUS.sp.radius = r; return FOCUS.fr.intersectsSphere(FOCUS.sp) || p.distanceToSquared(camera.position) < 49;
@@ -11687,7 +11688,7 @@ function update(dt) {
       n.holder.visible = !far;
       n.acc = (n.acc || 0) + (ADM.npcStop ? 0 : wdt);
       if (far) { n.acc = 0; return; }
-      if (FOCUS.on && !busy) { if (!inView(n.holder.position, 2.5)) { n.acc = 0; return; } updateNPC(n, Math.min(n.acc, .1)); n.acc = 0; return; }   // 🎯 odak: bakmadığın yer durur, baktığın yer her kare
+      if (FOCUS.on && !busy) { if (!inView(n.holder.position, 2.5)) { if (n.acc < (FOCUS.hard ? 1e9 : .45)) return; updateNPC(n, Math.min(n.acc, .15)); n.acc = 0; return; } updateNPC(n, Math.min(n.acc, .1)); n.acc = 0; return; }   // 🎯 odak: bakmadığın yer yavaş (yarım saniyede bir), baktığın yer her kare
       if (busy || d < 55 || (FRAME + i) % 3 === 0) { updateNPC(n, Math.min(n.acc, .1)); n.acc = 0; }
     });
     const pushR = .7 + (giantS - 1) * .3;
@@ -12110,14 +12111,19 @@ const SKY = (() => {
   const mat = new THREE.ShaderMaterial({
     uniforms: { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color(1, .9, .75) },
       uSunK: { value: 1 }, uTime: { value: 0 }, uCloud: { value: .42 }, uCloudC: { value: new THREE.Color(1, 1, 1) }, uCloudD: { value: new THREE.Color(.7, .75, .85) },
-      uCN: { value: CLOUD.tex }, uCov: CLOUD.cov, uCOff: { value: new THREE.Vector2() } },
+      uCN: { value: CLOUD.tex }, uCov: CLOUD.cov, uCOff: { value: new THREE.Vector2() }, uReal: { value: 0 } },
     vertexShader: `varying vec3 vDir;
       void main() { vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = vec4(p.xy, p.w * 0.99999, p.w); }`,
-    fragmentShader: `uniform vec3 uTop, uHor, uSun, uSunC, uCloudC, uCloudD; uniform float uSunK, uTime, uCloud; uniform vec2 uCOff; varying vec3 vDir;
+    fragmentShader: `uniform vec3 uTop, uHor, uSun, uSunC, uCloudC, uCloudD; uniform float uSunK, uTime, uCloud, uReal; uniform vec2 uCOff; varying vec3 vDir;
       ${CLOUD_GLSL(OCT)}
       void main() {
         vec3 d = normalize(vDir); float h = d.y;
         vec3 col = mix(uHor, uTop, pow(clamp(h, 0.0, 1.0), 0.6));
+        if (uReal > 0.0) {   // 🌄 gerçekçi gökyüzü: tepede koyu mavi, ufukta beyazımsı pus bandı, güneş tarafı sıcak
+          float hz = clamp(h, 0.0, 1.0); vec3 zen = uTop * vec3(0.78, 0.88, 1.06);
+          col = mix(mix(uHor * 1.06 + vec3(0.035, 0.04, 0.05), uHor, smoothstep(0.0, 0.12, hz)), zen, pow(hz, 0.48));
+          col = mix(col, col * vec3(1.06, 1.0, 0.92) + uSunC * 0.05, pow(max(dot(d, normalize(uSun)), 0.0), 2.0) * (1.0 - hz) * uReal);
+        }
         float sd = max(dot(d, normalize(uSun)), 0.0);
         col += uSunC * (pow(sd, 8.0) * 0.28 + pow(sd, 90.0) * 0.6) * uSunK;                       // güneş halesi
         col += uSunC * pow(1.0 - abs(h), 7.0) * pow(sd, 3.0) * 0.3 * uSunK;                       // ufukta güneş tarafı ışır
@@ -12250,12 +12256,13 @@ function gfxBuild() {
     if (GFX.aniso !== an) { GFX.aniso = an; scene.traverse(o => { const m = o.material; if (!m) return; for (const mm of Array.isArray(m) ? m : [m]) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = mm[k]; if (t && t.isTexture && !t.isDataTexture && !t.isCanvasTexture && t.anisotropy !== an) { t.anisotropy = an; t.needsUpdate = true; } } }); } }
   try { CITY.uRtx.value = GFX.rtx ? 1 : 0; } catch (e) {}
   try { if (window.__rtx) __rtx.mode(GFX.rtx); } catch (e) { sftErr(e); }   // 🚀 RTX 5000
+  try { if (window.__gercek) __gercek.mode(q, GFX.rtx); } catch (e) { sftErr(e); }   // 🌄 yapraklar, gökyüzü, yumuşak gölge
   if (q === 'low') return;
   try {
     // Not: çoklu örneklemeli (MSAA) çizim bazı telefonlarda ekranı bozuyordu; yerine hafif FXAA kenar yumuşatma kullanılır
     const ext = renderer.extensions, hf = renderer.capabilities.isWebGL2 && (ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float'));
     const rt = new THREE.WebGLRenderTarget(innerWidth * pr, innerHeight * pr, { type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: 0 });
-    if (GFX.rtx) { rt.depthTexture = new THREE.DepthTexture(innerWidth * pr, innerHeight * pr); rt.depthTexture.type = THREE.UnsignedIntType; }   // 🚀 gölgeli köşeler için derinlik
+    if (GFX.rtx || q === 'ultra') { rt.depthTexture = new THREE.DepthTexture(innerWidth * pr, innerHeight * pr); rt.depthTexture.type = THREE.UnsignedIntType; }   // 🚀 gölgeli köşeler ve 🌫️ hava pusu için derinlik
     const c = new EffectComposer(renderer, rt);
     c.setSize(innerWidth, innerHeight);
     c.addPass(new RenderPass(scene, camera));
@@ -12267,6 +12274,7 @@ function gfxBuild() {
     const grade = new ShaderPass(GradeShader); c.addPass(grade);
     if (q === 'high' || q === 'ultra') { GFX.fxaa = new ShaderPass(FXAAShader); c.addPass(GFX.fxaa); }
     if (GFX.rtx && window.__rtx) try { __rtx.build(c); } catch (e) { sftErr(e); }
+    try { if (window.__gercek) __gercek.build(c, q); } catch (e) { sftErr(e); }   // 🌄 gerçekçi görüntü: hava pusu, canlı filtre
     GFX.composer = c; GFX.bloom = bloom; GFX.grade = grade;
     gfxResize();
   } catch (e) { GFX.q = 'low'; GFX.rtx = false; renderer.setPixelRatio(gfxPR()); }
@@ -12304,6 +12312,7 @@ function updateGfx() {
     R.uSun.value.set(RAYV.x * .5 + .5, RAYV.y * .5 + .5); R.uK.value = k * (hub ? 1 : .6); R.uAsp.value = camera.aspect;
     GFX.rays.enabled = k > .01;
   }
+  try { if (window.__gercek) __gercek.update(); } catch (e) {}
   G.uVig.value = photoMode ? .32 : .24;
   G.uSat.value = hub ? 1.1 - (WX.k * (WX.cur === 'clear' ? 0 : .12)) : 1.04;
   G.uWarm.value = hub ? (1 - N) * .5 + Math.max(0, 1 - Math.abs(DAY.t - 18) / 1.6) * .6 - N * .4 : 0;
@@ -12405,7 +12414,9 @@ function renderFrame() {
   if (typeof ROOM !== 'undefined' && ROOM.on) try { roomRender(); } catch (e) {}   // 🪟 pencerenin içindeki oda
   if (typeof SVR !== 'undefined' && SVR.on) { svrRender(); return; }   // 👓 tam VR: iki göz
   if (GFX.toast) toastFrame();   // 🍞 tost makinesi: gökyüzü, dağlar, hava efektleri, uzak görüş kapalı
+  try { if (window.__gercek) __gercek.pre(); } catch (e) {}   // ⚡ gölge haritası seyrek güncellenir (kasma önleyici)
   if (GFX.composer) { updateGfx(); GFX.composer.render(); } else renderer.render(scene, camera);
+  try { if (window.__gercek) __gercek.post(); } catch (e) {}
   if (SUN.on && !GFX.toast) { renderer.autoClear = false; renderer.render(flareScene, flareCam); renderer.autoClear = true; }
 }
 
@@ -17404,7 +17415,7 @@ function updateDynRes() {   // ortalama kare süresine göre çözünürlük öl
   if (DYN.acc < 3000) return;
   const avg = DYN.acc / DYN.n; DYN.acc = 0; DYN.n = 0;
   const old = DYN.s;
-  if (avg > 34) DYN.s = Math.max(.85, DYN.s - .05); else if (avg < 20) DYN.s = Math.min(1, DYN.s + .05);   // sadece 30 kare/sn altında, en fazla %15
+  if (avg > 45) DYN.s = Math.max(.7, DYN.s - .07); else if (avg > 34) DYN.s = Math.max(.85, DYN.s - .05); else if (avg < 20) DYN.s = Math.min(1, DYN.s + .05);   // 30 kare/sn altında küçült (çok yavaşsa %30'a kadar)
   if (DYN.s !== old) applyPR();
 }
 /* ---------- 📏 Tam vücut boyu (Ayarlar → Karakter): 1× normal; sağa doğru doğal büyüme (iri, uzun adımlı), 1×'in altı doğaüstü küçülme
@@ -33365,7 +33376,7 @@ d('sftIdent', () => sftIdent);
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
-  d('admToggle', () => admToggle); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('LANG', () => LANG);
+  d('admToggle', () => admToggle); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('LANG', () => LANG);
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftRaceSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'race.js'; s.onerror = () => console.warn('🗺️ race.js yüklenemedi'); document.head.appendChild(s); }   // 🏎️ yarış
@@ -33386,13 +33397,15 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftMaceraSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'macera.js'; s.onerror = () => console.warn('🌟 macera.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftDevsimSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'devsim.js'; s.onerror = () => console.warn('🦶 devsim.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftOkulSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'okul.js'; s.onerror = () => console.warn('🏫 okul.js yüklenemedi'); document.head.appendChild(s); }
-{ const s = document.createElement('script'), ms = document.getElementById('sftEsyaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'esyalar.js'; s.onerror = () => console.warn('🎒 esyalar.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
+{ const s = document.createElement('script'), ms = document.getElementById('sftEsyaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'esyalar.js'; s.onerror = () => console.warn('🎒 esyalar.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftGercekSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'gercek.js'; s.onerror = () => console.warn('🌄 gercek.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftOyunSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'oyunlar.js'; s.onerror = () => console.warn('🎮 oyunlar.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
   const dt = (dtF != null ? (clock.getDelta(), dtF) : Math.min(clock.getDelta(), 1 / 20)) * (ADM.slowmo ? .3 : ADM.slowmo2 ? .1 : 1);   // admin: ağır çekim
   DT_LAST = dt;
-  FRAME++; updateDynRes(); updateCull(dt); try { icTick(); } catch (e) { sftErr(e); } updateRTree(); FOCUS.on = focusOn();
+  FRAME++; updateDynRes(); updateCull(dt); try { icTick(); } catch (e) { sftErr(e); } updateRTree(); FOCUS.on = focusOn(); FOCUS.hard = !!(ADM.focusAll || (fpBlend > .5 && (FPT.on || dist < FP_DIST)));
   if (window.__rp && __rp.on()) {   // 🎬 tekrar izleme: oyun mantığı durur, kayıt oynatılır
     try { __rp.play(dt); } catch (e) { sftErr(e); }
     try { if (VRMA.state === 'ready' && VRMA.wrap.visible) { player.updateMatrixWorld(true); vrmUpdate(0); } npcMgrTick(0); updateSky(); updateMountains(); updateSunFx(dt); } catch (e) {}
