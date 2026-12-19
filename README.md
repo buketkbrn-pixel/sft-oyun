@@ -161,3 +161,16 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   🕳️ Kara Delik Bombası, 💫 Işınlanma Hançeri, 🪢 Plazma Kırbacı, 🔆 Işın Tüfeği, 🎆 Havai Fişek Atar. Her birinin sol ve sağ tık (R / telefonda mor düğme) işi farklı.
   İnsanlara zarar yok (düşer, donar, sersemler, kalkar); arena canavarları, Taş Dev ve Surlu Şehrin taş devlerine işler. Okulda silah yok. Arkadaşlar silahı ve büyük efektleri görür.
 - index: fxAddItem `after` (envanterde yer), FXA: monsters / monAlive / hurtMon / bossInfo / hitBoss. surkent.js: `__devler.hit / near` (dondurma, itme, ense).
+
+### 18.36
+- 🦾 **Kol Fırlatıcı**: 3 yeni mod — 🤏 tut (uzaktakini kap, getir, fırlat; ev eşyası / kaya / sandık / top / canavar; insanı nazikçe yanına koyar),
+  👏 alkış (iki el oraya uçup çarpışır, şok dalgası; basılı tut: büyür), 🚁 pervane (sol: yüksel, sağ: baktığın yöne uç).
+  👊 yumruk: uzun bas alevli, daha uzun bas 💜 **mor yumruk** — vurduğu yerde ev, ağaç, çam, çalı, kaya, sandık, direk, bank, uçak, şehir binaları, Surlu Şehir evleri parçalanır
+  (45–50 sn sonra yerine geri gelir), canavarlara ve Taş Deve tek atar.
+- ⚡ Hücum artık **C**. **Q**: yan takla — ekran bir tur döner, ileri atılırsın; basılı tut: art arda (3 hak, yavaşça dolar). Manevra Teçhizatında da aynı.
+- 🎢 Yukarı atışta ne kadar uzaktan tutunursan ip o kadar uzun, yere yakın alçaktan sallanırsın (iki eşyada da).
+- 🐯 **Kol Canavarı (F)**: eller bütün vücuda yayılır — 4 ayaklı kaplan gibi gövde, 2 kol (sarı + mavi, eller onlardan atılır), kuyruk.
+  4 ayakla koşar, duvara tırmanır, yükseğe zıplar; boy 0,01× (karınca) – 1000×; C: tepin · Z: çömel (zıplarsan ileri atılırsın) · tekerlek: pençe · + / −: boy · F: çık.
+- 🔫 **10 gerçek gibi silah**: 🎯 Keskin Nişancı (dürbün) · 💥 Pompalı (tek kurşun) · 🔫 Hafif Makineli · 🌀 Döner Namlulu · 🤠 Altıpatlar (seken mermi, boşaltma) ·
+  💣 Bombaatar (yapışkan) · 🚀 Roketatar (güdümlü, roket zıplaması) · ⚡ Raylı Tüfek (duvar deler) · 🕸️ Ağ Tabancası · 💤 Uyku İğnesi (susturucu).
+- index: tekerlek kancası `false` dönerse kamera yakınlaştırma çalışır; FXS.colR / colTop (canavar boyunda çarpışma); ankBlast dışa açıldı; parçalanan şeyler kamera arkası gizleme ile geri açılmaz.

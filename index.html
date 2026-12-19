@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.35</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.36</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -3996,7 +3996,7 @@ for (const [id, p, rx] of [['rifle', [0, 0, 0], 0], ['sword', [0, -.01, 0], 0], 
   slotHolders[id] = [h]; INV.holders[id] = wrap;
 }
 // 🧩 Eklenti eşyalar (esyalar.js): her birinin kendi 3D modeli, kol duruşu ve işi var
-const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null, post: null, aim: false }, FXN = { out: null, in: null, av: null };   // FXN: 🌐 eşyaların çok oyunculu kancaları
+const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null, post: null, aim: false, colR: 0, colTop: 0 }, FXN = { out: null, in: null, av: null };   // FXN: 🌐 eşyaların çok oyunculu kancaları
 function fxAddItem(def) {
   if (!def || !def.id || ITEM_BY[def.id]) return null;
   const it = Object.assign({ kind: 'fx' }, def); { const ai = def.after ? ITEMS.findIndex(o => o.id === def.after) : -1; if (ai >= 0) ITEMS.splice(ai + 1, 0, it); else ITEMS.push(it); } ITEM_BY[it.id] = it; FXI.push(it);   // after: envanterde o eşyanın hemen yanına
@@ -9359,7 +9359,7 @@ addEventListener('mousemove', e => {
 addEventListener('wheel', e => {
   if (photoMode) { PH.fov = THREE.MathUtils.clamp(PH.fov + e.deltaY * .03 * CAMS.zoom, 20, 100); $('pFov').value = PH.fov; }
   else if (!paused && window.__meka && __meka.wheel(e.deltaY * CAMS.zoom)) {}   // 🤖 mekada: dış kamera uzaklığı / kokpitte yakınlaştırma
-  else if (!paused && !giant && (() => { const fi = fxCur(); if (!fi || !fi.wheel) return false; try { fi.wheel(e.deltaY, FXA); } catch (er) { sftErr(er); } return true; })()) {}   // ⚔️ eşyanın tekerleği (ör. kılıç sallama)
+  else if (!paused && !giant && (() => { const fi = fxCur(); if (!fi || !fi.wheel) return false; let r = true; try { r = fi.wheel(e.deltaY, FXA) !== false; } catch (er) { sftErr(er); } return r; })()) {}   // ⚔️ eşyanın tekerleği (ör. kılıç sallama)
   else if (!paused && FPT.on && fpBlend > .5) FPT.z = THREE.MathUtils.clamp(FPT.z * Math.exp(-e.deltaY * .0018 * CAMS.zoom), 1, 8);   // 👁️ 1. şahısta tekerlek = yakınlaştırma
   else if (!paused && !GP.on && !GV.on) dist = THREE.MathUtils.clamp(dist + e.deltaY * .012 * CAMS.zoom, DIST_MIN, 35);
 }, { passive: true });
@@ -11501,7 +11501,7 @@ function update(dt) {
   else if (giant) { collideHit = null; collideObstacles(pos, .24 * giantS, .84 * giantS); }   // dev küçük şeylerin üstünden geçer; büyüdükçe evlerin de
   else if (ADM.noclip || ADM.ncfly) collideHit = null;   // admin: duvarlardan geç
   else if (WEB.mode === 'ceil' || WEB.mode === 'hang' || WEB.mode === 'zip' || WEB.mode === 'hop' || WEB.mode === 'storm') collideHit = null;   // 🕸️ tavanda / ağda / çekilirken / takla sıçramasında / ağ fırtınasında
-  else { collideHit = null; if (curKey === 'blok' && window.__blk) __blk.pre(pos); collideObstacles(pos); }   // 🟦 blok salonları: kafa tavana çarpar
+  else { collideHit = null; if (curKey === 'blok' && window.__blk) __blk.pre(pos); collideObstacles(pos, FXS.colR || .35, FXS.colTop || 0); }   // 🐯 Kol Canavarı: boyuna göre çarpışma   // 🟦 blok salonları: kafa tavana çarpar
   if (inAtl && window.__atl && !noclipOn()) __atl.collide(pos);   // 🌊 Atlantis surları
   climbUpdate(dt, dir, moving, canAct && !(INV.eq === 'web' && webAllowed()) && !flying && !inAtl && (!giant || inCity) && !slide && !sitting && !HERO.on && !RIDE.on && !gSit && !CINE, pos);
 
@@ -17401,8 +17401,8 @@ function updateCull(dt) {
   const P = player.position, pr = (16 + 8 * Math.max(1, giantS)) ** 2;   // karakterin yakınındakiler hep görünür (kamera uzaktayken görünmez kaya duvarı olmasın)
   const fw = camera.getWorldDirection(CULL.fw || (CULL.fw = new THREE.Vector3())), fl = Math.hypot(fw.x, fw.z) || 1, fx = fw.x / fl, fz = fw.z / fl;
   const pass = (h, r2) => { const dx = h.position.x - C.x, dz = h.position.z - C.z, px = h.position.x - P.x, pz = h.position.z - P.z; return h.userData.flying || SQ.has(h) || (carried && carried.ref === h) || (dx * dx + dz * dz < r2 * h.scale.x ** .5 && dx * fx + dz * fz > (low ? -8 : -16)) || px * px + pz * pz < pr; };   // ⚡ Düşük: kameranın arkası çizilmez
-  for (const h of CULL.big) h.visible = hub && pass(h, rb);
-  for (const h of CULL.small) h.visible = hub && pass(h, rs);
+  for (const h of CULL.big) h.visible = hub && !h.userData.smashed && pass(h, rb);   // 💜 parçalananlar geri gelene kadar gizli
+  for (const h of CULL.small) h.visible = hub && !h.userData.smashed && pass(h, rs);
   if (!GFX.rtx) for (const n of npcs) { const q = n.holder.position, dx = q.x - C.x, dz = q.z - C.z, d = Math.hypot(dx, dz); n.behind = d > 12 && (dx * fx + dz * fz) / (d || 1) < -.3; }   // 🎥 arkadaki insanlar canlandırılmaz
 }
 /* 🎥 Kamera arkası (her kalitede): hep çizilen büyük örnekli ağlar (şehir çevresindeki ağaçlar…) yalnız kameranın önündeki ve görüş içindeki örnekleri çizer.
@@ -33420,7 +33420,7 @@ d('sftIdent', () => sftIdent);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
   d('INV', () => INV); d('AU', () => AU); d('buildDragon', () => buildDragon); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('setGiantSize', () => setGiantSize); d('icReg', () => icReg); d('icTwin', () => icTwin); d('mpOnMsg', () => mpOnMsg); d('mpNewPlayer', () => mpNewPlayer); d('mpState', () => mpState); d('giantTarget', () => giantTarget); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);   // 🔮
-  d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
+  d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('ankBlast', () => ankBlast); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   d('cyBldDamage', () => cyBldDamage); d('cyBldCollapse', () => cyBldCollapse); d('cyCrushProps', () => cyCrushProps); d('fzKnock', () => fzKnock); d('fzCarKnock', () => fzCarKnock); d('cyGreenCrush', () => cyGreenCrush);
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });

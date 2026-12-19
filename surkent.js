@@ -24,7 +24,7 @@ function init(G) {
   const CX = -60000, CZ = -60000, WH = 42, WIN = 260, WT = 8, WOUT = WIN + WT, WM = WIN + WT / 2, GATE = 18, R_OUT = 640;
   G.AREAS.surkent = { cx: CX, cz: CZ, r: R_OUT + 20, bg: 0xa8cdee, fog: [330, 1550], sky: 0xdcecff, gnd: 0x6e8a4c, sunC: 0xfff1da, sunI: 1.5 };
   try { G.LOAD_NAMES.surkent = 'Surlu Şehir'; } catch (e) {}
-  const D = { g: new T.Group(), built: false, on: false, obs: [], giants: [], chunks: [], kills: 0, prevEq: null, hudT: 0, arrT: 0 };
+  const D = { g: new T.Group(), built: false, on: false, obs: [], giants: [], chunks: [], kills: 0, prevEq: null, hudT: 0, arrT: 0, houses: [], mesh: null, wrecked: [] };
   D.g.name = 'surkentRoot';
   try { D.total = +localStorage.getItem('sftDevKirdi') || 0; } catch (e) { D.total = 0; }
 
@@ -137,9 +137,11 @@ function init(G) {
     for (let gx = -WIN + 22; gx <= WIN - 22; gx += 25) for (let gz = -WIN + 22; gz <= WIN - 22; gz += 25) {
       const x = gx + R(-2.5, 2.5), z = gz + R(-2.5, 2.5); if (Math.abs(x) < 17 || Math.abs(z) < 17 || Math.hypot(x, z) < 72 || rnd() < .12) continue;
       const w = R(9, 16), d = R(9, 16), rc = Math.hypot(x, z) / (WIN * 1.4), h = Math.round((5 + R(0, 7) + (1 - rc) * 14) / 4) * 4, rh = Math.min(w, d) * R(.42, .62);
-      const o = solid(H, x, z, w, d, 0, h, pick(WALLC)); o.top = o.h = h + rh * .45;
-      put(RF, ROOF4, CX + x, h + rh / 2, CZ + z, w * 1.12, rh, d * 1.12, pick(ROOFC), 0, 3, 1);
+      const wc = pick(WALLC), rcol = pick(ROOFC), hv0 = H.p.length / 3, rv0 = RF.p.length / 3, pv0 = P.p.length / 3;
+      const o = solid(H, x, z, w, d, 0, h, wc); o.top = o.h = h + rh * .45;
+      put(RF, ROOF4, CX + x, h + rh / 2, CZ + z, w * 1.12, rh, d * 1.12, rcol, 0, 3, 1);
       if (rnd() < .45) { const cx = x + R(-w / 4, w / 4), cz = z + R(-d / 4, d / 4); put(P, BOX, CX + cx, h + rh * .7, CZ + cz, 1.1, rh * .9, 1.1, 0x8a7f72); }   // baca
+      D.houses.push({ x: CX + x, z: CZ + z, r: Math.hypot(w, d) / 2, h: h + rh, ob: o, cols: [wc, rcol, 0x8a7f72], rg: [['H', hv0, H.p.length / 3], ['RF', rv0, RF.p.length / 3], ['P', pv0, P.p.length / 3]] });
     }
     // 🕰️ meydan: saat kulesi + çeşme
     solid(S, 0, 0, 14, 14, 0, 62, 0xe2ddd2); put(S, BOX, CX, 3, CZ, 18, 6, 18, BASE);
@@ -147,7 +149,7 @@ function init(G) {
     for (const [nx, nz] of [[0, 7.2], [0, -7.2], [7.2, 0], [-7.2, 0]]) { put(P, BOX, CX + nx, 53, CZ + nz, nx ? .2 : .5, 3.4, nx ? .5 : .2, 0x2a2a2a); put(P, BOX, CX + nx, 52, CZ + nz, nx ? .2 : 2.6, .5, nx ? 2.6 : .2, 0x2a2a2a); }
     put(RF, ROOF4, CX, 62 + 11, CZ, 16, 22, 16, 0x3d5a73, 0, 3, 1);
     put(S, CYL, CX + 30, .8, CZ + 30, 7, 1.6, 7, 0xcfc8ba); put(P, CYL, CX + 30, 1.45, CZ + 30, 6.2, .1, 6.2, 0x4f9ec4); put(S, CYL, CX + 30, 3, CZ + 30, .8, 4.4, .8, 0xcfc8ba); cylOb(30, 30, 7, 1.6);
-    D.g.add(accMesh(S, STONE_M, true), accMesh(H, HOUSE_M, true), accMesh(RF, ROOF_M, true), accMesh(P, PLAIN_M, false));
+    D.mesh = { H: accMesh(H, HOUSE_M, true), RF: accMesh(RF, ROOF_M, true), P: accMesh(P, PLAIN_M, false) }; D.g.add(accMesh(S, STONE_M, true), D.mesh.H, D.mesh.RF, D.mesh.P);
     // 🌲 dev ağaçlı orman (sallanmak için)
     const trees = []; let guard = 0;
     while (trees.length < 90 && guard++ < 4000) {
@@ -298,12 +300,31 @@ function init(G) {
       if (!g.alive || g.st === 'rise') continue;
       g.nape.getWorldPosition(tv); if (kind === 'hit' && tv.distanceTo(p) < R + .6 + g.H * .04) { killG(g); res = 'nape'; continue; }
       const hd = Math.hypot(p.x - g.pos.x, p.z - g.pos.z); if (hd > g.ob.r + R + .5 || p.y > g.H * 1.05 + R || p.y < g.pos.y - R - 1) continue;
+      if (kind === 'stun') { g.frozenT = Math.max(g.frozenT || 0, 5); res = res || 'stun'; continue; }   // 🕸️ ağ / 💤 uyku iğnesi: bir süre durur
       if (kind === 'freeze') { g.frozenT = 4.5; if (!g.ice) { g.ice = new T.Mesh(ROCK, ICE_M); g.ice.position.set(0, 5, 0); g.ice.scale.set(2.8, 5.6, 2.1); g.root.add(g.ice); } g.ice.visible = true; res = res || 'freeze'; continue; }
       if (kind === 'push') g.stagT = 1.2;
       if (p.y < g.H * .32 && g.st !== 'kneel' && g.hitCd <= 0) { g.st = 'kneel'; g.kneelT = 5; g.hitCd = 1; res = res || 'kneel'; } else res = res || 'body';
     }
     return res;
   }
+  // 💜 mor yumruk / büyük tepinme: evler yıkılır (duvarlar ve saat kulesi sağlam), 50 sn sonra yeniden yapılır
+  function smash(p, R) {
+    if (!D.on || !D.mesh || !p) return 0; let n = 0;
+    for (const hs of D.houses) {
+      if (hs.save || Math.hypot(hs.x - p.x, hs.z - p.z) - hs.r > R || p.y > hs.h + R) continue; hs.save = []; hs.t = 0;
+      for (const [k, a, b] of hs.rg) { if (b <= a) continue; const pa = D.mesh[k].geometry.attributes.position, arr = pa.array; hs.save.push([k, a, arr.slice(a * 3, b * 3)]);
+        for (let i = a; i < b; i++) { arr[i * 3 + 1] = arr[i * 3 + 1] * .05 + .05; arr[i * 3] = hs.x + (arr[i * 3] - hs.x) * 1.08; arr[i * 3 + 2] = hs.z + (arr[i * 3 + 2] - hs.z) * 1.08; } pa.needsUpdate = true; }
+      hs.ob.pass = true; D.wrecked.push(hs); n++;
+      for (let i = 0; i < 26; i++) A.spawnDust(hs.x + R2(-hs.r, hs.r) * .7, R2(0, hs.h * .6), hs.z + R2(-hs.r, hs.r) * .7, hs.r * .35 + 1, 2.5, 0, 0, 0xb5aa98);
+      for (let i = 0; i < 14; i++) { if (D.chunks.length > 90) { const o = D.chunks.shift(); D.g.remove(o.m); } const m = new T.Mesh(GEO_BOX, new T.MeshStandardMaterial({ color: hs.cols[i % 3], roughness: .9 })); m.material.userData.own = true; const sz = R2(.4, 1.4); m.scale.set(sz, sz * .6, sz); m.position.set(hs.x + R2(-hs.r, hs.r) * .6, R2(1, hs.h * .7), hs.z + R2(-hs.r, hs.r) * .6); D.g.add(m); D.chunks.push({ m, v: V3(R2(-6, 6), R2(2, 8), R2(-6, 6)), w: V3(R2(-3, 3), R2(-3, 3), R2(-3, 3)), t: 0, r: sz * .3 }); }
+    }
+    if (n) { sfx('boom', { gain: .9 }); A.shake = Math.max(A.shake || 0, .4); }
+    return n;
+  }
+  const R2 = (a, b) => a + Math.random() * (b - a), GEO_BOX = new T.BoxGeometry(1, 1, 1);
+  function tickWreck(dt) { for (let i = D.wrecked.length - 1; i >= 0; i--) { const hs = D.wrecked[i]; hs.t += dt; if (hs.t < 50) continue;
+      for (const [k, a, sv] of hs.save) { const pa = D.mesh[k].geometry.attributes.position; pa.array.set(sv, a * 3); pa.needsUpdate = true; } hs.save = null; hs.ob.pass = false; D.wrecked.splice(i, 1);
+      for (let j = 0; j < 16; j++) A.spawnDust(hs.x + R2(-hs.r, hs.r) * .6, R2(0, hs.h), hs.z + R2(-hs.r, hs.r) * .6, hs.r * .3, 1.5, 0, 0, 0xfff3d0); } }
   const near = (p, R) => D.on ? D.giants.filter(g => g.alive && g.st !== 'rise' && Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < R + g.ob.r) : [];
 
   /* ---------- 🚶 dev yapay zekâsı: dolaşır, yaklaşanı kovalar, kolunu savurup iter (zarar vermez) ---------- */
@@ -389,7 +410,7 @@ function init(G) {
     if (!D.on || !dt) return; D.arrT += dt;
     CRYS.emissiveIntensity = 2.2 + Math.sin(D.arrT * 4) * .8;
     for (const g of D.giants) tickGiant(g, dt);
-    tickChunks(dt);
+    tickChunks(dt); tickWreck(dt);
     D.hudT -= dt; if (D.hudT <= 0) { D.hudT = .5; hud(); }
   }
 
@@ -410,6 +431,6 @@ function init(G) {
   };
   addGameBtn();
 
-  window.__devler = { tick, area, open, goHome, slash, hit, near, D, build };
+  window.__devler = { tick, area, open, goHome, slash, hit, near, smash, D, build };
 }
 })();
