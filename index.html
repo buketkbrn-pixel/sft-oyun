@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.33</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.34</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9342,6 +9342,7 @@ addEventListener('mousemove', e => {
 addEventListener('wheel', e => {
   if (photoMode) { PH.fov = THREE.MathUtils.clamp(PH.fov + e.deltaY * .03 * CAMS.zoom, 20, 100); $('pFov').value = PH.fov; }
   else if (!paused && window.__meka && __meka.wheel(e.deltaY * CAMS.zoom)) {}   // 🤖 mekada: dış kamera uzaklığı / kokpitte yakınlaştırma
+  else if (!paused && !giant && (() => { const fi = fxCur(); if (!fi || !fi.wheel) return false; try { fi.wheel(e.deltaY, FXA); } catch (er) { sftErr(er); } return true; })()) {}   // ⚔️ eşyanın tekerleği (ör. kılıç sallama)
   else if (!paused && FPT.on && fpBlend > .5) FPT.z = THREE.MathUtils.clamp(FPT.z * Math.exp(-e.deltaY * .0018 * CAMS.zoom), 1, 8);   // 👁️ 1. şahısta tekerlek = yakınlaştırma
   else if (!paused && !GP.on && !GV.on) dist = THREE.MathUtils.clamp(dist + e.deltaY * .012 * CAMS.zoom, DIST_MIN, 35);
 }, { passive: true });
@@ -10509,7 +10510,7 @@ function teleportTo(key, x, z, face, msg, onArrive) {
     camBase.copy(player.position).y += 1.5;
     if (inArena) { kills = 0; $('kills').textContent = `Yenilen ${killNoun()}: 0`; }
     if (inParkour || inRoyale) { giant = false; ROBO.open = false; }
-    brArea(); iceArea(); desertArea(); questArea(); blankArea(); cityArea(); try { deskArea(); } catch (e) { sftErr(e); } try { if (window.__mk) __mk.area(); } catch (e) { sftErr(e); } try { if (window.__yk) __yk.area(); } catch (e) { sftErr(e); } try { if (window.__race) __race.area(); } catch (e) { sftErr(e); } try { if (window.__dg) __dg.area(); } catch (e) { sftErr(e); } try { if (window.__atl) __atl.area(); } catch (e) { sftErr(e); } try { if (window.__spc) __spc.area(); } catch (e) { sftErr(e); } try { if (window.__blk) __blk.area(); } catch (e) { sftErr(e); }
+    brArea(); iceArea(); desertArea(); questArea(); blankArea(); cityArea(); try { deskArea(); } catch (e) { sftErr(e); } try { if (window.__mk) __mk.area(); } catch (e) { sftErr(e); } try { if (window.__yk) __yk.area(); } catch (e) { sftErr(e); } try { if (window.__race) __race.area(); } catch (e) { sftErr(e); } try { if (window.__dg) __dg.area(); } catch (e) { sftErr(e); } try { if (window.__atl) __atl.area(); } catch (e) { sftErr(e); } try { if (window.__spc) __spc.area(); } catch (e) { sftErr(e); } try { if (window.__blk) __blk.area(); } catch (e) { sftErr(e); } try { if (window.__devler) __devler.area(); } catch (e) { sftErr(e); }
     $('hpWrap').style.display = $('kills').style.display = inArena ? 'block' : 'none';
     if (onArrive) onArrive();
     if (!inHouse && !inMall && !inCloset && !inHome && !inParkour) for (let i = 0; i < 20; i++) spawnDust(x, 0, z, 1.5, 2, 0, 0, 0xc9a2ff);
@@ -33432,6 +33433,7 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftEsyaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'esyalar.js'; s.onerror = () => console.warn('🎒 esyalar.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftGercekSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'gercek.js'; s.onerror = () => console.warn('🌄 gercek.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftOyunSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'oyunlar.js'; s.onerror = () => console.warn('🎮 oyunlar.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
+{ const s = document.createElement('script'), ms = document.getElementById('sftSurSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'surkent.js'; s.onerror = () => console.warn('⚔️ surkent.js yüklenemedi'); document.head.appendChild(s); }
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
@@ -33461,6 +33463,7 @@ const sftLoop = dtF => {
   try { if (window.__atl) __atl.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🌊 Atlantis (köydeki kuyu da)
   try { if (window.__spc) __spc.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
   try { if (window.__blk) __blk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // 🟦 blok salonları
+  try { if (window.__devler) __devler.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }   // ⚔️ surlu şehir, taş devler
   try { if (window.__gor) __gor.tick(paused ? 0 : dt); } catch (e) { sftErr(e); }   // 🦍 goril: kollarla hareket, kamera
   try { if (window.__yk) __yk.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }
   try { if (window.__meka) __meka.tick(paused || photoMode ? 0 : dt); } catch (e) { sftErr(e); }

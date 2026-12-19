@@ -259,7 +259,7 @@
     const can = it => { if (!A.canAct) return false; if (it.cd && it.cdT > 0) return false; return true; };
     // Basit eylem zamanlayıcı: it.act = { t, dur, at, done }
     function act(it, dur, at, fn) { it.act = { t: 0, dur, at, fn, done: false }; }
-    function tickAct(it, dt) { const a = it.act; if (!a) return; a.t += dt; if (!a.done && a.t >= a.at) { a.done = true; try { a.fn && a.fn(); } catch (e) { A.sftErr(e); } } if (a.t >= a.dur) it.act = null; }
+    function tickAct(it, dt) { const a = it.act; if (!a) return; a.t += dt; if (!a.done && a.t >= a.at) { a.done = true; try { a.fn && a.fn(); } catch (e) { console.warn(e); } } if (a.t >= a.dur) it.act = null; }
     // Gövdeye takılan parçalar (davul, ksilofon, zıp zıp, kızak, gözlük…)
     const body = () => G.charHolder || A.player;
     function attach(parent, m) { parent.add(m); return m; }
@@ -291,7 +291,7 @@
         for (const f of ONAREA) try { f(); } catch (e) {}
       }
       tickBits(dt); tickSpr(dt); tickWob(dt); tickStars(dt); tickProj(dt); tickBalls(dt); tickProps(dt); tickMarks(dt);
-      for (const f of GLOBAL) try { f(dt); } catch (e) { A.sftErr(e); }
+      for (const f of GLOBAL) try { f(dt); } catch (e) { console.warn(e); }
     });
     const GLOBAL = [];   // eşya elde olmasa da çalışan şeyler (merdivenden tırmanma, trambolin, uçurtma…)
 
@@ -1219,7 +1219,7 @@
       down() { this.lp = false; },
       up() { if (this.lp || !A.canAct) return; if (A.curArea && A.curArea.box) { msg('🚩 ' + tr('İçeride bayrak dikilmez'), 1.1); return; } const p = front(1.4); SV.flag = { key: A.curKey, x: p.x, z: p.z, y: p.y, yaw: A.facing }; save(); flagSpawn(); sfx('ding'); burst(p.x, p.y + 1, p.z, 16, { c: RED, s: .04, geo: 'p', life: 1.2, sp: 2, up: 3, spin: 8 }); msg('🚩 ' + tr('Bayrak dikildi! Uzun bas: buraya ışınlan'), 1.8); },
       tick(dt) { waveCloth(this.model.userData.cl.geometry, A.time * 1.3, .05);
-        if (this.held && !this.lp && this.heldT > .6) { this.lp = true; const f = SV.flag; if (!f) { msg('🚩 ' + tr('Önce bayrak dik (kısa bas)'), 1.3); return; } if (f.key === A.curKey && Math.hypot(f.x - A.pos.x, f.z - A.pos.z) < 3) { msg('🚩 ' + tr('Zaten bayrağın yanındasın'), 1); return; } burst(A.pos.x, A.pos.y + 1, A.pos.z, 20, { c: 0xffd166, glow: 1.5, s: .03, g: -1, life: .8 }); sfx('portal'); try { A.teleportTo(f.key, f.x + Math.sin(f.yaw) * -1.2, f.z + Math.cos(f.yaw) * -1.2, f.yaw, '🚩 ' + tr('Bayrağına ışınlandın')); } catch (e) { A.sftErr(e); } } } });
+        if (this.held && !this.lp && this.heldT > .6) { this.lp = true; const f = SV.flag; if (!f) { msg('🚩 ' + tr('Önce bayrak dik (kısa bas)'), 1.3); return; } if (f.key === A.curKey && Math.hypot(f.x - A.pos.x, f.z - A.pos.z) < 3) { msg('🚩 ' + tr('Zaten bayrağın yanındasın'), 1); return; } burst(A.pos.x, A.pos.y + 1, A.pos.z, 20, { c: 0xffd166, glow: 1.5, s: .03, g: -1, life: .8 }); sfx('portal'); try { A.teleportTo(f.key, f.x + Math.sin(f.yaw) * -1.2, f.z + Math.cos(f.yaw) * -1.2, f.yaw, '🚩 ' + tr('Bayrağına ışınlandın')); } catch (e) { console.warn(e); } } } });
 
     /* ======================= 📸 TEKNOLOJİ ======================= */
 
@@ -1460,7 +1460,7 @@
     //  👊 YUMRUK: bas-bırak yumruk fırlar · uzun basılı tut: yumruk titrer, alev alır, çok uzağa çok güçlü gider
     //  🔫 SİLAH: her elde bir tabanca · bas: tek atış · basılı: taramalı
     // İnsanlara zarar yok: vurulan devrilir / uçar, sonra kalkar.
-    const KCOL = { L: 0xffc531, R: 0x2f7bff }, KRANGE = 85, KOUT = 95, KBACK = 125;
+    const KCOL = { L: 0xffc531, R: 0x2f7bff }, KRANGE = 3000, KOUT = 95, KBACK = 125;   // menzil: sonsuz (uzaktaysa el daha hızlı uçar)
     const KMODES = [['el', 'EL MODU', 'tutun ve sallan · insanı ve topu kendine çek'], ['yumruk', 'YUMRUK MODU', 'bas: yumruk · uzun bas: alevli yumruk'], ['silah', 'SİLAH MODU', 'bas: tek atış · basılı tut: taramalı']];
     function kHand(col, side) {   // +Z parmak yönü, avuç aşağı (−Y)
       const gm = new T.MeshStandardMaterial({ color: col, roughness: .38, metalness: .05, emissive: 0xff5a00, emissiveIntensity: 0 });
@@ -1494,11 +1494,11 @@
     function kRayBall(o, d, maxT) { let best = null, bt = maxT; for (const b of BALLS) { tv.subVectors(b.m.position, o); const t = tv.dot(d); if (t < .5 || t > bt) continue; tv2.copy(o).addScaledVector(d, t); if (tv2.distanceTo(b.m.position) < Math.max(.45, b.r * 2.5)) { bt = t; best = b; } } return best ? { b: best, t: bt } : null; }
     let kHud = null;
     function kHudMake(it) {
-      if (kHud) return kHud; const d = document.createElement('div'); d.id = 'kolHud'; d.innerHTML = '<div class="kx"></div><div class="km"></div><div class="kb"><button data-k="R">SAĞ</button><button data-k="L">SOL</button><button data-k="M">MOD</button></div>';
+      if (kHud) return kHud; const d = document.createElement('div'); d.id = 'kolHud'; d.innerHTML = '<div class="kx"></div><div class="km"></div><div class="kb"><button data-k="R">SAĞ</button><button data-k="L">SOL</button><button data-k="M">MOD</button><button data-k="H">HÜC</button></div>';
       const st = document.createElement('style'); st.textContent = '#kolHud{position:fixed;inset:0;pointer-events:none;z-index:6}#kolHud .kx{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35);transition:border-color .12s,transform .12s}#kolHud .kx.on{border-color:#ffc531;transform:scale(1.35)}#kolHud .kx.fire{border-color:#ff6a00;transform:scale(1.6)}#kolHud .km{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);font:800 12px system-ui,sans-serif;letter-spacing:.06em;color:#fff;background:rgba(15,20,30,.62);border-radius:999px;padding:4px 12px;white-space:nowrap}#kolHud .kb{position:absolute;right:calc(10px + env(safe-area-inset-right));top:34%;display:none;flex-direction:column;gap:8px;pointer-events:auto}#kolHud.t .kb{display:flex}#kolHud .kb button{width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:rgba(15,20,30,.55);color:#fff;font:800 12px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}#kolHud .kb button[data-k="R"]{border-color:#2f7bff}#kolHud .kb button[data-k="L"]{border-color:#ffc531}#kolHud .kb button.on{background:rgba(255,255,255,.35)}';
       document.head.appendChild(st); document.body.appendChild(d);
       for (const b of d.querySelectorAll('button')) {
-        const k = b.dataset.k, dn = e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); const I = kHud.it; if (!I) return; if (k === 'M') I.mode(); else I.press(k === 'R' ? 1 : -1, true); }, upf = e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('on'); const I = kHud.it; if (!I || k === 'M') return; I.press(k === 'R' ? 1 : -1, false); };
+        const k = b.dataset.k, dn = e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); const I = kHud.it; if (!I) return; if (k === 'M') I.mode(); else if (k === 'H') I.toggleHucum(); else I.press(k === 'R' ? 1 : -1, true); }, upf = e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('on'); const I = kHud.it; if (!I || k === 'M' || k === 'H') return; I.press(k === 'R' ? 1 : -1, false); };
         b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', upf); b.addEventListener('pointercancel', upf); b.addEventListener('contextmenu', e => e.preventDefault());
         for (const ev of ['mousedown', 'touchstart', 'click']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true });
       }
@@ -1534,9 +1534,10 @@
       },
       fp() { return A.fpBlend > .6; },
       muzzle(S, o) { return worldOf(this.fp() ? S.vm.userData.muz : S.tp.userData.muz, o); },
-      key(code) { if (code === 'KeyR') { this.mode(); return true; } return false; },
+      key(code) { if (code === 'KeyR') { this.mode(); return true; } if (code === 'KeyQ') { this.toggleHucum(); return true; } return false; },
+      toggleHucum() { this.hucum = !this.hucum; msg(this.hucum ? '⚡ ' + tr('HÜCUM MODU: sallanma yok, elin tuttuğu yere dümdüz atılırsın') : '🕸️ ' + tr('Sallanma modu'), 1.8); beep(this.hucum ? 500 : 900, this.hucum ? 1200 : 400, .12, 'square', .06); this.hudMode(); },
       mode() { this.mi = ((this.mi || 0) + 1) % 3; for (const S of [this.SL, this.SR]) { if (S.st !== 'dock') { if (S.st === 'latch') this.unlatch(S); S.st = 'back'; } S.held = false; S.charge = 0; } this.applyMode(); sfx('roboarm', { open: false }); beep(500, 760, .08, 'square', .06); const M = KMODES[this.mi]; msg((this.mi === 0 ? '✋ ' : this.mi === 1 ? '👊 ' : '🔫 ') + tr(M[1]) + ' · ' + tr(M[2]), 1.8); this.hudMode(); },
-      hudMode() { if (!kHud) return; const M = KMODES[this.mi || 0]; kHud.m.textContent = M[1] + (A.touch ? '' : ' · R'); },
+      hudMode() { if (!kHud) return; const M = KMODES[this.mi || 0]; kHud.m.textContent = M[1] + (A.touch ? '' : ' · R') + (this.hucum ? ' · ⚡ HÜCUM' + (A.touch ? '' : ' (Q)') : A.touch ? '' : ' · Q: hücum'); },
       applyMode() { const m = KMODES[this.mi || 0][0], el = m === 'el'; for (const S of [this.SL, this.SR]) { for (const h of [S.vmH, S.tpH, S.fl]) { kCurl(h, el ? .12 : m === 'yumruk' ? 1 : .88); h.gun.visible = m === 'silah'; h.fingers.forEach((f, i) => f.a.rotation.y = (i - 1.5) * (el ? -.17 : -.06)); h.ta.rotation.y = S.s * (el ? -1.05 : -.75); }
         S.vmH.g.rotation.x = el ? -.95 : 0; S.vmH.g.position.set(0, el ? .03 : 0, el ? .2 : .23); } },   // ✋ el modunda eller havada: avuçlar öne, parmaklar açık
       dock(S) { S.st = 'dock'; S.fl.g.visible = false; S.cab.visible = false; S.vmH.g.visible = S.tpH.g.visible = true; S.fire = false; S.fl.gm.emissiveIntensity = 0; freeLight('kolF' + S.s); },
@@ -1557,8 +1558,8 @@
           const r = A.web.ray(o, d, KRANGE); let t = r.t; S.kind = r.kind; S.n = r.n;
           const hn = kRayNpc(o, d, t); if (hn) { t = hn.t; S.kind = 'npc'; S.ref = hn.n; }
           const hb = kRayBall(o, d, t); if (hb) { t = hb.t; S.kind = 'ball'; S.ref = hb.b; }
-          S.goal.copy(o).addScaledVector(d, t); S.spd = KOUT; S.dir.subVectors(S.goal, S.p).normalize();
-        } else { S.max = fire ? 110 : 45; S.spd = fire ? 120 : 80; tv.copy(o).addScaledVector(d, 60); S.dir.subVectors(tv, S.p).normalize(); }
+          if (S.kind === 'sky') t = 140; S.goal.copy(o).addScaledVector(d, t); S.spd = Math.max(KOUT, S.goal.distanceTo(S.p) / .75); S.dir.subVectors(S.goal, S.p).normalize();
+        } else { S.max = 600; S.spd = fire ? 170 : 115; tv.copy(o).addScaledVector(d, 60); S.dir.subVectors(tv, S.p).normalize(); }
         S.st = 'out'; S.vmH.g.visible = S.tpH.g.visible = false; S.fl.g.visible = true; S.fl.g.position.copy(S.p); tv.copy(S.p).add(S.dir); S.fl.g.lookAt(tv);
         S.rec = 1; sfx('thwip', { gain: .7 }); beep(fire ? 160 : 240, fire ? 70 : 120, .14, 'sawtooth', .07);
         if (fire) { S.fl.gm.emissiveIntensity = 1.6; sfx('torch'); A.shake = Math.max(A.shake, .12); }
@@ -1568,10 +1569,10 @@
         S.st = 'latch'; tv.copy(S.goal).sub(S.dir.clone().multiplyScalar(.08)); S.fl.g.position.copy(tv); sfx('robohit', { gain: .5 }); knockWood();
         for (let i = 0; i < 6; i++) A.spawnDust(S.goal.x, S.goal.y, S.goal.z, .3, .4, 0, 0, 0xdddddd);
         if (!A.web.allowed()) { msg('✋ ' + tr('Burada tutunamazsın'), 1); S.st = 'back'; return; }
-        const P0 = A.pos; S.zip = S.goal.y < P0.y + 2.6;
+        const P0 = A.pos, far = S.goal.distanceTo(P0) > 45; S.zip = !!this.hucum || far || S.goal.y < P0.y + 2.6; S.far = far && !this.hucum;   // ⚡ hücum: sallanma yok · uzaksa önce oraya uçarsın
         if (S.zip) { this.releaseWeb(); this.anchor = null; return; }
         this.anchor = S; A.web.attach(S.goal.clone(), 'kolatar');
-        if (A.onGround || Math.hypot(A.vel.x, A.vel.z) < 5) { tv.subVectors(S.goal, P0).normalize(); A.vel.x += tv.x * 9; A.vel.z += tv.z * 9; A.vy = Math.max(A.vy, tv.y * 10); A.onGround = false; }
+        { tv.subVectors(S.goal, P0).normalize(); A.vel.x += tv.x * 14; A.vel.z += tv.z * 14; A.vy = Math.max(A.vy, tv.y * 13 + 3); A.onGround = false; try { A.web.W.fling = true; } catch (e) {} }   // 💨 attığın yöne savrulursun
       },
       unlatch(S) {
         if (this.anchor === S) { const o = S.s < 0 ? this.SR : this.SL; if (o.st === 'latch' && !o.zip) { this.anchor = o; A.web.attach(o.goal.clone(), 'kolatar'); } else { this.anchor = null; this.releaseWeb(true); } }
@@ -1655,10 +1656,13 @@
           }
           if (S.st === 'latch') {
             if (!S.held) { this.unlatch(S); S.st = 'back'; }
-            else if (S.zip) { tv.subVectors(S.goal, A.pos); tv.y -= 1; const d = tv.length(); if (d < 2.2 || S.ht > 4) { this.unlatch(S); S.st = 'back'; A.vy = Math.max(A.vy, 4); } else { tv.normalize(); A.vel.x = tv.x * 22; A.vel.z = tv.z * 22; A.vy = tv.y * 22 + 2.5; A.onGround = false; } }
+            else if (S.zip) { tv.subVectors(S.goal, A.pos); tv.y -= 1; const d = tv.length();
+              if (S.far && d < 24 && S.goal.y > A.pos.y + 4) { S.zip = S.far = false; this.anchor = S; A.web.attach(S.goal.clone(), 'kolatar'); try { A.web.W.fling = true; } catch (e) {} }   // yaklaşınca sallanmaya geç
+              else if (d < 2.2 || S.ht > 14) { this.unlatch(S); S.st = 'back'; A.vy = Math.max(A.vy, 4); } else { tv.normalize(); const zs = Math.min(80, Math.max(this.hucum ? 34 : 24, d * .85)); A.vel.x = tv.x * zs; A.vel.z = tv.z * zs; A.vy = tv.y * zs + 2.5; A.onGround = false; } }
             else if (this.anchor === S && !(W.att && W.ext === 'kolatar')) { this.anchor = null; S.st = 'back'; }
+            else if (this.anchor === S && S.goal.y > A.pos.y + 2.2) { if (W.R <= W.Rt + .1) W.Rt = Math.max(3, W.Rt - 4.5 * dt); }   // 🕸️ tavana tutununca yavaşça yüksel
           }
-          if (S.st === 'back') { const mz = this.muzzle(S, tv2); tv.subVectors(mz, S.p); const d = tv.length(), step = KBACK * dt; if (d <= Math.max(.35, step)) { this.dock(S); beep(900, 1300, .04, 'square', .04); } else { S.p.addScaledVector(tv.multiplyScalar(1 / d), step); S.fl.g.position.copy(S.p); tv.copy(S.p).sub(mz).add(S.p); S.fl.g.lookAt(tv); } }
+          if (S.st === 'back') { const mz = this.muzzle(S, tv2); tv.subVectors(mz, S.p); const d = tv.length(), step = Math.max(KBACK, d * 2.2) * dt; if (d <= Math.max(.35, step)) { this.dock(S); beep(900, 1300, .04, 'square', .04); } else { S.p.addScaledVector(tv.multiplyScalar(1 / d), step); S.fl.g.position.copy(S.p); tv.copy(S.p).sub(mz).add(S.p); S.fl.g.lookAt(tv); } }
           if (S.st === 'dock' && S.fire) { S.fire = false; S.fl.gm.emissiveIntensity = 0; freeLight('kolF' + S.s); }
         }
       },
@@ -1677,6 +1681,145 @@
           if (this.xt <= 0) { this.xt = .12; const m = KMODES[this.mi || 0][0]; let on = false; if (m === 'el') { const r = A.web.ray(C.position.clone(), aim(V3()), KRANGE); on = r.kind !== 'sky'; } H.x.classList.toggle('on', on); H.x.classList.toggle('fire', m === 'yumruk' && (this.SL.charge >= 1 || this.SR.charge >= 1)); } }
       } });
     ONAREA.push(() => { const it = ITEMS.find(o => o.id === 'kolatar'); if (it && it.SL) for (const S of [it.SL, it.SR]) { S.held = false; S.charge = 0; it.dock(S); } if (it) { it.anchor = null; it.releaseWeb(); } });
+
+    /* ======================= ⚙️ MANEVRA TEÇHİZATI (özgün tasarım) ======================= */
+    // Sırtta çift gaz tüpü, belde iki kanca makarası, iki elde kılıç. Takınca kamera yakınlaşıp 1. şahısa geçer.
+    // Sol / sağ tık: sol / sağ kanca (menzil sonsuz; basılı tuttukça tutunursun) · fare tekerleği: kılıç savur
+    // Havada Shift: gaz — baktığın yöne uzun atılış (gaz sonsuz) · yukarıdan tutununca sallanırsın, yavaşça yükselirsin
+    // Yere yakınken ya da ⚡ hücum modunda (Q) kancanın tuttuğu yere dümdüz çekilirsin. Kanca atınca o yöne savrulursun.
+    const MVC = { tank: 0xc9d3de, stripe: 0xff7a1a, dark: 0x262b33, steel: 0xdfe6ee, grip: 0x3a2a1e, glove: 0x4a3426 };
+    const MBLADE = { metalness: .45, roughness: .22 };
+    const mvSword = () => Gp(Cy(.017, .019, .15, MVC.grip, 0, -.02, 0, 0, 0, 0, MATTE), Bx(.13, .022, .035, MVC.stripe, 0, .065, 0, 0, 0, 0, GLOSS), Bx(.04, .76, .008, MVC.steel, 0, .45, 0, 0, 0, 0, MBLADE), Bx(.006, .76, .01, 0x9aa6b4, .018, .45, 0, 0, 0, 0, MBLADE), Co(.02, .07, MVC.steel, 0, .865, 0, 0, 0, 0, MBLADE));
+    function mvPack() {
+      const g = new T.Group(), TM = { metalness: .7, roughness: .25 };
+      for (const s of [-1, 1]) g.add(Cy(.085, .085, .46, MVC.tank, s * .1, 1.18, -.21, 0, 0, 0, TM), Sp(.085, MVC.tank, s * .1, 1.41, -.21, 1, .7, 1, TM), To(.087, .013, MVC.stripe, s * .1, 1.27, -.21, PI / 2, 0, 0, GLOSS), To(.087, .013, MVC.stripe, s * .1, 1.07, -.21, PI / 2, 0, 0, GLOSS), Co(.045, .1, MVC.dark, s * .1, .9, -.24, PI, 0, 0, MET));
+      g.add(Bx(.3, .38, .05, MVC.dark, 0, 1.2, -.13, 0, 0, 0, MATTE), To(.19, .022, MVC.dark, 0, .95, 0, PI / 2, 0, 0, MATTE));
+      const reels = [], noz = [];
+      for (const s of [-1, 1]) { const r = Gp(Cy(.07, .07, .07, MVC.dark, 0, 0, 0, 0, 0, PI / 2, MET), Cy(.042, .042, .075, MVC.stripe, 0, 0, 0, 0, 0, PI / 2, GLOSS), Cy(.022, .022, .15, 0x555b63, 0, 0, .08, PI / 2, 0, 0, MET)); r.position.set(s * .24, .93, .03); const muz = new T.Object3D(); muz.position.set(0, 0, .17); r.add(muz); r.userData.muz = muz; g.add(r); reels.push(r);
+        const nz = new T.Object3D(); nz.position.set(s * .1, .84, -.26); g.add(nz); noz.push(nz); }
+      g.userData.reels = reels; g.userData.noz = noz; return g;
+    }
+    const mvHook = () => { const g = Gp(Co(.045, .13, MVC.steel, 0, 0, .07, PI / 2, 0, 0, MET), Cy(.03, .03, .06, MVC.dark, 0, 0, -.02, PI / 2, 0, 0, MET)); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU, b = Bx(.012, .012, .1, MVC.steel, Math.cos(a) * .045, Math.sin(a) * .045, .02, 0, 0, 0, MET); b.rotation.set(-Math.sin(a) * .8, Math.cos(a) * .8, 0); g.add(b); } return g; };
+    function mvArm(s) {   // 1. şahıs: kol + eldiven + kılıç (+Z ileri)
+      const u = Gp(Cy(.042, .05, .32, MVC.dark, 0, 0, -.08, PI / 2, 0, 0, MATTE), To(.046, .01, MVC.stripe, 0, 0, .05, 0, 0, 0, GLOSS), Sp(.05, MVC.glove, 0, 0, .1, 1, .85, 1.1, MATTE));
+      const sw = mvSword(); sw.position.set(0, .02, .11); sw.rotation.set(PI / 2 - .55, 0, s * -.06); u.add(sw); u.userData.sw = sw; return u;
+    }
+    let mvHud = null;
+    function mvHudMake() {
+      if (mvHud) return mvHud; const d = document.createElement('div'); d.id = 'mnvHud';
+      d.innerHTML = '<div class="x"></div><div class="m"></div><div class="b"><button data-k="R">SAĞ</button><button data-k="L">SOL</button><button data-k="S">KILIÇ</button><button data-k="G">GAZ</button><button data-k="H">HÜC</button></div>';
+      const st = document.createElement('style'); st.textContent = '#mnvHud{position:fixed;inset:0;pointer-events:none;z-index:6}#mnvHud .x{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.85);border-radius:50%;transition:transform .1s,border-color .1s}#mnvHud .x.on{border-color:#ff9a3a;transform:scale(1.3)}#mnvHud .x.g{border-color:#ff3b3b;transform:scale(1.5)}#mnvHud .m{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);font:800 12px system-ui,sans-serif;color:#fff;background:rgba(15,20,30,.62);border-radius:999px;padding:4px 12px;white-space:nowrap}#mnvHud .b{position:absolute;right:calc(10px + env(safe-area-inset-right));top:24%;display:none;flex-direction:column;gap:7px;pointer-events:auto}#mnvHud.t .b{display:flex}#mnvHud .b button{width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:rgba(15,20,30,.55);color:#fff;font:800 11px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}#mnvHud .b button[data-k="G"]{border-color:#9fd3ff}#mnvHud .b button[data-k="S"]{border-color:#ff9a3a}#mnvHud .b button.on{background:rgba(255,255,255,.35)}';
+      document.head.appendChild(st); document.body.appendChild(d);
+      for (const b of d.querySelectorAll('button')) {
+        const k = b.dataset.k, dn = e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); const I = mvHud.it; if (!I) return; if (k === 'S') I.slash(); else if (k === 'G') { I.gasHeld = true; I.boost(); } else if (k === 'H') I.toggleHucum(); else I.press(k === 'R' ? 1 : -1, true); },
+          upf = e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('on'); const I = mvHud.it; if (!I) return; if (k === 'G') I.gasHeld = false; else if (k === 'L' || k === 'R') I.press(k === 'R' ? 1 : -1, false); };
+        b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', upf); b.addEventListener('pointercancel', upf); b.addEventListener('contextmenu', e => e.preventDefault());
+        for (const ev of ['mousedown', 'touchstart', 'click']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+      }
+      mvHud = { d, x: d.querySelector('.x'), m: d.querySelector('.m'), it: null }; return mvHud;
+    }
+    def({ id: 'manevra', name: 'Manevra Teçhizatı', icon: '⚙️', aimLock: true,
+      desc: 'Sırtta gaz tüpleri, belde iki kanca, elde iki kılıç. Sol / sağ tık: kanca (menzil sonsuz, basılı tut: tutun) · tekerlek: kılıç · havada Shift: gaz (sonsuz) · Q: ⚡ hücum (sallanma yok, dümdüz atıl). Telefonda SOL / SAĞ / KILIÇ / GAZ / HÜC.',
+      build() { const g = new T.Group(), p = mvPack(); p.position.set(0, -1.05, .1); g.add(p); for (const s of [-1, 1]) { const w = mvSword(); w.position.set(s * .2, -.05, .2); w.rotation.set(.15, 0, s * -.5); g.add(w); } return g; },
+      setup() {
+        if (this.H) return; const mk = s => { const S = { s, st: 'dock', p: V3(), goal: V3(), dir: V3(), spd: 140, held: false, zip: false, gref: null, goff: V3(), hook: mvHook(), cab: kCable() }; S.hook.scale.setScalar(1.3); S.hook.visible = false; A.scene.add(S.hook, S.cab); return S; };
+        this.H = [mk(-1), mk(1)]; this.pack = mvPack(); this.vm = new T.Group(); this.vm.visible = false; A.scene.add(this.vm); this.vmArms = [];
+        for (const s of [-1, 1]) { const a = mvArm(s); a.position.set(s * .22, -.24, -.46); a.rotation.set(.12, PI + s * .12, 0); a.scale.setScalar(.9); a.traverse(o => { if (o.isMesh) o.castShadow = false; }); this.vm.add(a); this.vmArms.push(a); }
+        this.tp = [mvSword(), mvSword()];
+      },
+      on() {
+        this.setup(); this.noHeld = true; A.FXS.aim = true; const r = A.playerRig; body().add(this.pack);
+        this.tp.forEach((w, i) => { const el = r && (i ? r.armR : r.armL) && (i ? r.armR.el : r.armL.el); if (el) { el.add(w); w.position.set(0, -.36, -.04); w.rotation.set(PI / 2, 0, 0); } });
+        for (const S of this.H) this.dock(S); A.setPost(dt => this.post(dt)); this.sl = null; this.cd = 0; this.gcd = 0;
+        const Hd = mvHudMake(); Hd.it = this; Hd.d.style.display = 'block'; Hd.d.classList.toggle('t', !!A.touch); this.hudMode();
+        this.fpMine = false; this.zoom = null; if (!(A.FPT.on || A.fpBlend > .5)) this.zoom = { t: 0, d0: A.dist };
+        sfx('roboarm', { open: true }); hiss(.4, .1, 2500, 1.5);
+        msg('⚙️ ' + tr('Manevra Teçhizatı') + ' · ' + (A.touch ? tr('SOL / SAĞ: kanca · KILIÇ · GAZ · HÜC') : tr('sol / sağ tık: kanca · tekerlek: kılıç · havada Shift: gaz · Q: hücum')), 3.2);
+      },
+      off() {
+        if (!this.H) return; for (const S of this.H) { S.held = false; this.dock(S); } this.releaseWeb(); this.anchor = null; detach(this.pack); for (const w of this.tp) detach(w);
+        this.vm.visible = false; A.FXS.aim = false; A.setPost(null); if (mvHud) { mvHud.d.style.display = 'none'; mvHud.it = null; } this.gasHeld = false; if (this.gasSnd) { this.gasSnd.stop(); this.gasSnd = null; }
+        if (this.zoom) { A.dist = this.zoom.d0; this.zoom = null; } this.punchZ = 0; if (this.fpMine && A.FPT.on) { A.fpToggle(); if (A.FPT.on) { A.FPT.on = false; A.dist = Math.max(A.FP_DIST + .6, A.FPT.prev); } A.FPT.z = 1; } this.fpMine = false; this.noHeld = false;
+      },
+      fp() { return A.fpBlend > .6; },
+      reel(S, o) { return worldOf(this.pack.userData.reels[S.s < 0 ? 0 : 1].userData.muz, o); },
+      hudMode() { if (!mvHud) return; mvHud.m.textContent = '⚙️ ' + tr('MANEVRA') + ' · ⛽ ∞' + (this.hucum ? ' · ⚡ ' + tr('HÜCUM') : '') + (A.touch ? '' : this.hucum ? ' (Q)' : ' · Q: ' + tr('hücum')); },
+      toggleHucum() { this.hucum = !this.hucum; msg(this.hucum ? '⚡ ' + tr('HÜCUM MODU: sallanma yok, kancanın tuttuğu yere dümdüz atılırsın') : '🕸️ ' + tr('Sallanma modu'), 1.8); beep(this.hucum ? 500 : 900, this.hucum ? 1200 : 400, .12, 'square', .06); this.hudMode(); },
+      key(code) { if (code === 'KeyQ') { this.toggleHucum(); return true; } if ((code === 'ShiftLeft' || code === 'ShiftRight') && !A.onGround) { this.boost(); return true; } return false; },
+      wheel() { this.slash(); },
+      down() { this.press(-1, true); }, up() { this.press(-1, false); }, down2() { this.press(1, true); }, up2() { this.press(1, false); },
+      press(s, on) { if (!this.H) return; const S = this.H[s < 0 ? 0 : 1]; if (on) { if (!A.canAct) return; S.held = true; if (S.st === 'dock') this.fire(S); } else { S.held = false; if (S.st === 'latch') { this.unlatch(S); S.st = 'back'; } } },
+      dock(S) { S.st = 'dock'; S.hook.visible = false; S.cab.visible = false; S.gref = null; S.zip = false; },
+      releaseWeb(fly) { try { const W = A.web.W; if (W.att && W.ext === 'manevra') A.web.release(!!fly); } catch (e) {} },
+      fire(S) {
+        const o = A.camera.position.clone(), d = aim(V3()).normalize(), r = A.web.ray(o, d, KRANGE); let t = r.t; S.kind = r.kind; S.ob = r.ob;
+        if (S.kind === 'sky') t = 150; S.goal.copy(o).addScaledVector(d, t); this.reel(S, S.p); S.dir.subVectors(S.goal, S.p).normalize(); S.spd = Math.max(140, S.goal.distanceTo(S.p) / .45);
+        S.st = 'out'; S.hook.visible = true; S.hook.position.copy(S.p); tv.copy(S.p).add(S.dir); S.hook.lookAt(tv);
+        sfx('thwip', { gain: .75 }); hiss(.12, .12, 3200, 2); beep(260, 140, .1, 'sawtooth', .05);
+      },
+      anchorPoint(out) { const L = this.H[0], R = this.H[1], la = L.st === 'latch' && !L.zip, ra = R.st === 'latch' && !R.zip; if (la && ra) return out.addVectors(L.goal, R.goal).multiplyScalar(.5); if (la) return out.copy(L.goal); if (ra) return out.copy(R.goal); return null; },
+      latch(S) {
+        S.st = 'latch'; sfx('robohit', { gain: .45 }); knockWood(); for (let i = 0; i < 5; i++) A.spawnDust(S.goal.x, S.goal.y, S.goal.z, .3, .4, 0, 0, 0xdddddd);
+        if (!A.web.allowed()) { msg('⚙️ ' + tr('Burada kanca tutmaz'), 1); S.st = 'back'; return; }
+        const P0 = A.pos, g0 = A.groundAt(P0.x, P0.z, P0.y + .5); S.gref = S.ob && S.ob.giant ? S.ob.giant : null; if (S.gref) S.goff.subVectors(S.goal, S.gref.pos);
+        const far = S.goal.distanceTo(P0) > 45; S.zip = !!this.hucum || far || P0.y - g0 < 1.2 || S.goal.y < P0.y + 2.4; S.far = (far || P0.y - g0 < 1.2) && !this.hucum;   // yerdeyken / uzaksa / hücumda / alçak yer: oraya çekil
+        tv.subVectors(S.goal, P0).normalize(); A.vel.x += tv.x * 15; A.vel.z += tv.z * 15; A.vy = Math.max(A.vy, tv.y * 14 + 3); A.onGround = false; try { A.web.W.fling = true; } catch (e) {}   // 💨 attığın yöne savrul
+        if (!S.zip) { const ap = this.anchorPoint(V3()); if (ap) { this.anchor = true; A.web.attach(ap, 'manevra'); } }
+      },
+      unlatch(S) { S.zip = false; const wasLatched = S.st === 'latch'; S.st = 'back'; const ap = this.anchorPoint(V3()); if (ap) A.web.attach(ap, 'manevra'); else if (wasLatched) { this.anchor = false; this.releaseWeb(true); } sfx('swing', { gain: .5 }); },
+      boost() {
+        if (!A.canAct || (this.gcd || 0) > 0) return; this.gcd = .3; const d = aim(V3()).normalize();
+        A.vel.x = A.vel.x * .35 + d.x * 30; A.vel.z = A.vel.z * .35 + d.z * 30; A.vy = A.vy * .3 + d.y * 26 + 4; A.onGround = false; try { A.web.W.fling = true; } catch (e) {}
+        hiss(.45, .3, 1800, 1.2); sfx('whoosh', { gain: .6 }); A.shake = Math.max(A.shake, .05); this.puff(18, d);
+      },
+      puff(n, d) { const noz = this.pack.userData.noz; for (const z of noz) { const p = worldOf(z, tv2); for (let i = 0; i < n / 2; i++) bit(p.x, p.y, p.z, -d.x * 6 + rnd(-1.2, 1.2), -d.y * 6 + rnd(-1.4, .4), -d.z * 6 + rnd(-1.2, 1.2), { c: 0xf2f4f7, s: .07, g: -.4, drag: 2.2, life: .7, grow: 3 }); } },
+      slash() {
+        if (!A.canAct || (this.cd || 0) > 0) return; this.cd = .2; this.side = this.side === 1 ? -1 : 1; this.sl = { t: 0, s: this.side, hit: false };
+        hiss(.16, .14, 6000, 3); beep(1400, 500, .09, 'sawtooth', .03);
+      },
+      slashHit() {
+        const o = A.camera.position.clone(), d = aim(V3()).normalize(); let r = null;
+        try { if (window.__devler) r = window.__devler.slash(o, d, A.pos.clone()); } catch (e) { console.warn(e); }
+        if (r === 'nape') { A.shake = Math.max(A.shake, .3); sfx('boom', { gain: .5 }); }
+        else if (r === 'body') { sfx('robohit', { gain: .5 }); const p = o.addScaledVector(d, 2.2); burst(p.x, p.y, p.z, 10, { c: 0xc9c2b4, s: .04, life: .5, sp: 3, up: 2 }); }
+      },
+      arms() { return this.fp() ? { R: [-.2, .05, -.12], L: [-.2, -.05, -.12], k: 12 } : { R: [-1.15, .32, -.25], L: [-1.15, -.32, -.25], k: 14 }; },
+      tick(dt) {
+        if (!this.H) return; this.cd = (this.cd || 0) - dt; this.gcd = (this.gcd || 0) - dt;
+        const Z = this.zoom; if (Z) { Z.t += dt; const k = Math.min(1, Z.t / .55), e = k * k * (3 - 2 * k); A.dist = lerp(Z.d0, A.DIST_MIN, e); if (k >= 1) { this.zoom = null; if (!A.FPT.on) { A.fpToggle(); this.fpMine = A.FPT.on; A.FPT.prev = Math.max(A.FP_DIST + .6, Z.d0); A.FPT.z = 1.45; this.punchZ = 1; } } }
+        if (this.punchZ) { this.punchZ = Math.max(0, this.punchZ - dt * 2.4); if (A.FPT.on) A.FPT.z = 1 + .45 * this.punchZ * this.punchZ; }
+        if (this.sl) { this.sl.t += dt; if (!this.sl.hit && this.sl.t > .07) { this.sl.hit = true; this.slashHit(); } if (this.sl.t > .3) this.sl = null; }
+        // ⛽ gaz: havada Shift basılıyken sürekli itiş (sonsuz)
+        const gas = !A.onGround && (this.gasHeld || (A.keys && (A.keys.ShiftLeft || A.keys.ShiftRight)));
+        if (gas && A.canAct) { const d = aim(tv3).normalize(); A.vel.x += d.x * 16 * dt; A.vel.z += d.z * 16 * dt; A.vy += (d.y * 16 + 7) * dt; if (Math.random() < dt * 30) this.puff(2, d); if (!this.gasSnd) this.gasSnd = loopSnd('noise', .06, 1700); }
+        else if (this.gasSnd) { this.gasSnd.stop(); this.gasSnd = null; }
+        const W = A.web.W;
+        for (const S of this.H) {
+          if (S.st === 'out') { tv.subVectors(S.goal, S.p); const d = tv.length(), step = S.spd * dt; if (d <= step) { S.p.copy(S.goal); if (S.kind === 'sky' || !S.held) { if (S.kind !== 'sky') sfx('robohit', { gain: .3 }); S.st = 'back'; } else this.latch(S); } else S.p.addScaledVector(tv.multiplyScalar(1 / d), step); if (S.st !== 'latch') { S.hook.position.copy(S.p); tv.copy(S.p).add(S.dir); S.hook.lookAt(tv); } }
+          if (S.st === 'latch') {
+            if (S.gref) { if (!S.gref.alive) { this.unlatch(S); continue; } S.goal.copy(S.gref.pos).add(S.goff); if (!S.zip && W.att && W.ext === 'manevra') this.anchorPoint(W.a); }
+            S.hook.position.copy(S.goal);
+            if (!S.held) { this.unlatch(S); continue; }
+            if (S.zip) { tv.subVectors(S.goal, A.pos); tv.y -= 1; const d = tv.length();
+              if (S.far && d < 24 && S.goal.y > A.pos.y + 4 && !S.gref) { S.zip = S.far = false; const ap = this.anchorPoint(V3()); if (ap) { this.anchor = true; A.web.attach(ap, 'manevra'); try { W.fling = true; } catch (e) {} } continue; }   // yaklaşınca sallanmaya geç
+              if (d < 2.4) { S.zip = false; S.st = 'back'; A.vy = Math.max(A.vy, 5); sfx('swing', { gain: .4 }); } else { tv.normalize(); const zs = Math.min(85, Math.max(this.hucum ? 36 : 26, d * .9)); A.vel.x = tv.x * zs; A.vel.z = tv.z * zs; A.vy = tv.y * zs + 2.5; A.onGround = false; } }
+            else if (!(W.att && W.ext === 'manevra')) { S.st = 'back'; this.anchor = false; }
+            else if (S.goal.y > A.pos.y + 2.2) { if (W.R <= W.Rt + .1) W.Rt = Math.max(3, W.Rt - 5 * dt); }   // 🕸️ yukarıdan tutununca yavaşça yüksel
+          }
+          if (S.st === 'back') { const mz = this.reel(S, tv2); tv.subVectors(mz, S.p); const d = tv.length(), step = Math.max(160, d * 2.5) * dt; if (d <= Math.max(.3, step)) this.dock(S); else { S.p.addScaledVector(tv.multiplyScalar(1 / d), step); S.hook.position.copy(S.p); tv.copy(S.p).sub(mz).add(S.p); S.hook.lookAt(tv); } }
+        }
+      },
+      post(dt) {
+        if (!this.H) return; const fp = this.fp(), C = A.camera; this.vm.visible = fp; for (const w of this.tp) w.visible = !fp;
+        if (fp) { this.vm.position.copy(C.position); this.vm.quaternion.copy(C.quaternion); const t = A.time, sp = Math.min(1, Math.hypot(A.vel.x, A.vel.z) / 8);
+          this.vmArms.forEach((a, i) => { const s = i ? 1 : -1; let ry = PI + s * .12, rx = .12, rz = 0, px = s * .22, py = -.24 + Math.abs(Math.cos(t * 8)) * .01 * sp, pz = -.46;
+            const L = this.sl; if (L && L.s === s) { const k = Math.min(1, L.t / .22), e = 1 - Math.pow(1 - k, 3); ry += s * (1.1 - e * 2.3); rx += .35 - e * .5; rz = s * (-.5 + e); px -= s * e * .18; pz -= Math.sin(e * PI) * .08; }
+            a.position.set(px, py, pz); a.rotation.set(rx, ry, rz); }); }
+        this.vm.updateMatrixWorld(true);
+        for (const S of this.H) { if (S.st === 'dock') { S.cab.visible = false; continue; } const mz = this.reel(S, tv2); kSet(S.cab, mz, S.hook.position); }
+        if (mvHud) { const H = mvHud; this.xt = (this.xt || 0) - dt; if (this.xt <= 0) { this.xt = .12; const r = A.web.ray(C.position.clone(), aim(V3()), KRANGE); H.x.classList.toggle('on', r.kind !== 'sky'); H.x.classList.toggle('g', !!(r.ob && r.ob.giant)); } }
+      } });
+    ONAREA.push(() => { const it = ITEMS.find(o => o.id === 'manevra'); if (it && it.H) { for (const S of it.H) { S.held = false; it.dock(S); } it.anchor = false; it.releaseWeb(); } });
 
     /* ======================= 🌐 ÇOK OYUNCULU: eşyalar arkadaşlarında da görünür ======================= */
     PJ.snow = (p, v) => launch(Sp(.07, 0xffffff, 0, 0, 0, 1, 1, 1, { roughness: 1 }), p, v, { g: 16, r: .07, life: 6, ghost: true, onGround(pr, gy) { const q = pr.m.position; burst(q.x, gy + .05, q.z, 14, { c: 0xffffff, s: .035, life: .7, sp: 1.5, up: 1.5 }); return 'end'; } });
@@ -1702,6 +1845,7 @@
     function remHeldClear(R) { for (const o of R.held || []) detach(o); R.held = null; R.fi = ''; }
     function remHeldMake(R, av, fi) {
       remHeldClear(R); R.fi = fi; R.av = av; const r = av.rig; if (!r || !r.armR || !r.armL) return; R.held = [];
+      if (fi === 'manevra') { for (const el of [r.armL.el, r.armR.el]) { const w = mvSword(); w.position.set(0, -.36, -.04); w.rotation.set(PI / 2, 0, 0); el.add(w); R.held.push(w); } return; }
       if (fi === 'kolatar') { R.ku = []; for (const s of [-1, 1]) { const u = kUnit(s < 0 ? KCOL.L : KCOL.R, s), el = (s > 0 ? r.armR : r.armL).el; u.position.set(0, -.27, .02); u.rotation.set(PI / 2, 0, 0); u.scale.setScalar(.85); el.add(u); R.held.push(u); R.ku.push(u); } return; }
       const it = ITEMS.find(o => o.id === fi); if (!it || !it.model) return; const c = it.model.clone(true); c.traverse(o => { if (o.userData && o.userData.thumbOnly) o.visible = false; });
       const h = new T.Group(); h.position.set(0, -.33, -.05); h.rotation.set(PI / 2, 0, 0); h.add(c); r.armR.el.add(h); R.held.push(h);

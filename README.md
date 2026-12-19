@@ -140,3 +140,15 @@ köyde kayalar (büyüklerin üstüne çıkılır), devrik yosunlu kütükler, d
 ☀️ Fiziksel güneş parlaması: diyafram yıldızı (6 kol, renk saçılması), alçak güneşte turuncu, soluk altıgen hayaletler, göz uyumu.
 📶 Sağ altta küçük FPS ve internet göstergesi. ⚙️ Yeni ayarlar: 🌄 Gerçekçilik (fiziksel güneş, göz uyumu, doğal zemin,
 pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, çimen, 🔋 pil tasarrufu, gösterge).
+
+### 18.34
+- ⚙️ **Manevra Teçhizatı** (yeni eşya, özgün tasarım): sırtta çift gaz tüpü, belde iki kanca makarası, iki elde kılıç. Takınca 1. şahısa geçer.
+  Sol / sağ tık: sol / sağ kanca (menzil sonsuz; basılı tut: tutun) · fare tekerleği: kılıç · havada Shift: gaz (sonsuz, baktığın yöne uzun atılış) ·
+  Q: ⚡ hücum (sallanma yok, dümdüz kancanın tuttuğu yere). Yerdeyken / uzaksa önce oraya uçarsın, yaklaşınca sallanmaya geçer; yukarıdan tutununca yavaşça yükselirsin.
+  Telefonda SOL / SAĞ / KILIÇ / GAZ / HÜC düğmeleri. Arkadaşlar elindeki kılıçları görür.
+- 🦾 **Kol Fırlatıcı**: eller sonsuz uzağa gider (uzaksa daha hızlı), tutunca attığın yöne savrulursun, uzaktaysan önce oraya uçarsın;
+  tavana tutununca ağ atıcı gibi yavaşça yükselirsin; Q (telefonda HÜC): hücum modu.
+- ⚔️ **Surlu Şehir + Taş Devler** (surkent.js): kare surlu, boşaltılmış şehir, saat kulesi, dev ağaçlı orman, tarlalar.
+  Yosunlu kaya golemleri dolaşır; ensedeki parlayan kristali kes → taşlara ve toza dağılır, sonra yerden yenisi çıkar. Bileğini kes → diz çöker.
+  Devler zarar vermez, sadece iter. Giriş: Durdurma menüsü → ⚔️ Surlu Şehir ya da 🎮 Mini oyunlar → ⚔️ Dev avı.
+- index: fare tekerleği eşyaya gider (wheel kancası), surkent yükleyici + bölge / kare kancaları.
