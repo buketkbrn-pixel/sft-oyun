@@ -242,7 +242,7 @@ function init(G) {
   function respawn(g, first) {
     g.H = g.zone === 'in' ? R(9, 13) : R(10, 21); g.s = g.H / 10; g.root.scale.setScalar(g.s); g.spd = 1.7 + g.H * .12;
     zonePoint(g, g.pos, first ? 0 : 140); g.yaw = R(0, TAU); g.root.rotation.y = g.yaw; zonePoint(g, g.tgt); g.tgtT = R(8, 16);
-    g.alive = true; g.st = first ? 'walk' : 'rise'; g.rise = first ? 1 : 0; g.root.visible = true; g.kneelT = 0; g.cd = 2;
+    g.alive = true; g.st = first ? 'walk' : 'rise'; g.rise = first ? 1 : 0; g.root.visible = true; g.kneelT = 0; g.cd = 2; g.frozenT = 0; g.stagT = 0; if (g.ice) g.ice.visible = false;
     g.ob.r = g.H * .19; g.ob.h = g.ob.top = g.H * .92; g.ob.pass = false; g.ob.x = g.pos.x; g.ob.z = g.pos.z;
     if (!first) { g.pos.y = -g.H; if (D.on && !G.obstacles.includes(g.ob)) G.obstacles.push(g.ob); }
   }
@@ -278,8 +278,7 @@ function init(G) {
     for (const g of D.giants) {   // önce ense
       if (!g.alive || g.st === 'rise') continue; g.nape.getWorldPosition(tv); const dn = tv.distanceTo(o), reach = 3.4 + g.H * .14;
       if (dn > reach) continue; tv2.subVectors(tv, o).normalize(); if (tv2.dot(d) < .05 && dn > 2.4) continue;
-      crumble(g); D.kills++; D.total++; try { localStorage.setItem('sftDevKirdi', D.total); } catch (e) {}
-      msg('💥 ' + tr('Ense kristali kırıldı! Taş dev çöktü') + ' · ⚔️ ' + D.kills, 2.4); hud(true); return 'nape';
+      killG(g); return 'nape';
     }
     for (const g of D.giants) {   // sonra gövde / bilek
       if (!g.alive || g.st === 'rise') continue; const hd = Math.hypot(pp.x - g.pos.x, pp.z - g.pos.z);
@@ -290,11 +289,30 @@ function init(G) {
     return null;
   }
 
+  function killG(g) { crumble(g); D.kills++; D.total++; try { localStorage.setItem('sftDevKirdi', D.total); } catch (e) {} msg('💥 ' + tr('Ense kristali kırıldı! Taş dev çöktü') + ' · ⚔️ ' + D.kills, 2.4); hud(true); }
+  // 🔫 silahlar: p noktasında R yarıçaplı vuruş (kind: 'hit' | 'freeze' | 'push')
+  const ICE_M = new T.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: .45, roughness: .1, metalness: .1, emissive: 0x2a6f99, emissiveIntensity: .25, flatShading: true, depthWrite: false });
+  function hit(p, R = 1, kind = 'hit') {
+    if (!D.on || !p) return null; let res = null;
+    for (const g of D.giants) {
+      if (!g.alive || g.st === 'rise') continue;
+      g.nape.getWorldPosition(tv); if (kind === 'hit' && tv.distanceTo(p) < R + .6 + g.H * .04) { killG(g); res = 'nape'; continue; }
+      const hd = Math.hypot(p.x - g.pos.x, p.z - g.pos.z); if (hd > g.ob.r + R + .5 || p.y > g.H * 1.05 + R || p.y < g.pos.y - R - 1) continue;
+      if (kind === 'freeze') { g.frozenT = 4.5; if (!g.ice) { g.ice = new T.Mesh(ROCK, ICE_M); g.ice.position.set(0, 5, 0); g.ice.scale.set(2.8, 5.6, 2.1); g.root.add(g.ice); } g.ice.visible = true; res = res || 'freeze'; continue; }
+      if (kind === 'push') g.stagT = 1.2;
+      if (p.y < g.H * .32 && g.st !== 'kneel' && g.hitCd <= 0) { g.st = 'kneel'; g.kneelT = 5; g.hitCd = 1; res = res || 'kneel'; } else res = res || 'body';
+    }
+    return res;
+  }
+  const near = (p, R) => D.on ? D.giants.filter(g => g.alive && g.st !== 'rise' && Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < R + g.ob.r) : [];
+
   /* ---------- 🚶 dev yapay zekâsı: dolaşır, yaklaşanı kovalar, kolunu savurup iter (zarar vermez) ---------- */
   function tickGiant(g, dt) {
     if (g.st === 'dead') { g.deadT -= dt; if (g.deadT <= 0) respawn(g, false); return; }
     const P = A.pos, dx = P.x - g.pos.x, dz = P.z - g.pos.z, dp = Math.hypot(dx, dz), Cm = A.camera.position, far = dp > 520 && Math.hypot(Cm.x - g.pos.x, Cm.z - g.pos.z) > 520;
     g.cd -= dt; g.hitCd -= dt;
+    if (g.frozenT > 0) { g.frozenT -= dt; if (g.frozenT <= 0 && g.ice) { g.ice.visible = false; for (let i = 0; i < 30; i++) A.spawnDust(g.pos.x + R(-g.H * .25, g.H * .25), R(0, g.H), g.pos.z + R(-g.H * .25, g.H * .25), g.H * .2, 2, 0, 0, 0xcff3ff); } g.ob.x = g.pos.x; g.ob.z = g.pos.z; return; }   // 🧊 donmuş
+    if (g.stagT > 0) { g.stagT -= dt; g.root.rotation.z = Math.sin(g.stagT * 14) * .05 * g.stagT; } else g.root.rotation.z = 0;
     if (g.st === 'rise') {   // yerden çıkış
       g.rise += dt / 2.6; g.pos.y = -g.H * (1 - Math.min(1, g.rise)); if (Math.random() < dt * 30) A.spawnDust(g.pos.x + R(-g.H * .3, g.H * .3), .3, g.pos.z + R(-g.H * .3, g.H * .3), g.H * .2, 2, 0, 0, 0x8a7a5e);
       if (g.rise >= 1) { g.pos.y = 0; g.st = 'walk'; } g.ob.x = g.pos.x; g.ob.z = g.pos.z; return;
@@ -392,6 +410,6 @@ function init(G) {
   };
   addGameBtn();
 
-  window.__devler = { tick, area, open, goHome, slash, D, build };
+  window.__devler = { tick, area, open, goHome, slash, hit, near, D, build };
 }
 })();

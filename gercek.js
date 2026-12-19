@@ -206,7 +206,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       FL.rays.material.needsUpdate = true; if (SR) SR.material.needsUpdate = true;
     }
 
-    /* ---------- 🪨 doğal zemin: çıplak kum / toprak / çakıl / kaya yamaları ---------- */
+    /* ---------- 🪨 doğal zemin: çıplak kum / toprak / kaya yamaları (çakıl yok) ---------- */
     let natApplied = null;
     function natGround(on) {
       const TR = G.TERR; if (!TR || !TR.tex || !TR.bare) return; if (natApplied === on) return; natApplied = on;
@@ -247,9 +247,9 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       // kayalar: çoğu çıplak yamalarda, bir kısmı çimende; büyükler üstüne çıkılabilir
       const rocks = [0, 1, 2].map(s => mk(rockGeo(s * 7 + 1), 90, { flat: true, cast: true }));
       const N = TR.N, cell = TR.cell; let tries = 0, placed = 0;
-      while (placed < 260 && tries++ < 9000) {
+      while (placed < 120 && tries++ < 9000) {
         let x, z; if (rr() < .62) { const k = Math.floor(rr() * N * N); if (TR.bare[k] < 120) continue; x = -TR.R + ((k % N) + rr()) * cell; z = -TR.R + (Math.floor(k / N) + rr()) * cell; } else { const a = rr() * Math.PI * 2, r = 12 + rr() * (TR.R - 24); x = Math.cos(a) * r; z = Math.sin(a) * r; }
-        if (!natOk(x, z)) continue; const big = rr() < .12, s = big ? .7 + rr() * .7 : .12 + Math.pow(rr(), 2) * .5;
+        if (!natOk(x, z)) continue; const big = rr() < .3, s = big ? .75 + rr() * .7 : .5 + Math.pow(rr(), 2) * .35;   // 🚫 küçük çakıl yok: en küçük taş yarım metre
         if (put(rocks[placed % 3], x, th(x, z) - s * .28, z, rr() * 6.3, s, (rr() - .5) * .4, (rr() - .5) * .4)) { placed++; if (s > .6) { const top = th(x, z) + s * .45; NAT.obs.push({ x, z, r: s * .85, h: top, top, stand: true, pass: false, nat: 1 }); } }
       }
       // ağaç dibi: devrik kütükler, dallar, mantarlar, eğrelti otları, yaprak döküntüsü
@@ -288,7 +288,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
             <div style="font-weight:800;margin:2px 0 6px">🌄 ${t('Gerçekçilik')}</div>
             <label class="ck"><input type="checkbox" id="sFizGun"> ☀️ ${t('Fiziksel güneş parlaması (diyafram yıldızı, alçak güneşte turuncu, doğal kamaşma)')}</label>
             <label class="ck"><input type="checkbox" id="sGozUy"> 👁️ ${t('Göz uyumu: güneşe bakınca çevre biraz kararır')}</label>
-            <label class="ck"><input type="checkbox" id="sDoga"> 🪨 ${t('Doğal zemin ve doğa: kum, toprak, çakıl, kaya, kütük, dal, mantar, eğrelti, yaprak')}</label>
+            <label class="ck"><input type="checkbox" id="sDoga"> 🪨 ${t('Doğal zemin ve doğa: kum, toprak, kaya, kütük, dal, mantar, eğrelti, yaprak')}</label>
             <div class="sftRow">🌫️ ${t('Hava pusu')} <select id="sPus"><option value="0">${t('Kapalı')}</option><option value="0.6">${t('Hafif')}</option><option value="1">${t('Normal')}</option><option value="1.6">${t('Yoğun')}</option></select></div>
             <div class="sftRow">🌳 ${t('Gerçekçi yapraklar')} <select id="sYap"><option value="ultra">${t("Yalnız 💎 Ultra'da")}</option><option value="always">${t('Her kalitede')}</option><option value="off">${t('Kapalı')}</option></select></div>
             <div style="font-weight:800;margin:10px 0 6px">⚡ ${t('Performans')}</div>

@@ -1689,7 +1689,22 @@
     // Yere yakınken ya da ⚡ hücum modunda (Q) kancanın tuttuğu yere dümdüz çekilirsin. Kanca atınca o yöne savrulursun.
     const MVC = { tank: 0xc9d3de, stripe: 0xff7a1a, dark: 0x262b33, steel: 0xdfe6ee, grip: 0x3a2a1e, glove: 0x4a3426 };
     const MBLADE = { metalness: .45, roughness: .22 };
-    const mvSword = () => Gp(Cy(.017, .019, .15, MVC.grip, 0, -.02, 0, 0, 0, 0, MATTE), Bx(.13, .022, .035, MVC.stripe, 0, .065, 0, 0, 0, 0, GLOSS), Bx(.04, .76, .008, MVC.steel, 0, .45, 0, 0, 0, 0, MBLADE), Bx(.006, .76, .01, 0x9aa6b4, .018, .45, 0, 0, 0, 0, MBLADE), Co(.02, .07, MVC.steel, 0, .865, 0, 0, 0, 0, MBLADE));
+    // ⚔️ özgün kavisli kılıç (sırt / parlak ağız şeridi, el koruyucu kavisli kol, sargılı kabza) · +Y bıçak
+    function sabreStrip(L, y0, cv, wd, a0, a1, depth, mt) {
+      const cx = y => -cv * Math.pow((y - y0) / L, 2), sh = new T.Shape(), N = 14, P1 = [], P2 = [];
+      for (let i = 0; i <= N; i++) { const y = y0 + L * .93 * i / N, w = wd * (1 - .3 * i / N), c = cx(y); P1.push([c - w * .5 + w * a0, y]); P2.push([c - w * .5 + w * a1, y]); }
+      const ty = y0 + L, tc = cx(ty); sh.moveTo(P1[0][0], P1[0][1]); for (const q of P1) sh.lineTo(q[0], q[1]);
+      if (a1 > .99) sh.lineTo(tc + wd * .1, ty); else sh.lineTo(tc - wd * .2 + wd * a1 * .3, ty - .03);
+      for (let i = P2.length - 1; i >= 0; i--) sh.lineTo(P2[i][0], P2[i][1]);
+      const ge = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: depth * .35, bevelSize: .003, bevelSegments: 1, curveSegments: 4 }); ge.translate(0, 0, -depth / 2);
+      const m = new T.Mesh(ge, mt); m.castShadow = true; return m;
+    }
+    const SAB_M = { blade: mat(0xe3e9f0, { metalness: .4, roughness: .24 }), edge: mat(0xffffff, { metalness: .2, roughness: .1, emissive: 0xaee8ff, emissiveIntensity: .35 }) };
+    const mvSword = () => { const L = .8, y0 = .1, g = Gp(sabreStrip(L, y0, .07, .04, 0, .76, .008, SAB_M.blade), sabreStrip(L, y0, .07, .04, .7, 1, .0066, SAB_M.edge),
+        Bx(.046, .026, .018, MVC.dark, -.003, y0 - .006, 0, 0, 0, 0, MET), Cy(.017, .02, .16, MVC.grip, 0, -.0, 0, 0, 0, 0, MATTE), Cy(.022, .017, .028, MVC.dark, 0, -.09, 0, 0, 0, 0, MET));
+      for (let i = 0; i < 5; i++) g.add(To(.0185, .0035, i % 2 ? MVC.dark : MVC.stripe, 0, -.06 + i * .03, 0, PI / 2, 0, 0, MATTE));
+      g.add(To(.075, .006, MVC.stripe, .035, .005, 0, 0, 0, -PI / 2 + .25, GLOSS, PI * .95));   // el koruyucu kavisli kol (turuncu)
+      return g; };
     function mvPack() {
       const g = new T.Group(), TM = { metalness: .7, roughness: .25 };
       for (const s of [-1, 1]) g.add(Cy(.085, .085, .46, MVC.tank, s * .1, 1.18, -.21, 0, 0, 0, TM), Sp(.085, MVC.tank, s * .1, 1.41, -.21, 1, .7, 1, TM), To(.087, .013, MVC.stripe, s * .1, 1.27, -.21, PI / 2, 0, 0, GLOSS), To(.087, .013, MVC.stripe, s * .1, 1.07, -.21, PI / 2, 0, 0, GLOSS), Co(.045, .1, MVC.dark, s * .1, .9, -.24, PI, 0, 0, MET));
@@ -1824,7 +1839,7 @@
     /* ======================= 🌐 ÇOK OYUNCULU: eşyalar arkadaşlarında da görünür ======================= */
     PJ.snow = (p, v) => launch(Sp(.07, 0xffffff, 0, 0, 0, 1, 1, 1, { roughness: 1 }), p, v, { g: 16, r: .07, life: 6, ghost: true, onGround(pr, gy) { const q = pr.m.position; burst(q.x, gy + .05, q.z, 14, { c: 0xffffff, s: .035, life: .7, sp: 1.5, up: 1.5 }); return 'end'; } });
     PJ.wb = (p, v) => launch(wbModel(), p, v, { g: 20, r: .08, life: 6, spin: 6, ghost: true, onGround(pr, gy) { const q = V3(pr.m.position.x, gy, pr.m.position.z); burst(q.x, q.y + .1, q.z, 40, { c: pick([0x7fd6ff, 0x4fc3f7, 0xbfeaff]), s: .035, life: .8, sp: 4, up: 4 }); ring(q, 0x7fd6ff, 4); sfx('splash', { gain: .6 }); return 'end'; } });
-    const ITEM_IDS = new Set();
+    const ITEM_IDS = new Set(); let E_IDS = null;
     const kolIt = () => ITEMS.find(o => o.id === 'kolatar');
     // giden: elimdeki eşya, kol fırlatıcının elleri ve atışları
     NETO.hook.out = m => {
@@ -1847,7 +1862,7 @@
       remHeldClear(R); R.fi = fi; R.av = av; const r = av.rig; if (!r || !r.armR || !r.armL) return; R.held = [];
       if (fi === 'manevra') { for (const el of [r.armL.el, r.armR.el]) { const w = mvSword(); w.position.set(0, -.36, -.04); w.rotation.set(PI / 2, 0, 0); el.add(w); R.held.push(w); } return; }
       if (fi === 'kolatar') { R.ku = []; for (const s of [-1, 1]) { const u = kUnit(s < 0 ? KCOL.L : KCOL.R, s), el = (s > 0 ? r.armR : r.armL).el; u.position.set(0, -.27, .02); u.rotation.set(PI / 2, 0, 0); u.scale.setScalar(.85); el.add(u); R.held.push(u); R.ku.push(u); } return; }
-      const it = ITEMS.find(o => o.id === fi); if (!it || !it.model) return; const c = it.model.clone(true); c.traverse(o => { if (o.userData && o.userData.thumbOnly) o.visible = false; });
+      const it = ITEMS.find(o => o.id === fi) || (window.__sftSilah && window.__sftSilah.ITEMS.find(o => o.id === fi)); if (!it || !it.model) return; const c = it.model.clone(true); c.traverse(o => { if (o.userData && o.userData.thumbOnly) o.visible = false; });
       const h = new T.Group(); h.position.set(0, -.33, -.05); h.rotation.set(PI / 2, 0, 0); h.add(c); r.armR.el.add(h); R.held.push(h);
     }
     function remKol(R, st, dt, here) {
@@ -1892,7 +1907,10 @@
     for (const it of ITEMS) if (TR[it.id]) it.thumbRot = TR[it.id];
     for (let i = 0; i < ITEMS.length; i++) { const r = F.add(ITEMS[i]); if (r) ITEMS[i] = r; }
     for (const it of ITEMS) ITEM_IDS.add(it.id);
-    window.__sftEsya = { ITEMS, SV, PROPS, BALLS, PROJ, MARKS, LP };
+    E_IDS = ITEM_IDS;
+    window.__sftEsya = { ITEMS, SV, PROPS, BALLS, PROJ, MARKS, LP, ITEM_IDS,
+      H: { mat, MET, GLOSS, MATTE, glow, P, Bx, Cy, Sp, Co, To, Gp, lathe, canvasTex, beep, hiss, loopSnd, knockWood, bit, burst, launch, dropProj, eachNpc, inCone, knock, flee, wobble, stars, human, worldText, bubble,
+        getLight, freeLight, ONAREA, GLOBAL, aim, fwd, hand, worldOf, detach, body, AR, aimArm, swingArm, throwArm, act, tickAct, kRayNpc, kCable, kSet, sabreStrip, SAB_M } };   // 🧰 silahlar.js de kullanır
   }
   boot();
 })();

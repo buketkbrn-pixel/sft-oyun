@@ -152,3 +152,12 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   Yosunlu kaya golemleri dolaşır; ensedeki parlayan kristali kes → taşlara ve toza dağılır, sonra yerden yenisi çıkar. Bileğini kes → diz çöker.
   Devler zarar vermez, sadece iter. Giriş: Durdurma menüsü → ⚔️ Surlu Şehir ya da 🎮 Mini oyunlar → ⚔️ Dev avı.
 - index: fare tekerleği eşyaya gider (wheel kancası), surkent yükleyici + bölge / kare kancaları.
+
+### 18.35
+- ⚔️ **Kılıç** yenilendi: şövalye kılıcı yerine özgün kavisli kılıç (tek ağız, parlak ağız şeridi, yuvarlak siper + turuncu halka, sargılı kabza).
+  Manevra Teçhizatının kılıçları da kavisli, turuncu el koruyuculu yeni tasarım.
+- 🚫 **Çakıl yok**: çakıl taşları (çiçek arası), çakıl patikalar (artık sıkıştırılmış toprak), zemin yamalarındaki çakıl, küçük taşlar (en küçük taş 0,5 m) ve şehir çatılarındaki çakıl kaldırıldı.
+- 🔫 **10 yeni silah** (silahlar.js) envanterde silahların hemen yanında: ⚡ Yıldırım Mızrağı, 🌀 Dönen Disk, ⚒️ Yerçekimi Çekici, ❄️ Buz Arbaleti, 🌪️ Hava Topu,
+  🕳️ Kara Delik Bombası, 💫 Işınlanma Hançeri, 🪢 Plazma Kırbacı, 🔆 Işın Tüfeği, 🎆 Havai Fişek Atar. Her birinin sol ve sağ tık (R / telefonda mor düğme) işi farklı.
+  İnsanlara zarar yok (düşer, donar, sersemler, kalkar); arena canavarları, Taş Dev ve Surlu Şehrin taş devlerine işler. Okulda silah yok. Arkadaşlar silahı ve büyük efektleri görür.
+- index: fxAddItem `after` (envanterde yer), FXA: monsters / monAlive / hurtMon / bossInfo / hitBoss. surkent.js: `__devler.hit / near` (dondurma, itme, ense).

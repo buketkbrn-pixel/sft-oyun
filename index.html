@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.34</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.35</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -1701,7 +1701,7 @@ const arenaGround = new THREE.Mesh(new THREE.CircleGeometry(1400, 96),
 arenaGround.rotation.x = -Math.PI / 2; arenaGround.position.set(AREAS.arena.cx, 0, AREAS.arena.cz); arenaGround.receiveShadow = true; scene.add(arenaGround);
 
 /* ---------- Patikalar ----------
-   Geniş yollar kilit taşı döşeme (derz çizgileri), dar patikalar sıkıştırılmış çakıl + tekerlek izi; iki kenarda beton bordür.
+   Geniş yollar kilit taşı döşeme (derz çizgileri), dar patikalar sıkıştırılmış toprak + tekerlek izi; iki kenarda beton bordür.
    Kavşaklarda bordür kesilir (yol devam ediyorsa çizgi çekilmez). Arazi kurulunca tek parça ağ olarak yüzeye oturtulur. */
 const PATH_SEGS = [], PATH_RINGS = [], PATH_DISCS = [];
 const pathMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .93, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -1746,11 +1746,9 @@ pathMat.onBeforeCompile = sh => {
       col *= 0.88 + 0.22 * pN(vWP.xz * 7.0) * (1.0 - smoothstep(10.0, 40.0, vd));
       col *= 0.94 + 0.06 * pN(vWP.xz * 0.6);
       col = mix(col, vec3(0.30, 0.27, 0.23), joint * 0.85);
-    } else {                         // çakıl: ince taş taneleri, ortada ve iki yanda ezilmiş izler
+    } else {                         // sıkıştırılmış toprak: ortada ve iki yanda ezilmiş izler (çakıl yok)
       float n = pN(vWP.xz * 2.7) * 0.5 + pN(vWP.xz * 9.0) * 0.3 + pN(vWP.xz * 31.0) * 0.2 * (1.0 - smoothstep(8.0, 25.0, vd));
       col = mix(vec3(0.55, 0.45, 0.31), vec3(0.73, 0.62, 0.45), n);
-      vec2 gc = floor(vWP.xz * 10.0); float pb = pH(gc);
-      col = mix(col, vec3(0.70, 0.68, 0.63) * (0.75 + 0.45 * pH(gc + 3.1)), step(0.84, pb) * 0.65 * (1.0 - smoothstep(6.0, 22.0, vd)));
       float tr = abs(abs(acm) - hw * 0.46);
       col *= 1.0 - 0.13 * (1.0 - smoothstep(0.0, 0.17, tr));
     }
@@ -3553,7 +3551,7 @@ function detailInsects() {   // arı ve çekirge modelleri (ilk gerektiğinde ku
 const DET_M = new THREE.Matrix4(), DET_Q = new THREE.Quaternion(), DET_E = new THREE.Euler(0, 0, 0, 'YXZ'), DET_P = new THREE.Vector3(), DET_S = new THREE.Vector3(1, 1, 1);
 function updateDetail(dt, hub) {
   const D = DETAIL, P = player.position, show = hub && giantS < 1.6;
-  D.flowers.visible = D.pebbles.visible = show && D.fg.instanceCount > 0;
+  D.flowers.visible = show && D.fg.instanceCount > 0; D.pebbles.visible = false;   // 🚫 çakıl taşı yok
   D.tufts.visible = show && !!D.tReady && D.tg.instanceCount > 0 && !ADM.grassOff;
   const nb = show && !DAY.night ? D.nb : 0, nh = show ? D.nh : 0;
   if (!D.ins) { if (!nb && !nh) return; detailInsects(); }
@@ -3907,13 +3905,29 @@ const ITEM_BUILD = {
     return g;
   },
   // Kılıç: kabza elde, bıçak +Y yönünde
-  sword() {
-    const g = new THREE.Group(), { steel, gold, leather } = IT_M;
-    g.add(mesh(new THREE.CylinderGeometry(.021, .023, .17, 10), leather, 0, 0, 0));
-    g.add(mesh(new THREE.SphereGeometry(.032, 10, 8), gold, 0, -.1, 0));
-    g.add(mesh(new THREE.BoxGeometry(.22, .032, .055), gold, 0, .1, 0));
-    g.add(mesh(new THREE.BoxGeometry(.052, .86, .013), steel, 0, .55, 0));
-    const tip = mesh(new THREE.ConeGeometry(.037, .12, 4), steel, 0, 1.04, 0); tip.scale.z = .35; tip.rotation.y = Math.PI / 4; g.add(tip);
+  sword() {   // ⚔️ özgün kavisli kılıç: tek ağızlı, parlak ağız şeridi, sargılı kabza, turuncu halkalı yuvarlak siper
+    const g = new THREE.Group(), { dark, black } = IT_M;
+    const bladeM = M(0xe6ebf1, { metalness: .4, roughness: .26 }), edgeM = M(0xffffff, { metalness: .2, roughness: .12, emissive: 0xbfe6ff, emissiveIntensity: .22 });
+    const accM = M(0xff7a1a, { roughness: .35 }), wrapM = M(0x1d2a44, { roughness: .85 });
+    const L = .92, y0 = .125, cv = .085, wd = .05;   // bıçak boyu, başlangıcı, kavis, genişlik
+    const cx = y => -cv * Math.pow((y - y0) / L, 2);
+    const strip = (a0, a1, depth, mt) => {   // a0..a1: sırttan (0) ağıza (1) şerit
+      const sh = new THREE.Shape(), N = 14, P1 = [], P2 = [];
+      for (let i = 0; i <= N; i++) { const y = y0 + L * .93 * i / N, w = wd * (1 - .32 * i / N), c = cx(y); P1.push([c - w * .5 + w * a0, y]); P2.push([c - w * .5 + w * a1, y]); }
+      const ty = y0 + L, tc = cx(ty);
+      sh.moveTo(P1[0][0], P1[0][1]); for (const q of P1) sh.lineTo(q[0], q[1]);
+      if (a1 > .99) sh.lineTo(tc + wd * .1, ty); else sh.lineTo(tc - wd * .2 + wd * a1 * .3, ty - .03);
+      for (let i = P2.length - 1; i >= 0; i--) sh.lineTo(P2[i][0], P2[i][1]);
+      const ge = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: depth * .35, bevelSize: .0035, bevelSegments: 1, curveSegments: 4 });
+      ge.translate(0, 0, -depth / 2); const m = new THREE.Mesh(ge, mt); m.castShadow = true; return m;
+    };
+    g.add(strip(0, .78, .009, bladeM), strip(.72, 1, .0075, edgeM));
+    g.add(mesh(new THREE.BoxGeometry(.052, .03, .02), dark, -.004, y0 - .005, 0));                       // bıçak bileziği
+    const gd = mesh(new THREE.CylinderGeometry(.048, .048, .014, 20), dark, 0, .1, 0); gd.scale.x = 1.25; g.add(gd);   // yuvarlak siper
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.048, .005, 6, 24), accM); rim.rotation.x = Math.PI / 2; rim.position.y = .1; rim.scale.x = 1.25; g.add(rim);
+    g.add(mesh(new THREE.CylinderGeometry(.02, .022, .18, 12), wrapM, 0, .005, 0));                    // kabza
+    for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(.0215, .004, 5, 14), i % 2 ? black : accM); r.rotation.x = Math.PI / 2; r.position.y = -.07 + i * .028; g.add(r); }   // sargı
+    g.add(mesh(new THREE.CylinderGeometry(.026, .02, .03, 8), dark, 0, -.1, 0), mesh(new THREE.SphereGeometry(.012, 10, 8), accM, 0, -.118, 0));   // topuz + taş
     return g;
   },
   // Beyzbol sopası: sap elde, kalın uç +Y yönünde
@@ -3985,7 +3999,7 @@ for (const [id, p, rx] of [['rifle', [0, 0, 0], 0], ['sword', [0, -.01, 0], 0], 
 const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null, post: null, aim: false }, FXN = { out: null, in: null, av: null };   // FXN: 🌐 eşyaların çok oyunculu kancaları
 function fxAddItem(def) {
   if (!def || !def.id || ITEM_BY[def.id]) return null;
-  const it = Object.assign({ kind: 'fx' }, def); ITEMS.push(it); ITEM_BY[it.id] = it; FXI.push(it);
+  const it = Object.assign({ kind: 'fx' }, def); { const ai = def.after ? ITEMS.findIndex(o => o.id === def.after) : -1; if (ai >= 0) ITEMS.splice(ai + 1, 0, it); else ITEMS.push(it); } ITEM_BY[it.id] = it; FXI.push(it);   // after: envanterde o eşyanın hemen yanına
   const wrap = new THREE.Group(); wrap.visible = false; HAND.add(wrap);
   if (def.hp) wrap.position.set(def.hp[0], def.hp[1], def.hp[2]); if (def.hr) wrap.rotation.set(def.hr[0], def.hr[1], def.hr[2]);
   const h = new THREE.Group(); let ph = null; try { ph = it.build ? it.build() : null; } catch (e) { sftErr(e); }
@@ -4021,6 +4035,9 @@ const FXA = {
   get FPT() { return FPT; }, fpToggle: () => fpToggle(), get fpBlend() { return fpBlend; }, get dist() { return dist; }, set dist(v) { dist = v; }, get DIST_MIN() { return DIST_MIN; }, get FP_DIST() { return FP_DIST; },
   get paused() { return paused; }, get giant() { return giant; }, get inSchool() { return !!(window.__okul && __okul.inside && __okul.inside()); },
   net: { get on() { return !!MP.on; }, get me() { return MP.me.id; }, get players() { return MP.players; }, send(m) { m.t = 'fxi'; mpSend(m); }, to(id, m) { m.t = 'fxi'; mpTo(id, m); }, hook: FXN },
+  // ⚔️ silahlar: arena canavarları, Taş Dev (boss)
+  get monsters() { return inArena ? monsters : []; }, monAlive: m => monAlive(m), hurtMon(m, d, dir) { try { damageMonster(m, d, dir); } catch (e) { sftErr(e); } },
+  bossInfo() { try { return BOSS.on && bossAlive() ? { x: BOSS.x, y: BOSS.y, z: BOSS.z, R: BOSS.R, H: BOSS.H } : null; } catch (e) { return null; } }, hitBoss(d, at) { try { bossDamage(d, at); } catch (e) {} },
   fling(n, v, up) { if (!n || !npcSolid(n) || n.state === 'thrown' || n.state === 'held') return false; n.state = 'thrown'; flyers.push({ type: 'npc', ref: n, vel: v.clone(), vy: up, strong: false }); return true; },
 };
 const rifleMuzzle = new THREE.Object3D(); rifleMuzzle.position.set(0, .085, .63); INV.holders.rifle.add(rifleMuzzle);
@@ -12411,7 +12428,7 @@ ground.material.onBeforeCompile = sh => {
         vec4 tm = texture2D(uTerr, tuv);
         diffuseColor.rgb *= mix(vec3(0.94, 1.03, 0.92), vec3(1.1, 1.03, 0.8), tm.b);       // gür / kuru çayır
         float bare = 1.0 - tm.a;
-        if (uNat > 0.5 && bare > 0.004) {   // 🪨 doğal çıplak yerler: kum, toprak, çakıl, kaya (yamalı, düzensiz kenarlı)
+        if (uNat > 0.5 && bare > 0.004) {   // 🪨 doğal çıplak yerler: kum, toprak, kaya (yamalı, düzensiz kenarlı)
           float e = smoothstep(0.12, 0.5, bare + (gN(vGW * 1.4) - 0.5) * 0.5 + (gN(vGW * 4.7) - 0.5) * 0.18);
           float ty = gN(vGW * 0.017 + 17.3) * 0.75 + gN(vGW * 0.09 + 3.1) * 0.25, fn = gN(vGW * 8.0), fn2 = gN(vGW * 21.0);
           vec3 sand = vec3(0.74, 0.62, 0.43) * (0.9 + 0.16 * fn2) * (0.95 + 0.07 * sin(dot(vGW, vec2(1.7, 0.9)) * 3.2 + gN(vGW * 0.6) * 6.0));
@@ -12422,7 +12439,7 @@ ground.material.onBeforeCompile = sh => {
           float ck = abs(gN(vGW * 0.9) - 0.5) + abs(gN(vGW * 2.3 + 5.0) - 0.5) * 0.5;
           vec3 rock = vec3(0.5, 0.49, 0.46) * (0.72 + 0.32 * gN(vGW * 2.1)) * (1.0 - (1.0 - smoothstep(0.015, 0.05, ck)) * 0.45);
           rock = mix(rock, vec3(0.42, 0.5, 0.28), smoothstep(0.68, 0.8, gN(vGW * 3.3 + 9.0)) * 0.35);   // yosun / liken
-          vec3 nat = mix(sand, dirt, smoothstep(0.2, 0.28, ty)); nat = mix(nat, grav, smoothstep(0.5, 0.58, ty)); nat = mix(nat, rock, smoothstep(0.72, 0.8, ty));   // kum az; çoğu toprak ve çakıl
+          vec3 nat = mix(sand, dirt, smoothstep(0.2, 0.28, ty));  nat = mix(nat, rock, smoothstep(0.72, 0.8, ty));   // kum az; çoğu toprak ve çakıl
           nat *= mix(1.0, 0.82, (1.0 - e) * 0.6);   // kenarda çimle karışan toprak biraz koyu
           diffuseColor.rgb = mix(diffuseColor.rgb, nat, e);
         }
@@ -12433,7 +12450,7 @@ ground.material.onBeforeCompile = sh => {
       if (uCSh > 0.001) diffuseColor.rgb *= 1.0 - uCSh * cloudDens((vGW + uSunOff) * uCK + uCWind);
     }`);
 };
-ground.material.customProgramCacheKey = () => 'groundVar3';
+ground.material.customProgramCacheKey = () => 'groundVar4';
 ground.material.needsUpdate = true;
 
 function renderFrame() {
@@ -23768,10 +23785,10 @@ function cyBuildingMat() {
             cyEm = vec3(1.0, .82, .55) * (shopG * .55 + dG * .3) + (sc * 1.4 + .25) * sgn * .5 + vec3(1.0) * lt * .3;
           }
           diffuseColor.rgb = o;
-        } else if (vCyN.y > .5) {   // çatı: çakıl + kenar
+        } else if (vCyN.y > .5) {   // çatı: düz kaplama + kenar (çakıl yok)
           float e = min(vCyZ.x * .5 - abs(vCyP.x - vCyC.x), vCyZ.z * .5 - abs(vCyP.z - vCyC.z));
           float aa = clamp(1.6 - fwidth(vCyP.x) * 6.0, 0.0, 1.0);
-          vec3 gr = vec3(.43, .43, .41) * (.88 + .22 * (cyHash(floor(vCyP.xz * 1.5)) - .5) * aa);
+          vec3 gr = vec3(.43, .43, .41) * (.97 + .03 * aa);
           diffuseColor.rgb = cySt > 3.5 ? vec3(.07, .075, .08) : mix(gr, cyB * .85, step(e, .45));
         } else diffuseColor.rgb *= .6;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .24, clamp(cyGl, 0.0, 1.0));')
@@ -33434,6 +33451,7 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftGercekSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'gercek.js'; s.onerror = () => console.warn('🌄 gercek.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftOyunSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'oyunlar.js'; s.onerror = () => console.warn('🎮 oyunlar.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 { const s = document.createElement('script'), ms = document.getElementById('sftSurSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'surkent.js'; s.onerror = () => console.warn('⚔️ surkent.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftSilahSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'silahlar.js'; s.onerror = () => console.warn('🔫 silahlar.js yüklenemedi'); document.head.appendChild(s); }
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
