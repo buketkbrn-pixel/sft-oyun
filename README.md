@@ -182,3 +182,22 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   kedi başı: burun-ağız, açılan çene ve dişler, bıyıklar, parlayan gözler (göz kırpar), kaşlar, oynayan kulaklar, parmak tepelik,
   el şeklinde omuz plakaları, kol koruyucular, 10 boğumlu kuyruk ve ucunda açılıp kapanan el.
   Hareket: koşunca gövde esner ve adım uzar, nefes alır, baş ve kollar nişana döner, iniş çöküşü + toz, tepinince kükrer (çene açılır, damarlar parlar).
+
+### 18.38
+- 🎒 **50 yeni 3D eşya** (`esyalar2.js`, envanterde Manevra Teçhizatı'ndan sonra), hepsinin işi farklı ve hepsi oyuna özgü tasarım:
+  🪂 Paraşüt · 🛼 Paten · 🏮 Gaz lambası · 🫧 Köpük tabancası · 🎺 Trompet · 🎸 Elektro gitar · 🔔 El zili · 💦 Su tabancası · 🌉 Köprü kurucu · 📻 Radyo ·
+  🃏 İskambil · 🏀 Basket seti · ✨ Işık kalemi · 🍉 Karpuz · 🎂 Doğum günü pastası · 🎊 Konfeti topu · 🪄 Sihirli değnek · 🔮 Kristal küre · ⛏️ Kazma · 🔧 Tamir anahtarı ·
+  🎭 Tiyatro maskesi · 📢 Megafon · 🧗 Vantuz eldiveni · 🏐 Plaj topu · 🧥 Görünmezlik pelerini · ✈️ Kağıt uçak · ⚪ Hamster topu · 👟 Ay ayakkabısı · 🪔 Sihirli lamba · 🎁 Hediye kutusu ·
+  🔴 Lazer işaretçi · 🥣 Mama kabı · 🗿 Heykel yapıcı · ☁️ Bulut kavanozu · 🌋 Mini yanardağ deneyi · 🍿 Patlamış mısır makinesi · 🛝 Kaydırak · 🐩 Balon hayvan · 🫖 Çaydanlık · 🏊 Şişme havuz ·
+  🏖️ Kum kovası · 🧪 İksir şişeleri · 🪅 Pinyata · 🧞 Uçan halı · 🪃 Bumerang · 🐦 Kuş yemi · 📐 Lazer metre · ⏱️ Kronometre · 🫙 Ateşböceği kavanozu · 🌀 Portal çifti.
+  İnsanlara zarar yok (ıslanır, kaçar, zıplar, sevinir, dans eder). Kurulan her şey ve büyük görüntüler arkadaşlarda da görünür.
+- 🌐 **Çok oyunculuda her şey görünür**: Kol Canavarı, manevra kancaları ve halatlar, takla, pervane, mermi izleri, patlamalar, yıkılan yapılar,
+  yeni eşyaların sürekli görüntüsü (paraşüt, halı, hamster topu, maske, pelerin, lazer noktası, ateşböcekleri, cin, iksir) ve olayları (köpük, nota, akor, konfeti, büyü, şimşek, duyuru…).
+- 📶 **Düşük internet modu** (Ayarlar → Performans: Otomatik / Açık / Kapalı): durunca az, koşunca çok gönderir; değişmeyen duruş gönderilmez; köşede KB/s.
+- 📱 **Android 15 görünümü** (Material 3): bütün paneller, menüler, düğmeler (basınca köşesi değişir), anahtarlar, kalın kaydırıcılar, seçim kutuları, bildirim;
+  tema rengi seçilebilir (Ayarlar). Görünüm düğmesi (duraklat menüsü): Android 15 → Android 12 → Klasik.
+- ⌫ **Delete / Backspace ve telefonda geri hareketi = bulunduğun yerden çık**: en üstteki pencere kapanır (✕'e basmaya gerek yok) → duraklat menüsü kapanır →
+  başka bölgedeysen iki kez basınca köye dönersin → köyde duraklat menüsü açılır. Harita düzenleyicide Delete silmeye devam eder.
+- 🛡️ **Akıllı kasma önleyici** (açılıp kapanabilir): kare hızı uzun süre düşükse ışık hüzmesi + parlama → yumuşak gölge + canlı filtre → gölge çözünürlüğü sırayla kısılır, düzelince geri açılır;
+  yeni bölgede gölgelendiriciler önceden hazırlanır (ilk bakışta takılma olmaz).
+- ✨ **Daha iyi grafik**: bilgisayarda Yüksek ayarda da canlı renk + keskinlik filtresi ve yumuşak kenarlı gölgeler.

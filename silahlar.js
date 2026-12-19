@@ -586,7 +586,8 @@ function init(G, E) {
   // ortak: tetik hissi, namlu ışığı, kovan, iz, isabet
   function muzzleFx(it, c = 0xffd27a, big = 1) { const p = tipOf(it, V3()); flash(p, c, 3 * big, .06, 8 * big); for (let i = 0; i < 4 * big; i++) bit(p.x, p.y, p.z, rnd(-1, 1), rnd(-.5, 1), rnd(-1, 1), { c: 0xfff1a8, s: .03 * big, g: 0, life: .06, glow: 3 }); return p; }
   function shell(it, c = 0xd4a537) { const p = hand(V3()); const f = aim(V3()); bit(p.x, p.y + .1, p.z, -f.z * 2 + rnd(-.5, .5), 2.5, f.x * 2 + rnd(-.5, .5), { c, s: .02, geo: 'b', g: 14, life: .8, floor: true, spin: 10 }); }
-  function tracer(a, b, c = 0xfff1a8, w = .02, dur = .07) { const m = segMesh(a, b, w, own(addM(c, .9))); fx(m, dur, (f, dt, k) => { m.material.opacity = .9 * (1 - k); }); }
+  let trN = 0;
+  function tracer(a, b, c = 0xfff1a8, w = .02, dur = .07) { const m = segMesh(a, b, w, own(addM(c, .9))); fx(m, dur, (f, dt, k) => { m.material.opacity = .9 * (1 - k); }); if (H.netEv && (w > .02 || ++trN % 3 === 0)) H.netEv('tr', a.x, a.y, a.z, b.x, b.y, b.z, c, w > .02 ? 2 : 1); }   // 🌐 arkadaşlar da mermi izini görür
   function recoil(up, side = 0) { try { G.pitch = (G.pitch || 0) - up; G.yaw = (G.yaw || 0) + side; } catch (e) {} A.shake = Math.max(A.shake || 0, up * 2); }
   function impactFx(h, big = 1) { const q = h.p; if (h.kind === 'sky') return; const c = h.kind === 'world' ? 0xcccccc : h.kind === 'giant' ? 0xb8ad9c : 0xffffff;
     for (let i = 0; i < 5 * big; i++) bit(q.x, q.y, q.z, rnd(-2, 2), rnd(0, 3), rnd(-2, 2), { c: pick([0xfff1a8, 0xffc531]), s: .025 * big, g: 9, life: .3, glow: 2 }); A.spawnDust(q.x, q.y, q.z, .2 * big, .4, 0, 0, c); }

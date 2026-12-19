@@ -63,7 +63,11 @@ void main() {
 }` };
 
     function build(c, q) {
-      S.haze = S.vivid = null; S.depth = null; if (q !== 'ultra') return;
+      S.haze = S.vivid = null; S.depth = null;
+      if (q === 'high' && !G.IS_COARSE) {   // ✨ Yüksek'te de canlı renk + keskinlik (pus yalnız Ultra'da, derinlik ister)
+        const vv = new G.ShaderPass(VividShader); vv.uniforms.uVib.value = .26; vv.uniforms.uSharp.value = .28; vv.uniforms.uGrain.value = .01; const fi = c.passes.findIndex(p => p.material && p.material.uniforms && p.material.uniforms.resolution);
+        if (fi >= 0) c.insertPass(vv, fi); else c.addPass(vv); S.vivid = vv; vv.enabled = S.filt; return; }
+      if (q !== 'ultra') return;
       const rt1 = c.renderTarget1, rt2 = c.renderTarget2;
       if (rt1.depthTexture && rt2 && (!rt2.depthTexture || rt2.depthTexture === rt1.depthTexture || rt2.depthTexture.source === rt1.depthTexture.source)) {   // kopya hedef aynı derinliği paylaşırsa okurken yazılır, ekran kararır
         const d2 = new T.DepthTexture(rt2.width, rt2.height); d2.type = T.UnsignedIntType; rt2.depthTexture = d2; }
@@ -122,7 +126,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       const real = q === 'ultra'; S.q = q; S.real = real;
       try { G.SKY.m.material.uniforms.uReal.value = real ? 1 : 0; } catch (e) {}
       // yumuşak gölge (yalnız en yüksek ayarda)
-      const st = real ? T.PCFSoftShadowMap : T.PCFShadowMap;
+      const st = real || (q === 'high' && !G.IS_COARSE && !(G.AKICI && G.AKICI.lvl >= 2)) ? T.PCFSoftShadowMap : T.PCFShadowMap;   // ✨ Yüksek'te de yumuşak gölge (kasma önleyici kapatabilir)
       if (R.shadowMap.type !== st) { R.shadowMap.type = st; G.scene.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; }); }
       leafSet(CF.leaf === 'off' || !ld('sftYaprak', true) ? false : CF.leaf === 'always' ? q !== 'low' : real);
       natGround(CF.nat && q !== 'low'); natQuality(q); S.sunCast = G.sun ? G.sun.castShadow : true; S.shKey = ''; shadowApply();
@@ -181,7 +185,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       let bars = 4, col = '#7dff9a';
       if (!on) { bars = 0; col = '#ff6b6b'; } else if (rtt != null) { bars = rtt < 120 ? 4 : rtt < 300 ? 3 : rtt < 700 ? 2 : 1; col = bars >= 3 ? '#7dff9a' : bars === 2 ? '#ffe066' : '#ff6b6b'; } else if (et) { bars = et === '4g' ? 4 : et === '3g' ? 3 : 2; col = bars >= 3 ? '#7dff9a' : '#ffe066'; }
       hbars.forEach((r, i) => { r.setAttribute('fill', i < bars ? col : 'rgba(255,255,255,.25)'); });
-      let mp = ''; try { const N = G.fx && G.fx.api.net; if (N && N.on) { const n = Object.keys(N.players || {}).length; mp = '👥' + n; } } catch (e) {}
+      let mp = ''; try { const N = G.fx && G.fx.api.net; if (N && N.on) { const n = Object.keys(N.players || {}).length; mp = '👥' + n; try { const M = G.MPLOW; if (M) mp += ' ' + (M.on ? '🐢' : '') + (M.kbps || 0).toFixed(1) + 'KB/s'; } catch (e) {} } } catch (e) {}
       hm.textContent = on ? mp : '✕';
       hudEl.title = on ? (rtt != null ? 'ping ~' + rtt + ' ms' : 'çevrimiçi') : 'internet yok';
     }
@@ -297,6 +301,8 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
             <div class="sftRow">🌿 ${t('Çimen')} <select id="sCim"><option value="1">${t('Çok')}</option><option value="0.65">${t('Orta')}</option><option value="0.35">${t('Az')}</option></select></div>
             <label class="ck"><input type="checkbox" id="sPil"> 🔋 ${t('Pil tasarrufu: 30 FPS, düşük gölge, az çimen, pus kapalı')}</label>
             <label class="ck"><input type="checkbox" id="sFpsG"> 📶 ${t('Köşede küçük FPS ve internet göstergesi')}</label>
+            <label class="ck"><input type="checkbox" id="sAkici"> 🛡️ ${t('Akıllı kasma önleyici: kare hızı düşünce efektleri sırayla kısar, düzelince geri açar')}</label>
+            <div class="sftRow">📶 ${t('Düşük internet modu (çok oyunculu)')} <select id="sDNet"><option value="auto">${t('Otomatik')}</option><option value="on">${t('Açık')}</option><option value="off">${t('Kapalı')}</option></select></div>
           </div>`);
         const st = document.createElement('style'); st.textContent = '#sftOpt .sftRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;font-size:14px}#sftOpt select{max-width:58%}'; document.head.appendChild(st);
         const $ = id => document.getElementById(id), on = (id, ev, f) => { const el = $(id); el.addEventListener(ev, f); for (const e2 of ['pointerdown', 'mousedown', 'touchstart', 'click']) el.addEventListener(e2, e => e.stopPropagation(), { passive: true }); return el; };
@@ -312,6 +318,9 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
         const ci = on('sCim', 'change', () => { CF.grass = +ci.value; ls('sftCim', ci.value); S.gT = 99999; }); ci.value = String(CF.grass);
         const pl = on('sPil', 'change', () => { CF.save = pl.checked; ls('sftPil', CF.save ? '1' : '0'); S.shKey = ''; shadowApply(); S.gT = 99999; }); pl.checked = CF.save;
         const fh = on('sFpsG', 'change', () => { CF.hud = fh.checked; ls('sftFpsGoster', CF.hud ? '1' : '0'); }); fh.checked = CF.hud;
+        const ak = on('sAkici', 'change', () => { ls('sftAkici', ak.checked ? '1' : '0'); if (G.AKICI) G.AKICI.set(ak.checked); }); ak.checked = lv('sftAkici', '1') === '1';
+        const dn = on('sDNet', 'change', () => { ls('sftDusukNet', dn.value); try { G.MPLOW.mode = dn.value; G.mpLowEval(); } catch (e) {} }); dn.value = lv('sftDusukNet', 'auto');
+        G.SETSYNC && G.SETSYNC.push && G.SETSYNC.push(() => { try { dn.value = G.MPLOW.mode; } catch (e) {} });
       }
     } catch (e) { console.warn('gercek ayar', e); }
     function post() { R.shadowMap.autoUpdate = true; }

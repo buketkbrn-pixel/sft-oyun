@@ -1723,7 +1723,7 @@ const MK_TPL = [
 ];
 
 /* ---------- oyuna bağlanan uçlar ---------- */
-window.__mk = { tick: mkTick, area: mkArea, ramp: (x, z, y, g) => MK.ramps.length ? mkRampAt(x, z, y, g) : g, punch: mkPunch, respawn: mkRespawn, fromCloset: mkFromCloset, uiOpen: mkUiOpen };
+window.__mk = { tick: mkTick, area: mkArea, ramp: (x, z, y, g) => MK.ramps.length ? mkRampAt(x, z, y, g) : g, punch: mkPunch, respawn: mkRespawn, fromCloset: mkFromCloset, uiOpen: mkUiOpen, edit: () => !!(G.inMaker && MK.map && MK.edit) };
 window.__mkDbg = { mksOpen, mksPubOpen, mksRender, MKS, mkFreeDone, mkIndex, MK, MK_I, MK_TPL, mkOpen, mkNewMap, mkListOpen, mkSaveMap, mkPickItem, mkPlace, mkAimUpdate, mkStartPlay, mkStartEdit, mkTapAt, mkAction, mkPickAt, mkCatShow, mkPropOpen, mkEnvOpen };
 
 })(window.__sftG);

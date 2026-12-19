@@ -515,7 +515,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.37</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.38</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -4034,7 +4034,7 @@ const FXA = {
   // 👁️ 1. şahıs
   get FPT() { return FPT; }, fpToggle: () => fpToggle(), get fpBlend() { return fpBlend; }, get dist() { return dist; }, set dist(v) { dist = v; }, get DIST_MIN() { return DIST_MIN; }, get FP_DIST() { return FP_DIST; },
   get paused() { return paused; }, get giant() { return giant; }, get inSchool() { return !!(window.__okul && __okul.inside && __okul.inside()); },
-  net: { get on() { return !!MP.on; }, get me() { return MP.me.id; }, get players() { return MP.players; }, send(m) { m.t = 'fxi'; mpSend(m); }, to(id, m) { m.t = 'fxi'; mpTo(id, m); }, hook: FXN },
+  net: { get on() { return !!MP.on; }, get me() { return MP.me.id; }, get players() { return MP.players; }, send(m) { m.t = 'fxi'; mpSend(m); }, to(id, m) { m.t = 'fxi'; mpTo(id, m); }, hook: FXN, kick() { MP.evK = true; }, get low() { return MPLOW.on; }, get kbps() { return MPLOW.kbps; } },
   // ⚔️ silahlar: arena canavarları, Taş Dev (boss)
   get monsters() { return inArena ? monsters : []; }, monAlive: m => monAlive(m), hurtMon(m, d, dir) { try { damageMonster(m, d, dir); } catch (e) { sftErr(e); } },
   bossInfo() { try { return BOSS.on && bossAlive() ? { x: BOSS.x, y: BOSS.y, z: BOSS.z, R: BOSS.R, H: BOSS.H } : null; } catch (e) { return null; } }, hitBoss(d, at) { try { bossDamage(d, at); } catch (e) {} },
@@ -28654,6 +28654,9 @@ function mpState() {
   const N = MP.nv || (MP.nv = new THREE.Vector3()), lo = MP.lo && MP.loF >= FRAME - 2 ? MP.lo : null;   // 👥 akıcı ağ: hız + zemin + yürüme bilgisi (karşı taraf kendisi canlandırır, ileri kestirir)
   const m = { t: 's', v: [r2(N.x), r2(!onGround && !RIDE.on ? vy : N.y), r2(N.z)], gr: onGround ? 1 : 0, ga: MP.gE ? r2(MP.gE) : 20, p: [r2(p.x), r2(p.y), r2(p.z)], ry: r2(charHolder.rotation.y), rx: r2(charHolder.rotation.x), rz: r2(charHolder.rotation.z), s: r2(s), a: curKey, h: inHouse ? MP.myHouse : '', j, lv: MP_LK.v, tk: MP.talk ? 1 : 0, iv: ADM.invis ? 1 : 0, dd: dead ? 1 : 0, kn: inRoyale && BR.knock ? 1 : 0, tr: MPF.trail ? 1 : 0 };
   if (lo) m.lo = lo;
+  { const js = MP.jSent, th = MPLOW.on ? .06 : .03; let same = !!js && js.length === j.length && elapsed - (MP.jT || 0) < 2;   // 📶 duruş değişmediyse eklem verisi gönderilmez
+    if (same) for (let i = 0; i < j.length; i++) if (Math.abs(j[i] - js[i]) > th) { same = false; break; }
+    if (same) delete m.j; else { MP.jSent = j; MP.jT = elapsed; } }
   try { const k = RIDE.on, V = k && k !== 'sft' && (k === 'car' || k === 'dragon' || nvIs(k)) ? VEH[k] : null; if (V && V.g && V.g.visible) m.rv = [k, r2(V.g.position.x), r2(V.g.position.y), r2(V.g.position.z), r2(V.g.rotation.y), r2(V.g.rotation.x), r2(V.g.rotation.z), V.paint && V.paint.color ? V.paint.color.getHex() : 0, r2(V.g.scale.x)]; } catch (e) {}   // 🚗 bindiğin araç karşı tarafta da görünür
   if (carried && carried.type === 'mp') { const o = carried.ref.av && carried.ref.av.holder; if (o) m.hp = [r2(o.position.x), r2(o.position.y), r2(o.position.z)]; }
   const ob = mpObjOut(); if (ob.length) m.ob = ob; try { sftMpOut(m); } catch (e) {}
@@ -28697,6 +28700,10 @@ function mpAvTick(p, dt) {
 }
 
 // ---------- 👥 akıcı ağ (her şey için): hız ölçülür, zıplama / iniş / yön değişince hemen gönderilir; karşı taraf arada kendisi ileri götürür ----------
+// 📶 Düşük internet modu: otomatik (yavaş bağlantı / veri tasarrufu) ya da ayarlardan elle
+const MPLOW = { on: false, mode: (() => { try { return localStorage.getItem('sftDusukNet') || 'auto'; } catch (e) { return 'auto'; } })(), b: 0, t: 0, kbps: 0 };
+function mpLowEval() { const c = navigator.connection; MPLOW.on = MPLOW.mode === 'on' || (MPLOW.mode === 'auto' && !!c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '') || (c.downlink && c.downlink < 1.5))); }
+mpLowEval(); try { navigator.connection && navigator.connection.addEventListener('change', mpLowEval); } catch (e) {}
 function mpNetOut(dt) {
   charHolder.updateMatrixWorld(true); const P = charHolder.getWorldPosition(MPV), N = MP.nv || (MP.nv = new THREE.Vector3()), L = MP.lp || (MP.lp = P.clone());
   if (dt > 0) { const d = Math.max(dt, 1 / 240), vx = (P.x - L.x) / d, vy0 = (P.y - L.y) / d, vz = (P.z - L.z) / d; if (Math.hypot(vx, vz) > 260 * Math.max(1, giantS)) N.set(0, 0, 0); else N.lerp(MPV2.set(vx, vy0, vz), Math.min(1, dt * 30)); }
@@ -28704,8 +28711,11 @@ function mpNetOut(dt) {
   if (!onGround && !RIDE.on && dt > 0 && MP.vyP != null && vy < MP.vyP) MP.gE = THREE.MathUtils.lerp(MP.gE || 20, THREE.MathUtils.clamp((MP.vyP - vy) / dt, 1, 80), .3); MP.vyP = vy;
   const S = MP.sentV || (MP.sentV = new THREE.Vector3()), jump = MP.wasG && !onGround && vy > 1.5, land = MP.wasG === false && onGround; MP.wasG = onGround;
   const dv = Math.hypot(N.x - S.x, N.z - S.z), turn = Math.abs(wrapAng(charHolder.rotation.y - (MP.sentRy || 0)));
-  MP.sendT -= dt; MP.minT = (MP.minT || 0) - dt;
-  if (MP.sendT <= 0 || (MP.minT <= 0 && (jump || land || dv > Math.max(1.2, Math.hypot(S.x, S.z) * .3) || turn > .5))) { MP.sendT = 1 / 15; MP.minT = 1 / 30; const m = mpState(); mpSend(m); S.set(N.x, 0, N.z); MP.sentRy = charHolder.rotation.y; }
+  MP.sendT -= dt; MP.minT = (MP.minT || 0) - dt; const low = MPLOW.on, idle = Math.hypot(N.x, N.z) < .25 && onGround && !jump && !land && !RIDE.on;   // 📶 az internet: dururken seyrek, hareket ederken sık
+  if (MP.sendT <= 0 || (MP.minT <= 0 && (jump || land || MP.evK || dv > Math.max(1.2, Math.hypot(S.x, S.z) * .3) || turn > .5))) {
+    MP.sendT = 1 / (idle ? (low ? 2 : 5) : (low ? 9 : 15)); MP.minT = low ? 1 / 12 : 1 / 30; MP.evK = false; const m = mpState(); mpSend(m); S.set(N.x, 0, N.z); MP.sentRy = charHolder.rotation.y;
+    try { MPLOW.b += JSON.stringify(m).length; } catch (e) {} }
+  MPLOW.t += dt; if (MPLOW.t >= 2) { MPLOW.kbps = MPLOW.b / MPLOW.t / 1024; MPLOW.b = 0; MPLOW.t = 0; }
 }
 function mpNetIn(pl, m) {   // gelen durum: tahmin için başlangıç noktası
   const v = m.v; if (!v) { pl.net = null; return; } if (m.gr) pl.gy = m.p[1];
@@ -33420,7 +33430,7 @@ d('sftIdent', () => sftIdent);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
   d('INV', () => INV); d('AU', () => AU); d('buildDragon', () => buildDragon); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('setGiantSize', () => setGiantSize); d('icReg', () => icReg); d('icTwin', () => icTwin); d('mpOnMsg', () => mpOnMsg); d('mpNewPlayer', () => mpNewPlayer); d('mpState', () => mpState); d('giantTarget', () => giantTarget); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);   // 🔮
-  d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('ankBlast', () => ankBlast); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
+  d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('MPLOW', () => MPLOW); d('tabPressed', () => tabPressed); d('openPause', () => openPause); d('tpGo', () => tpGo); d('A12', () => A12); d('a12Apply', () => a12Apply); d('applyPR', () => applyPR); d('backBusy', () => () => !!(DRESS.open || TET.open || photoMode || INV.open || anyPanelOpen() || paused)); d('mpLowEval', () => mpLowEval); d('ankBlast', () => ankBlast); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   d('cyBldDamage', () => cyBldDamage); d('cyBldCollapse', () => cyBldCollapse); d('cyCrushProps', () => cyCrushProps); d('fzKnock', () => fzKnock); d('fzCarKnock', () => fzCarKnock); d('cyGreenCrush', () => cyGreenCrush);
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
@@ -33452,6 +33462,8 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftOyunSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'oyunlar.js'; s.onerror = () => console.warn('🎮 oyunlar.js yüklenemedi'); document.head.appendChild(s); }   // 🦴 karakter stüdyosu
 { const s = document.createElement('script'), ms = document.getElementById('sftSurSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'surkent.js'; s.onerror = () => console.warn('⚔️ surkent.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftSilahSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'silahlar.js'; s.onerror = () => console.warn('🔫 silahlar.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftEsya2Src'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'esyalar2.js'; s.onerror = () => console.warn('🎒 esyalar2.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftArayuzSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'arayuz.js'; s.onerror = () => console.warn('📱 arayuz.js yüklenemedi'); document.head.appendChild(s); }
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer
