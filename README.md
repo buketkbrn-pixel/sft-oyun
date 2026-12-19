@@ -201,3 +201,20 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🛡️ **Akıllı kasma önleyici** (açılıp kapanabilir): kare hızı uzun süre düşükse ışık hüzmesi + parlama → yumuşak gölge + canlı filtre → gölge çözünürlüğü sırayla kısılır, düzelince geri açılır;
   yeni bölgede gölgelendiriciler önceden hazırlanır (ilk bakışta takılma olmaz).
 - ✨ **Daha iyi grafik**: bilgisayarda Yüksek ayarda da canlı renk + keskinlik filtresi ve yumuşak kenarlı gölgeler.
+
+### 18.39
+- 🗺️ **10 yeni harita** (`haritalar.js`) — yalnızca **duraklat menüsü → 🌀 Işınla** listesinden gidilir:
+  🏔️ Karlı Dağlar (teleferik, donmuş gölde kayma, tüten bacalı dağ evleri, kar yağışı) ·
+  🌋 Volkan Adası (kara kumlu sahil, akan lav — değince fırlatır, zarar yok —, tüten krater, arada bir püskürme) ·
+  🏜️ Kızıl Kanyon (katmanlı kızıl kayalar, nehir, doğal kemer, kaktüsler, yuvarlanan çalı topları, kartallar) ·
+  🌲 Sisli Orman (dev kızılçamlar, eğreltiotları, parlayan mantarlar, dere + şelale, ışık huzmeleri, ateşböcekleri) ·
+  🏝️ Tropik Ada (sığ turkuaz lagün, mercanlar ve balıklar, iskele, su üstü bungalovlar, tekne turu, martılar) ·
+  🌾 Çiftlik (buğday / ayçiçeği tarlaları, ahır, silo, yel değirmeni, inekler / koyunlar / tavuklar, traktör turu) ·
+  🌸 Japon Bahçesi (kiraz çiçekleri, koi havuzu, kırmızı köprü, torii kapıları, pagoda, taş fenerler, tapınak çanı) ·
+  🏛️ Antik Harabeler (yıkık tapınak, oturulabilen taş tiyatro, heykeller, zeytinlik, servi, gelincikler, deniz) ·
+  🌕 Ay Üssü (düşük yerçekimi, kraterler, gökte Dünya, kubbeler, güneş panelleri, iniş aracı, ay aracı turu) ·
+  💎 Kristal Mağara (parlayan dev kristaller — dokununca çınlar —, yer altı gölü, sarkıtlar, maden vagonu turu).
+  Gerçek yükseklikli arazi (yüzey dokusu + kabartma), yaprak kartlı ağaçlar, rüzgârda sallanan otlar, su, ortam sesleri; dik yamaçtan yürüyerek çıkılmaz.
+- 🚀 **RTX 5000 (en yüksek grafik) çok daha gerçekçi**: film gibi ton eşleme (AgX), her yüzeyde gerçek pürüz (dünya koordinatında kabartma, renk ve parlaklık dalgalanması),
+  fotoğraf gibi renk (doğal yeşiller, sıcak ışık / serin gölge, yumuşak kontrast, lens kenar kayması), daha yumuşak gölgeler.
+- index: eklenti haritası kancaları (`XMAP`: zemin, giriş / çıkış, her kare, ışınlanma, etkileşim), gökyüzü kubbesi eklenti haritalarında da (`outdoor`).

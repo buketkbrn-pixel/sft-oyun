@@ -31,12 +31,86 @@ void main() {
   gl_FragColor = vec4(col.rgb * ao, col.a);
 }`
 };
+/* ---------- 📷 fotoğraf gibi renk: doğal yeşiller, sıcak ışık / serin gölge, yumuşak film eğrisi, kenarlarda hafif renk kayması ---------- */
+const PhotoShader = {
+  uniforms: { tDiffuse: { value: null }, uK: { value: 1 }, uRes: { value: new T.Vector2(1, 1) } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uK; uniform vec2 uRes; varying vec2 vUv;
+vec3 rgb2hsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); float e = 1.0e-10; return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x); }
+vec3 hsv2rgb(vec3 c) { vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0); vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www); return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y); }
+void main() {
+  vec2 q = vUv - 0.5; float r2 = dot(q, q);
+  vec2 ca = q * r2 * 0.012 * uK;                                   // lens: kenarlarda çok hafif renk kayması
+  vec3 c = vec3(texture2D(tDiffuse, vUv - ca).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv + ca).b);
+  vec3 h = rgb2hsv(c);
+  float g = smoothstep(0.17, 0.25, h.x) * (1.0 - smoothstep(0.42, 0.5, h.x));   // yeşiller: daha doğal (zeytin / sarımsı), daha az doygun
+  h.y *= 1.0 - g * 0.24 * uK; h.x = mix(h.x, h.x - 0.022, g * uK);
+  float b = smoothstep(0.52, 0.6, h.x) * (1.0 - smoothstep(0.7, 0.75, h.x)); h.y *= 1.0 - b * 0.08 * uK;   // mavi gökyüzü hafif sakin
+  c = hsv2rgb(h);
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c += (vec3(-0.012, -0.002, 0.02) * (1.0 - smoothstep(0.0, 0.45, l)) + vec3(0.028, 0.012, -0.018) * smoothstep(0.45, 1.0, l)) * uK;   // serin gölge, sıcak ışık
+  vec3 s = c * c * (3.0 - 2.0 * c); c = mix(c, s, 0.3 * uK);                                              // film eğrisi (yumuşak kontrast)
+  c = mix(vec3(l), c, 1.0 + 0.1 * uK);
+  c *= 1.0 - 0.22 * uK * smoothstep(0.18, 0.75, r2 * 2.0);                                                 // doğal kenar kararması
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`
+};
+/* ---------- 🧱 her yüzeyde gerçekçi pürüz: dünya koordinatında kabartma + renk / pürüzlülük dalgalanması (yakında belirgin, uzakta kaybolur) ---------- */
+{ const SC = T.ShaderChunk;
+  if (!SC.common.includes('SFT_DETAIL')) {
+    SC.common += `
+#ifdef SFT_DETAIL
+varying vec3 vSftW;
+float sftHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float sftNoise(vec3 x) { vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(sftHash(i), sftHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(sftHash(i + vec3(0.0, 1.0, 0.0)), sftHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(sftHash(i + vec3(0.0, 0.0, 1.0)), sftHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(sftHash(i + vec3(0.0, 1.0, 1.0)), sftHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+#endif
+`;
+    SC.project_vertex += `
+#ifdef SFT_DETAIL
+{ vec4 sftWp = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+  sftWp = instanceMatrix * sftWp;
+  #endif
+  sftWp = modelMatrix * sftWp; vSftW = mod(sftWp.xyz, 1024.0); }
+#endif
+`;
+    SC.color_fragment += `
+#ifdef SFT_DETAIL
+{ float sn1 = sftNoise(vSftW * 0.33), sn2 = sftNoise(vSftW * 1.7 + 7.0), sn3 = sftNoise(vSftW * 6.3 + 3.0);
+  diffuseColor.rgb *= 0.88 + 0.24 * (sn1 * 0.5 + sn2 * 0.3 + sn3 * 0.2); }
+#endif
+`;
+    SC.roughnessmap_fragment += `
+#ifdef SFT_DETAIL
+roughnessFactor = clamp(roughnessFactor * (0.82 + 0.36 * sftNoise(vSftW * 2.9 + 11.0)), 0.035, 1.0);
+#endif
+`;
+    SC.normal_fragment_maps += `
+#ifdef SFT_DETAIL
+{ float sfd = (1.0 - smoothstep(14.0, 48.0, length(vViewPosition))) * (0.25 + 0.75 * smoothstep(0.3, 0.85, roughnessFactor)) * (1.0 - metalnessFactor * 0.7);
+  if (sfd > 0.0) { float hh = sftNoise(vSftW * 3.1) * 0.55 + sftNoise(vSftW * 9.7 + 5.0) * 0.3 + sftNoise(vSftW * 27.0) * 0.15;
+    vec3 sp = -vViewPosition; vec2 dHdxy = vec2(dFdx(hh), dFdy(hh)) * 0.45 * sfd;
+    vec3 sx = dFdx(sp), sy = dFdy(sp), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * faceDirection;
+    vec3 grad = sign(det) * (dHdxy.x * r1 + dHdxy.y * r2); normal = normalize(abs(det) * normal - grad); } }
+#endif
+`;
+  }
+}
+const DET = { list: new Set(), t: 0 };
+function detailScan(on) { const sc = G.scene; if (!sc) return; sc.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m.isMeshStandardMaterial || (m.userData && m.userData.noDetail)) continue;
+    const has = !!(m.defines && 'SFT_DETAIL' in m.defines); if (on && !has) { m.defines = Object.assign({}, m.defines || {}, { SFT_DETAIL: '' }); m.needsUpdate = true; DET.list.add(m); } else if (!on && has) { const d = Object.assign({}, m.defines); delete d.SFT_DETAIL; m.defines = d; m.needsUpdate = true; } } }); if (!on) { for (const m of DET.list) if (m.defines && 'SFT_DETAIL' in m.defines) { const d = Object.assign({}, m.defines); delete d.SFT_DETAIL; m.defines = d; m.needsUpdate = true; } DET.list.clear(); } }
+const TM = { saved: null };
+function toneOn(on) { const R = G.renderer; if (on) { if (!TM.saved) TM.saved = [R.toneMapping, R.toneMappingExposure]; window.__sftExpK = T.AgXToneMapping != null ? 1.18 : 1.04; if (T.AgXToneMapping != null) R.toneMapping = T.AgXToneMapping; R.toneMappingExposure = window.__sftExpK; }
+  else if (TM.saved) { R.toneMapping = TM.saved[0]; R.toneMappingExposure = TM.saved[1]; TM.saved = null; window.__sftExpK = 1; } }
 function build(c) {
   const ao = new G.ShaderPass(AOShader), r0 = ao.render.bind(ao);
   ao.render = function (rd, wb, rb, dt, mask) { const u = this.uniforms, cam = G.camera; u.tDepth.value = rb.depthTexture; u.uProjInv.value.copy(cam.projectionMatrixInverse); u.uProj.value.copy(cam.projectionMatrix); u.uRes.value.set(rb.width, rb.height); u.uOn.value = rb.depthTexture ? 1 : 0; r0(rd, wb, rb, dt, mask); };
   // kopya hedef aynı derinlik dokusunu paylaşmasın (okurken yazma döngüsü ekranı karartır)
   const r2 = c.renderTarget2; if (r2 && c.renderTarget1.depthTexture) { const dt2 = new T.DepthTexture(r2.width, r2.height); dt2.type = T.UnsignedIntType; r2.depthTexture = dt2; }
   c.insertPass(ao, 1); RX.ao = ao;
+  const ph = new G.ShaderPass(PhotoShader), fi = c.passes.findIndex(p => p.material && p.material.uniforms && p.material.uniforms.resolution); if (fi >= 0) c.insertPass(ph, fi); else c.addPass(ph); RX.photo = ph;
 }
 
 /* ---------- 🌤️ gökyüzü yansımaları (çevre haritası, saate göre yenilenir) ---------- */
@@ -225,21 +299,24 @@ function kenneyLoad(cb) {
   if (window.SFT_KENNEY) go(); else { const sc = document.createElement('script'); sc.src = 'kenney.js'; sc.onload = go; sc.onerror = () => { RX.kenL = false; }; document.head.appendChild(sc); }
 }
 function kenneySet(on) { try { if (!window.__kent || !__kent.kenney) return; if (on) kenneyLoad(M => { try { __kent.kenney(RX.on, M); } catch (e) {} }); else __kent.kenney(false); } catch (e) {} }
+const SHS = { r: null };
+function shadowSoft(on) { const sun = G.sun; if (!sun || !sun.shadow) return; if (on) { if (SHS.r == null) SHS.r = [sun.shadow.radius, sun.shadow.normalBias, sun.shadow.blurSamples]; sun.shadow.radius = 3.2; sun.shadow.blurSamples = 16; sun.shadow.normalBias = Math.max(sun.shadow.normalBias || 0, .04); } else if (SHS.r) { [sun.shadow.radius, sun.shadow.normalBias, sun.shadow.blurSamples] = SHS.r; SHS.r = null; } }
 function mode(on) {
   on = !!on; if (on === RX.on) return; RX.on = on; kenneySet(on);
-  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: gerçekçi ışık, derinliği olan pencereler, 3D modeller, denge fiziği · insanlar hep çöp adam'), 3.2); }
-  else { envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.rbal) { n.rbal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
+  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: fotoğraf gibi renkler, her yüzeyde gerçek pürüz, yumuşak gölgeler, yansımalar, köşe gölgeleri'), 3.2); toneOn(true); try { detailScan(true); } catch (e) { console.warn('rtx detay', e); } shadowSoft(true); }
+  else { toneOn(false); try { detailScan(false); } catch (e) {} shadowSoft(false); envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.rbal) { n.rbal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
 }
 function tick(dt, ic) {
   if (!RX.on) return; const cam = G.camera, key = G.curKey, out = key === 'city' || key === 'hub', N = (G.DAY && G.DAY.N) || 0;
   cam.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() > 1e-6) V2.normalize(); const gs = G.giant ? Math.max(1, G.giantS || 1) : 1; G.SHF.set(V2.x * 18 * gs, 0, V2.z * 18 * gs);
   const c = cam.position; for (const n of G.npcs || []) { const h = n.holder.position, dx = h.x - c.x, dz = h.z - c.z, d = Math.hypot(dx, dz); n.behind = d > 12 && (dx * V2.x + dz * V2.z) / (d || 1) < -.3; }
   try { envTick(dt); } catch (e) { console.warn('rtx env', e); } if (ic) groundOn();
+  DET.t -= dt; if (DET.t <= 0) { DET.t = 2.5; try { detailScan(true); } catch (e) {} }
   if (DR.list.length || RX.models) { try { revertAll(); undressAll(); } catch (e) {} RX.models = null; }   // 🧍 3D insan modelleri kaldırıldı: herkes çöp adam kalır
   try { balTick(dt); } catch (e) { console.warn('rtx denge', e); }
   try { birdsTick(dt, out && N < .55); leavesTick(dt, out && N < .7); steamTick(dt, ic); } catch (e) { console.warn('rtx anim', e); }
 }
 (window.__sx = window.__sx || []).push({ tick: (dt, ic) => tick(dt, ic), blast });
-window.__rtx = { RX, build, mode, loadModels, balHit, knock, applyBody, peopleTick, dressTick, DR, balTick, tick };
+window.__rtx = { RX, build, mode, detailScan, toneOn, PhotoShader, DET, loadModels, balHit, knock, applyBody, peopleTick, dressTick, DR, balTick, tick };
 try { if (G.GFX && G.GFX.rtx) G.gfxBuild(); } catch (e) { console.warn('rtx başlat', e); }
 })(window.__sftG);
