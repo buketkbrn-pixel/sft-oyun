@@ -124,7 +124,8 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       // yumuşak gölge (yalnız en yüksek ayarda)
       const st = real ? T.PCFSoftShadowMap : T.PCFShadowMap;
       if (R.shadowMap.type !== st) { R.shadowMap.type = st; G.scene.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; }); }
-      leafSet(real && ld('sftYaprak', true));
+      leafSet(CF.leaf === 'off' || !ld('sftYaprak', true) ? false : CF.leaf === 'always' ? q !== 'low' : real);
+      natGround(CF.nat && q !== 'low'); natQuality(q); S.sunCast = G.sun ? G.sun.castShadow : true; S.shKey = ''; shadowApply();
       S.grassBase = G.grassGeo ? G.grassGeo.instanceCount : -1; S.grassK = 1;
     }
     const SD = new T.Vector3();
@@ -134,39 +135,188 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       if (S.haze) { const u = S.haze.uniforms, f = G.scene.fog, A = G.curArea, hub = A === G.AREAS.hub, box = A && A.box;
         C.updateMatrixWorld(); if (u.uProjInv) u.uProjInv.value.copy(C.projectionMatrixInverse); u.hzCamW.value.copy(C.matrixWorld); u.hzCam.value.copy(C.position); u.hzSun.value.copy(SD);
         if (f) u.hzCol.value.copy(f.color); if (sc) u.hzSunC.value.copy(sc).multiplyScalar(.9); else u.hzSunC.value.setRGB(1, .85, .6);
-        const N = G.DAY ? G.DAY.N || 0 : 0; u.hzK.value = box ? 0 : 1; u.hzDens.value = (hub ? .0024 : .0016) * (1 - N * .5); u.hzY0.value = 0; }
+        const N = G.DAY ? G.DAY.N || 0 : 0; const hk = CF.save ? 0 : CF.hazeK; u.hzK.value = box || hk <= 0 ? 0 : Math.min(1, hk); u.hzDens.value = (hub ? .0024 : .0016) * (1 - N * .5) * Math.max(hk, .01); u.hzY0.value = 0; }
+      { const hub = G.curArea === G.AREAS.hub; if (hub && CF.nat && S.q !== 'low' && !NAT.built && G.TERR && G.TERR.built) { try { natBuild(); } catch (e) { console.warn('doğa', e); } } if (NAT.g) NAT.g.visible = hub && CF.nat && S.q !== 'low'; }
       if (S.vivid) { const u = S.vivid.uniforms, pr = R.getPixelRatio(); u.uRes.value.set(innerWidth * pr, innerHeight * pr); u.uTime.value = performance.now() * .001; S.vivid.enabled = S.filt; }
       if (S.leafOn) { LU.uLSun.value.copy(SD); if (sc) LU.uLSunC.value.copy(sc); if (G.curArea !== S.lastA) { S.lastA = G.curArea; S.scanT = 3; } if (S.scanT > 0 && (S.scanT -= 1 / 60) <= 0) leafScan(); }
     }
 
     /* ---------- ⚡ kasma önleyiciler ---------- */
     function pre() {
-      const now = performance.now(), d = now - S.last; S.last = now; if (d > 0 && d < 250) S.ft += (d - S.ft) * .05;
+      const now = performance.now(), d = now - S.last; S.last = now; if (d > 0 && d < 250) S.ft += (d - S.ft) * .05; hudTick(d);
       const sm = R.shadowMap; if (!sm.enabled) return;
       // gölge haritası: hızlıyken her kare, yavaşken 2–3 karede bir (gölgeler aynı kalır, ekran kartı rahatlar)
       const N = S.ft < 22 ? 1 : S.ft < 38 ? 2 : 3; sm.autoUpdate = false; if (++S.shI >= N) { S.shI = 0; sm.needsUpdate = true; }
       // çimen: uzun süre yavaşsa seyrekleşir, hızlanınca geri gelir
       S.gT += d; if (S.gT > 2000 && S.grassBase > 0 && G.grassGeo && !G.GFX.toast) { S.gT = 0; const k0 = S.grassK;
         if (S.ft > 40) S.grassK = Math.max(.4, S.grassK - .12); else if (S.ft < 24) S.grassK = Math.min(1, S.grassK + .06);
-        if (S.grassK !== k0) G.grassGeo.instanceCount = Math.round(S.grassBase * S.grassK); }
+        const gu = CF.save ? .45 : CF.grass, want = Math.round(S.grassBase * S.grassK * gu); if (G.grassGeo.instanceCount !== want) G.grassGeo.instanceCount = want; }
     }
 
-    /* ---------- ⚙️ ayarlar: 🎨 canlı filtre · 🎯 kasma önleyici ---------- */
+
+
+    /* ======================= 🌄 GERÇEKÇİLİK ve ⚡ PERFORMANS AYARLARI ======================= */
+    const lv = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+    const ls = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
+    const CF = { nat: lv('sftDoga', '1') === '1', hazeK: +lv('sftPus', '1'), leaf: lv('sftYaprakMod', 'ultra'), cap: +lv('sftFpsSinir', '0'), shadow: lv('sftGolge', 'normal'), grass: +lv('sftCim', '1'), hud: lv('sftFpsGoster', '1') === '1', save: lv('sftPil', '0') === '1' };
+    S.CF = CF;
+
+    /* ---------- 🎞️ FPS sınırı ---------- */
+    let capLast = 0;
+    function skip(t) { const cap = CF.save ? 30 : CF.cap; if (!cap) return false; if (t - capLast < 1000 / cap - 1.5) return true; capLast = t; return false; }
+
+    /* ---------- 📶 köşede küçük FPS ve internet ---------- */
+    const hudEl = document.createElement('div'); hudEl.id = 'sftNetFps';
+    hudEl.style.cssText = 'position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom));z-index:40;pointer-events:none;display:flex;align-items:center;gap:4px;font:700 10px ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.32);border-radius:7px;padding:2px 5px;opacity:.85;text-shadow:0 1px 1px rgba(0,0,0,.6)';
+    hudEl.innerHTML = '<span class="f">-- FPS</span><svg width="14" height="11" viewBox="0 0 14 11"><rect x="0" y="8" width="2.4" height="3" rx=".6"/><rect x="3.8" y="5.5" width="2.4" height="5.5" rx=".6"/><rect x="7.6" y="3" width="2.4" height="8" rx=".6"/><rect x="11.4" y="0" width="2.4" height="11" rx=".6"/></svg><span class="m"></span>';
+    document.body.appendChild(hudEl);
+    const hf = hudEl.querySelector('.f'), hbars = [...hudEl.querySelectorAll('rect')], hm = hudEl.querySelector('.m');
+    let fpsN = 0, fpsT = 0;
+    function hudTick(d) {
+      hudEl.style.display = CF.hud ? 'flex' : 'none'; if (!CF.hud) return;
+      fpsN++; fpsT += d; if (fpsT < 500) return;
+      const fps = Math.round(fpsN * 1000 / fpsT); fpsN = 0; fpsT = 0;
+      hf.textContent = fps + ' FPS'; hf.style.color = fps >= 50 ? '#7dff9a' : fps >= 30 ? '#ffe066' : '#ff6b6b';
+      const on = navigator.onLine !== false, c = navigator.connection || {}, rtt = c.rtt, et = c.effectiveType;
+      let bars = 4, col = '#7dff9a';
+      if (!on) { bars = 0; col = '#ff6b6b'; } else if (rtt != null) { bars = rtt < 120 ? 4 : rtt < 300 ? 3 : rtt < 700 ? 2 : 1; col = bars >= 3 ? '#7dff9a' : bars === 2 ? '#ffe066' : '#ff6b6b'; } else if (et) { bars = et === '4g' ? 4 : et === '3g' ? 3 : 2; col = bars >= 3 ? '#7dff9a' : '#ffe066'; }
+      hbars.forEach((r, i) => { r.setAttribute('fill', i < bars ? col : 'rgba(255,255,255,.25)'); });
+      let mp = ''; try { const N = G.fx && G.fx.api.net; if (N && N.on) { const n = Object.keys(N.players || {}).length; mp = '👥' + n; } } catch (e) {}
+      hm.textContent = on ? mp : '✕';
+      hudEl.title = on ? (rtt != null ? 'ping ~' + rtt + ' ms' : 'çevrimiçi') : 'internet yok';
+    }
+
+    /* ---------- ☀️ fiziksel güneş: diyafram yıldızı (6 kol) ve altıgen hayalet halkalar ---------- */
+    const starTex = (() => { const Z = 512, c = document.createElement('canvas'); c.width = c.height = Z; const g = c.getContext('2d'); g.translate(Z / 2, Z / 2); g.globalCompositeOperation = 'lighter';
+      const spike = (a, len, w, rgb, al) => { g.save(); g.rotate(a); const gr = g.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, `rgba(${rgb},${al})`); gr.addColorStop(.25, `rgba(${rgb},${al * .35})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.moveTo(0, -w); g.lineTo(len, 0); g.lineTo(0, w); g.fill(); g.restore(); };
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .26; spike(a, Z * .49, 2.2, '255,170,140', .45); spike(a, Z * .45, 1.8, '170,255,190', .45); spike(a, Z * .41, 1.6, '160,190,255', .5); }   // renk saçılması: uçlar kırmızımsı
+      for (let i = 0; i < 6; i++) spike(i / 6 * Math.PI * 2 + .26 + Math.PI / 6, Z * .22, 1.2, '255,255,255', .18);
+      const core = g.createRadialGradient(0, 0, 0, 0, 0, Z * .12); core.addColorStop(0, 'rgba(255,255,255,.9)'); core.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = core; g.fillRect(-Z / 2, -Z / 2, Z, Z);
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+    const hexTex = (() => { const Z = 128, c = document.createElement('canvas'); c.width = c.height = Z; const g = c.getContext('2d'); g.translate(Z / 2, Z / 2);
+      const hex = r => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .26; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); };
+      g.filter = 'blur(2px)'; hex(Z * .44); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+    const flOrig = { rays: null, sr: null, gh: null };
+    function sunPhys(on) {
+      const FL = G.FL, SR = G.sunRays, SN = G.SUN; if (!FL || !SN) return; SN.phys = on;
+      if (!flOrig.rays) { flOrig.rays = FL.rays.material.map; flOrig.sr = SR && SR.material.map; flOrig.gh = FL.ghosts.map(g => g.m.material.map); }
+      FL.rays.material.map = on ? starTex : flOrig.rays; if (SR) SR.material.map = on ? starTex : flOrig.sr;
+      FL.ghosts.forEach((g, i) => { g.m.material.map = on ? hexTex : flOrig.gh[i]; g.m.material.color.setHex(on ? [0xbfe0ff, 0xffd9a0, 0xc8ffd8, 0xffc0d8, 0xd0c8ff, 0xfff0c0][i % 6] : g.m.material.color.getHex()); g.m.material.needsUpdate = true; });
+      FL.rays.material.needsUpdate = true; if (SR) SR.material.needsUpdate = true;
+    }
+
+    /* ---------- 🪨 doğal zemin: çıplak kum / toprak / çakıl / kaya yamaları ---------- */
+    let natApplied = null;
+    function natGround(on) {
+      const TR = G.TERR; if (!TR || !TR.tex || !TR.bare) return; if (natApplied === on) return; natApplied = on;
+      const d = TR.tex.image.data, b = TR.bare; for (let k = 0; k < b.length; k++) d[k * 4 + 3] = on ? 255 - Math.round(b[k] * .97) : 255;
+      TR.tex.needsUpdate = true; if (G.NAT_U) G.NAT_U.value = on ? 1 : 0;
+    }
+
+    /* ---------- 🌿 doğa süsleri: kayalar, devrik kütükler, dallar, mantarlar, eğrelti otları, yaprak döküntüsü ---------- */
+    const NAT = { g: null, list: [], obs: [], built: false };
+    const h3 = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };
+    function geoMerge(parts) {   // [{ geo, col: (x,y,z,nx,ny,nz) => [r,g,b] }]
+      let n = 0; const gs = parts.map(p => { const g = p.geo.index ? p.geo.toNonIndexed() : p.geo; g.computeVertexNormals(); n += g.attributes.position.count; return { g, col: p.col }; });
+      const P = new Float32Array(n * 3), Nn = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0;
+      for (const { g, col } of gs) { const a = g.attributes.position, nm = g.attributes.normal; for (let i = 0; i < a.count; i++, o++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i); P.set([x, y, z], o * 3); Nn.set([nm.getX(i), nm.getY(i), nm.getZ(i)], o * 3); C.set(col(x, y, z, nm.getX(i), nm.getY(i), nm.getZ(i)), o * 3); } }
+      const out = new T.BufferGeometry(); out.setAttribute('position', new T.BufferAttribute(P, 3)); out.setAttribute('normal', new T.BufferAttribute(Nn, 3)); out.setAttribute('color', new T.BufferAttribute(C, 3)); out.computeBoundingSphere(); return out;
+    }
+    function rockGeo(seed) { const g = new T.IcosahedronGeometry(1, 1).toNonIndexed(), a = g.attributes.position;
+      const key = (x, y, z) => Math.round(x * 50) + ',' + Math.round(y * 50) + ',' + Math.round(z * 50), D = new Map();
+      for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), k = key(x, y, z); if (!D.has(k)) D.set(k, 1 + (h3(x * 3 + seed, y * 3, z * 3) - .5) * .5); const f = D.get(k); a.setXYZ(i, x * f, y * f * (.55 + seed % 3 * .08), z * f); }
+      return geoMerge([{ geo: g, col: (x, y, z, nx, ny) => { const v = .42 + h3(x * 5, y * 5, z * 5 + seed) * .16, moss = ny > .5 && h3(x * 2, z * 2, seed) > .45 ? .45 : 0; return [v * (1 - moss) + .3 * moss, v * (1 - moss) + .4 * moss, v * .95 * (1 - moss) + .16 * moss].map(c => c * (y < -.1 ? .72 : 1)); } }]); }
+    function logGeo() { const L = 2.6, b = new T.CylinderGeometry(.24, .27, L, 12, 3, true).rotateZ(Math.PI / 2), c1 = new T.CircleGeometry(.24, 12).rotateY(Math.PI / 2).translate(L / 2, 0, 0), c2 = new T.CircleGeometry(.27, 12).rotateY(-Math.PI / 2).translate(-L / 2, 0, 0);
+      return geoMerge([{ geo: b, col: (x, y, z, nx, ny) => ny > .55 && h3(x * 3, 0, z * 2) > .35 ? [.22, .36, .12] : [.28 + h3(x * 9, y * 9, 0) * .08, .19, .11] }, { geo: c1, col: (x, y, z) => { const r = Math.hypot(y, z); return Math.sin(r * 60) > .3 ? [.62, .46, .28] : [.72, .56, .36]; } }, { geo: c2, col: (x, y, z) => { const r = Math.hypot(y, z); return Math.sin(r * 60) > .3 ? [.6, .45, .27] : [.7, .55, .35]; } }]); }
+    function branchGeo() { const a = new T.CylinderGeometry(.018, .028, .9, 5).rotateZ(Math.PI / 2), b = new T.CylinderGeometry(.01, .016, .42, 5).rotateZ(Math.PI / 2 - .6).translate(.18, .0, .12), c = new T.CylinderGeometry(.008, .012, .28, 4).rotateZ(Math.PI / 2 + .7).translate(-.22, 0, -.09);
+      return geoMerge([a, b, c].map(geo => ({ geo, col: () => [.3, .21, .13] }))); }
+    function mushGeo(red) { const st = new T.CylinderGeometry(.022, .03, .11, 8).translate(0, .055, 0), cap = new T.SphereGeometry(.065, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .62, 1).translate(0, .1, 0);
+      return geoMerge([{ geo: st, col: () => [.9, .88, .8] }, { geo: cap, col: (x, y, z, nx, ny) => red ? (h3(x * 40, y * 40, z * 40) > .82 && ny > .3 ? [.95, .93, .9] : [.78, .1, .06]) : [.5 + h3(x * 30, 0, z * 30) * .1, .33, .18] }]); }
+    function fernGeo() { const parts = []; for (let i = 0; i < 7; i++) { const g = new T.PlaneGeometry(.11, .62, 1, 5), a = g.attributes.position; for (let k = 0; k < a.count; k++) { const y = a.getY(k) + .31, w = Math.sin(Math.min(1, y / .62) * Math.PI) * (a.getX(k) > 0 ? 1 : -1) * .055; a.setXYZ(k, w, y * .85, y * y * .55); } g.rotateY(i / 7 * Math.PI * 2 + h3(i, 0, 0) * .5); parts.push({ geo: g, col: (x, y) => [.16 + y * .12, .36 + y * .2, .1] }); } return geoMerge(parts); }
+    function natOk(x, z) { const TR = G.TERR, r = Math.hypot(x, z); if (!TR || r < 10 || r > TR.R - 10) return false; try { if (G.detailMask(x, z) < .6) return false; } catch (e) {} for (const o of A_obs()) { if (o.pass) continue; const dx = Math.abs(o.x - x), dz = Math.abs(o.z - z); if (o.box ? dx < o.hx + .8 && dz < o.hz + .8 : Math.hypot(dx, dz) < (o.r || 0) + .6) return false; } return true; }
+    const A_obs = () => G.obstacles || [];
+    function natBuild() {
+      if (NAT.built || !G.TERR || !G.TERR.built) return; NAT.built = true;
+      const g = NAT.g = new T.Group(); g.name = 'doga'; G.scene.add(g); const TR = G.TERR, th = (x, z) => G.terrH(x, z);
+      const mk = (geo, n, o = {}) => { const m = new T.InstancedMesh(geo, new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .92, flatShading: !!o.flat, side: o.ds ? T.DoubleSide : T.FrontSide }, o.mat || {})), n); m.castShadow = !!o.cast; m.receiveShadow = true; m.count = 0; m.frustumCulled = false; m.userData.max = n; g.add(m); NAT.list.push(m); return m; };
+      const M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), Pv = new T.Vector3(), Sv = new T.Vector3();
+      const put = (m, x, y, z, ry, s, rx = 0, rz = 0, sy) => { if (m.count >= m.userData.max) return false; E.set(rx, ry, rz, 'YXZ'); Q.setFromEuler(E); Pv.set(x, y, z); Sv.set(s, sy || s, s); M4.compose(Pv, Q, Sv); m.setMatrixAt(m.count++, M4); return true; };
+      const trees = []; for (const k of ['tree', 'pine']) for (const h of (G.slotHolders[k] || [])) { const p = new T.Vector3(); h.getWorldPosition(p); if (Math.hypot(p.x, p.z) < TR.R - 5) trees.push(p); }
+      const R = Math.random; let seed = 1; const rr = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };   // her açılışta aynı yerler
+      // kayalar: çoğu çıplak yamalarda, bir kısmı çimende; büyükler üstüne çıkılabilir
+      const rocks = [0, 1, 2].map(s => mk(rockGeo(s * 7 + 1), 90, { flat: true, cast: true }));
+      const N = TR.N, cell = TR.cell; let tries = 0, placed = 0;
+      while (placed < 260 && tries++ < 9000) {
+        let x, z; if (rr() < .62) { const k = Math.floor(rr() * N * N); if (TR.bare[k] < 120) continue; x = -TR.R + ((k % N) + rr()) * cell; z = -TR.R + (Math.floor(k / N) + rr()) * cell; } else { const a = rr() * Math.PI * 2, r = 12 + rr() * (TR.R - 24); x = Math.cos(a) * r; z = Math.sin(a) * r; }
+        if (!natOk(x, z)) continue; const big = rr() < .12, s = big ? .7 + rr() * .7 : .12 + Math.pow(rr(), 2) * .5;
+        if (put(rocks[placed % 3], x, th(x, z) - s * .28, z, rr() * 6.3, s, (rr() - .5) * .4, (rr() - .5) * .4)) { placed++; if (s > .6) { const top = th(x, z) + s * .45; NAT.obs.push({ x, z, r: s * .85, h: top, top, stand: true, pass: false, nat: 1 }); } }
+      }
+      // ağaç dibi: devrik kütükler, dallar, mantarlar, eğrelti otları, yaprak döküntüsü
+      const logs = mk(logGeo(), 18, { cast: true }), br = mk(branchGeo(), 320), mr = mk(mushGeo(true), 90), mb = mk(mushGeo(false), 90), fe = mk(fernGeo(), 170, { ds: true, mat: { roughness: .8 } });
+      const lf = new T.InstancedMesh(new T.PlaneGeometry(.1, .07).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ roughness: .9, side: T.DoubleSide }), 1100); lf.count = 0; lf.frustumCulled = false; lf.receiveShadow = true; lf.userData.max = 1100; g.add(lf); NAT.list.push(lf);
+      const LC = [0x8a5a2b, 0xb07a2a, 0x6b4a22, 0xc9a13a, 0x7a3b1f, 0x9c8a3c].map(c => new T.Color(c));
+      for (let i = trees.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [trees[i], trees[j]] = [trees[j], trees[i]]; }
+      for (const t of trees) {
+        const near = (r0, r1) => { for (let k = 0; k < 6; k++) { const a = rr() * Math.PI * 2, r = r0 + rr() * (r1 - r0), x = t.x + Math.cos(a) * r, z = t.z + Math.sin(a) * r; if (natOk(x, z)) return [x, z]; } return null; };
+        if (logs.count < 18 && rr() < .1) { const q = near(3, 6); if (q) { const ry = rr() * 6.3, y = th(q[0], q[1]) + .18; put(logs, q[0], y, q[1], ry, 1); for (const k of [-.9, .9]) NAT.obs.push({ x: q[0] + Math.cos(ry) * k, z: q[1] - Math.sin(ry) * k, r: .32, h: y + .26, top: y + .26, stand: true, pass: false, nat: 1 });
+          for (let k = 0; k < 4; k++) { const mx = q[0] + (rr() - .5) * 1.6, mz = q[1] + (rr() - .5) * 1.6; put(rr() < .5 ? mr : mb, mx, th(mx, mz), mz, rr() * 6.3, .7 + rr() * .6); } } }
+        for (let k = 0; k < 2; k++) { const q = near(1, 5); if (q) put(br, q[0], th(q[0], q[1]) + .02, q[1], rr() * 6.3, .7 + rr() * .7, 0, (rr() - .5) * .1); }
+        if (rr() < .45) { const q = near(1.2, 3.5); if (q) { const n = 2 + Math.floor(rr() * 4), red = rr() < .4; for (let k = 0; k < n; k++) { const mx = q[0] + (rr() - .5) * .7, mz = q[1] + (rr() - .5) * .7; put(red ? mr : mb, mx, th(mx, mz), mz, rr() * 6.3, .6 + rr() * .8); } } }
+        if (rr() < .5) { const q = near(1, 3); if (q) put(fe, q[0], th(q[0], q[1]), q[1], rr() * 6.3, .8 + rr() * .7); }
+        for (let k = 0; k < 7; k++) { const q = near(.6, 3.8); if (!q || lf.count >= 1100) continue; E.set((rr() - .5) * .5, rr() * 6.3, (rr() - .5) * .5, 'YXZ'); Q.setFromEuler(E); Pv.set(q[0], th(q[0], q[1]) + .025, q[1]); Sv.setScalar(.8 + rr() * .6); M4.compose(Pv, Q, Sv); lf.setMatrixAt(lf.count, M4); lf.setColorAt(lf.count++, LC[Math.floor(rr() * LC.length)]); }
+      }
+      for (const m of NAT.list) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.userData.full = m.count; }
+      for (const o of NAT.obs) A_obs().push(o);
+      natQuality(S.q);
+    }
+    function natQuality(q) { const f = !CF.nat ? 0 : ({ low: 0, mid: .45, high: .75, ultra: 1 }[q] ?? .75); for (const m of NAT.list) m.count = Math.round((m.userData.full || 0) * f); if (NAT.g) NAT.g.visible = f > 0 && G.curArea === G.AREAS.hub; }
+
+    /* ---------- ⚙️ ayarlar: 🎨 canlı filtre · 🎯 kasma önleyici · 🌄 gerçekçilik · ⚡ performans ---------- */
+    function shadowApply() {
+      const sun = G.sun; if (!sun) return; const want = CF.save ? 'low' : CF.shadow; if (S.shKey === want + S.q) return; S.shKey = want + S.q;
+      if (want === 'off') { sun.castShadow = false; return; }
+      sun.castShadow = S.sunCast !== false; const sr = want === 'low' ? 1024 : S.q === 'ultra' ? 4096 : (G.IS_COARSE ? 2048 : 4096);
+      if (sun.shadow.mapSize.x !== sr) { sun.shadow.mapSize.set(sr, sr); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    }
     try {
-      const sel = document.getElementById('sGfx'), row = sel && sel.closest('div');
+      const sel = document.getElementById('sGfx'), row = sel && sel.closest('div'), t = s => G.adT(s);
       if (row && !document.getElementById('sCanli')) {
-        row.insertAdjacentHTML('afterend', `<label class="ck"><input type="checkbox" id="sCanli"> 🎨 ${G.adT('Canlı filtre (💎 Ultra / 🚀 RTX: fotoğraf gibi renk, pus, gerçekçi gökyüzü)')}</label>
-          <label class="ck"><input type="checkbox" id="sOdak"> 🎯 ${G.adT('Kasma önleyici: ekranda olmayan insanlar ve arabalar yavaşlar / durur')}</label>`);
-        const a = document.getElementById('sCanli'), b = document.getElementById('sOdak');
-        a.checked = S.filt; b.checked = !!(G.FOCUS && G.FOCUS.always);
-        a.addEventListener('change', () => { S.filt = a.checked; sv('sftCanliFiltre', S.filt); if (S.vivid) S.vivid.enabled = S.filt; });
-        b.addEventListener('change', () => { if (G.FOCUS) G.FOCUS.always = b.checked; sv('sftOdak', b.checked); });
-        for (const el of [a, b]) for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+        row.insertAdjacentHTML('afterend', `<label class="ck"><input type="checkbox" id="sCanli"> 🎨 ${t('Canlı filtre (💎 Ultra / 🚀 RTX: fotoğraf gibi renk, pus, gerçekçi gökyüzü)')}</label>
+          <label class="ck"><input type="checkbox" id="sOdak"> 🎯 ${t('Kasma önleyici: ekranda olmayan insanlar ve arabalar yavaşlar / durur')}</label>
+          <div id="sftOpt" style="margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)">
+            <div style="font-weight:800;margin:2px 0 6px">🌄 ${t('Gerçekçilik')}</div>
+            <label class="ck"><input type="checkbox" id="sFizGun"> ☀️ ${t('Fiziksel güneş parlaması (diyafram yıldızı, alçak güneşte turuncu, doğal kamaşma)')}</label>
+            <label class="ck"><input type="checkbox" id="sGozUy"> 👁️ ${t('Göz uyumu: güneşe bakınca çevre biraz kararır')}</label>
+            <label class="ck"><input type="checkbox" id="sDoga"> 🪨 ${t('Doğal zemin ve doğa: kum, toprak, çakıl, kaya, kütük, dal, mantar, eğrelti, yaprak')}</label>
+            <div class="sftRow">🌫️ ${t('Hava pusu')} <select id="sPus"><option value="0">${t('Kapalı')}</option><option value="0.6">${t('Hafif')}</option><option value="1">${t('Normal')}</option><option value="1.6">${t('Yoğun')}</option></select></div>
+            <div class="sftRow">🌳 ${t('Gerçekçi yapraklar')} <select id="sYap"><option value="ultra">${t("Yalnız 💎 Ultra'da")}</option><option value="always">${t('Her kalitede')}</option><option value="off">${t('Kapalı')}</option></select></div>
+            <div style="font-weight:800;margin:10px 0 6px">⚡ ${t('Performans')}</div>
+            <div class="sftRow">🎞️ ${t('FPS sınırı')} <select id="sCap"><option value="0">${t('Sınırsız')}</option><option value="60">60</option><option value="45">45</option><option value="30">30 ${t('(serin, az pil)')}</option></select></div>
+            <div class="sftRow">🌑 ${t('Gölgeler')} <select id="sGol"><option value="normal">${t('Normal')}</option><option value="low">${t('Düşük')}</option><option value="off">${t('Kapalı')}</option></select></div>
+            <div class="sftRow">🌿 ${t('Çimen')} <select id="sCim"><option value="1">${t('Çok')}</option><option value="0.65">${t('Orta')}</option><option value="0.35">${t('Az')}</option></select></div>
+            <label class="ck"><input type="checkbox" id="sPil"> 🔋 ${t('Pil tasarrufu: 30 FPS, düşük gölge, az çimen, pus kapalı')}</label>
+            <label class="ck"><input type="checkbox" id="sFpsG"> 📶 ${t('Köşede küçük FPS ve internet göstergesi')}</label>
+          </div>`);
+        const st = document.createElement('style'); st.textContent = '#sftOpt .sftRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;font-size:14px}#sftOpt select{max-width:58%}'; document.head.appendChild(st);
+        const $ = id => document.getElementById(id), on = (id, ev, f) => { const el = $(id); el.addEventListener(ev, f); for (const e2 of ['pointerdown', 'mousedown', 'touchstart', 'click']) el.addEventListener(e2, e => e.stopPropagation(), { passive: true }); return el; };
+        const a = on('sCanli', 'change', () => { S.filt = a.checked; sv('sftCanliFiltre', S.filt); if (S.vivid) S.vivid.enabled = S.filt; }); a.checked = S.filt;
+        const b = on('sOdak', 'change', () => { if (G.FOCUS) G.FOCUS.always = b.checked; sv('sftOdak', b.checked); }); b.checked = !!(G.FOCUS && G.FOCUS.always);
+        const fg = on('sFizGun', 'change', () => { sunPhys(fg.checked); sv('sftFizikGunes', fg.checked); }); fg.checked = !!(G.SUN && G.SUN.phys);
+        const gu = on('sGozUy', 'change', () => { if (G.SUN) G.SUN.adapt = gu.checked; sv('sftGozUyum', gu.checked); }); gu.checked = !!(G.SUN && G.SUN.adapt);
+        const dg = on('sDoga', 'change', () => { CF.nat = dg.checked; ls('sftDoga', CF.nat ? '1' : '0'); natGround(CF.nat && S.q !== 'low'); natQuality(S.q); }); dg.checked = CF.nat;
+        const pu = on('sPus', 'change', () => { CF.hazeK = +pu.value; ls('sftPus', pu.value); }); pu.value = String(CF.hazeK);
+        const yp = on('sYap', 'change', () => { CF.leaf = yp.value; ls('sftYaprakMod', yp.value); mode(S.q, G.GFX.rtx); }); yp.value = CF.leaf;
+        const cp = on('sCap', 'change', () => { CF.cap = +cp.value; ls('sftFpsSinir', cp.value); }); cp.value = String(CF.cap);
+        const go = on('sGol', 'change', () => { CF.shadow = go.value; ls('sftGolge', go.value); shadowApply(); }); go.value = CF.shadow;
+        const ci = on('sCim', 'change', () => { CF.grass = +ci.value; ls('sftCim', ci.value); S.gT = 99999; }); ci.value = String(CF.grass);
+        const pl = on('sPil', 'change', () => { CF.save = pl.checked; ls('sftPil', CF.save ? '1' : '0'); S.shKey = ''; shadowApply(); S.gT = 99999; }); pl.checked = CF.save;
+        const fh = on('sFpsG', 'change', () => { CF.hud = fh.checked; ls('sftFpsGoster', CF.hud ? '1' : '0'); }); fh.checked = CF.hud;
       }
     } catch (e) { console.warn('gercek ayar', e); }
-
     function post() { R.shadowMap.autoUpdate = true; }
-    window.__gercek = { build, mode, update, pre, post, S };
+    window.__gercek = { build, mode, update, pre, post, skip, S, NAT };
+    try { sunPhys(!!(G.SUN && G.SUN.phys)); } catch (e) {}
     // açılışta grafik zaten kurulmuştu: bir kez yeniden kur ki pus ve filtre eklensin
     try { const q = G.GFX.q; if (q === 'ultra') G.gfxBuild(); else mode(q, G.GFX.rtx); } catch (e) { console.warn('gercek kur', e); }
   }

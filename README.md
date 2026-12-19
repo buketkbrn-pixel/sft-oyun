@@ -134,3 +134,9 @@ halkalara tutunup tırmanılır; 3 kontrol noktası, süre, rekor; bitirince ark
 🌄 Gerçekçi görüntü (💎 Ultra / 🚀 RTX, gercek.js): hava pusu, 🎨 canlı filtre (ayarlardan aç/kapa), gerçekçi gökyüzü,
 kümeli yapraklar, yumuşak gölge. ⚡ Kasma önleyici (varsayılan açık): ekranda olmayan insanlar yavaşlar, gölge ve çimen
 kare hızına göre seyrekleşir, çözünürlük kendiliğinden ayarlanır.
+
+🪨 Doğal zemin ve doğa (18.33): yol ve ev kenarlarında seyrek, düzensiz kenarlı toprak / çakıl / kaya / az kum yamaları;
+köyde kayalar (büyüklerin üstüne çıkılır), devrik yosunlu kütükler, dallar, mantarlar, eğrelti otları, ağaç dibinde yaprak döküntüsü.
+☀️ Fiziksel güneş parlaması: diyafram yıldızı (6 kol, renk saçılması), alçak güneşte turuncu, soluk altıgen hayaletler, göz uyumu.
+📶 Sağ altta küçük FPS ve internet göstergesi. ⚙️ Yeni ayarlar: 🌄 Gerçekçilik (fiziksel güneş, göz uyumu, doğal zemin,
+pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, çimen, 🔋 pil tasarrufu, gösterge).
