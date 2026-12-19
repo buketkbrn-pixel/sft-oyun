@@ -1564,31 +1564,80 @@
       const n = smashAt(p, R); if (n) msg('💜 ' + tr('Mor yumruk!') + ' ' + n + ' ' + tr('şey parçalandı'), 1.6); return n;
     }
     /* ---------- 🐯 Kol Canavarı (F): eller bütün vücuda yayılır — 4 ayak, 2 kol (sarı + mavi), kuyruk; boy: karıncadan insanın 1000 katına ---------- */
-    function beastModel() {
-      const Y = mat(KCOL.L, { roughness: .4 }), B = mat(KCOL.R, { roughness: .4 }), N = mat(0x1d2433, { roughness: .55 }), W = mat(0xf4f4f4, { roughness: .5 }), K = mat(0x111111, { roughness: .4 }), O = mat(0xff7a1a, { roughness: .4 });
-      const g = new T.Group(), root = new T.Group(); g.add(root);
-      const body = new T.Group(); body.position.set(0, .95, -.08); root.add(body);
-      body.add(Sp(.3, N, 0, 0, 0, 1.05, .9, 2.1));
-      for (let i = 0; i < 5; i++) body.add(To(.3, .022, O, 0, 0, -.45 + i * .22, 0, 0, 0, GLOSS));   // kaplan çizgileri
-      for (const s of [-1, 1]) { const M = s < 0 ? Y : B; for (let i = 0; i < 3; i++) { const z = -.38 + i * .34, pl = new T.Group(); pl.position.set(s * .29, .06, z); pl.rotation.z = s * .35; body.add(pl);   // 🖐️ gövdeye yayılmış eller
-          pl.add(Bx(.035, .2, .22, M, 0, 0, 0, 0, 0, 0, GLOSS)); for (let f = 0; f < 4; f++) pl.add(Cy(.019, .017, .13, M, 0, .14, -.075 + f * .05, 0, 0, 0, GLOSS)); pl.add(Cy(.02, .018, .1, M, 0, .02, .13, PI / 2 - .5, 0, 0, GLOSS)); } }
-      const legs = [];
-      for (const [x, z, s, off] of [[-.27, .5, -1, 0], [.27, .5, 1, PI], [-.27, -.62, -1, PI], [.27, -.62, 1, 0]]) {
-        const M = s < 0 ? Y : B, hip = new T.Group(); hip.position.set(x, .92, z); root.add(hip); hip.add(Sp(.085, M, 0, 0, 0), Cy(.075, .062, .46, M, 0, -.23, 0, 0, 0, 0, GLOSS));
-        const knee = new T.Group(); knee.position.y = -.46; hip.add(knee); knee.add(Sp(.065, M, 0, 0, 0), Cy(.06, .05, .42, M, 0, -.21, 0, 0, 0, 0, GLOSS));
-        const paw = kHand(s < 0 ? KCOL.L : KCOL.R, s); paw.g.scale.setScalar(1.7); paw.g.position.set(0, -.43, .06); kCurl(paw, .3); knee.add(paw.g); legs.push({ hip, knee, off, front: z > 0 });
+    function beastModel() {   // 🐯 ayrıntılı Kol Canavarı: kas, eklem halkaları, el plakaları, parmak dikenler, pençeler, bıyık, çene, kablolar, damarlar
+      const Y = mat(KCOL.L, { roughness: .38 }), B = mat(KCOL.R, { roughness: .38 }), N = mat(0x1d2433, { roughness: .5 }), N2 = mat(0x2b3550, { roughness: .45 }), W = mat(0xf4f4f4, { roughness: .45 }), K = mat(0x111111, { roughness: .35 }),
+        O = mat(0xff7a1a, { roughness: .35 }), S = mat(0xc9d1da, { metalness: .7, roughness: .3 }), CL = mat(0xfffaf0, { roughness: .25 }), PK = mat(0xff9fb8, { roughness: .6 }), GY = mat(0xb9c2cf, { roughness: .55 }),
+        VY = mat(0xffe28a, glow(0xffc531, 1.4)), VB = mat(0x9fd0ff, glow(0x2f7bff, 1.4)), EYEY = mat(0xffe9a0, glow(0xffc531, 2.2)), EYEB = mat(0xbfe2ff, glow(0x2f7bff, 2.2));
+      const g = new T.Group(), root = new T.Group(); g.add(root); const claws = [], plates = [], spikes = [], veins = [VY, VB];
+      // gövde: göğüs kafesi + bel + kalça (omurga iki parçada eğilir)
+      const body = new T.Group(); body.position.set(0, .95, -.05); root.add(body);
+      const front = new T.Group(); front.position.z = .12; body.add(front); const rear = new T.Group(); rear.position.z = -.12; body.add(rear);
+      front.add(Sp(.34, N, 0, .02, .22, 1.05, .95, 1.15), Sp(.25, N2, 0, -.14, .26, .95, .55, 1.0));   // göğüs + karın
+      rear.add(Sp(.3, N, 0, .02, -.42, 1.0, .9, 1.1), Sp(.21, N2, 0, -.13, -.4, .9, .5, .95));
+      body.add(Sp(.25, N, 0, .02, -.08, .95, .85, 1.0));   // bel
+      for (let i = 0; i < 6; i++) { const z = -.62 + i * .2, par = z > -.1 ? front : rear, lz = z - (z > -.1 ? .12 : -.12); const r = .3 - Math.abs(z + .1) * .12;
+        par.add(To(r, .02 + (i % 2) * .008, i % 2 ? O : K, 0, .03, lz, 0, 0, 0, GLOSS, PI)); }   // 🐅 sırttaki çizgiler (yarım halka)
+      for (let i = 0; i < 4; i++) front.add(Bx(.22 - i * .02, .02, .07, GY, 0, -.27 + i * .012, .42 - i * .11, -.1, 0, 0, MATTE));   // karın plakaları
+      // 🖐️ yanlara yayılmış eller (avuç + eklemli parmaklar + tırnaklar)
+      const sidePlate = (par, s, z, y, sc) => { const M = s < 0 ? Y : B, pl = new T.Group(); pl.position.set(s * .31 * sc, y, z); pl.rotation.set(0, 0, s * .42); pl.scale.setScalar(sc); par.add(pl);
+        pl.add(Bx(.035, .19, .21, M, 0, 0, 0, 0, 0, 0, GLOSS), To(.05, .008, O, s * .02, -.03, 0, 0, PI / 2, 0, GLOSS));
+        for (let f = 0; f < 4; f++) { const a = new T.Group(); a.position.set(0, .095, -.075 + f * .05); a.rotation.x = (f - 1.5) * -.08; pl.add(a); a.add(Cy(.018, .017, .07, M, 0, .035, 0, 0, 0, 0, GLOSS), Sp(.019, S, 0, .072, 0));
+          const b = new T.Group(); b.position.y = .075; b.rotation.z = s * -.5; a.add(b); b.add(Cy(.016, .014, .06, M, 0, .03, 0, 0, 0, 0, GLOSS), Co(.012, .03, CL, 0, .072, 0, 0, 0, 0, GLOSS)); }
+        const th = new T.Group(); th.position.set(0, .0, .12); th.rotation.x = 1.1; pl.add(th); th.add(Cy(.019, .016, .08, M, 0, .04, 0, 0, 0, 0, GLOSS), Co(.012, .03, CL, 0, .09, 0, 0, 0, 0, GLOSS)); plates.push(pl); };
+      for (const s of [-1, 1]) { sidePlate(front, s, .28, .05, 1); sidePlate(front, s, .02, .08, .9); sidePlate(rear, s, -.32, .05, 1); sidePlate(rear, s, -.56, .03, .85); }
+      // ⚡ parmak dikenler: omurga boyunca (geriye yatık)
+      for (let i = 0; i < 11; i++) { const z = .5 - i * .11, par = z > -.1 ? front : rear, lz = z - (z > -.1 ? .12 : -.12), M = i % 2 ? B : Y, h = .1 + Math.sin(i / 10 * PI) * .09;
+        const sp = new T.Group(); sp.position.set(0, .3 - Math.abs(z + .05) * .05, lz); sp.rotation.x = -.55; par.add(sp); sp.add(Cy(.022, .016, h, M, 0, h / 2, 0, 0, 0, 0, GLOSS), Sp(.017, S, 0, 0, 0), Co(.014, .04, CL, 0, h + .02, 0, 0, 0, 0, GLOSS)); spikes.push(sp); }
+      // 🔌 yan kablolar (kol fırlatıcının kabloları gibi) + parlayan damarlar
+      for (const s of [-1, 1]) {
+        const cv = new T.CatmullRomCurve3([V3(s * .2, 1.12, .62), V3(s * .33, .98, .3), V3(s * .34, .92, -.1), V3(s * .3, .95, -.5), V3(s * .18, 1.02, -.72)]);
+        const cb = new T.Mesh(new T.TubeGeometry(cv, 24, .016, 6, false), mat(0x2a2d33, { roughness: .45, metalness: .3 })); cb.castShadow = true; root.add(cb);
+        const vn = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V3(s * .28, .82, .45), V3(s * .3, .76, .1), V3(s * .28, .8, -.3), V3(s * .22, .84, -.6)]), 20, .008, 5, false), s < 0 ? VY : VB); root.add(vn);
       }
-      const chest = new T.Group(); chest.position.set(0, 1.08, .62); root.add(chest);
-      chest.add(Sp(.23, N, 0, .26, 0, 1, 1.35, .85), To(.21, .02, O, 0, .2, 0, PI / 2, 0, 0, GLOSS), To(.2, .02, O, 0, .42, 0, PI / 2, 0, 0, GLOSS));
-      const head = new T.Group(); head.position.set(0, .78, .02); chest.add(head); head.add(Sp(.22, W, 0, 0, 0));
-      for (const s of [-1, 1]) { head.add(Sp(.05, W, s * .08, .05, .19, 1, 1, .6), Sp(.026, K, s * .08, .05, .225)); head.add(Co(.06, .12, s < 0 ? Y : B, s * .14, .19, -.02, 0, 0, s * -.4, GLOSS)); }   // gözler + kulaklar
+      // 🦵 bacaklar: kalça topu + kaslı uyluk + diz halkası + baldır + bilek halkası + pençeli el
+      const legs = [];
+      for (const [x, z, s, off] of [[-.29, .5, -1, 0], [.29, .5, 1, PI], [-.29, -.62, -1, PI], [.29, -.62, 1, 0]]) {
+        const M = s < 0 ? Y : B, front_ = z > 0, hip = new T.Group(); hip.position.set(x, .92, z); root.add(hip);
+        hip.add(Sp(.1, M, 0, 0, 0), To(.095, .016, O, 0, 0, 0, 0, PI / 2, 0, GLOSS), Sp(.105, M, s * .02, -.17, front_ ? .02 : -.03, .8, 1.25, .9), Cy(.075, .06, .46, M, 0, -.23, 0, 0, 0, 0, GLOSS));
+        const knee = new T.Group(); knee.position.y = -.46; hip.add(knee);
+        knee.add(Sp(.07, S, 0, 0, 0), To(.07, .014, O, 0, 0, 0, 0, PI / 2, 0, GLOSS), Cy(.062, .05, .42, M, 0, -.21, 0, 0, 0, 0, GLOSS), Sp(.068, M, 0, -.12, .015, .85, 1.3, .85), To(.052, .012, K, 0, -.36, 0, PI / 2, 0, 0, GLOSS));
+        const ank = new T.Group(); ank.position.y = -.43; knee.add(ank); ank.add(Sp(.052, S, 0, 0, 0));
+        const paw = kHand(s < 0 ? KCOL.L : KCOL.R, s); paw.g.scale.setScalar(1.75); paw.g.position.set(0, -.015, .07); kCurl(paw, .3); ank.add(paw.g);
+        const pc = []; for (const f of paw.fingers) { const c = Co(.011, .032, CL, 0, 0, .06, PI / 2, 0, 0, GLOSS); f.b.add(c); pc.push(c); } claws.push(...pc);
+        legs.push({ hip, knee, ank, paw, off, front: front_, s });
+      }
+      // 🫁 göğüs (dik), boyun, yaka halkası, göğüs plakaları
+      const chest = new T.Group(); chest.position.set(0, 1.08, .64); root.add(chest);
+      chest.add(Sp(.24, N, 0, .26, 0, 1, 1.35, .85), Sp(.13, Y, -.1, .34, .13, 1, 1.1, .5), Sp(.13, B, .1, .34, .13, 1, 1.1, .5), To(.215, .022, O, 0, .1, 0, PI / 2, 0, 0, GLOSS), To(.2, .02, K, 0, .2, 0, PI / 2, 0, 0, GLOSS));
+      chest.add(Cy(.09, .1, .03, S, 0, .36, .19, PI / 2, 0, 0, MET), Sp(.045, mat(0xffffff, glow(0xc77dff, 2)), 0, .36, .21, 1, 1, .5));   // göğüs arması (mor çekirdek)
+      const neck = new T.Group(); neck.position.set(0, .6, 0); chest.add(neck); neck.add(Cy(.1, .12, .18, N, 0, .05, 0, 0, 0, 0, MATTE), To(.115, .02, O, 0, .0, 0, PI / 2, 0, 0, GLOSS));
+      // 🐯 baş: beyaz kafa + burun-ağız, çene, burun, bıyık, parlayan gözler, kaşlar, kulaklar, parmak tepeliği
+      const head = new T.Group(); head.position.set(0, .22, .02); neck.add(head); head.add(Sp(.22, W, 0, 0, 0));
+      head.add(Sp(.11, W, 0, -.07, .17, 1.15, .75, .85), Sp(.03, K, 0, -.02, .265, 1.3, .8, .9), Bx(.004, .05, .004, K, 0, -.07, .262, 0, 0, 0, MATTE));
+      const jaw = new T.Group(); jaw.position.set(0, -.11, .1); head.add(jaw); jaw.add(Sp(.08, W, 0, -.02, .05, 1.1, .5, .9), Bx(.1, .01, .05, PK, 0, .005, .08, 0, 0, 0, MATTE));
+      for (const s of [-1, 1]) { jaw.add(Co(.009, .03, CL, s * .04, .02, .11, PI, 0, 0, GLOSS)); head.add(Co(.01, .035, CL, s * .04, -.115, .225, PI, 0, 0, GLOSS)); }   // dişler
+      const eyes = [];
+      for (const s of [-1, 1]) {
+        const e = new T.Group(); e.position.set(s * .085, .05, .185); head.add(e); e.add(Sp(.055, W, 0, 0, 0, 1, 1.1, .6), Sp(.03, s < 0 ? EYEY : EYEB, 0, 0, .028, 1, 1.25, .5), Sp(.012, K, 0, 0, .042)); eyes.push(e);
+        head.add(Bx(.07, .012, .02, K, s * .085, .125, .17, 0, 0, s * -.25, MATTE));   // kaş
+        const ear = new T.Group(); ear.position.set(s * .14, .16, -.02); ear.rotation.z = s * -.35; head.add(ear); ear.add(Co(.065, .14, s < 0 ? Y : B, 0, .06, 0, 0, 0, 0, GLOSS), Co(.035, .08, PK, 0, .05, .02, 0, 0, 0, MATTE)); eyes.push(ear);
+        for (let w = 0; w < 3; w++) head.add(Bx(.11, .003, .003, K, s * .12, -.08 - w * .015, .2, 0, s * .25, s * (.12 - w * .12), MATTE));   // bıyık
+      }
+      for (let i = 0; i < 5; i++) { const a = (i - 2) * .32, c = new T.Group(); c.position.set(Math.sin(a) * .12, .18, -.02 + Math.cos(a) * .05); c.rotation.set(-.6, 0, -a * .6); head.add(c); c.add(Cy(.018, .013, .1 + (2 - Math.abs(i - 2)) * .025, i % 2 ? B : Y, 0, .05, 0, 0, 0, 0, GLOSS), Co(.012, .03, CL, 0, .12 + (2 - Math.abs(i - 2)) * .025, 0, 0, 0, 0, GLOSS)); }   // parmak tepeliği
+      // 💪 kollar: omuz plakası (el şeklinde), kaslı üst kol, dirsek halkası, kol koruyucu, fırlatıcı yuvası
       const arms = [];
-      for (const s of [-1, 1]) { const M = s < 0 ? Y : B, sh = new T.Group(); sh.position.set(s * .27, .46, 0); chest.add(sh); sh.add(Sp(.08, M, 0, 0, 0), Cy(.065, .055, .38, M, 0, -.19, 0, 0, 0, 0, GLOSS));
-        const el = new T.Group(); el.position.y = -.38; sh.add(el); el.add(Sp(.058, M, 0, 0, 0), Cy(.055, .048, .3, M, 0, -.15, 0, 0, 0, 0, GLOSS)); const mount = new T.Object3D(); mount.position.y = -.32; el.add(mount); arms.push({ sh, el, mount, s }); }
-      const tail = []; let par = body, tz = -.62; for (let i = 0; i < 7; i++) { const sg = new T.Group(); sg.position.set(0, i ? 0 : .08, i ? -.16 : tz); par.add(sg); sg.add(Cy(.05 - i * .005, .045 - i * .005, .17, i % 2 ? B : Y, 0, 0, -.08, PI / 2, 0, 0, GLOSS)); tail.push(sg); par = sg; }
-      { const tip = kHand(KCOL.R, 1); tip.g.scale.setScalar(1.1); tip.g.position.z = -.18; kCurl(tip, .6); par.add(tip.g); }
+      for (const s of [-1, 1]) { const M = s < 0 ? Y : B, sh = new T.Group(); sh.position.set(s * .28, .46, 0); chest.add(sh);
+        sh.add(Sp(.09, M, 0, 0, 0), To(.085, .016, O, 0, 0, 0, 0, PI / 2, 0, GLOSS), Sp(.1, M, 0, -.15, .02, .85, 1.2, .85), Cy(.066, .056, .38, M, 0, -.19, 0, 0, 0, 0, GLOSS));
+        const pad = new T.Group(); pad.position.set(s * .05, .07, 0); pad.rotation.z = s * -.6; sh.add(pad); pad.add(Bx(.17, .03, .15, M, 0, 0, 0, 0, 0, 0, GLOSS)); for (let f = 0; f < 4; f++) pad.add(Cy(.014, .012, .08, M, s * .1, 0, -.055 + f * .037, 0, 0, s * PI / 2, GLOSS), Co(.01, .025, CL, s * .155, 0, -.055 + f * .037, 0, 0, s * -PI / 2, GLOSS));
+        const el = new T.Group(); el.position.y = -.38; sh.add(el); el.add(Sp(.06, S, 0, 0, 0), To(.058, .013, O, 0, 0, 0, 0, PI / 2, 0, GLOSS), Cy(.056, .048, .3, M, 0, -.15, 0, 0, 0, 0, GLOSS), Cy(.064, .064, .12, N2, 0, -.18, 0, 0, 0, 0, MATTE), To(.064, .01, O, 0, -.13, 0, PI / 2, 0, 0, GLOSS), To(.064, .01, O, 0, -.23, 0, PI / 2, 0, 0, GLOSS));
+        const mount = new T.Object3D(); mount.position.y = -.32; el.add(mount); arms.push({ sh, el, mount, s }); }
+      // 🐍 kuyruk: 10 boğum, halkalar, ucunda açılıp kapanan el
+      const tail = []; let par = rear, first = true;
+      for (let i = 0; i < 10; i++) { const r0 = .055 - i * .0035, sg = new T.Group(); sg.position.set(0, first ? .1 : 0, first ? -.66 : -.13); par.add(sg); first = false;
+        sg.add(Cy(r0, r0 - .003, .14, i % 2 ? B : Y, 0, 0, -.065, PI / 2, 0, 0, GLOSS), To(r0 + .002, .006, O, 0, 0, -.13, 0, 0, 0, GLOSS)); tail.push(sg); par = sg; }
+      const tipH = kHand(KCOL.R, 1); tipH.g.scale.setScalar(1.15); tipH.g.position.z = -.16; tipH.g.rotation.y = PI; kCurl(tipH, .5); par.add(tipH.g);
       g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      g.userData = { root, body, legs, chest, head, arms, tail };
+      g.userData = { root, body, front, rear, legs, chest, neck, head, jaw, eyes, arms, tail, tipH, claws, plates, spikes, veins };
       return g;
     }
     let bHud = null;
@@ -1736,7 +1785,7 @@
         if (smash) smashAt(p, smash);
       },
       stomp() {
-        const bx = this.bx; if (!bx || !A.canAct || bx.stompT > 0) return; bx.stompT = .7; bx.stA = 0; const v = bx.size, P0 = A.pos, p = V3(P0.x, A.groundAt(P0.x, P0.z, P0.y + .5 * v), P0.z), R = Math.max(3, 4.5 * v);
+        const bx = this.bx; if (!bx || !A.canAct || bx.stompT > 0) return; bx.stompT = .7; bx.stA = 0; bx.roar = .8; beep(160, 55, .7, 'sawtooth', .16); hiss(.6, .25, 500, .6, 'lowpass'); /* 🐯 kükreme */ const v = bx.size, P0 = A.pos, p = V3(P0.x, A.groundAt(P0.x, P0.z, P0.y + .5 * v), P0.z), R = Math.max(3, 4.5 * v);
         setTimeout(() => { if (!this.bx) return; A.shake = Math.max(A.shake, Math.min(1.5, .3 + v * .08)); sfx('slam', { gain: 1 }); beep(60, 30, .7, 'sine', .4);
           for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; A.spawnDust(p.x + Math.cos(a) * R * .4, p.y + .1, p.z + Math.sin(a) * R * .4, R * .2, 1.5, Math.cos(a) * 4, Math.sin(a) * 4, 0xb5aa98); }
           this.bxHit(p, R, 60 * Math.sqrt(Math.max(1, v)), 9, 6, v >= 3 ? R * .7 : 0); }, 230);
@@ -1750,28 +1799,51 @@
       },
       wheel() { if (!this.bx) return false; this.claw(); },
       beastTick(dt) {
-        const bx = this.bx, ch = G.charHolder; if (!bx || !ch) return; const U = bx.m.userData, v = bx.size;
+        const bx = this.bx, ch = G.charHolder; if (!bx || !ch) return; const U = bx.m.userData, v = bx.size, t = A.time;
         for (const c of ch.children) if (c !== bx.m && c.visible && !bx.hidden.includes(c)) { bx.hidden.push(c); c.visible = false; } else if (c !== bx.m && c.visible) c.visible = false;
-        bx.stompT -= dt; bx.clawT -= dt;
+        bx.stompT -= dt; bx.clawT -= dt; bx.roar = Math.max(0, (bx.roar || 0) - dt);
         A.FXS.spd = bx.crouch ? 1.1 : 1.9; A.FXS.aim = false;
         // 🦘 daha yükseğe zıpla (çömelmişsen ileri atıl)
         if (bx.pg && !A.onGround && A.vy > 2.5 && !bx.jb) { bx.jb = true; const k = 1.75 * Math.pow(Math.max(1, v), .5); A.vy *= k; if (bx.crouch) { const f = fwd(V3()); A.vel.x += f.x * 16 * Math.sqrt(Math.max(1, v)); A.vel.z += f.z * 16 * Math.sqrt(Math.max(1, v)); A.vy *= .75; bx.crouch = false; msg('🐯 ' + tr('Atılış!'), .6); } sfx('whoosh', { gain: .5 }); }
-        if (A.onGround) bx.jb = false; bx.pg = A.onGround;
+        if (A.onGround && !bx.pg && bx.jb) { bx.land = .35; for (let i = 0; i < 8; i++) A.spawnDust(A.pos.x, A.pos.y + .05, A.pos.z, .6 * v, .8, 0, 0, 0xcdbb96); }   // iniş: gövde çöker, toz kalkar
+        if (A.onGround) bx.jb = false; bx.pg = A.onGround; bx.land = Math.max(0, (bx.land || 0) - dt);
         // 🧗 tırman: önünde duvar varsa ve ona doğru gidiyorsan yukarı çık
         const f = fwd(V3()), P0 = A.pos, into = A.vel.x * f.x + A.vel.z * f.z; let wall = false;
         if (A.canAct) { const o = V3(P0.x, P0.y + .7 * v, P0.z), r = A.web.ray(o, f, .9 * v + .45); wall = r.kind === 'obs' && r.t < .9 * v + .45 && (into > .4 || (A.keys && A.keys.KeyW)); }
         if (wall) { bx.climb = Math.min(1, bx.climb + dt * 6); A.vy = Math.max(A.vy, 5.5 * Math.pow(Math.max(1, v), .5)); A.onGround = false; if (Math.random() < dt * 8) beep(300, 260, .04, 'square', .02); }
         else { if (bx.climb > .5 && !A.onGround) { A.vy = Math.max(A.vy, 3.5 * Math.pow(Math.max(1, v), .5)); A.vel.x += f.x * 3; A.vel.z += f.z * 3; } bx.climb = Math.max(0, bx.climb - dt * 4); }
-        // 🦵 yürüyüş
-        const sp = Math.hypot(A.vel.x, A.vel.z) / Math.max(.05, ch.scale.x || 1), w = Math.min(1, sp / 3.2), air = !A.onGround && !wall;
-        bx.ph += dt * (2.5 + sp * 1.7) * (w > .05 ? 1 : 0); const k = 1 - Math.exp(-dt * 12), cr = bx.crouch ? 1 : 0;
-        U.root.position.y = lerp(U.root.position.y, -cr * .32 + Math.abs(Math.sin(bx.ph)) * .05 * w, k); U.root.rotation.x = lerp(U.root.rotation.x, -bx.climb * 1.25, k);
-        for (const L of U.legs) { const s = Math.sin(bx.ph + L.off); L.hip.rotation.x = lerp(L.hip.rotation.x, air ? (L.front ? -.7 : .6) : cr ? (L.front ? -.55 : .55) : s * .65 * w, k); L.knee.rotation.x = lerp(L.knee.rotation.x, air ? (L.front ? .3 : .9) : cr ? (L.front ? 1.1 : -1.1) * .8 : Math.max(0, -s) * .9 * w * (L.front ? 1 : -1), k); }
-        U.tail.forEach((t, i) => { t.rotation.y = Math.sin(A.time * 3 - i * .55) * (.18 + w * .1); t.rotation.x = .035 + (air ? -.06 : 0); });
-        U.chest.rotation.x = lerp(U.chest.rotation.x, cr * .35 - bx.climb * .2, k);
-        const ap = A.pitch || 0;
+        // 🦵 yürüyüş / koşu (adım sıklığı hızla artar, koşarken gövde esner)
+        const sp = Math.hypot(A.vel.x, A.vel.z) / Math.max(.05, ch.scale.x || 1), w = Math.min(1, sp / 3.2), run = clamp((sp - 3) / 4, 0, 1), air = !A.onGround && !wall;
+        bx.ph += dt * (2.5 + sp * 1.7) * (w > .05 ? 1 : 0); const k = 1 - Math.exp(-dt * 12), cr = bx.crouch ? 1 : 0, ld = bx.land / .35;
+        const turn = clamp(((A.facing - (bx.lf ?? A.facing) + PI * 3) % TAU - PI) / Math.max(dt, .001), -6, 6); bx.lf = A.facing; bx.turn = lerp(bx.turn || 0, turn, 1 - Math.exp(-dt * 6));
+        const breath = Math.sin(t * (2 + w * 3)) * (.02 + w * .01);
+        U.root.position.y = lerp(U.root.position.y, -cr * .32 - ld * .18 + Math.abs(Math.sin(bx.ph)) * (.05 + run * .05) * w, k); U.root.rotation.x = lerp(U.root.rotation.x, -bx.climb * 1.25 + (air ? -.12 : 0), k);
+        U.front.rotation.x = lerp(U.front.rotation.x, Math.sin(bx.ph * 2) * .06 * run, k); U.rear.rotation.x = lerp(U.rear.rotation.x, -Math.sin(bx.ph * 2) * .06 * run, k);
+        U.front.rotation.y = lerp(U.front.rotation.y, clamp(bx.turn * .05, -.25, .25), k); U.rear.rotation.y = lerp(U.rear.rotation.y, clamp(-bx.turn * .05, -.25, .25), k);
+        U.body.scale.set(1 + breath, 1 + breath, 1); U.body.rotation.z = lerp(U.body.rotation.z, clamp(-bx.turn * .03, -.15, .15), k);
+        for (const L of U.legs) { const s = Math.sin(bx.ph + L.off), lift = Math.max(0, -s);
+          L.hip.rotation.x = lerp(L.hip.rotation.x, air ? (L.front ? -.7 : .6) : cr ? (L.front ? -.55 : .55) : s * (.65 + run * .25) * w, k);
+          L.knee.rotation.x = lerp(L.knee.rotation.x, air ? (L.front ? .3 : .9) : cr ? (L.front ? 1.1 : -1.1) * .8 : lift * (.9 + run * .3) * w * (L.front ? 1 : -1), k);
+          L.ank.rotation.x = lerp(L.ank.rotation.x, -(L.hip.rotation.x + L.knee.rotation.x) * .8 + lift * .4 * w * (L.front ? 1 : -1), k);   // pençe yere paralel kalır
+          kCurl(L.paw, air ? .65 : .22 + lift * .35 * w); }
+        // 🐍 kuyruk dalga + uç el açılıp kapanır
+        U.tail.forEach((s, i) => { s.rotation.y = Math.sin(t * (2.6 + w * 2) - i * .5) * (.14 + w * .08) + clamp(-bx.turn * .02, -.12, .12); s.rotation.x = .035 + (air ? -.06 : 0) + (cr ? .05 : 0) - (i > 6 ? .06 : 0); });
+        kCurl(U.tipH, .35 + Math.sin(t * 1.7) * .3);
+        // 🫁 göğüs, boyun, baş: nişana bakar, nefes alır, kükrer
+        U.chest.rotation.x = lerp(U.chest.rotation.x, cr * .35 - bx.climb * .2 + Math.sin(bx.ph * 2) * .04 * run, k);
+        const ap = A.pitch || 0, aimY = (() => { const d = aim(tv3); return Math.atan2(d.x, d.z); })(), hy = clamp(((aimY - A.facing + PI * 3) % TAU) - PI, -1, 1);
+        U.neck.rotation.y = lerp(U.neck.rotation.y, hy * .45, k); U.head.rotation.y = lerp(U.head.rotation.y, hy * .45, k); U.head.rotation.x = lerp(U.head.rotation.x, clamp(-ap, -.6, .6) * .5 + breath * 2, k);
+        U.jaw.rotation.x = lerp(U.jaw.rotation.x, bx.roar > 0 ? .55 : bx.clawT > 0 ? .25 : .03 + Math.max(0, breath) * 1.5, 1 - Math.exp(-dt * 18));
+        bx.blink = (bx.blink ?? 2.5) - dt; const bl = bx.blink < 0 ? .1 : 1; if (bx.blink < -.12) bx.blink = 1.8 + Math.random() * 3;
+        U.eyes.forEach((e, i) => { if (i % 2 === 0) e.scale.y = lerp(e.scale.y, bl, .6); else { bx.ear = (bx.ear ?? 3) - dt; e.rotation.x = bx.ear < 0 ? Math.sin(-bx.ear * 30) * .35 : lerp(e.rotation.x, cr * .5, k); if (bx.ear < -.25) bx.ear = 2 + Math.random() * 4; } });
+        // 💪 kollar: boştayken adımla sallanır, eller atılırken nişana uzanır, pençede savrulur
         for (const a of U.arms) { const S = a.s < 0 ? this.SL : this.SR, busy = S.st !== 'dock' || S.held, cl = bx.clawT > 0 && bx.clawS === a.s;
-          a.sh.rotation.x = lerp(a.sh.rotation.x, cl ? -2.6 + (1 - bx.clawT / .32) * 2.4 : busy ? -1.55 - clamp(ap, -1, 1) * .5 : -.9 + Math.sin(bx.ph + (a.s < 0 ? 0 : PI)) * .25 * w, cl ? 1 - Math.exp(-dt * 30) : k); a.sh.rotation.z = a.s * -.15; a.el.rotation.x = lerp(a.el.rotation.x, busy ? -.15 : -.6, k); }
+          a.sh.rotation.x = lerp(a.sh.rotation.x, cl ? -2.6 + (1 - bx.clawT / .32) * 2.4 : busy ? -1.55 - clamp(ap, -1, 1) * .5 : -.9 + Math.sin(bx.ph + (a.s < 0 ? 0 : PI)) * .25 * w, cl ? 1 - Math.exp(-dt * 30) : k);
+          a.sh.rotation.y = lerp(a.sh.rotation.y, busy ? hy * .6 : 0, k); a.sh.rotation.z = a.s * -.15; a.el.rotation.x = lerp(a.el.rotation.x, busy ? -.15 : -.6, k); }
+        // 🐾 pençe atarken tırnaklar uzar · parmak dikenler koşunca dalgalanır · damarlar nefesle parlar
+        const cx = 1 + (bx.clawT > 0 ? 1.4 : 0) + (cr ? .4 : 0); for (const c of U.claws) c.scale.y = lerp(c.scale.y, cx, 1 - Math.exp(-dt * 20));
+        U.spikes.forEach((s, i) => { s.rotation.x = -.55 + Math.sin(t * 6 - i * .6) * .08 * (w + bx.roar * 2) - cr * .25; });
+        for (const vm of U.veins) vm.emissiveIntensity = 1.1 + Math.sin(t * 3) * .4 + bx.roar * 3 + (bx.clawT > 0 ? 1.5 : 0);
         if (bx.stompT > .4) U.root.rotation.z = Math.sin((.7 - bx.stompT) * 30) * .04; else U.root.rotation.z = 0;
         if (bHud && bHud.t.textContent !== szTxt(v)) bHud.t.textContent = szTxt(v);
       },

@@ -174,3 +174,11 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🔫 **10 gerçek gibi silah**: 🎯 Keskin Nişancı (dürbün) · 💥 Pompalı (tek kurşun) · 🔫 Hafif Makineli · 🌀 Döner Namlulu · 🤠 Altıpatlar (seken mermi, boşaltma) ·
   💣 Bombaatar (yapışkan) · 🚀 Roketatar (güdümlü, roket zıplaması) · ⚡ Raylı Tüfek (duvar deler) · 🕸️ Ağ Tabancası · 💤 Uyku İğnesi (susturucu).
 - index: tekerlek kancası `false` dönerse kamera yakınlaştırma çalışır; FXS.colR / colTop (canavar boyunda çarpışma); ankBlast dışa açıldı; parçalanan şeyler kamera arkası gizleme ile geri açılmaz.
+
+### 18.37
+- 🐯 **Kol Canavarı çok ayrıntılı**: göğüs kafesi + bel + kalça (omurga iki parçada eğilir, dönüşte bükülür), karın plakaları, yarım halka kaplan çizgileri,
+  yanlarda 8 eklemli el plakası (tırnaklı parmaklar, başparmak), sırtta 11 parmak diken, yan kablolar ve parlayan sarı / mavi damarlar,
+  kaslı uyluk / baldır, eklem halkaları, bilek ve tırnaklı pençeler (pençe atınca tırnaklar uzar), göğüs arması, yaka halkası,
+  kedi başı: burun-ağız, açılan çene ve dişler, bıyıklar, parlayan gözler (göz kırpar), kaşlar, oynayan kulaklar, parmak tepelik,
+  el şeklinde omuz plakaları, kol koruyucular, 10 boğumlu kuyruk ve ucunda açılıp kapanan el.
+  Hareket: koşunca gövde esner ve adım uzar, nefes alır, baş ve kollar nişana döner, iniş çöküşü + toz, tepinince kükrer (çene açılır, damarlar parlar).
