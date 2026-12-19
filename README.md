@@ -232,3 +232,8 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   🎥 kamera dönerken hareket bulanıklığı + hızlı giderken kenar bulanıklığı, 🌧️ yağmurda yüzeyler ıslanır ve parlar, düz yerlerde su birikintileri
   (gökyüzünü yansıtır, damla halkaları), duvarlarda su izleri, kamera merceğinde kayan yağmur damlaları, ❄️ kar yağınca zemin, çim ve yapraklar yavaş yavaş
   beyazlar (durunca erir, yakında karda parıltılar), 🔭 çok uzaktaki şeyler göz gibi hafif yumuşar.
+
+### 18.40.1
+- 🎯 **Yumrukta sağ tık = hedef kilidi**: kamera en yakın düşmana döner (canavarlar, boss, zindan / uzay / şehir düşmanları, Süper Macera,
+  düşman mekalar, Battle Royale botları; PvP açıksa oyuncular). Basılı tuttukça kilitli kalır, düşmanın üstünde kırmızı nişangâh döner,
+  yüzün de ona döner; uzaktaysa kamera omzun üstünden bakar. Bırakınca hizalanıp serbest kalır. Yakında düşman yoksa haber verir.

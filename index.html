@@ -1023,6 +1023,7 @@ const L_EN = {"sunar": "presents", "Dünya hazırlanıyor…": "Preparing the wo
 Object.assign(L_EN, {"🏆 Başarılar": "🏆 Achievements", "seviye, para": "level, coins", "✈️ Nereye uçalım?": "✈️ Where shall we fly?", "❄️ 1 · Buzullar": "❄️ 1 · Glaciers", "Penguenler, foklar, buzdağları, iglolar": "Penguins, seals, icebergs, igloos", "🏜️ 2 · Çöl": "🏜️ 2 · Desert", "Mirketler, kum tepeleri, vaha, akasyalar": "Meerkats, dunes, oasis, acacias", "Vazgeç": "Cancel", "🗺️ 3 · Görev dünyası": "🗺️ 3 · Quest World", "Görev ustası, uçan adalar, Canavar Dünyası portalı": "Quest master, floating islands, Monster World portal", "V — Köye uç ✈️": "V — Fly to the village ✈️", "V — Uç ✈️  (Buzullar / Çöl / Görev dünyası)": "V — Fly ✈️  (Glaciers / Desert / Quest World)", "V — 👹 Canavar dünyasına geç": "V — 👹 Enter the Monster World", "V — Görev ustasıyla konuş 📜": "V — Talk to the quest master 📜", "V — Görev tahtasını oku 📜": "V — Read the quest board 📜", "V — Görev dünyasına dön 🗺️": "V — Back to the Quest World 🗺️", "👹 Canavar dünyası! Her canavar 5 🪙": "👹 Monster World! Every monster 5 🪙", "🗺️ Görev dünyası": "🗺️ Quest World", "🗺️ Görev dünyasına hoş geldin! Portaldan Canavar Dünyası'na geç": "🗺️ Welcome to the Quest World! Go through the portal to the Monster World", "🗺️ Görev dünyasına geldin": "🗺️ You arrived in the Quest World", "👑 Boss canavar geldi! (600 can)": "👑 A boss monster appeared! (600 HP)", "⏪ Bu bölgede 5 sn önce yoktun": "⏪ You weren't here 5 s ago", "🗺️ Görev dünyası ve başarılar": "🗺️ Quest World and achievements", "V (havalimanı)": "V (airport)", "Uç: Buzullar, Çöl ya da Görev dünyası (3)": "Fly: Glaciers, Desert or Quest World (3)", "V (portal) / içinden geç": "V (portal) / walk through", "Canavar Dünyası: oyundaki bütün canavarlar bir arada": "Monster World: every monster in the game together", "V (görev ustası)": "V (quest master)", "Görevini öğren · biten görev ekstra para verir": "Hear your quest · finished quests give bonus coins", "Her yenilen canavar": "Every defeated monster", "5 🪙 para · her para yeni bir seviye ve bir başarı": "5 🪙 coins · every coin is a new level and an achievement", "⏸ → 🏆 Başarılar": "⏸ → 🏆 Achievements", "Para, seviye ve açılan başarılar (ana menüde de)": "Coins, level and unlocked achievements (main menu too)"});
 const adT = t => LANG === 'en' ? (L_EN[t] ?? t) : t;
 Object.assign(L_EN, { 'Giriş müziği (açılış ve ana menü)': 'Intro music (opening and main menu)' });
+Object.assign(L_EN, { 'Yumruk at · sağ tık: en yakın düşmana kilitlen': 'Punch · right-click: lock onto the nearest enemy', 'Hedef kilitlendi': 'Target locked', 'Yakında düşman yok': 'No enemy nearby' });
 Object.assign(L_EN, {"🔐 Admin": "🔐 Admin", "Admin paneli şifreli. Açmak için kodu yazıp düğmeye bas; kapatmak için aynı kodu tekrar yaz.": "The admin panel is locked. Type the code and press the button to unlock; type the same code again to lock it.", "Admin: 🔒 kapalı": "Admin: 🔒 locked", "Admin: 🔓 açık": "Admin: 🔓 unlocked", "🔑 Admini etkinleştir": "🔑 Enable admin", "🔒 Admini kapat": "🔒 Disable admin", "❌ Yanlış kod": "❌ Wrong code", "🛠️ Admin açıldı! M ya da 🛠️ Admin düğmesi": "🛠️ Admin unlocked! Press M or the 🛠️ Admin button", "🔒 Admin kapatıldı": "🔒 Admin locked", "🔒 Admin kilitli — Ayarlar → 🔐 Admin bölümüne kodu yaz": "🔒 Admin is locked — type the code in Settings → 🔐 Admin", "🦾 Ultra mod için önce envanterden robotik çantayı seç (I)": "🦾 Pick the robotic backpack from the inventory first (I)", "🦖 Devken ultra mod olmaz": "🦖 No ultra mode while giant", "🔥 ULTRA MOD! 8 kol · dörtlü lazer · süper hız (P: kapat)": "🔥 ULTRA MODE! 8 arms · quad laser · super speed (P: off)", "🦾 Ultra mod kapandı": "🦾 Ultra mode off", "P / 🔥": "P / 🔥", "ULTRA mod: 8 kol, kırmızı ışıklar, dev bacaklar, dörtlü lazer, süper hız · yüksekten inince yere çakılır": "ULTRA mode: 8 arms, red lights, giant legs, quad laser, super speed · slams the ground when landing from high up", "🎵 Burada çalan kendi şarkın yok (Ayarlar → Sesler → Kendi müziğin)": "🎵 No song of yours is playing here (Settings → Sounds → Your own music)", "⏱️ 60 saniye! Yenebildiğin kadar canavar yen": "⏱️ 60 seconds! Defeat as many monsters as you can"});
 const LANG_ORIG = new WeakMap();   // çeviri öncesi özgün metinler (dil İngilizceyken açılışta erken kullanılır)
 const BODYSZ = { v: 1 };
@@ -4004,7 +4005,7 @@ const ITEM_BUILD = {
   },
 };
 const ITEMS = [
-  { id: 'fist', name: 'Boş el', icon: '👊', kind: 'melee', desc: 'Yumruk at' },
+  { id: 'fist', name: 'Boş el', icon: '👊', kind: 'melee', desc: 'Yumruk at · sağ tık: en yakın düşmana kilitlen' },
   { id: 'pistol', name: 'Tabanca', icon: '🔫', kind: 'gun', rate: .26, spread: .006, snd: 'gun', desc: 'Basılı tut: isabetli atış' },
   { id: 'rifle', name: 'Taramalı', icon: '🔫', kind: 'gun', rate: .075, spread: .026, snd: 'rifle', desc: 'Basılı tut: seri atış' },
   { id: 'sword', name: 'Kılıç', icon: '🗡️', kind: 'swing', T: .42, hitT: .17, reach: 2.5, arc: 75, push: 1.4, up: 1, dmg: 45, desc: 'Geniş savurma, uzağa erişir' },
@@ -9367,14 +9368,14 @@ canvas.addEventListener('mousedown', e => {
   if (paused || CINE || DRESS.open || TET.open || !(isLocked() || lockFailed)) return;
   if (RACE_LOCK) { if (window.__meka && __meka.on()) { __meka.mouse(e.button, true); return; } if (e.button === 0 && window.__race) __race.key('Mouse0'); return; }
   if (GOR_ON && window.__gor) { __gor.mouse(e.button, true); return; }   // 🦍 fare tuşu basılı: o el fareyle
-  if (e.button === 2) { if (HR.on) { hrRelease(true); return; } if (inRoyale) { BR.zoom = true; return; } if (!giant) { const fi = fxCur(); if (fi && fi.down2) { fi.held2 = true; fi.held2T = 0; fxCall(fi, 'down2', FXA); return; } } if (!giant && INV.eq === 'superfight') { superDown('kick'); return; } if (!giant && INV.eq === 'web') { webBDown(); return; } if (!giant && ((INV.eq === 'robo' && ROBO.open) || (INV.eq === 'cosmic' && window.__cos && __cos.on()) || INV.eq === 'bolt' || INV.eq === 'ice')) laserHeld = true; else grabReq = true; return; }
+  if (e.button === 2) { if (HR.on) { hrRelease(true); return; } if (inRoyale) { BR.zoom = true; return; } if (!giant && INV.eq === 'fist' && !(BODYSZ.v >= 1.95 && giantS > 1.5)) { if (!lockStart()) showMsg('🎯 ' + adT('Yakında düşman yok'), 1.2); return; } if (!giant) { const fi = fxCur(); if (fi && fi.down2) { fi.held2 = true; fi.held2T = 0; fxCall(fi, 'down2', FXA); return; } } if (!giant && INV.eq === 'superfight') { superDown('kick'); return; } if (!giant && INV.eq === 'web') { webBDown(); return; } if (!giant && ((INV.eq === 'robo' && ROBO.open) || (INV.eq === 'cosmic' && window.__cos && __cos.on()) || INV.eq === 'bolt' || INV.eq === 'ice')) laserHeld = true; else grabReq = true; return; }
   if (e.button === 1 && !giant && INV.eq === 'superfight') { e.preventDefault(); superDown('hado'); return; }   // sağ tık: robot kollarla lazer / (devken) al-bırak
   if (e.button !== 0) return;
   if (giant) { leftReq = true; return; }                    // devken sol tık: yere vur / fırlat
   useDown();                                                // sol tık: eldeki eşyayı kullan (ateş, yumruk, kılıç, fener…)
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('mouseup', e => { dragging = false; if (window.__meka) try { __meka.mouse(e.button, false); } catch (er) {} if (window.__gor) try { __gor.mouse(e.button, false); } catch (er) {} if (e.button === 0) useUp(); if (e.button === 2) { laserHeld = false; if (WEB.hold) webBUp(); for (const fi of FXI) if (fi.held2) { fi.held2 = false; fxCall(fi, 'up2', FXA); } } });
+addEventListener('mouseup', e => { dragging = false; if (window.__meka) try { __meka.mouse(e.button, false); } catch (er) {} if (window.__gor) try { __gor.mouse(e.button, false); } catch (er) {} if (e.button === 0) useUp(); if (e.button === 2) { laserHeld = false; FLOCK.held = false; if (WEB.hold) webBUp(); for (const fi of FXI) if (fi.held2) { fi.held2 = false; fxCall(fi, 'up2', FXA); } } });
 document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
 addEventListener('mousemove', e => {
   mouseX = e.clientX; mouseIn = true;
@@ -10601,6 +10602,44 @@ function cosTargets() {   // 🔮 kozmik mod: her bölgeden vurulabilir düşman
   try { if (window.__mac && __mac.on()) L.push(...__mac.targets()); } catch (e) {}   // 🌟 Süper Macera düşmanları
   return L;
 }
+/* 🎯 yumrukta sağ tık: kamera en yakın düşmana döner, basılı tuttukça kilitli kalır (bırakınca hizalanıp serbest kalır) */
+const FLOCK = { on: false, held: false, id: null, rel: 0, ring: null };
+function lockList() {
+  const L = [];
+  try { for (const t of cosTargets()) if (!(t.id && t.id.props && t.id.obj)) L.push(t); } catch (e) {}   // çalışma modundaki kırılabilir eşyalar düşman sayılmaz
+  try { if (window.__meka && __meka.MK) for (const M of __meka.MK.list) if (M.enemy && M.st !== 'dead' && M.st !== 'arrive' && M.pos) L.push({ id: M, p: M.pos, h: M.H * ((M.t && M.t.hgt) || .9), r: 1 }); } catch (e) {}   // 🤖 düşman mekalar
+  try { if (MP.on && MP.set.pvp) for (const id in MP.players) { const q = MP.players[id]; if (id === MP.me.id || !q.av || !q.av.holder.visible) continue; L.push({ id: 'pl:' + id, p: q.av.holder.position, h: 1.8, r: .5 }); } } catch (e) {}   // ⚔️ PvP açıksa oyuncular
+  return L;
+}
+function lockStart() {
+  const P = player.position; let best = null, bd = 60;
+  for (const t of lockList()) { const d = Math.hypot(t.p.x - P.x, t.p.z - P.z) + Math.abs(t.p.y - P.y) * .5; if (d < bd) { bd = d; best = t; } }
+  if (!best) return false;
+  FLOCK.on = true; FLOCK.held = true; FLOCK.id = best.id; FLOCK.rel = 0; play('zoom'); showMsg('🎯 ' + adT('Hedef kilitlendi'), .9); return true;
+}
+function lockEnd() { FLOCK.on = false; FLOCK.held = false; FLOCK.id = null; if (FLOCK.ring) FLOCK.ring.visible = false; }
+function lockRing() {
+  if (FLOCK.ring) return FLOCK.ring;
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: .9, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  g.add(new THREE.Mesh(new THREE.RingGeometry(.5, .6, 40), m));
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, b = new THREE.Mesh(new THREE.PlaneGeometry(.07, .3), m); b.position.set(Math.cos(a) * .8, Math.sin(a) * .8, 0); b.rotation.z = a - Math.PI / 2; g.add(b); }
+  g.traverse(o => { o.renderOrder = 999; o.frustumCulled = false; }); scene.add(g); FLOCK.ring = g; return g;
+}
+function lockTick(dt) {
+  if (!FLOCK.on) return;
+  if (INV.eq !== 'fist' || dead || giant || CINE || DRESS.open) { lockEnd(); return; }
+  const t = lockList().find(o => o.id === FLOCK.id); if (!t) { lockEnd(); return; }   // düşman yenildi / kayboldu
+  const P = player.position, cx = t.p.x, cy = t.p.y + t.h * .55, cz = t.p.z, dx = cx - P.x, dz = cz - P.z, hd = Math.hypot(dx, dz);
+  if (hd > 80) { lockEnd(); return; }
+  const far = THREE.MathUtils.smoothstep(hd, 3, 10);   // uzaktaysa kamera omzun üstünden bakar (kendi kafan düşmanı kapatmasın)
+  const ty = Math.atan2(-dx, -dz) + .13 * far, tp = THREE.MathUtils.clamp(Math.atan2(P.y + 1.6 - cy, Math.max(hd, .5)) + .12 + .1 * far, pitchMin(), pitchMax());
+  const dyw = Math.atan2(Math.sin(ty - yaw), Math.cos(ty - yaw)), k = 1 - Math.exp(-dt * (FLOCK.held ? 10 : 14));
+  yaw += dyw * k; pitch += (tp - pitch) * k;
+  if (hd > .3 && Math.hypot(vel.x, vel.z) < 1.5) facing = Math.atan2(dx, dz);   // yüzünü de düşmana döner
+  const R = lockRing(); R.visible = true; R.position.set(cx, cy, cz); R.quaternion.copy(camera.quaternion); R.rotateZ(elapsed * 1.6);
+  R.scale.setScalar(Math.max(1, t.h * .55) * (1 + .07 * Math.sin(elapsed * 8)));
+  if (!FLOCK.held) { FLOCK.rel += dt; if (FLOCK.rel > .7 || (Math.abs(dyw) < .015 && Math.abs(tp - pitch) < .015)) lockEnd(); }
+}
 function doPunchHit(dir) {
   if (window.__cos && __cos.on()) { __cos.punch(dir); return; }   // 🔮 kozmik yumruk
   if (INV.eq === 'bolt' && window.__cos) try { __cos.boltPunch(dir); } catch (e) {}   // ⚡ vurduğuna şimşek çakar
@@ -11409,6 +11448,7 @@ function update(dt) {
       else if (!slam) { if (gSit) standUp(); slam = { t: 0, hit: false }; }
     }
   }
+  try { lockTick(dt); } catch (e) { sftErr(e); lockEnd(); }   // 🎯 yumruk kilidi
   if (grabReq) {
     grabReq = false;
     if (canAct && (giant ? giantS > 1.6 : BODYSZ.v >= 1.95 && giantS > 1.5)) { if (carried) dropCarried(false); else if (!slam && !stomp) startGrab(); }   // 💪 ayarlardan 2× boyda da her şeyi kaldırırsın
@@ -33464,7 +33504,8 @@ d('sftIdent', () => sftIdent);
   d('teleporting', () => teleporting, v => { teleporting = v; }); d('touchMode', () => touchMode, v => { touchMode = v; }); d('tryLock', () => tryLock); d('vel', () => vel);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
   d('INV', () => INV); d('AU', () => AU); d('buildDragon', () => buildDragon); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('setGiantSize', () => setGiantSize); d('icReg', () => icReg); d('icTwin', () => icTwin); d('mpOnMsg', () => mpOnMsg); d('mpNewPlayer', () => mpNewPlayer); d('mpState', () => mpState); d('giantTarget', () => giantTarget); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
-  d('cosTargets', () => cosTargets);   // 🔮
+  d('cosTargets', () => cosTargets);
+  d('FLOCK', () => FLOCK); d('lockStart', () => lockStart); d('lockList', () => lockList);   // 🎯   // 🔮
   d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('MPLOW', () => MPLOW); d('tabPressed', () => tabPressed); d('openPause', () => openPause); d('tpGo', () => tpGo); d('A12', () => A12); d('a12Apply', () => a12Apply); d('applyPR', () => applyPR); d('XMAP', () => XMAP); d('MP_REGIONS', () => MP_REGIONS); d('TP_LIST', () => TP_LIST); d('backBusy', () => () => !!(DRESS.open || TET.open || photoMode || INV.open || anyPanelOpen() || paused)); d('mpLowEval', () => mpLowEval); d('ankBlast', () => ankBlast); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   d('cyBldDamage', () => cyBldDamage); d('cyBldCollapse', () => cyBldCollapse); d('cyCrushProps', () => cyCrushProps); d('fzKnock', () => fzKnock); d('fzCarKnock', () => fzCarKnock); d('cyGreenCrush', () => cyGreenCrush);
