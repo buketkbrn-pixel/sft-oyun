@@ -14,9 +14,9 @@ const RX = { on: false, ao: null, env: null, envN: -9, envT: 0, models: null, lo
 
 /* ---------- 🌑 köşe gölgeleri (derinlikten ortam örtmesi) ---------- */
 const AOShader = {
-  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uProjInv: { value: new T.Matrix4() }, uProj: { value: new T.Matrix4() }, uRes: { value: new T.Vector2(1, 1) }, uK: { value: 1.15 }, uR: { value: 1.4 }, uOn: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uProjInv: { value: new T.Matrix4() }, uProj: { value: new T.Matrix4() }, uRes: { value: new T.Vector2(1, 1) }, uK: { value: 1.15 }, uR: { value: 1.4 }, uOn: { value: 1 }, uDof: { value: 1 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform mat4 uProjInv; uniform mat4 uProj; uniform vec2 uRes; uniform float uK; uniform float uR; uniform float uOn; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform mat4 uProjInv; uniform mat4 uProj; uniform vec2 uRes; uniform float uK; uniform float uR; uniform float uOn; uniform float uDof; varying vec2 vUv;
 vec3 vp(vec2 uv) { float d = texture2D(tDepth, uv).x; vec4 p = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main() {
@@ -28,6 +28,9 @@ void main() {
     if (uv2.x < 0.0 || uv2.x > 1.0 || uv2.y < 0.0 || uv2.y > 1.0) continue;
     vec3 v = vp(uv2) - P; float L = length(v); occ += max(0.0, dot(N, v) / max(L, 1e-4) - 0.12) * (1.0 - smoothstep(uR * 0.5, uR * 1.8, L)); }
   float ao = clamp(1.0 - uK * occ / 12.0 * 1.7, 0.3, 1.0); ao = mix(1.0, ao, 1.0 - smoothstep(70.0, 180.0, -P.z));
+  float br = smoothstep(90.0, 320.0, -P.z) * 1.6 * uDof;   // 🔭 uzak odak: çok uzaktaki şeyler göz / kamera gibi hafif yumuşar
+  if (br > 0.05) { vec3 acc = col.rgb; float wn = 1.0; for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472 + rot; vec2 uv3 = vUv + vec2(cos(a), sin(a)) * br / uRes;
+      float wd = step(d0 - 0.0004, texture2D(tDepth, uv3).x); acc += texture2D(tDiffuse, uv3).rgb * wd; wn += wd; } col.rgb = acc / wn; }
   gl_FragColor = vec4(col.rgb * ao, col.a);
 }`
 };
@@ -98,9 +101,143 @@ roughnessFactor = clamp(roughnessFactor * (0.82 + 0.36 * sftNoise(vSftW * 2.9 + 
 `;
   }
 }
+{ const SC = T.ShaderChunk;   // 🌧️ ❄️ hava yüzeyleri (sftWx: x ıslaklık, y kar, z zaman, w yağmur şiddeti)
+  if (!SC.common.includes('sftWx')) {
+    SC.common += `
+#ifdef SFT_DETAIL
+uniform vec4 sftWx;
+#endif
+`;
+    SC.normal_fragment_maps += `
+#ifdef SFT_DETAIL
+if (sftWx.x + sftWx.y > 0.002) {
+  vec3 sWN = inverseTransformDirection(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), viewMatrix), upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+  float up = smoothstep(0.25, 0.92, sWN.y), nB = sftNoise(vSftW * 0.21), nS = sftNoise(vSftW * 1.3 + 4.0), vd = length(vViewPosition);
+  float th = 1.05 - 0.62 * sftWx.y, scs = sWN.y * 0.75 + nB * 0.25 + nS * 0.08;
+  #if defined(USE_ALPHATEST) || defined(ALPHATEST)
+  scs = max(scs, 0.5 + nB * 0.35 + nS * 0.1);   // yapraklar: karı tutar
+  #endif
+  float sc = step(0.002, sftWx.y) * smoothstep(th, th + 0.08, scs);
+  if (sc > 0.0) { float gl = step(0.986, sftHash(floor(vSftW * 37.0))) * (1.0 - smoothstep(5.0, 18.0, vd));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98) * (0.93 + 0.07 * nS), sc); roughnessFactor = mix(roughnessFactor, mix(0.8, 0.07, gl), sc);
+    metalnessFactor = mix(metalnessFactor, 0.0, sc); normal = normalize(mix(normal, upV, sc * 0.55)); }
+  float w = sftWx.x * (1.0 - sc);
+  if (w > 0.002) { float wa = w * (0.45 + 0.55 * up), por = smoothstep(0.25, 0.9, roughnessFactor);
+    diffuseColor.rgb *= 1.0 - wa * (0.16 + 0.3 * por); roughnessFactor = mix(roughnessFactor, 0.15, wa * 0.8);
+    float st = sftNoise(vec3(vSftW.x * 3.0 + vSftW.z * 3.0, vSftW.y * 0.3 + sftWx.z * 0.6, vSftW.z * 2.0));
+    roughnessFactor = mix(roughnessFactor, 0.07, wa * (1.0 - up) * smoothstep(0.55, 0.75, st));
+    float pd = up * smoothstep(0.71 - 0.12 * w, 0.75 - 0.12 * w, nB * 0.75 + nS * 0.25) * smoothstep(0.3, 0.8, w);
+    if (pd > 0.0) { vec3 pn = upV;
+      if (sftWx.w > 0.01 && vd < 26.0) { vec2 ce = floor(vSftW.xz * 1.6), o = vec2(sftHash(vec3(ce, 1.0)), sftHash(vec3(ce, 2.0))) - 0.5, f = fract(vSftW.xz * 1.6) - 0.5 - o * 0.4;
+        float tt = fract(sftWx.z * 1.15 + sftHash(vec3(ce, 3.0))), rd = length(f), x = (rd - tt * 0.45) * 46.0;
+        float hh = sin(x) * exp(-x * x * 0.09) * (1.0 - tt) * sftWx.w * (1.0 - smoothstep(9.0, 26.0, vd)); vec2 dir = rd > 0.001 ? f / rd : vec2(0.0);
+        pn = normalize(upV + (viewMatrix * vec4(dir.x * hh * 0.32, 0.0, dir.y * hh * 0.32, 0.0)).xyz); }
+      normal = normalize(mix(normal, pn, pd)); diffuseColor.rgb *= 1.0 - pd * 0.18; roughnessFactor = mix(roughnessFactor, 0.025, pd); metalnessFactor = mix(metalnessFactor, 0.0, pd); } }
+}
+#endif
+`;
+  }
+}
+/* ---------- 🌦️ RTX+ gerçekçilik: göz uyumu, hareket bulanıklığı, mercekte yağmur damlaları, ıslak zemin + su birikintileri, kar örtüsü, uzak odak ---------- */
+const VS_Q = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+// 🎥 kamera dönerken hareket bulanıklığı + hızda kenar bulanıklığı + mercekteki yağmur damlaları (son görüntü üstünde)
+const LensShader = {
+  uniforms: { tDiffuse: { value: null }, uPrev: { value: new T.Matrix4() }, uInv: { value: new T.Matrix4() }, uMB: { value: 0 }, uSpd: { value: 0 }, uRain: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) } },
+  vertexShader: VS_Q,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform mat4 uPrev; uniform mat4 uInv; uniform float uMB; uniform float uSpd; uniform float uRain; uniform float uTime; uniform vec2 uRes; varying vec2 vUv;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec3 drops(vec2 uv, float sc, float seed, inout float rim) {
+  vec2 a = vec2(uRes.x / uRes.y, 1.0) * sc, p = uv * a, id = floor(p), f = fract(p) - 0.5;
+  float h1 = h21(id + seed), h2 = h21(id + seed + 11.3), h3 = h21(id + seed + 27.1);
+  if (h2 > uRain * 0.6) return vec3(0.0);
+  float life = fract(uTime * (0.05 + h3 * 0.08) + h1), slide = step(0.75, h3);
+  vec2 cen = (vec2(h1, h3) - 0.5) * 0.3; cen.y += slide * (0.15 - life * 0.3);
+  float r = (0.12 + 0.16 * h1) * (1.0 - slide * 0.4); vec2 d = f - cen; d.y *= 1.0 + slide * 0.6;
+  float dl = length(d), fade = smoothstep(0.0, 0.04, life) * (1.0 - smoothstep(0.7, 1.0, life)), m = (1.0 - smoothstep(r * 0.72, r, dl)) * fade;
+  rim += smoothstep(r * 0.4, r, dl) * m;
+  return vec3(-d / a * 1.7 * m, m);
+}
+void main() {
+  vec2 uv = vUv, off = vec2(0.0); float rim = 0.0, msk = 0.0;
+  if (uRain > 0.005) { vec3 d1 = drops(uv, 6.0, 0.0, rim), d2 = drops(uv, 11.0, 5.0, rim); off = d1.xy + d2.xy; msk = max(d1.z, d2.z); }
+  vec4 nd = uInv * vec4(uv * 2.0 - 1.0, 1.0, 1.0), pp = uPrev * vec4(nd.xyz / nd.w, 1.0);
+  vec2 vel = (uv - (pp.xy / pp.w * 0.5 + 0.5)) * uMB; float vl = length(vel); if (vl > 0.035) vel *= 0.035 / vl;
+  vec2 q = uv - 0.5; vel += q * uSpd * smoothstep(0.08, 0.45, length(q));
+  vec3 c;
+  if (dot(vel, vel) > 4e-8 || msk > 0.01) { float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); c = vec3(0.0);
+    for (int i = 0; i < 8; i++) { float t = (float(i) + jit) / 8.0, a = t * 12.566; c += texture2D(tDiffuse, uv + off + vel * (t - 0.5) + msk * 0.0035 * vec2(cos(a), sin(a))).rgb; } c /= 8.0; }
+  else c = texture2D(tDiffuse, uv).rgb;
+  c = c * (1.0 - rim * 0.12) + msk * 0.015;
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`
+};
+// 👁️ göz uyumu: sahnenin ortalama parlaklığı küçük bir dokuda ölçülür (GPU'da, okuma yok), göz ona yavaşça alışır
+const LumShader = { uniforms: { tDiffuse: { value: null }, uPx: { value: new T.Vector2(.004, .004) } }, vertexShader: VS_Q,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uPx; varying vec2 vUv;
+void main() { vec3 c = texture2D(tDiffuse, vUv + uPx * vec2(-1.0, -1.0)).rgb + texture2D(tDiffuse, vUv + uPx * vec2(1.0, -1.0)).rgb + texture2D(tDiffuse, vUv + uPx * vec2(-1.0, 1.0)).rgb + texture2D(tDiffuse, vUv + uPx).rgb;
+  float l = max(dot(c * 0.25, vec3(0.2126, 0.7152, 0.0722)), 1e-4), e = clamp((log2(l) + 10.0) / 14.0, 0.0, 1.0), w = 1.0 - 0.65 * smoothstep(0.15, 0.75, length(vUv - 0.5) * 1.4);
+  gl_FragColor = vec4(e * w, w, 0.0, 1.0); }` };
+const StateShader = { uniforms: { tDiffuse: { value: null }, tLum: { value: null }, uDt: { value: .016 }, uReset: { value: 1 } }, vertexShader: VS_Q,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tLum; uniform float uDt; uniform float uReset; varying vec2 vUv;
+void main() { vec2 a = textureLod(tLum, vec2(0.5), 6.0).rg; float cur = a.x / max(a.y, 1e-3), prev = texture2D(tDiffuse, vec2(0.5)).r;
+  float tau = cur > prev ? 0.6 : 2.6, v = uReset > 0.5 ? cur : mix(prev, cur, 1.0 - exp(-uDt / tau)); gl_FragColor = vec4(v, cur, 0.0, 1.0); }` };
+const AdaptShader = { uniforms: { tDiffuse: { value: null }, tAd: { value: null }, uKey: { value: .2 }, uOn: { value: 0 } }, vertexShader: VS_Q,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tAd; uniform float uKey; uniform float uOn; varying vec2 vUv;
+void main() { vec4 c = texture2D(tDiffuse, vUv); float L = exp2(texture2D(tAd, vec2(0.5)).r * 14.0 - 10.0), ex = clamp(pow(uKey / L, 0.38), 0.8, 1.65);
+  gl_FragColor = vec4(c.rgb * mix(1.0, ex, uOn), c.a); }` };
+const AD = { ok: false, lum: null, st: null, i: 0, t: 0, reset: true, pass: null, lumP: null, stP: null };
+const LN = { pass: null, prev: new T.Matrix4(), vp: new T.Matrix4(), fw: new T.Vector3(), fw0: new T.Vector3(), has: false, t: 0, cp: new T.Vector3(), spd: 0, rain: 0 };
+const M5 = new T.Matrix4();
+function buildPlus(c) {
+  const R = G.renderer, caps = R.capabilities, ext = R.extensions;
+  // 👁️ göz uyumu (ton eşlemeden önce, gerçek ışık değerleriyle)
+  if (caps.isWebGL2 && (ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float'))) {
+    const ft = ext.has('EXT_color_buffer_float') ? T.FloatType : T.HalfFloatType;
+    AD.lum = new T.WebGLRenderTarget(64, 64, { type: T.UnsignedByteType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
+    AD.st = [0, 1].map(() => new T.WebGLRenderTarget(1, 1, { type: ft, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false, generateMipmaps: false }));
+    AD.lumP = new G.ShaderPass(LumShader); AD.stP = new G.ShaderPass(StateShader);
+    const ad = new G.ShaderPass(AdaptShader), a0 = ad.render.bind(ad); AD.pass = ad; AD.ok = true; AD.reset = true;
+    ad.render = function (rd, wb, rb, dt, mask) {
+      try { const now = performance.now(), d = Math.min(.25, Math.max(.001, (now - (AD.t || now)) / 1000)); AD.t = now;
+        AD.lumP.uniforms.uPx.value.set(.25 / 64, .25 / 64); AD.lumP.render(rd, AD.lum, rb);
+        const a = AD.st[AD.i], b = AD.st[1 - AD.i], su = AD.stP.uniforms; su.tLum.value = AD.lum.texture; su.uDt.value = d; su.uReset.value = AD.reset ? 1 : 0; AD.reset = false;
+        AD.stP.render(rd, b, a); this.uniforms.tAd.value = b.texture; AD.i = 1 - AD.i; this.uniforms.uOn.value = RX.on ? 1 : 0;
+      } catch (e) { this.uniforms.uOn.value = 0; }
+      return a0(rd, wb, rb, dt, mask); };
+    const oi = c.passes.findIndex(p => p.uniforms && p.uniforms.toneMappingExposure); if (oi >= 0) c.insertPass(ad, oi); else AD.ok = false;
+  }
+  // 🎥 + 💧 son görüntü
+  const ln = new G.ShaderPass(LensShader), l0 = ln.render.bind(ln); LN.pass = ln; LN.has = false;
+  ln.render = function (rd, wb, rb, dt, mask) {
+    try { const u = this.uniforms, cam = G.camera, now = performance.now(), d = Math.min(.25, Math.max(.001, (now - (LN.t || now)) / 1000)); LN.t = now;
+      M5.copy(cam.matrixWorldInverse).setPosition(0, 0, 0); LN.vp.multiplyMatrices(cam.projectionMatrix, M5);
+      cam.getWorldDirection(LN.fw); const cut = !LN.has || LN.fw.dot(LN.fw0) < .93 || d > .2 || G.paused; LN.fw0.copy(LN.fw);
+      u.uInv.value.copy(LN.vp).invert(); u.uPrev.value.copy(cut ? LN.vp : LN.prev); LN.prev.copy(LN.vp); LN.has = true;
+      u.uMB.value = cut ? 0 : .55 * Math.min(1, (1 / 60) / d * 1.2);
+      const v = cam.position.distanceTo(LN.cp) / d; LN.cp.copy(cam.position); LN.spd += ((v < 200 ? Math.min(1, Math.max(0, (v - 14) / 40)) : 0) - LN.spd) * Math.min(1, d * 4);
+      u.uSpd.value = cut ? 0 : LN.spd * .028; u.uRain.value = LN.rain; u.uTime.value = (now / 1000) % 1000; u.uRes.value.set(rb.width, rb.height);
+    } catch (e) { this.uniforms.uMB.value = 0; this.uniforms.uSpd.value = 0; this.uniforms.uRain.value = 0; }
+    return l0(rd, wb, rb, dt, mask); };
+  const fi = c.passes.findIndex(p => p.material && p.material.uniforms && p.material.uniforms.resolution); if (fi >= 0) c.insertPass(ln, fi); else c.addPass(ln);
+}
+// 🌧️ ❄️ hava: yüzeyler ıslanır / karla örtülür (tüm gerçekçi yüzeylere tek ortak değer gider)
+const WXU = { value: new T.Vector4() }, WS = { wet: 0, snow: 0, vis: 0, rain: 0 };
+function wxHook(m) { if (m.__sftWx) return; m.__sftWx = 1; const ob = m.onBeforeCompile, k0 = m.customProgramCacheKey();
+  m.onBeforeCompile = function (sh, r) { sh.uniforms.sftWx = WXU; if (ob) return ob.call(this, sh, r); }; m.customProgramCacheKey = function () { return k0 + '|sftwx'; }; }
+function grassWx(m) { if (!m || m.__sftWx || !m.isShaderMaterial || !m.uniforms || typeof m.fragmentShader !== 'string') return; const fs = m.fragmentShader; m.__sftWx = 1;
+  if (!/uCloudSh/.test(fs) || !/uLight/.test(fs)) return; const i = fs.lastIndexOf('gl_FragColor = vec4('), j = i < 0 ? -1 : fs.indexOf(', 1.0);', i); if (j < 0) return;
+  const tip = /varying float vH\b/.test(fs) ? 'clamp(vH * 1.3 - 0.1, 0.0, 1.0)' : /varying vec2 vUv\b/.test(fs) ? 'clamp(vUv.y * 1.3 - 0.1, 0.0, 1.0)' : '0.8', lit = /varying float vLit\b/.test(fs) ? ' * (0.55 + 0.45 * vLit)' : '';
+  m.fragmentShader = 'uniform vec4 sftWx;\n' + fs.slice(0, i) + '{ vec3 sftC = ' + fs.slice(i + 20, j) + '; sftC *= 1.0 - 0.14 * sftWx.x; sftC = mix(sftC, vec3(0.84, 0.88, 0.94) * uLight * (1.0 - uCloudSh)' + lit + ', clamp(sftWx.y * 1.15 * ' + tip + ', 0.0, 0.9)); gl_FragColor = vec4(sftC, 1.0); }' + fs.slice(j + 7);
+  m.uniforms.sftWx = WXU; m.needsUpdate = true; }
+function wxTick(dt) { const W = G.WX; if (!W) return; const hub = G.curKey === 'hub', k = hub ? W.k || 0 : 0, rain = (W.cur === 'rain' || W.cur === 'storm') ? k : 0, sn = W.cur === 'snow' ? k : 0;
+  if (hub) { WS.wet = rain > .3 ? Math.min(1, WS.wet + dt / 16 * rain) : Math.max(0, WS.wet - dt / (sn > .3 ? 20 : 55)); WS.snow = sn > .3 ? Math.min(1, WS.snow + dt / 28 * sn) : Math.max(0, WS.snow - dt / (rain > .3 ? 22 : 75)); }
+  WS.vis += ((hub ? 1 : 0) - WS.vis) * Math.min(1, dt * 3); WS.rain += (rain - WS.rain) * Math.min(1, dt * 2);
+  WXU.value.set(WS.wet * WS.vis, WS.snow * WS.vis, (performance.now() / 1000) % 600, WS.rain * WS.vis);
+  const cam = G.camera; cam.getWorldDirection(V1); const lr = WS.rain * WS.vis * (W.cur === 'storm' ? 1 : .75) * (.5 + .5 * Math.min(1, Math.max(0, (V1.y + .25) / .6)));
+  LN.rain += (lr - LN.rain) * Math.min(1, dt * (lr > LN.rain ? .7 : 1.6)); }
 const DET = { list: new Set(), t: 0 };
-function detailScan(on) { const sc = G.scene; if (!sc) return; sc.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m.isMeshStandardMaterial || (m.userData && m.userData.noDetail)) continue;
-    const has = !!(m.defines && 'SFT_DETAIL' in m.defines); if (on && !has) { m.defines = Object.assign({}, m.defines || {}, { SFT_DETAIL: '' }); m.needsUpdate = true; DET.list.add(m); } else if (!on && has) { const d = Object.assign({}, m.defines); delete d.SFT_DETAIL; m.defines = d; m.needsUpdate = true; } } }); if (!on) { for (const m of DET.list) if (m.defines && 'SFT_DETAIL' in m.defines) { const d = Object.assign({}, m.defines); delete d.SFT_DETAIL; m.defines = d; m.needsUpdate = true; } DET.list.clear(); } }
+function detailScan(on) { const sc = G.scene; if (!sc) return; sc.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (on && m.isShaderMaterial) { try { grassWx(m); } catch (e) {} continue; } if (!m.isMeshStandardMaterial || (m.userData && m.userData.noDetail)) continue;
+    const has = !!(m.defines && 'SFT_DETAIL' in m.defines); if (on && !has) { wxHook(m); m.defines = Object.assign({}, m.defines || {}, { SFT_DETAIL: '' }); m.needsUpdate = true; DET.list.add(m); } else if (!on && has) { const d = Object.assign({}, m.defines); delete d.SFT_DETAIL; m.defines = d; m.needsUpdate = true; } } }); if (!on) { for (const m of DET.list) if (m.defines && 'SFT_DETAIL' in m.defines) { const d = Object.assign({}, m.defines); delete d.SFT_DETAIL; m.defines = d; m.needsUpdate = true; } DET.list.clear(); } }
 const TM = { saved: null };
 function toneOn(on) { const R = G.renderer; if (on) { if (!TM.saved) TM.saved = [R.toneMapping, R.toneMappingExposure]; window.__sftExpK = T.AgXToneMapping != null ? 1.18 : 1.04; if (T.AgXToneMapping != null) R.toneMapping = T.AgXToneMapping; R.toneMappingExposure = window.__sftExpK; }
   else if (TM.saved) { R.toneMapping = TM.saved[0]; R.toneMappingExposure = TM.saved[1]; TM.saved = null; window.__sftExpK = 1; } }
@@ -111,6 +248,7 @@ function build(c) {
   const r2 = c.renderTarget2; if (r2 && c.renderTarget1.depthTexture) { const dt2 = new T.DepthTexture(r2.width, r2.height); dt2.type = T.UnsignedIntType; r2.depthTexture = dt2; }
   c.insertPass(ao, 1); RX.ao = ao;
   const ph = new G.ShaderPass(PhotoShader), fi = c.passes.findIndex(p => p.material && p.material.uniforms && p.material.uniforms.resolution); if (fi >= 0) c.insertPass(ph, fi); else c.addPass(ph); RX.photo = ph;
+  try { buildPlus(c); } catch (e) { console.warn('rtx+', e); }
 }
 
 /* ---------- 🌤️ gökyüzü yansımaları (çevre haritası, saate göre yenilenir) ---------- */
@@ -303,20 +441,21 @@ const SHS = { r: null };
 function shadowSoft(on) { const sun = G.sun; if (!sun || !sun.shadow) return; if (on) { if (SHS.r == null) SHS.r = [sun.shadow.radius, sun.shadow.normalBias, sun.shadow.blurSamples]; sun.shadow.radius = 3.2; sun.shadow.blurSamples = 16; sun.shadow.normalBias = Math.max(sun.shadow.normalBias || 0, .04); } else if (SHS.r) { [sun.shadow.radius, sun.shadow.normalBias, sun.shadow.blurSamples] = SHS.r; SHS.r = null; } }
 function mode(on) {
   on = !!on; if (on === RX.on) return; RX.on = on; kenneySet(on);
-  if (on) { G.showMsg('🚀 ' + adT('RTX 5000 modu: fotoğraf gibi renkler, her yüzeyde gerçek pürüz, yumuşak gölgeler, yansımalar, köşe gölgeleri'), 3.2); toneOn(true); try { detailScan(true); } catch (e) { console.warn('rtx detay', e); } shadowSoft(true); }
-  else { toneOn(false); try { detailScan(false); } catch (e) {} shadowSoft(false); envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.rbal) { n.rbal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
+  if (on) { AD.reset = true; G.showMsg('🚀 ' + adT('RTX 5000 modu: fotoğraf gibi renkler, göz uyumu, hareket bulanıklığı, yağmurda ıslak zemin ve su birikintileri, karla örtülen yüzeyler, yumuşak gölgeler, yansımalar'), 3.2); toneOn(true); try { detailScan(true); } catch (e) { console.warn('rtx detay', e); } shadowSoft(true); }
+  else { WXU.value.set(0, 0, 0, 0); LN.rain = 0; toneOn(false); try { detailScan(false); } catch (e) {} shadowSoft(false); envOff(); groundOff(); revertAll(); undressAll(); G.SHF.set(0, 0, 0); for (const n of G.npcs || []) { n.behind = false; if (n.rbal) { n.rbal.t = 0; if (n.body && n.state !== 'down') { n.body.rotation.x = 0; n.body.rotation.z = 0; } } } if (RX.birds) RX.birds.m.visible = false; if (RX.leaves) RX.leaves.p.visible = false; steamTick(0, false); }
 }
 function tick(dt, ic) {
   if (!RX.on) return; const cam = G.camera, key = G.curKey, out = key === 'city' || key === 'hub', N = (G.DAY && G.DAY.N) || 0;
   cam.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() > 1e-6) V2.normalize(); const gs = G.giant ? Math.max(1, G.giantS || 1) : 1; G.SHF.set(V2.x * 18 * gs, 0, V2.z * 18 * gs);
   const c = cam.position; for (const n of G.npcs || []) { const h = n.holder.position, dx = h.x - c.x, dz = h.z - c.z, d = Math.hypot(dx, dz); n.behind = d > 12 && (dx * V2.x + dz * V2.z) / (d || 1) < -.3; }
   try { envTick(dt); } catch (e) { console.warn('rtx env', e); } if (ic) groundOn();
+  try { wxTick(dt); } catch (e) { console.warn('rtx hava', e); }
   DET.t -= dt; if (DET.t <= 0) { DET.t = 2.5; try { detailScan(true); } catch (e) {} }
   if (DR.list.length || RX.models) { try { revertAll(); undressAll(); } catch (e) {} RX.models = null; }   // 🧍 3D insan modelleri kaldırıldı: herkes çöp adam kalır
   try { balTick(dt); } catch (e) { console.warn('rtx denge', e); }
   try { birdsTick(dt, out && N < .55); leavesTick(dt, out && N < .7); steamTick(dt, ic); } catch (e) { console.warn('rtx anim', e); }
 }
 (window.__sx = window.__sx || []).push({ tick: (dt, ic) => tick(dt, ic), blast });
-window.__rtx = { RX, build, mode, detailScan, toneOn, PhotoShader, DET, loadModels, balHit, knock, applyBody, peopleTick, dressTick, DR, balTick, tick };
+window.__rtx = { RX, AD, LN, WS, WXU, LensShader, build, mode, detailScan, toneOn, PhotoShader, DET, loadModels, balHit, knock, applyBody, peopleTick, dressTick, DR, balTick, tick };
 try { if (G.GFX && G.GFX.rtx) G.gfxBuild(); } catch (e) { console.warn('rtx başlat', e); }
 })(window.__sftG);

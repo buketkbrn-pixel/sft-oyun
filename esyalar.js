@@ -48,13 +48,19 @@
     const vol = () => { const a = A.AU; return a && a.vol ? (a.vol.sfx ?? 1) : 1; };
     let NB = null;
     const noiseBuf = c => { if (NB) return NB; NB = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return NB; };
+    /* ---------- 🪞 yansı: elindeki eşyanın çıkardığı ses, parçacık, fırlattığı şey ve toplar çok oyunculuda arkadaşlarda da görünür / duyulur ---------- */
+    const MIR = { ctx: 0, replay: 0, skip: 0, budget: 12, bitN: 0 }, WTYPE = ['sine', 'square', 'sawtooth', 'triangle'], FTYPE = ['bandpass', 'lowpass', 'highpass'], GEOK = ['s', 'b', 'p'];
+    function r2(x) { return Math.round(x * 100) / 100; }
+    const mirOK = (c = 1) => { if (MIR.ctx <= 0 || MIR.replay || MIR.skip || MIR.budget < c) return false; try { if (!(A.net && A.net.on)) return false; } catch (e) { return false; } MIR.budget -= c; return true; };
     function beep(f0, f1, dur, type = 'sine', g = .2, delay = 0) {
+      if (g > .012 && mirOK(.6)) netEv('bp', f0 | 0, (f1 || 0) | 0, r2(dur), Math.max(0, WTYPE.indexOf(type)), Math.round(g * 1000) / 1000, r2(delay));
       const a = au(); if (!a) return; const c = a.ctx, t = c.currentTime + .005 + delay, o = c.createOscillator(), e = c.createGain();
       o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
       e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g * vol(), t + .008); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
       o.connect(e); e.connect(a.out); o.start(t); o.stop(t + dur + .05);
     }
     function hiss(dur, g = .2, freq = 1500, q = .8, ftype = 'bandpass', delay = 0) {
+      if (g > .015 && mirOK(.6)) netEv('hs', r2(dur), Math.round(g * 1000) / 1000, freq | 0, r2(q), Math.max(0, FTYPE.indexOf(ftype)), r2(delay));
       const a = au(); if (!a) return; const c = a.ctx, t = c.currentTime + .005 + delay, s = c.createBufferSource(), f = c.createBiquadFilter(), e = c.createGain();
       s.buffer = noiseBuf(c); s.loop = true; f.type = ftype; f.frequency.value = freq; f.Q.value = q;
       e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g * vol(), t + .01); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
@@ -77,6 +83,7 @@
     /* ---------- ✨ parçacıklar (su, köpük, ateş, talaş, tüy, konfeti, kar…) ---------- */
     const BITS = [], BG = { s: new T.SphereGeometry(1, 6, 4), b: new T.BoxGeometry(1, 1, 1), p: new T.PlaneGeometry(1, 1) };
     function bit(x, y, z, vx, vy, vz, o = {}) {
+      if (!MIR.skip && MIR.ctx > 0 && (++MIR.bitN % 3 === 0) && !(A.net && A.net.low) && mirOK(.5)) netEv('pt', x, y, z, vx, vy, vz, typeof o.c === 'number' ? o.c : 0xffffff, o.s || .05, o.g ?? 9, o.life || 1, Math.max(0, GEOK.indexOf(o.geo || 's')), o.glow || 0, o.floor ? 1 : 0);
       if (BITS.length > 700) { const old = BITS.shift(); A.scene.remove(old.m); }
       const m = new T.Mesh(BG[o.geo || 's'], mat(o.c ?? WHITE, o.glow ? glow(o.c, o.glow) : MATTE));
       m.position.set(x, y, z); m.scale.setScalar(o.s || .05); if (o.geo === 'p' || o.geo === 'b') m.rotation.set(Math.random() * 6, Math.random() * 6, 0);
@@ -85,7 +92,8 @@
     }
     function burst(x, y, z, n, o = {}) {   // her yöne
       const sp = o.sp ?? 3, up = o.up ?? 2;
-      for (let i = 0; i < n; i++) { const a = Math.random() * TAU, r = Math.random(); bit(x, y, z, Math.cos(a) * sp * r, up * (.4 + Math.random()), Math.sin(a) * sp * r, o); }
+      if (mirOK(1)) netEv('pb', x, y, z, Math.min(n, 40), typeof o.c === 'number' ? o.c : 0xffffff, o.s || .05, o.g ?? 9, o.life || 1, sp, up, Math.max(0, GEOK.indexOf(o.geo || 's')), o.glow || 0, o.floor ? 1 : 0, o.drag || 0, o.spin || 0);
+      MIR.skip++; try { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, r = Math.random(); bit(x, y, z, Math.cos(a) * sp * r, up * (.4 + Math.random()), Math.sin(a) * sp * r, o); } } finally { MIR.skip--; }
     }
     function tickBits(dt) {
       for (let i = BITS.length - 1; i >= 0; i--) {
@@ -136,7 +144,7 @@
 
     /* ---------- 🏹 atılan şeyler (top, ok, dart, kartopu, su balonu, kemik, zar…) ---------- */
     const PROJ = [];
-    function launch(m, p, v, o = {}) { if (o.net && !o.ghost && netOn()) netSend({ k: 'pj', n: o.net, p: v2a(p), v: v2a(v), a: A.curKey }); m.position.copy(p); A.scene.add(m); const pr = Object.assign({ m, v: v.clone(), t: 0, g: 20, r: .1, life: 10, drag: 0 }, o); PROJ.push(pr); return pr; }
+    function launch(m, p, v, o = {}) { if (o.net && !o.ghost && netOn()) netSend({ k: 'pj', n: o.net, p: v2a(p), v: v2a(v), a: A.curKey }); else if (!o.net && !o.ghost && mirOK(1)) { const D = shapeOf(m); netEv('lg', p.x, p.y, p.z, v.x, v.y, v.z, o.g ?? 20, Math.min(o.life ?? 10, 8), D[0], D[1], D[2], D[3], D[4], o.spin || 0); } if (MIR.replay) o.ghost = true; m.position.copy(p); A.scene.add(m); const pr = Object.assign({ m, v: v.clone(), t: 0, g: 20, r: .1, life: 10, drag: 0 }, o); PROJ.push(pr); return pr; }
     function dropProj(pr) { const i = PROJ.indexOf(pr); if (i >= 0) PROJ.splice(i, 1); if (pr.m.parent) pr.m.parent.remove(pr.m); if (pr.onEnd) pr.onEnd(pr); }
     function tickProj(dt) {
       for (let i = PROJ.length - 1; i >= 0; i--) {
@@ -172,7 +180,9 @@
 
     /* ---------- ⚽ fizikli toplar (futbol, bowling, tenis, golf) ---------- */
     const BALLS = [];
-    function addBall(m, p, o = {}) { m.position.copy(p); A.scene.add(m); const b = Object.assign({ m, v: V3(), r: .11, bounce: .6, fric: 1.1, kick: true, npcHit: 7, key: A.curKey, roll: true, t: 0 }, o); BALLS.push(b); return b; }
+    function addBall(m, p, o = {}) { m.position.copy(p); A.scene.add(m); const b = Object.assign({ m, v: V3(), r: .11, bounce: .6, fric: 1.1, kick: true, npcHit: 7, key: A.curKey, roll: true, t: 0 }, o); if (MIR.replay) b.remote = true; else if (MIR.ctx > 0 && !o.noMir) b.mir = { id: (Math.random() * 1e6) | 0, D: shapeOf(m) }; BALLS.push(b); return b; }
+    function shapeOf(m) { const bb = new T.Box3().setFromObject(m), sz = bb.getSize(new T.Vector3()); let col = 0xffffff, sh = 1; m.traverse(o => { if (o.isMesh && col === 0xffffff && o.material && o.material.color) col = o.material.color.getHex(); }); const g = m.isMesh ? m.geometry : null; if (g && g.type === 'SphereGeometry') sh = 0; else if (g && g.type === 'CylinderGeometry') sh = 2; return [sh, r2(Math.max(.02, sz.x)), r2(Math.max(.02, sz.y)), r2(Math.max(.02, sz.z)), col]; }
+    function shapeMesh(D) { const [sh, x, y, z, col] = D; const g = sh === 0 ? new T.SphereGeometry(.5, 14, 10) : sh === 2 ? new T.CylinderGeometry(.5, .5, 1, 16) : new T.BoxGeometry(1, 1, 1); const m = new T.Mesh(g, mat(col, GLOSS)); m.scale.set(x, y, z); m.castShadow = true; return m; }
     function dropBall(b) { const i = BALLS.indexOf(b); if (i >= 0) BALLS.splice(i, 1); if (b.m.parent) b.m.parent.remove(b.m); }
     function tickBalls(dt) {
       const P0 = A.pos, pv = A.vel;
@@ -213,7 +223,7 @@
 
     /* ---------- 🌐 çok oyunculu: elindeki eşya, kurduğun şeyler, attıkların ve kol fırlatıcı arkadaşlarında da görünür ---------- */
     const NETO = A.net, MK = {}, PJ = {}, NETR = new Map(), KT = []; let netSeq = 0;
-    const r2 = x => Math.round(x * 100) / 100, v2a = v => [r2(v.x), r2(v.y), r2(v.z)], a2v = a => V3(+a[0] || 0, +a[1] || 0, +a[2] || 0);
+    const v2a = v => [r2(v.x), r2(v.y), r2(v.z)], a2v = a => V3(+a[0] || 0, +a[1] || 0, +a[2] || 0);
     const netOn = () => { try { return !!(NETO && NETO.on); } catch (e) { return false; } };
     function netSend(m) { if (netOn()) try { NETO.send(m); } catch (e) {} }
     const netId = pr => pr.nid || (pr.nid = NETO.me + ':' + (++netSeq) + ':' + Math.floor(Math.random() * 1e4));
@@ -2206,7 +2216,7 @@
     const kolIt = () => ITEMS.find(o => o.id === 'kolatar');
     // giden: elimdeki eşya, kol fırlatıcının elleri ve atışları
     NETO.hook.out = m => {
-      if (NEV.length) m.ev = NEV.splice(0, 24); if (FLIP.roll) m.fr = Math.round(FLIP.roll * 100) / 100;
+      if (NEV.length) m.ev = NEV.splice(0, 24); if (FLIP.roll) m.fr = Math.round(FLIP.roll * 100) / 100; try { NETO.hook.outBalls(m); } catch (e) {}
       const eq = A.eq; if (!ITEM_IDS.has(eq)) return; m.fi = eq;
       { const it = (G.fx.items || []).find(o => o.id === eq); if (it && it.netState) try { const xs = it.netState(); if (xs != null) m.xs = xs; } catch (e) {} }   // 🌐 eşyanın sürekli görüntüsü (paraşüt, halı, top…)
       if (eq === 'manevra') { const M = ITEMS.find(o => o.id === 'manevra'); if (M && M.H && M.H.some(S => S.st !== 'dock')) m.mh = M.H.flatMap(S => [S.st === 'dock' ? 0 : 1, ...v2a(S.hook.position)]); }
@@ -2221,7 +2231,7 @@
         for (const o of L) { if (!o || o.a !== A.curKey || !MK[o.kind] || PROPS.some(q => q.nid === o.id)) continue; NET_OWNER = m.f; try { const pr = MK[o.kind](o.d || {}); if (pr) { pr.nid = o.id; pr.nd = { kind: o.kind, d: o.d }; } } catch (e) { console.warn('fx ağ ekle', e); } finally { NET_OWNER = null; } } }
       else if (m.k === 'rm') { const pr = PROPS.find(q => q.nid === m.id && q.owner); if (pr) removeProp(pr); }
       else if (m.k === 'up') { const pr = PROPS.find(q => q.nid === m.id && q.owner); if (pr && pr.kind === 'fire') { if (m.lit) fireLight(pr, true); else fireOut(pr, null, true); } else if (pr && MK[pr.kind] && MK[pr.kind].up) try { MK[pr.kind].up(pr, m); } catch (e) {} }
-      else if (m.k === 'pj' && m.a === A.curKey && PJ[m.n]) PJ[m.n](a2v(m.p), a2v(m.v));
+      else if (m.k === 'pj' && m.a === A.curKey && PJ[m.n]) { MIR.replay++; try { PJ[m.n](a2v(m.p), a2v(m.v)); } finally { MIR.replay--; } }
     };
     // her arkadaş için her kare: elindeki eşya, kol fırlatıcı, bölgeye gelince kurduklarımı gönder
     /* ---------- 🌐 ağ olayları — herkes görsün: mermi izi, patlama, yıkım, mor yumruk, alkış… (durum paketine eklenir, ayrı mesaj yok: az internet) ---------- */
@@ -2230,6 +2240,23 @@
     const evTr = [];
     NEVH.tr = a => { let t = evTr.find(o => o.t <= 0); if (!t) { if (evTr.length >= 24) t = evTr[0]; else { t = { m: kTracer(), t: 0 }; A.scene.add(t.m); evTr.push(t); } } t.m.material.color.setHex(a[6] || 0xfff1a8); kSet(t.m, V3(a[0], a[1], a[2]), V3(a[3], a[4], a[5])); t.m.scale.x = t.m.scale.z = (a[7] || 1); t.m.visible = true; t.t = .08; t.m.material.opacity = .9; };
     GLOBAL.push(dt => { for (const t of evTr) if (t.t > 0) { t.t -= dt; t.m.material.opacity = Math.max(0, t.t / .08) * .9; if (t.t <= 0) t.m.visible = false; } });
+    // 🪞 yansıyan sesler / parçacıklar / fırlatılanlar (uzaklığa göre kısılır)
+    GLOBAL.push(dt => { MIR.budget = Math.min(NETO.low ? 8 : 16, MIR.budget + dt * (NETO.low ? 9 : 20)); });
+    const nearK = av => { try { const d = av.holder.position.distanceTo(A.camera.position); return Math.max(0, 1 - d / 45); } catch (e) { return .5; } };
+    NEVH.bp = (a, p, R, av) => { const k = nearK(av); if (k > .02) beep(a[0], a[1] || a[0], a[2], WTYPE[a[3]] || 'sine', a[4] * k, a[5] || 0); };
+    NEVH.hs = (a, p, R, av) => { const k = nearK(av); if (k > .02) hiss(a[0], a[1] * k, a[2], a[3], FTYPE[a[4]] || 'bandpass', a[5] || 0); };
+    NEVH.pb = a => burst(a[0], a[1], a[2], a[3], { c: a[4], s: a[5], g: a[6], life: a[7], sp: a[8], up: a[9], geo: GEOK[a[10]], glow: a[11] || 0, floor: !!a[12], drag: a[13] || 0, spin: a[14] || 0 });
+    NEVH.pt = a => bit(a[0], a[1], a[2], a[3], a[4], a[5], { c: a[6], s: a[7], g: a[8], life: a[9], geo: GEOK[a[10]], glow: a[11] || 0, floor: !!a[12] });
+    NEVH.lg = a => { const m = shapeMesh([a[8], a[9], a[10], a[11], a[12]]); launch(m, V3(a[0], a[1], a[2]), V3(a[3], a[4], a[5]), { ghost: true, g: a[6], life: a[7], r: Math.max(.04, Math.min(a[9], a[10], a[11]) / 2), spin: a[13] || 0, onGround() { return 'stick'; }, onWall() { return 'stick'; }, onNpc() { return false; }, onEnd(pr) { try { pr.m.geometry.dispose(); pr.m.material.dispose(); } catch (e) {} } }); };
+    // ⚽ toplar: sahibinin bilgisayarında fizik çalışır, arkadaşlar konumu görür
+    NETO.hook.outBalls = m => { const L = []; for (const b of BALLS) { if (!b.mir || b.remote || b.key !== A.curKey) continue; const q = b.m.position; if (q.distanceTo(A.pos) > 120) continue; L.push(b.mir.id, r2(q.x), r2(q.y), r2(q.z), ...b.mir.D); if (L.length >= 54) break; } if (L.length) m.bl = L; };
+    function remBalls(R, bl, dt) { const G2 = R.gb || (R.gb = new Map()), seen = new Set();
+      if (Array.isArray(bl)) for (let i = 0; i + 8 < bl.length; i += 9) { const id = bl[i]; seen.add(id); let g = G2.get(id); if (!g) { g = { m: shapeMesh(bl.slice(i + 4, i + 9)) }; A.scene.add(g.m); g.m.position.set(bl[i + 1], bl[i + 2], bl[i + 3]); G2.set(id, g); } g.to = V3(bl[i + 1], bl[i + 2], bl[i + 3]); }
+      for (const [id, g] of G2) { if (!seen.has(id) && Array.isArray(bl)) { g.miss = (g.miss || 0) + 1; if (g.miss > 8) { A.scene.remove(g.m); G2.delete(id); continue; } } else if (!bl) { A.scene.remove(g.m); G2.delete(id); continue; } else g.miss = 0; if (g.to) { const d = g.m.position.distanceTo(g.to); g.m.position.lerp(g.to, d > 6 ? 1 : 1 - Math.exp(-dt * 14)); g.m.rotation.x += d * 2; } } }
+    // ✋ elindeki eşyanın her işi "senin işin" sayılır (bu sırada çıkan ses / parçacık / fırlatılanlar arkadaşlara gider)
+    const MWR = ['down', 'up', 'down2', 'up2', 'key', 'wheel', 'tick'];
+    function mirWrap() { for (const it of (G.fx.items || [])) { if (it.__mir) continue; it.__mir = 1; for (const k of MWR) { const f = it[k]; if (typeof f !== 'function') continue; it[k] = function (...a) { MIR.ctx++; try { return f.apply(this, a); } finally { MIR.ctx--; } }; } } }
+    setTimeout(mirWrap, 0); setInterval(mirWrap, 2000);
     NEVH.bm = a => { const p = V3(a[0], a[1], a[2]), R = a[3] || 3, c = a[4] || 0xffa040; burst(p.x, p.y + .3, p.z, 24, { c, glow: 2.6, s: .08, g: 4, life: .8, sp: R * 1.4, up: R }); for (let i = 0; i < 14; i++) A.spawnDust(p.x, p.y, p.z, R * .4, 2, 0, 0, 0x9a8a78); const L = getLight('netB'); if (L) { L.color.setHex(c); L.distance = R * 5; L.intensity = 6; L.position.copy(p).setY(p.y + 1); setTimeout(() => freeLight('netB'), 260); } sfx('boom', { at: p, gain: .6 }); };
     NEVH.sm = a => { smashAt(V3(a[0], a[1], a[2]), a[3] || 6, true); };
     NEVH.fx = a => burst(a[0], a[1], a[2], a[4] || 14, { c: a[3] || 0xffffff, glow: 2, s: .06, g: 2, life: .6, sp: 4, up: 3 });
@@ -2289,7 +2316,8 @@
         if (xi && xi.netAv && here) { R.xsIt = xi; xi.netAv(R, av, st.xs, dt); } else if (R.xsIt) { try { R.xsIt.netClear && R.xsIt.netClear(R, av); } catch (e) {} R.xsIt = null; } } catch (e) { console.warn('ağ eşya', e); }
       try { if (here) { remBeast(R, av, st, dt); remMnv(R, st, av); if (R.ku && st.pv) for (const u of R.ku) { const uh = u.userData.h; if (uh) uh.g.rotation.z += dt * 34; } }
         if (av.body) av.body.rotation.z = here && st.fr ? st.fr : 0;
-        if (here && st !== R.lastEv && Array.isArray(st.ev)) { R.lastEv = st; for (const e of st.ev) { const h = NEVH[e[0]]; if (h) try { h(e.slice(1), p, R, av); } catch (er) {} } } } catch (e) { console.warn('ağ görüntü', e); }
+        if (here && st !== R.lastEv && Array.isArray(st.ev)) { R.lastEv = st; MIR.replay++; try { for (const e of st.ev) { const h = NEVH[e[0]]; if (h) try { h(e.slice(1), p, R, av); } catch (er) {} } } finally { MIR.replay--; } }
+        remBalls(R, here ? st.bl : null, dt); } catch (e) { console.warn('ağ görüntü', e); }
     };
     // ayrılan arkadaşın her şeyini temizle
     let netChkT = 0, netWas = false;
@@ -2297,7 +2325,7 @@
       netChkT -= dt; if (netChkT > 0) return; netChkT = 1.5; const on = netOn(), P = on ? NETO.players : {};
       if (!on && netWas) { NET_QUIET = true; try { for (const q of PROPS.slice()) if (q.owner) removeProp(q); } finally { NET_QUIET = false; } }
       netWas = on;
-      for (const [id, R] of NETR) if (!on || !P[id] || A.time - (R.seen || 0) > 8) { remHeldClear(R); remKolClear(R); remMnvClear(R); if (R.xsIt) { try { R.xsIt.netClear && R.xsIt.netClear(R, R.avX); } catch (e) {} R.xsIt = null; } NET_QUIET = true; try { for (const q of PROPS.slice()) if (q.owner === id) removeProp(q); } finally { NET_QUIET = false; } NETR.delete(id); }
+      for (const [id, R] of NETR) if (!on || !P[id] || A.time - (R.seen || 0) > 8) { remHeldClear(R); remKolClear(R); remMnvClear(R); remBalls(R, null, 0); if (R.xsIt) { try { R.xsIt.netClear && R.xsIt.netClear(R, R.avX); } catch (e) {} R.xsIt = null; } NET_QUIET = true; try { for (const q of PROPS.slice()) if (q.owner === id) removeProp(q); } finally { NET_QUIET = false; } NETR.delete(id); }
     });
     ONAREA.push(() => { for (const R of NETR.values()) R.lastA = null; });
 
@@ -2307,8 +2335,22 @@
     for (let i = 0; i < ITEMS.length; i++) { const r = F.add(ITEMS[i]); if (r) ITEMS[i] = r; }
     for (const it of ITEMS) ITEM_IDS.add(it.id);
     E_IDS = ITEM_IDS;
+    /* ---------- 🌐 arkadaşlarda da görünsün: kızak, zıp zıp, drone, uçurtma, yoyo, olta ---------- */
+    { const Fi = id => ITEMS.find(o => o.id === id), q3 = v => [r2(v.x), r2(v.y), r2(v.z)];
+      const remHand = (av, out) => { try { const r = av.rig; if (r && r.armR && r.armR.el) { r.armR.el.getWorldPosition(out); out.y -= .3; return out; } } catch (e) {} return out.copy(av.holder.position).setY(av.holder.position.y + 1.2); };
+      const remLine = (R, k, a, b, col = 0xffffff) => { let L = R[k]; if (!L) { L = R[k] = new T.Line(new T.BufferGeometry().setFromPoints([V3(), V3()]), new T.LineBasicMaterial({ color: col, transparent: true, opacity: .8 })); L.frustumCulled = false; A.scene.add(L); } const P = L.geometry.attributes.position; P.setXYZ(0, a.x, a.y, a.z); P.setXYZ(1, b.x, b.y, b.z); P.needsUpdate = true; };
+      const rmv = (R, ...ks) => { for (const k of ks) if (R[k]) { if (R[k].parent) R[k].parent.remove(R[k]); R[k] = null; } };
+      const ride = (id, mk, pos) => { const it = Fi(id); if (!it) return; it.netState = function () { return 1; }; it.netAv = (R, av) => { if (!R['r_' + id] && av.body) { const m = mk(); m.position.copy(pos); av.body.add(m); R['r_' + id] = m; } }; it.netClear = R => rmv(R, 'r_' + id); };
+      ride('kizak', sledModel, V3(0, -.12, 0)); ride('pogo', pogoModel, V3(0, -.34, .02));
+      const world = (id, key, mk, posOf, lineCol) => { const it = Fi(id); if (!it) return; const prevS = it.netState; it.netState = function () { const p = posOf(this); return p ? q3(p) : (prevS ? prevS.call(this) : null); };
+        it.netAv = (R, av, xs, dt) => { if (!Array.isArray(xs)) { rmv(R, 'w_' + id, 'l_' + id); return; } let m = R['w_' + id]; if (!m) { m = R['w_' + id] = mk(); A.scene.add(m); m.position.set(xs[0], xs[1], xs[2]); } const to = V3(xs[0], xs[1], xs[2]); m.position.lerp(to, m.position.distanceTo(to) > 8 ? 1 : 1 - Math.exp(-dt * 12)); if (id === 'drone') m.rotation.y += dt * 2; if (lineCol != null) remLine(R, 'l_' + id, remHand(av, V3()), m.position, lineCol); };
+        it.netClear = R => rmv(R, 'w_' + id, 'l_' + id); };
+      world('drone', 'fly', () => { const g = droneModel(); g.scale.setScalar(1.6); return g; }, it => it.fly && it.fly.parent === A.scene ? it.fly.position : null, null);
+      world('ucurtma', 'kite', () => kiteModel(), it => it.kite && it.kite.parent ? it.kite.position : null, 0xffffff);
+      world('yoyo', 'yo', () => { const g = yoyoModel(); g.scale.setScalar(1.4); return g; }, it => it.yo && it.yo.parent && it.st ? it.yo.position : null, 0xffffff);
+      world('olta', 'bob', () => Gp(Sp(.05, 0xe63946, 0, .02, 0), Sp(.05, 0xffffff, 0, -.03, 0)), it => it.bob && it.bob.m && it.bob.m.parent ? it.bob.m.position : null, 0xf0f0f0); }
     window.__sftEsya = { ITEMS, SV, PROPS, BALLS, PROJ, MARKS, LP, ITEM_IDS,
-      H: { mat, MET, GLOSS, MATTE, glow, P, Bx, Cy, Sp, Co, To, Gp, lathe, canvasTex, beep, hiss, loopSnd, knockWood, bit, burst, launch, dropProj, eachNpc, inCone, knock, flee, wobble, stars, human, worldText, bubble,
+      H: { MIR, mirOK, mat, MET, GLOSS, MATTE, glow, P, Bx, Cy, Sp, Co, To, Gp, lathe, canvasTex, beep, hiss, loopSnd, knockWood, bit, burst, launch, dropProj, eachNpc, inCone, knock, flee, wobble, stars, human, worldText, bubble,
         getLight, freeLight, ONAREA, GLOBAL, aim, fwd, hand, worldOf, detach, body, AR, aimArm, swingArm, throwArm, act, tickAct, kRayNpc, kCable, kSet, sabreStrip, SAB_M, smashAt, shatter, purpleBoom, FLIP, netEv, NEVH, addProp, removeProp, PROPS, MK, PJ, netSpawn, netUp, netSend, a2v, v2a, addBall, dropBall, SMASH, smInfo, NOTE, mallet, texMat, au, hop, fireOut, emoTex, kHand, kCurl } };   // 🧰 silahlar.js de kullanır
   }
   boot();

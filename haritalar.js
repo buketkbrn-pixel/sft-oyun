@@ -226,6 +226,17 @@ function init(G) {
     try { rideTick(M, dt); } catch (e) { console.warn('binek', e); }
     try { if (M.tick) M.tick(M, dt); } catch (e) { console.warn('harita ' + M.key, e); }
     guard(M); });
+  /* ---------- 🌐 çok oyunculu: arkadaşın bindiği araç da görünür; çan, kristal sesleri herkese ---------- */
+  { const NH = A.net.hook, RR = new Map();
+    const o0 = NH.out; NH.out = m => { if (o0) o0(m); try { const M = MAPS.find(q => q.on); if (M && M.ride) m.rd = [M.i, M.rideables.indexOf(M.ride.o), Math.round(M.ride.k * 1000) / 1000]; } catch (e) {} };
+    const a0 = NH.av; NH.av = (p, av, st, dt, here) => { if (a0) a0(p, av, st, dt, here); try { remRide(p, st, here, dt); } catch (e) { console.warn('ağ binek', e); } };
+    function drop(id) { const r = RR.get(id); if (r && r.obj && r.obj.parent) r.obj.parent.remove(r.obj); RR.delete(id); }
+    function remRide(p, st, here, dt) { const rd = here && Array.isArray(st.rd) ? st.rd : null, M = rd && MAPS[rd[0]], o = M && M.on && M.rideables[rd[1]]; let r = RR.get(p.id);
+      if (!o) { if (r) drop(p.id); return; } if (!r || r.o !== o) { drop(p.id); const c = o.obj.clone(true); M.g.add(c); r = { o, obj: c, k: rd[2], seen: 0 }; RR.set(p.id, r); } r.seen = performance.now(); r.k = lerp(r.k, rd[2], Math.min(1, dt * 8)); place(M, Object.assign({}, o, { obj: r.obj }), r.k); }
+    setInterval(() => { const now = performance.now(); for (const [id, r] of RR) if (now - r.seen > 3000 || !r.obj.parent || !r.obj.parent.parent) drop(id); }, 1500);
+    H.NEVH.hb = a => { const M = MAPS[a[0]]; if (M && M.on && M.ring) M.ring(M, true); };
+    H.NEVH.kc = a => { const M = MAPS[a[0]], c = M && M.on && M.crys && M.crys[a[1]]; if (c) { const d = Math.hypot(c.x + M.cx - A.pos.x, c.z + M.cz - A.pos.z), k = Math.max(0, 1 - d / 40); if (k > .03) try { H.beep(c.f, c.f, 1.4, 'sine', .05 * k); H.beep(c.f * 2.01, c.f * 2, .9, 'sine', .02 * k); } catch (e) {} } }; }
+
   // 🧱 yardımcılar: bina / nesne parçaları (tek çizimde birleşir)
   const BOX = (w, h, d) => new T.BoxGeometry(w, h, d);
   function solid(M, parts, mat, opt = {}) { if (!parts.length) return null; const m = new T.Mesh(mergeP(parts), mat || vcMat('solid', { roughness: .85 })); m.castShadow = opt.cast !== false; m.receiveShadow = true; M.g.add(m); return m; }
@@ -333,8 +344,9 @@ function init(G) {
       const p = A.pos, lx = p.x - M.cx, lz = p.z - M.cz;   // 🔥 lava değersen seni fırlatır (zarar yok)
       if ((M.hotT = (M.hotT || 0) - dt) <= 0) { let hot = Math.hypot(lx, lz) < 24 && p.y < M.craterY + 1.5; if (!hot) for (const q of M.lava) if (Math.abs(q.x - lx) < 4.6 && Math.abs(q.z - lz) < 4.6 && Math.hypot(q.x - lx, q.z - lz) < 4.2 && p.y < q.y + 1.2) { hot = true; break; }
         if (hot) { M.hotT = .6; A.vy = 11; A.onGround = false; const d = Math.hypot(lx, lz) || 1, a = Math.atan2(lz, lx) - this.lavaA; A.vel.x = lx / d * 4 + -Math.sin(this.lavaA) * Math.sign(Math.sin(a)) * 7; A.vel.z = lz / d * 4 + Math.cos(this.lavaA) * Math.sign(Math.sin(a)) * 7; msg('🔥 ' + tr('Çok sıcak! Lavdan uzak dur'), 1.2); try { H.hiss(.4, .2, 600, .6); } catch (e) {} } }
-      M.erT -= dt; if (M.erT <= 0) { M.erT = 24 + Math.random() * 14; const near = Math.hypot(lx, lz) < 420; if (near) { try { H.beep(48, 28, 3, 'sawtooth', .22); H.hiss(2.5, .3, 220, .4); } catch (e) {} A.shake = Math.max(A.shake || 0, .3); msg('🌋 ' + tr('Volkan püskürüyor!'), 2); }
-        for (let i = 0; i < 14; i++) { const m = new T.Mesh(new T.IcosahedronGeometry(.6 + Math.random() * .9, 1), new T.MeshStandardMaterial({ color: 0x3a1a0a, emissive: 0xff5a10, emissiveIntensity: 2.5, roughness: .8 })); m.position.set(0, M.craterY + 4, 0); const a = Math.random() * TAU, sp = 14 + Math.random() * 22; M.bombs.push({ m, v: V3(Math.cos(a) * sp * .5, 26 + Math.random() * 22, Math.sin(a) * sp * .5) }); M.g.add(m); } }
+      const slot = Math.floor(Date.now() / 32000); if (M.slot == null) M.slot = slot; if (slot !== M.slot) { M.slot = slot; const SR = rng(slot % 2000000 + 11);   // 🌋 püskürme saati herkeste aynı (çok oyunculuda birlikte görülür)
+        const near = Math.hypot(lx, lz) < 420; if (near) { try { H.beep(48, 28, 3, 'sawtooth', .22); H.hiss(2.5, .3, 220, .4); } catch (e) {} A.shake = Math.max(A.shake || 0, .3); msg('🌋 ' + tr('Volkan püskürüyor!'), 2); }
+        for (let i = 0; i < 14; i++) { const m = new T.Mesh(new T.IcosahedronGeometry(.6 + SR() * .9, 1), new T.MeshStandardMaterial({ color: 0x3a1a0a, emissive: 0xff5a10, emissiveIntensity: 2.5, roughness: .8 })); m.position.set(0, M.craterY + 4, 0); const a = SR() * TAU, sp = 14 + SR() * 22; M.bombs.push({ m, v: V3(Math.cos(a) * sp * .5, 26 + SR() * 22, Math.sin(a) * sp * .5) }); M.g.add(m); } }
       for (let i = M.bombs.length - 1; i >= 0; i--) { const b = M.bombs[i]; b.v.y -= 20 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt * 3; if (Math.random() < .5) A.spawnDust(M.cx + b.m.position.x, b.m.position.y, M.cz + b.m.position.z, .2, .5, 0, 0, 0x5a4a44);
         const gy = Math.max(6, hAt(M, b.m.position.x, b.m.position.z)); if (b.m.position.y < gy) { for (let k = 0; k < 6; k++) A.spawnDust(M.cx + b.m.position.x, gy + .3, M.cz + b.m.position.z, 1, 2, 0, 0, gy <= 6.01 ? 0xffffff : 0x3a3330); M.g.remove(b.m); b.m.geometry.dispose(); b.m.material.dispose(); M.bombs.splice(i, 1); } } } });
 
@@ -568,7 +580,8 @@ function init(G) {
       const lp = []; for (let i = 0; i < 34; i++) { const a = R() * TAU, r = Math.sqrt(R()) * .85, x = POND[0] + Math.cos(a) * r * POND[2], z = POND[1] + Math.sin(a) * r * POND[3]; if (Math.abs(x - bxp) < 3) continue; lp.push(part(new T.CircleGeometry(.5 + R() * .3, 14, .3, TAU - .3).rotateX(-PI / 2), 0x3f7a2c, x, 13.63, z, 0, R() * TAU)); if (R() < .35) lp.push(part(new T.SphereGeometry(.14, 8, 6), 0xf7c6d9, x, 13.72, z, 0, 0, 0, 1, .6, 1)); }
       solid(M, lp, vcMat('lily', { roughness: .6, side: T.DoubleSide }), { cast: false });
       airy(M, { n: 900, color: 0xf8c8d8, size: .09, vy: -.55, dr: .9, sw: 1.1, h: 18, box: 50, op: .95 }); },
-    prompt(M) { const p = A.pos, b = M.bell; if (Math.hypot(p.x - M.cx - b.x, p.z - M.cz - b.z) < 4.2) return [pv() + '🔔 ' + tr('Tapınak çanını çal'), () => { try { for (const [f, g, d] of [[98, .2, 6], [196, .09, 5], [294, .05, 4], [523, .03, 3]]) H.beep(f, f * .995, d, 'sine', g); } catch (e) {} msg('🔔 ' + tr('Gooong…'), 2); for (let i = 0; i < 60; i++) A.spawnDust(M.cx + b.x + (Math.random() - .5) * 10, b.y + 3 + Math.random() * 4, M.cz + b.z + (Math.random() - .5) * 10, .5, .4, 0, 0, 0xf8c8d8); }]; return null; },
+    ring(M, remote) { const b = M.bell, d = Math.hypot(A.pos.x - M.cx - b.x, A.pos.z - M.cz - b.z), k = remote ? Math.max(.15, 1 - d / 160) : 1; try { for (const [f, g, dd] of [[98, .2, 6], [196, .09, 5], [294, .05, 4], [523, .03, 3]]) H.beep(f, f * .995, dd, 'sine', g * k); } catch (e) {} if (!remote) msg('🔔 ' + tr('Gooong…'), 2); for (let i = 0; i < 60; i++) A.spawnDust(M.cx + b.x + (Math.random() - .5) * 10, b.y + 3 + Math.random() * 4, M.cz + b.z + (Math.random() - .5) * 10, .5, .4, 0, 0, 0xf8c8d8); if (!remote) try { H.netEv('hb', M.i); } catch (e) {} },
+    prompt(M) { const p = A.pos, b = M.bell; if (Math.hypot(p.x - M.cx - b.x, p.z - M.cz - b.z) < 4.2) return [pv() + '🔔 ' + tr('Tapınak çanını çal'), () => M.ring(M)]; return null; },
     tick(M, dt) { const k = M.koi; M.koiD.forEach((f, i) => { f.a += dt * f.sp; const x = POND[0] + Math.cos(f.a) * f.r * POND[2] * .9, z = POND[1] + Math.sin(f.a) * f.r * POND[3] * .9; _m.compose(_p.set(x, f.y + Math.sin(M.t + i) * .05, z), _q.setFromEuler(_e.set(0, -f.a + (f.sp > 0 ? 0 : PI) + Math.sin(M.t * 3 + i) * .2, 0)), _s.set(1, 1, 1)); k.setMatrixAt(i, _m); }); k.instanceMatrix.needsUpdate = true;
       if ((M.bT = (M.bT || 3) - dt) <= 0) { M.bT = 4 + Math.random() * 6; try { H.beep(1400, 2600, .5, 'sine', .015); H.beep(2600, 2400, .12, 'sine', .012, .55); H.beep(2600, 2400, .12, 'sine', .012, .7); } catch (e) {} } } });
 
@@ -702,7 +715,7 @@ function init(G) {
     tick(M, dt) { const lx = A.pos.x - M.cx, lz = A.pos.z - M.cz; M.head.position.set(lx, A.pos.y + 2.2, lz);
       if ((M.lT = (M.lT || 0) - dt) <= 0) { M.lT = .5; const s = M.crys.map(c => [c, (c.x - lx) ** 2 + (c.z - lz) ** 2]).sort((a, b) => a[1] - b[1]); M.pl.forEach((l, i) => { const c = s[i] && s[i][0]; if (c) { l.position.set(c.x, c.y + 1.2, c.z); l.color.setHex(c.c); } }); }
       for (const l of M.pl) l.intensity = 5.5 + Math.sin(M.t * 1.7 + l.position.x) * 1;
-      for (const c of M.crys) { c.cd -= dt; if (c.cd <= 0 && (c.x - lx) ** 2 + (c.z - lz) ** 2 < 6) { c.cd = 2.5; try { H.beep(c.f, c.f, 1.4, 'sine', .05); H.beep(c.f * 2.01, c.f * 2, .9, 'sine', .02); } catch (e) {} } }
+      M.crys.forEach((c, ci) => { c.cd -= dt; if (c.cd <= 0 && (c.x - lx) ** 2 + (c.z - lz) ** 2 < 6) { c.cd = 2.5; try { H.beep(c.f, c.f, 1.4, 'sine', .05); H.beep(c.f * 2.01, c.f * 2, .9, 'sine', .02); H.netEv('kc', M.i, ci); } catch (e) {} } });
       if ((M.dT = (M.dT || 1) - dt) <= 0) { M.dT = .6 + Math.random() * 2.2; try { const f = 1800 + Math.random() * 1600; H.beep(f, f * .5, .08, 'sine', .03); H.beep(f * .9, f * .45, .08, 'sine', .012, .22); } catch (e) {} } } });
 
   window.__haritalar = { MAPS, hAt, build, enter, leave };

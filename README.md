@@ -218,3 +218,17 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🚀 **RTX 5000 (en yüksek grafik) çok daha gerçekçi**: film gibi ton eşleme (AgX), her yüzeyde gerçek pürüz (dünya koordinatında kabartma, renk ve parlaklık dalgalanması),
   fotoğraf gibi renk (doğal yeşiller, sıcak ışık / serin gölge, yumuşak kontrast, lens kenar kayması), daha yumuşak gölgeler.
 - index: eklenti haritası kancaları (`XMAP`: zemin, giriş / çıkış, her kare, ışınlanma, etkileşim), gökyüzü kubbesi eklenti haritalarında da (`outdoor`).
+
+### 18.40
+- 🎬 **Açılış ekranı**: oyun ilk açıldığında S.F.T logosu + el sallayan çöp adam, ışık hüzmeleri ve uçuşan tozlar; **"▶ Başlamak için dokun"** →
+  sonra müzikli giriş filmi oynar (✕ ile atlanır; İngilizcede "Tap to start").
+- 🌐 **Çok oyunculuda her şey**: elindeki eşyanın çıkardığı her ses, parçacık patlaması ve fırlatılan her şey arkadaşların ekranında da oynar
+  (yansıtma sistemi, yankı döngüsü yok, bütçeli; düşük internette tek tek kıvılcımlar gönderilmez). Yuvarlanan toplar (futbol, basket, tenis, bowling…)
+  konumlarıyla canlı akar. Yeni sürekli görüntüler: kızak, zıp zıp, drone, uçurtma (+ ip), yoyo (+ ip), olta (+ şamandıra ve misina), dev köpük,
+  kronometre (başının üstünde süre), paten / ay ayakkabısı (ayaklarda), vantuz (ellerde), lazer metre ölçüm çizgisi, kazmanın açtığı damarlar.
+  Haritalarda: binilen teleferik / tekne / traktör / vagon / ay aracı arkadaşta hareket eder, tapınak çanı ve kristal çınlaması herkese duyulur,
+  volkan püskürmeleri herkeste aynı anda olur (saat ile eşlenik).
+- 🚀 **RTX 5000'e yeni gerçekçilik**: 👁️ göz uyumu (karanlık mağaraya girince yavaşça alışır, aydınlığa çıkınca kamaşır — ölçüm GPU'da, okuma yok),
+  🎥 kamera dönerken hareket bulanıklığı + hızlı giderken kenar bulanıklığı, 🌧️ yağmurda yüzeyler ıslanır ve parlar, düz yerlerde su birikintileri
+  (gökyüzünü yansıtır, damla halkaları), duvarlarda su izleri, kamera merceğinde kayan yağmur damlaları, ❄️ kar yağınca zemin, çim ve yapraklar yavaş yavaş
+  beyazlar (durunca erir, yakında karda parıltılar), 🔭 çok uzaktaki şeyler göz gibi hafif yumuşar.
