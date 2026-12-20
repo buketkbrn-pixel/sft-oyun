@@ -417,7 +417,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.41</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.42</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -544,7 +544,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.41</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.42</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9356,12 +9356,12 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__mac && __mac.ui()) || (window.__dsim && __dsim.ui()) || (window.__rp && __rp.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__mac && __mac.ui()) || (window.__dsim && __dsim.ui()) || (window.__rp && __rp.ui()) || (window.__bots && __bots.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
 overlay.addEventListener('click', e => { if (!started && !e.target.closest('#mmPlay')) return; started = true; overlay.classList.add('st'); paused = false; overlay.style.display = 'none'; if (!touchMode) tryLock(); });
-canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !(window.__meka && __meka.ui()) && !(window.__rp && __rp.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
+canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__bots && __bots.ui()) && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !(window.__meka && __meka.ui()) && !(window.__rp && __rp.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
 let dragging = false;
 canvas.addEventListener('mousedown', e => {
   dragging = true;
@@ -10482,6 +10482,7 @@ function damagePlayer(dmg, dir) {
   if (dead || ADM.god || ADM.bubbleShield || window.__rcSafe > elapsed) return;   // 📞 hava desteği sırasında zarar yok   // admin: ölümsüzlük / baloncuk kalkanı
   if (HR.on && HR.shield) { hrShieldHit(); return; }   // 🛡️ el kalkanı
   if (ADM.ch_reflect) { dmg *= .5; const Q = player.position; nvBlast(Q.x, Q.y, Q.z, 3.5, 30 + dmg * 4, 0, 7); }
+  try { if (window.__bots) __bots.hurt(); } catch (e) {}   // 🤖 sana saldıranı botlar hatırlar
   hp = Math.max(0, hp - dmg); lastHurt = elapsed; hurtFlash = 1; shake = Math.max(shake, .3); play('hit', { oof: true }); play('monster', { gain: .5 });
   if (!ADM.noKnock) vel.addScaledVector(dir, 6);
   if (hp <= 0) {
@@ -11683,7 +11684,7 @@ function update(dt) {
     deadT += dt;
     charHolder.rotation.x = THREE.MathUtils.lerp(charHolder.rotation.x, -1.45, 1 - Math.exp(-8 * dt));
     charHolder.position.set(0, .1, 0);
-    if (deadT > 2 && !teleporting && !inRoyale) { const rv = () => { dead = false; hp = HPMAX; charHolder.rotation.x = 0; charHolder.position.y = 0; }; if (inArena && ARENA.theme === 'all') questReturn(rv); else if (inCity) cityRespawn(rv); else if (inMaker && window.__mk) __mk.respawn(rv); else teleport(false, rv); }
+    if (deadT > 2 && !teleporting && !inRoyale && !(window.__bots && __bots.holdRev())) { const rv = () => { dead = false; hp = HPMAX; charHolder.rotation.x = 0; charHolder.position.y = 0; }; if (inArena && ARENA.theme === 'all') questReturn(rv); else if (inCity) cityRespawn(rv); else if (inMaker && window.__mk) __mk.respawn(rv); else teleport(false, rv); }
   }
 
   if (charRig) {
@@ -28699,7 +28700,8 @@ function mpOnMsg(m) {
     case 'adr': mpAdmReply(m); break;
     case 'in': if (MP.ctlBy === f) mpCtlInput(m); break;
     case 'ann': mpAnnounce(m.text, f); break;
-    case 'hit': if (MP.set.pvp && !dead) { damagePlayer(m.d || 12, new THREE.Vector3(m.x || 0, 0, m.z || 0)); mpNote(`💥 ${mpName(f)} ${adT('vurdu')}`, 1.5); } break;
+    case 'bot': try { if (window.__bots) __bots.msg(m, f); } catch (e) { console.warn('bot ağ', e); } break;   // 🤖 botlar: konuşma, inşaat
+    case 'hit': try { if (window.__bots && MP.set.pvp) __bots.hitBy(f); } catch (e) {} if (MP.set.pvp && !dead) { damagePlayer(m.d || 12, new THREE.Vector3(m.x || 0, 0, m.z || 0)); mpNote(`💥 ${mpName(f)} ${adT('vurdu')}`, 1.5); } break;
     case 'npc': mpNpcRecv(m); break;
     case 'okul': try { if (window.__okul && __okul.net) __okul.net(m); } catch (e) { console.warn('okul ağ', e); } break;   // 🏫 zil ve olaylar herkes için aynı
     case 'hl': MP.houseLocks = MP.houseLocks || {}; MP.houseLocks[f] = !!m.on; break;
@@ -33505,6 +33507,7 @@ d('sftIdent', () => sftIdent);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
   d('INV', () => INV); d('AU', () => AU); d('buildDragon', () => buildDragon); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('setGiantSize', () => setGiantSize); d('icReg', () => icReg); d('icTwin', () => icTwin); d('mpOnMsg', () => mpOnMsg); d('mpNewPlayer', () => mpNewPlayer); d('mpState', () => mpState); d('giantTarget', () => giantTarget); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets);
+  d('ITEMS', () => ITEMS); d('ITEM_BUILD', () => ITEM_BUILD); d('BR_BMAT', () => BR_BMAT); d('mpTxtSprite', () => mpTxtSprite); d('mpName', () => mpName); d('admEmoTex', () => admEmoTex); d('admUnlocked', () => !!ADM_UNLOCK);   // 🤖 botlar.js
   d('FLOCK', () => FLOCK); d('lockStart', () => lockStart); d('lockList', () => lockList);   // 🎯   // 🔮
   d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('MPLOW', () => MPLOW); d('tabPressed', () => tabPressed); d('openPause', () => openPause); d('tpGo', () => tpGo); d('A12', () => A12); d('a12Apply', () => a12Apply); d('applyPR', () => applyPR); d('XMAP', () => XMAP); d('MP_REGIONS', () => MP_REGIONS); d('TP_LIST', () => TP_LIST); d('backBusy', () => () => !!(DRESS.open || TET.open || photoMode || INV.open || anyPanelOpen() || paused)); d('mpLowEval', () => mpLowEval); d('ankBlast', () => ankBlast); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
@@ -33540,6 +33543,7 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftSilahSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'silahlar.js'; s.onerror = () => console.warn('🔫 silahlar.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftEsya2Src'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'esyalar2.js'; s.onerror = () => console.warn('🎒 esyalar2.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftArayuzSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'arayuz.js'; s.onerror = () => console.warn('📱 arayuz.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftBotSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'botlar.js'; s.onerror = () => console.warn('🤖 botlar.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftHaritaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'haritalar.js'; s.onerror = () => console.warn('🗺️ haritalar.js yüklenemedi'); document.head.appendChild(s); }
 
 const sftLoop = dtF => {

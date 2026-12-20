@@ -251,3 +251,17 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   - 🌕 Ay Üssü: 170 yeni krater, radyo çanaklı ikinci istasyon, düşmüş eski sonda.
   - 💎 Kristal Mağara: dev mağara; 4 yeni parlayan yer altı gölü, yüzlerce yeni kristal (çınlar), sarkıt, dikit ve sütun.
 - 🌊 Kıyılarda derin suya yürünmez (sığ suda yürünür). Uzaktaki çimen / kaya / ağaç öbekleri çizilmez → büyük haritalar da akıcı.
+
+### 18.42
+- 🤖 **Botlar** (admin paneli → en üstte): en çok 100 bot, hepsi "Men" çöp adam. Üst çubukta hızlı tuşlar (+1, +10, 🫡 Beni koru, 👣, 🗑️),
+  **🤖 Botlar** tuşu Bot Komuta Merkezi'ni açar.
+  - 🎨 Renk ve yetenekler bir kez seçilir, bütün botlara uygulanır ve hatırlanır: 🛝 kayma, 🛡️ kalkan, 🦘 zıplama, 🕊️ uçma, 🦖 dev.
+  - 📋 Bütün botlar listede görünür (no, emir, eşya, can); dokunarak seçilir, emirler seçilenlere gider (seçili yoksa hepsine).
+  - 🎖️ Emirler: ⚔️ Saldır (kime? tüm düşmanlar / çok oyunculudaki oyuncular — oyunculara yalnızca PvP açıkken), 🛡️ Savun (beni / tüm müttefikler / bir oyuncu),
+    🫡 Beni koru (sana saldıran her şeye saldırırlar), 👣 Takip et, ✋ Bekle, 🎒 Eşya al (bütün eşyalar; sağ el / sol el / iki el),
+    📏 Sıraya gir (arkanda büyük ve eşit aralıklı sıra), 🐍 Kuyruk (4'lü sıralar halinde arkandan), 🏗️ İnşaat (yerini seçersin; Battle Royale tahtalarıyla
+    🏠 ev, 🏰 kale, 🧱 sur, 🗼 kule — merdivenleriyle, üstlerine çıkılır), ❤️‍🩹 Dirilt (düşen botları ve seni kaldırırlar, kendiliğinden de yaparlar),
+    🦶 Ez (dev botlar ezer; savunurken de ezerler), 📝 Özel görev (nöbet, devriye, dans, selam, kutlama, otur, antrenman, keşif ya da kendin yaz).
+  - Her emirde "Başım üstüne abi!" derler (balon + ses). 🗑️ Seçili botu kaldır · 💥 Tüm botları kaldır · 🧹 Yapıları kaldır.
+  - 🌐 Çok oyunculuda botlar, konuşmaları ve yapılar herkeste aynı görünür (az veriyle). Uzaktaki botlar hafif çizilir → akıcı.
+  - Botlar köylülere / insanlara asla vurmaz; okulda kavga, silah ve dev yok.
