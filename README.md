@@ -280,3 +280,12 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🚶 Uzaktaki botlar artık donuk kaymıyor: hafif kopyaları da adım atıyor, el sallıyor, yere düşüyor. Yakın/uzak geçişinde botlar titremiyor.
 - ⚡ 200 bot akıcı çalışsın diye: duran bot zemini yeniden ölçmüyor, uzaktakiler sırayla ölçüyor, uzaktakiler sahneden çıkarılıyor
   (200 botun bilgisayardaki ek yükü kare başına ~10 ms'den ~2–4 ms'ye indi).
+
+### 18.43
+- 🎥 **Video kaydı** (yeni `kayit.js`): ⏸ Durdurma menüsü → **🎥 Video kaydet** (oyun devam eder, kayıt başlar) · bilgisayarda **Ctrl'ye kısa bas** = başlat / durdur.
+  Videoya yalnızca oyunun görüntüsü ve sesi girer — tuşlar, joystick, admin paneli, menüler ve mesajlar girmez. Üstte **● REC 0:12 ⏹ Durdur** göstergesi (o da kayda girmez).
+  Durdurunca video doğrudan kaydedilir (MP4; tarayıcı desteklemiyorsa WebM). Claude içinde açıksa kaydetmeden önce onay sorulur. En uzun: bilgisayarda 10 dk, telefonda 6 dk.
+- 📷 **Ekran görüntüsü**: ⏸ menü → **📷 Ekran görüntüsü** · bilgisayarda **Ctrl + S** (yine yalnızca oyun görüntüsü, PNG).
+- 📸 **Foto modu**: **🎥 Video çek** (seçtiğin filtre ve 🎞️ sinema bantlarıyla birlikte kaydedilir) ve yeni **Hareket** satırı:
+  **🤸 Takla · 🔄 Ters takla · ↪️ Sağa yan takla · ↩️ Sola yan takla** — çöp adam çömelir, zıplar, havada toplanıp (yan taklada kollar-bacaklar açık) tam bir tur döner ve yere iner.
+  Art arda basınca sıradaki hareket bitince başlar. Drone ile etrafında dönerken video çekebilirsin.

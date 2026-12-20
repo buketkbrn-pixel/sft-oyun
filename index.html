@@ -417,7 +417,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.42.2</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.43</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -544,7 +544,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.42.2</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.43</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9180,7 +9180,7 @@ const CONTROLS = [
   ['🗺️ Görev dünyası ve başarılar', [['V (havalimanı)', 'Uç: Buzullar, Çöl ya da Görev dünyası (3)'], ['V (portal) / içinden geç', 'Canavar Dünyası: oyundaki bütün canavarlar bir arada'], ['V (görev ustası)', 'Görevini öğren · biten görev ekstra para verir'], ['Her yenilen canavar', '5 🪙 para · her para yeni bir seviye ve bir başarı'], ['⏸ → 🏆 Başarılar', 'Para, seviye ve açılan başarılar (ana menüde de)']]],
   ['🛠️ Admin', [['M', 'Admin paneli: zaman dondurma, ölümsüzlük, süper hız, ışınlanma, havai fişek, araba, ejderha… 560 özellik (önce Ayarlar → 🔐 Admin bölümüne kodu yaz; sağ üstteki 🛠️ düğmesi de açar)']]],
   ['🪳 Hamam böceği (Ayarlar → Karakter)', [['A / Boşluk', 'Zıpla · havada tekrar: çift zıplama (takla)'], ['Havada A basılı', 'Kanat açıp süzül'], ['B / E / sol tık', 'Dönme saldırısı'], ['Dururken', 'Trend dansı yapar']]],
-  ['🎥 Kamera', [['Fare', 'Etrafa bak'], ['Tekerlek', 'Yakınlaş / uzaklaş (sonuna kadar: 1. şahıs)'], ['Esc', 'Fareyi serbest bırak'], ['F', 'Tam ekran'], ['Tab', 'Menü: oyunu durdur, foto modu, ayarlar']]],
+  ['🎥 Kamera', [['Fare', 'Etrafa bak'], ['Tekerlek', 'Yakınlaş / uzaklaş (sonuna kadar: 1. şahıs)'], ['Esc', 'Fareyi serbest bırak'], ['F', 'Tam ekran'], ['Ctrl (kısa bas)', 'Video kaydını başlat / durdur (yalnızca oyun görüntüsü ve sesi; tuşlar, paneller girmez)'], ['Ctrl + S', 'Ekran görüntüsü'], ['Tab', 'Menü: oyunu durdur, foto modu, ayarlar']]],
   ['🚘 Yeni araçlar (Admin → 🚘)', [['V', 'Yanındaki araca bin / in'], ['W A S D', 'Sür · uçan araçlar baktığın yöne gider'], ['Boşluk / C', 'Zıpla · uçarken yüksel / alçal'], ['Shift', 'Hızlan'], ['E / sol tık', 'Aracın özel gücü: nitro, şok dalgası, top, füze, lazer, köpük, yıldız…'], ['🦖 T-rex', 'Çağırınca koşarak gelir ve oturur · E kükre (yakındakiler hasar alır) · Q yerdekini ısır · yürürken ezer']]],
   ['🖐️ El ragdoll (Tab → 🖐️)', [['1 – 9', 'Envanter çubuğu: ✋ Al · 🎾 Oyna · 👉 Dürt · 🫸 İt · ✊ Ez · 🛡️ Koru · 🏋️ Kaldır · 👋 Selamla · 🤲 Avuçla'], ['+ / −', 'Radgol boyu (0,5× – 10×)'], ['Sol tık', 'Seçili aracı kullan'], ['Q / sağ tık', 'Elindekini fırlat'], ['W A S D', 'Baktığın yöne süzül (hep uçarsın)'], ['Boşluk / C', 'Yüksel / alçal'], ['E', 'Hızlan']]],
   ['🏙️ Şehir (✈️ 4 · Durdur menüsü)', [['U', 'Telefon: işler, hobiler, dairen, araba çağır · devken: dev güçleri menüsü'], ['J', 'Yanındaki kişiyle konuş: sohbet, eve davet, laf at, para ver, selfie'], ['V', 'Yemek, hobi, araba çal, daireye gir, hastane, polis, banka, garaj'], ['Dev: T / J / H / K / N', 'Kükre (elinde araba varsa sök) · alkış · ateş nefesi · deprem · süper zıplama'], ['Dev: binaya yürü', 'Gökdelene tırman, çatıda dur'], ['⭐', 'Suç işlersen polis kovalar; sakin kalırsan yıldızlar söner']]],
@@ -9201,7 +9201,7 @@ const CONTROLS = [
   ['🗺️ Köy', [['V (maceracı)', 'Köy merkezindeki maceracıyla konuş: canavar, zombi, iskelet evreni ya da parkur (1-5 ile seç)'], ['V (arena portalı)', 'Köye dön'], ['V (kapı)', 'Eve, kendi evine, AVM\'ye gir'], ['V (çukur)', 'İris kapıdan atla → giyinme odası'], ['H', 'Evdeki komşuyla çay iç'], ['1 / 2', 'Sohbette evet / hayır']]],
   ['🏠 Kendi evim', [['V', 'Merdiven, yatak, koltuk, mutfak, temizlik…'], ['H', 'Çay koy / iç · yemek ye'], ['J', 'Komşuyu davet et'], ['T', 'Televizyon: video seç, aç / kapat'], ['V (dolap)', 'Giyinme odasına git'], ['V (bilgisayar)', 'Tetris oyna']]],
   ['🎮 Tetris', [['← →', 'Kaydır'], ['↑ / X', 'Döndür'], ['↓', 'Hızlı in'], ['Boşluk', 'Bırak'], ['P', 'Duraklat'], ['Esc / Tab', 'Çık']]],
-  ['📸 Foto modu', [['Tab → 📸', 'Foto modunu aç'], ['Fare (sürükle)', 'Kadraj'], ['W A S D', 'Drone ile gez'], ['Boşluk / C', 'Drone yukarı / aşağı'], ['Tekerlek', 'Görüş açısı'], ['Enter / P', 'Fotoğraf çek']]],
+  ['📸 Foto modu', [['Tab → 📸', 'Foto modunu aç'], ['Fare (sürükle)', 'Kadraj'], ['W A S D', 'Drone ile gez'], ['Boşluk / C', 'Drone yukarı / aşağı'], ['Tekerlek', 'Görüş açısı'], ['Enter / P', 'Fotoğraf çek'], ['🎥 Video çek / Ctrl', 'Video kaydı (filtre ve sinema bantlarıyla)'], ['Hareket', '🤸 Takla · 🔄 Ters takla · ↪️ Sağa · ↩️ Sola yan takla']]],
   ['🌗 Gece / gündüz ve hava', [['N', 'Geceye / gündüze geç (zaman hızla akar)'], ['⚙️ Ayarlar', 'Saati, gün uzunluğunu ve hava durumunu seç']]],
   ['🥋 Süper dövüş (envanter)', [['Sol tık (basılı: seri)', 'Bir sağdan bir soldan geniş vuruş'], ['Sağ tık', 'Dönme tekmesi: etrafındakileri savurup uzağa fırlatır'], ['G / orta tık', 'Enerji topu: en yakındakine kilitlenir, tek atar, çok uzağa uçurur'], ['Telefon', 'Saldırı yeri üçe bölünür: 👊 vuruş · 🦵 tekme · 🔵 enerji']]],
   ['🛡️ Güç alanı', [['R (basılı) / kalkan düğmesi', 'Beşgen ve dikdörtgenlerden her yönü kapatan güç alanı']]],
@@ -9421,6 +9421,7 @@ function fpToggle() {
   fpBtnSync();
 }
 Object.assign(L_EN, { '👁️ 1. şahıs': '👁️ 1st person', '🎥 3. şahıs': '🎥 3rd person' });
+Object.assign(L_EN, { 'Ctrl (kısa bas)': 'Ctrl (tap)', 'Video kaydını başlat / durdur (yalnızca oyun görüntüsü ve sesi; tuşlar, paneller girmez)': 'Start / stop video recording (game picture and sound only; no buttons or panels)', 'Ekran görüntüsü': 'Screenshot', '🎥 Video çek / Ctrl': '🎥 Record video / Ctrl', 'Video kaydı (filtre ve sinema bantlarıyla)': 'Video recording (with filter and cinema bars)', 'Hareket': 'Moves', '🤸 Takla · 🔄 Ters takla · ↪️ Sağa · ↩️ Sola yan takla': '🤸 Front flip · 🔄 Backflip · ↪️ Right · ↩️ Left side flip' });
 Object.assign(L_EN, {"Men": "Men", "🕴️ Men": "🕴️ Men", "Faruk": "Faruk", "🗿 Faruk": "🗿 Faruk", "Men'in tüm yetenekleri, 3D anime model": "All of Men's abilities, 3D anime model", "Yeni! 3D anime model, Men'in tüm yetenekleri": "New! 3D anime model, all of Men's abilities", "Yeni! Senin yüklediğin model · Men'in tüm yetenekleri": "New! Your uploaded model · all of Men's abilities", "Kıyafetler sadece Men karakterde görünür (GLB karakter yüklü).": "Clothes only show on Men (GLB character loaded).", "Odada kendi model (GLB) yasak — Men'e döndün": "Custom models (GLB) are not allowed in this room — back to Men", "Men gibi": "Like Men", "Men sana benzedi!": "Men now looks like you!", "Kaslı Men · keskin hatlar, sert bakış · tüm yetenekler": "Muscular Men · sharp outlines, stern stare · all abilities", "Faruk sinematik bass": "Faruk cinematic bass"});   // 🕴️ Men · 🗿 Faruk (yeni adlar)
 
 Object.assign(L_EN, {"Faruk, Men'in kaslı hâli: kas hatları belirgin, kaşlar çatık, göz kapakları yarı kapalı, yürürken göğsünü şişirip kollarını açarak kasılarak yürür. Bir süre durunca kollarını kavuşturup sinematik poz verir (sinema şeritleri + bass). Vücut ve kafa rengi yukarıdaki 🎨 Karakter renkleri'nden değişir; foto modunda 🗿 Faruk pozu da var.": "Faruk is the muscular version of Men: defined muscle lines, furrowed brows, half-closed eyelids, and a tense walk with chest out and arms spread. Stand still for a while and he crosses his arms for a cinematic pose (film bars + bass). Body and head colours change in 🎨 Character colours above; photo mode has a 🗿 Faruk pose too."});
@@ -33544,6 +33545,7 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftEsya2Src'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'esyalar2.js'; s.onerror = () => console.warn('🎒 esyalar2.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftArayuzSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'arayuz.js'; s.onerror = () => console.warn('📱 arayuz.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftBotSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'botlar.js'; s.onerror = () => console.warn('🤖 botlar.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'), ms = document.getElementById('sftKayitSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kayit.js'; s.onerror = () => console.warn('🎥 kayit.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftHaritaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'haritalar.js'; s.onerror = () => console.warn('🗺️ haritalar.js yüklenemedi'); document.head.appendChild(s); }
 
 const sftLoop = dtF => {
@@ -33554,7 +33556,7 @@ const sftLoop = dtF => {
   if (window.__rp && __rp.on()) {   // 🎬 tekrar izleme: oyun mantığı durur, kayıt oynatılır
     try { __rp.play(dt); } catch (e) { sftErr(e); }
     try { if (VRMA.state === 'ready' && VRMA.wrap.visible) { player.updateMatrixWorld(true); vrmUpdate(0); } npcMgrTick(0); updateSky(); updateMountains(); updateSunFx(dt); } catch (e) {}
-    try { renderFrame(); } catch (e) { sftErr(e); } return;
+    try { renderFrame(); } catch (e) { sftErr(e); } try { if (window.__kayit) __kayit.post(); } catch (e) {} return;   // 🎥 tekrar izleme de videoya kaydedilebilir
   }
   if (photoMode) updatePhoto(dt);        // foto modu: oyun donuk, sadece kamera hareket eder
   else if (!paused) { try { fbPre(); tmpRotUndo(); } catch (e) { sftErr(e); } try { try { mpxPre(); } catch (e) {} vehUpdate(dt); update(dt); if (ADM.fast) update(dt); } finally { try { mpxRestore(); } catch (e) {} } }          // menü açıkken oyun donar · admin: hızlı zaman
@@ -33599,7 +33601,9 @@ const sftLoop = dtF => {
   if (DRONE.on) try { droneCam(DT_LAST); } catch (e) { sftErr(e); }
   else if (FXS.cam) try { FXS.cam(DT_LAST); } catch (e) { sftErr(e); FXS.cam = null; }
   if (FXS.post) try { FXS.post(DT_LAST); } catch (e) { sftErr(e); FXS.post = null; }   // 🦾 eşyanın kameraya bağlı görünümü (kamera yerleştikten sonra)
+  try { if (window.__kayit) __kayit.pre(DT_LAST); } catch (e) {}   // 🤸 foto modu hareketleri (takla, yan takla)
   try { renderFrame(); } catch (e) { sftErr(e); }
+  try { if (window.__kayit) __kayit.post(); } catch (e) {}   // 🎥 video kaydı / 📷 ekran görüntüsü: çizimden hemen sonra (yalnızca oyun görüntüsü)
 };
 renderer.setAnimationLoop(t => { if (window.__gercek && __gercek.skip && __gercek.skip(t)) return; sftLoop(); });   // 🎞️ FPS sınırı (pil / ısınma)
 try { Object.defineProperty(window.__sftG, 'frame', { value: sftLoop }); } catch (e) {}
