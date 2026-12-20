@@ -289,3 +289,8 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 📸 **Foto modu**: **🎥 Video çek** (seçtiğin filtre ve 🎞️ sinema bantlarıyla birlikte kaydedilir) ve yeni **Hareket** satırı:
   **🤸 Takla · 🔄 Ters takla · ↪️ Sağa yan takla · ↩️ Sola yan takla** — çöp adam çömelir, zıplar, havada toplanıp (yan taklada kollar-bacaklar açık) tam bir tur döner ve yere iner.
   Art arda basınca sıradaki hareket bitince başlar. Drone ile etrafında dönerken video çekebilirsin.
+
+### 18.43.1
+- 🚁 **Drone hareketleri** (foto modu → **🚁 Drone** satırı): **🤸 Takla · 🔄 Ters takla · ↪️ Sağa tur · ↩️ Sola tur**.
+  Kameranın kendisi (bizim görüntümüz) takla atar / yana tam tur döner, dönerken biraz yükselip iner — 🎥 videoda ve 📷 ekran görüntüsünde de görünür.
+  Karakter hareketleri (**🧍 Karakter** satırı) aynen duruyor; ikisi aynı anda da yapılabilir.

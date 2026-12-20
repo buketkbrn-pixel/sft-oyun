@@ -2,7 +2,9 @@
    Kayda yalnızca oyunun görüntüsü (ve sesi) girer: tuşlar, admin paneli, menüler, mesajlar girmez.
    ⏸ Durdurma menüsü: 🎥 Video kaydet · 📷 Ekran görüntüsü.
    ⌨️ Bilgisayar: Ctrl'ye kısa bas = kaydı başlat / durdur · Ctrl + S = ekran görüntüsü.
-   📸 Foto modu: 🎥 Video (filtre ve sinema bantlarıyla) + Hareket: 🤸 Takla · 🔄 Ters takla · ↪️ Sağa yan takla · ↩️ Sola yan takla. */
+   📸 Foto modu: 🎥 Video (filtre ve sinema bantlarıyla)
+     🧍 Karakter: 🤸 Takla · 🔄 Ters takla · ↪️ Sağa yan takla · ↩️ Sola yan takla
+     🚁 Drone (kameranın kendisi döner, video ve ekran görüntüsünde görünür): 🤸 Takla · 🔄 Ters takla · ↪️ Sağa tur · ↩️ Sola tur. */
 (() => {
 if (window.__kayit) return;
 const boot = () => { const G = window.__sftG; if (!G || !G.renderer || !G.charHolder || !G.playerRig || !document.getElementById('pause') || !document.getElementById('pShot') || !document.getElementById('pPhoto')) return setTimeout(boot, 400); try { init(G); } catch (e) { console.error('kayit.js', e); } };
@@ -126,7 +128,7 @@ body.photo #sftRec#sftRec#sftRec#sftRec.on,body.photo #sftRecT#sftRecT#sftRecT#s
 body.photo #sftRecT#sftRecT{bottom:calc(120px + env(safe-area-inset-bottom))}
 body.touch #pRec small,body.touch #pShot2 small{display:none}
 #pause #pRec.rec{background:#b71c1c}#photoUI #pVid.rec{background:#c62828;color:#fff}
-#photoUI #pActs button.on{outline:2px solid #ffd166}`;
+#photoUI #pActs button.on,#photoUI #pDActs button.on{outline:2px solid #ffd166}`;
   document.head.appendChild(css);
   document.body.insertAdjacentHTML('beforeend', `<div id="sftRec"><i></i><span>REC</span><b id="sftRecS">0:00</b><button type="button">⏹ ${tt('Durdur', 'Stop')}</button></div><div id="sftRecT"><span></span><button type="button" class="dl">⬇️ ${tt('Tekrar indir', 'Download again')}</button><button type="button" class="x">✕</button></div>`);
   const recEl = $('sftRec'), toastEl = $('sftRecT');
@@ -150,9 +152,14 @@ body.touch #pRec small,body.touch #pShot2 small{display:none}
   $('pShot').insertAdjacentHTML('afterend', `<button id="pVid" type="button"></button>`);
   const pVid = $('pVid'); pVid.addEventListener('click', e => { e.stopPropagation(); toggle(); });
   const grp = document.createElement('div'); grp.className = 'grp'; grp.id = 'pActs';
-  grp.innerHTML = `<span>${tt('Hareket', 'Moves')}</span><button type="button" data-act="front">🤸 ${tt('Takla', 'Front flip')}</button><button type="button" data-act="back">🔄 ${tt('Ters takla', 'Backflip')}</button><button type="button" data-act="right">↪️ ${tt('Sağa yan takla', 'Side flip right')}</button><button type="button" data-act="left">↩️ ${tt('Sola yan takla', 'Side flip left')}</button>`;
+  grp.innerHTML = `<span>🧍 ${tt('Karakter', 'Character')}</span><button type="button" data-act="front">🤸 ${tt('Takla', 'Front flip')}</button><button type="button" data-act="back">🔄 ${tt('Ters takla', 'Backflip')}</button><button type="button" data-act="right">↪️ ${tt('Sağa yan takla', 'Side flip right')}</button><button type="button" data-act="left">↩️ ${tt('Sola yan takla', 'Side flip left')}</button>`;
   $('pShot').parentElement.before(grp);
   grp.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; e.stopPropagation(); act(b.dataset.act); });
+  // 🚁 drone hareketleri: kameranın kendisi takla atar / yana tur döner
+  const dgrp = document.createElement('div'); dgrp.className = 'grp'; dgrp.id = 'pDActs';
+  dgrp.innerHTML = `<span>🚁 Drone</span><button type="button" data-dact="front">🤸 ${tt('Takla', 'Flip')}</button><button type="button" data-dact="back">🔄 ${tt('Ters takla', 'Backflip')}</button><button type="button" data-dact="right">↪️ ${tt('Sağa tur', 'Roll right')}</button><button type="button" data-dact="left">↩️ ${tt('Sola tur', 'Roll left')}</button>`;
+  grp.after(dgrp);
+  dgrp.addEventListener('click', e => { const b = e.target.closest('[data-dact]'); if (!b) return; e.stopPropagation(); dact(b.dataset.dact); });
 
   function ui() {
     recEl.classList.toggle('on', R.on); if (R.on) $('sftRecS').textContent = fmt((performance.now() - R.t0) / 1000);
@@ -199,7 +206,24 @@ body.touch #pRec small,body.touch #pShot2 small{display:none}
     A.k = null; A.base = null; A.j = null; grp.querySelectorAll('[data-act]').forEach(b => b.classList.remove('on'));
     if (A.q && inPhoto()) { const k = A.q; A.q = null; act(k); } else A.q = null;
   }
+  /* ---------- 🚁 drone hareketleri: kamera (bizim görüntümüz) kendi etrafında tam tur döner ---------- */
+  const D = { k: null, t: 0, dur: 1.2, q: null }, DQ = new T.Quaternion(), AX = new T.Vector3(1, 0, 0), AZ = new T.Vector3(0, 0, 1);
+  function dact(k) {
+    if (!inPhoto()) return; if (D.k) { D.q = k; return; }
+    D.k = k; D.t = 0; D.dur = k === 'front' || k === 'back' ? 1.2 : 1.05;
+    dgrp.querySelectorAll('[data-dact]').forEach(b => b.classList.toggle('on', b.dataset.dact === k));
+  }
+  function droneStep(dt) {
+    if (!D.k) return; if (!inPhoto()) { D.k = D.q = null; dgrp.querySelectorAll('[data-dact]').forEach(b => b.classList.remove('on')); return; }
+    D.t += Math.min(Math.max(dt || .016, 0), .05); const u = Math.min(1, D.t / D.dur), cam = G.camera, side = D.k === 'left' || D.k === 'right';
+    // takla: burun öne düşer, tam tur (ters taklada geriye) · yan tur: görüntü sağa / sola tam döner. Kamerayı her karede foto modu yeniden kurar, dönüş birikmez
+    const ang = TAU * s5(u) * (D.k === 'front' || D.k === 'right' ? -1 : 1);
+    cam.quaternion.multiply(DQ.setFromAxisAngle(side ? AZ : AX, ang));
+    cam.position.y += Math.sin(PI * u) * (side ? .5 : .9);   // dönerken biraz yükselip iner
+    if (u >= 1) { D.k = null; dgrp.querySelectorAll('[data-dact]').forEach(b => b.classList.remove('on')); if (D.q && inPhoto()) { const k = D.q; D.q = null; dact(k); } else D.q = null; }
+  }
   function pre(dt) {
+    droneStep(dt);
     if (!A.k) return; if (!inPhoto()) { A.q = null; end(true); return; }   // foto modundan çıkınca duruşu foto modu zaten geri koyar
     A.t += Math.min(Math.max(dt || .016, 0), .05); const u = Math.min(1, A.t / A.dur), H = G.charHolder, side = A.k === 'left' || A.k === 'right';
     // zaman çizelgesi: 0–.15 çömel · .15–.85 havada (dönüş) · .85–1 yere in, doğrul
@@ -220,6 +244,6 @@ body.touch #pRec small,body.touch #pShot2 small{display:none}
     if (u >= 1) { snd('land'); end(false); }
   }
 
-  window.__kayit = { pre, post, start, stop, toggle, shot, act, st: () => ({ on: R.on, stopping: R.stopping, mime: R.mime, ext: R.ext, w: R.w, h: R.h, chunks: R.chunks.length, blob: R.blob ? R.blob.size : 0, name: R.name, act: A.k }) };
+  window.__kayit = { pre, post, start, stop, toggle, shot, act, dact, st: () => ({ dact: D.k, on: R.on, stopping: R.stopping, mime: R.mime, ext: R.ext, w: R.w, h: R.h, chunks: R.chunks.length, blob: R.blob ? R.blob.size : 0, name: R.name, act: A.k }) };
 }
 })();
