@@ -265,3 +265,10 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   - Her emirde "Başım üstüne abi!" derler (balon + ses). 🗑️ Seçili botu kaldır · 💥 Tüm botları kaldır · 🧹 Yapıları kaldır.
   - 🌐 Çok oyunculuda botlar, konuşmaları ve yapılar herkeste aynı görünür (az veriyle). Uzaktaki botlar hafif çizilir → akıcı.
   - Botlar köylülere / insanlara asla vurmaz; okulda kavga, silah ve dev yok.
+
+### 18.42.1
+- 📱 **Botlar artık admin panelinde diğerleri gibi bir bölüm**: en üstte **🤖 Botlar ▸** başlığına dokununca açılır; bütün tuşlar orada
+  (ekle +1/+5/+10/+25/+50, kaldır, renk, yetenekler, bot listesi, bütün emirler ve alt seçimler — Kime? / Kimi? / Eşya / İnşaat / Özel görev, ← Geri).
+  Ayrı açılan "Bot Komuta Merkezi" penceresi ve üstteki çubuk kaldırıldı (telefonda kapanmıyordu).
+- 🏗️ İnşaatta yer seçerken alttaki ✅ / ↻ / ✕ tuşları dokunmatik kumandaların üstünde; ✕ deyince admin paneli geri açılır.
+- 🐞 Admin aramasında, modüllerin sonradan eklediği bölümler yüzünden çıkan çökme düzeltildi.

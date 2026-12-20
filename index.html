@@ -417,7 +417,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.42</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.42.1</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -544,7 +544,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.42</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.42.1</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -17934,7 +17934,7 @@ const adName = f => LANG === 'en' ? f.en : f.tr;
 function admRender() {
   const body = $('admBody');
   let gi = 0;
-  body.innerHTML = cheatHTML() + ADM_LIST.map(([cat, catEn, items], ci) => `<div class="ac${ADM.col && ADM.col[ci] ? ' col' : ''}" data-ci="${ci}" style="--i:${gi++ % 24}">${LANG === 'en' ? catEn : cat}</div><div class="agw${ADM.col && ADM.col[ci] ? ' col' : ''}"><div class="ag">` + items.map(([id, ic, tr, en], k) => `<button data-adm="${id}" class="${ADM[id] === true ? 'on' : ''}" style="--i:${Math.min(k, 18) + (ci < 2 ? ci * 4 : 6)}"><i>${ic}</i>${LANG === 'en' ? en : tr}</button>`).join('') + '</div></div>').join('');
+  body.innerHTML = (window.__botsAdmHTML ? window.__botsAdmHTML() : '') + cheatHTML() + ADM_LIST.map(([cat, catEn, items], ci) => `<div class="ac${ADM.col && ADM.col[ci] ? ' col' : ''}" data-ci="${ci}" style="--i:${gi++ % 24}">${LANG === 'en' ? catEn : cat}</div><div class="agw${ADM.col && ADM.col[ci] ? ' col' : ''}"><div class="ag">` + items.map(([id, ic, tr, en], k) => `<button data-adm="${id}" class="${ADM[id] === true ? 'on' : ''}" style="--i:${Math.min(k, 18) + (ci < 2 ? ci * 4 : 6)}"><i>${ic}</i>${LANG === 'en' ? en : tr}</button>`).join('') + '</div></div>').join('');
   $('admCnt').textContent = Object.keys(ADM_F).length + ' ' + adT('özellik');
   admFilter(); admBadge();
 }
@@ -17942,7 +17942,7 @@ function admFilter() {
   const q = ($('admQ').value || '').trim().toLocaleLowerCase('tr');
   for (const ag of document.querySelectorAll('#admBody .ag')) {
     let any = false;
-    for (const b of ag.children) { const f = ADM_F[b.dataset.adm], hit = !q || (f.tr + ' ' + f.en).toLocaleLowerCase('tr').includes(q); b.classList.toggle('hid', !hit); any ||= hit; }
+    for (const b of ag.children) { const f = ADM_F[b.dataset.adm] || { tr: b.textContent, en: b.textContent }, hit = !q || (f.tr + ' ' + f.en).toLocaleLowerCase('tr').includes(q); b.classList.toggle('hid', !hit); any ||= hit; }
     const w = ag.parentElement; w.classList.toggle('hid', !any); w.previousElementSibling.classList.toggle('hid', !any);
     if (q && any) { w.classList.remove('col'); w.previousElementSibling.classList.remove('col'); }
   }
@@ -33515,7 +33515,7 @@ d('sftIdent', () => sftIdent);
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
-  d('admToggle', () => admToggle); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('LANG', () => LANG);
+  d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('LANG', () => LANG);
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftRaceSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'race.js'; s.onerror = () => console.warn('🗺️ race.js yüklenemedi'); document.head.appendChild(s); }   // 🏎️ yarış

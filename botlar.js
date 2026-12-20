@@ -176,7 +176,7 @@ function init(G) {
   // 📍 yer seçme (ekranın ortasındaki noktaya hayalet kutu)
   const PLACE = { on: false, type: null, rot: 0, ghost: null, x: 0, z: 0, ok: false };
   function placeStart(type) {
-    PLACE.on = true; PLACE.type = type; PLACE.rot = 0; panelShow(false); const D = SDEF[type];
+    PLACE.on = true; PLACE.type = type; PLACE.rot = 0; const D = SDEF[type];
     if (PLACE.ghost) G.scene.remove(PLACE.ghost); const g = new T.Group(); const fp = D.fp; const box = new T.Mesh(new T.BoxGeometry(fp[0], 6, fp[1]), new T.MeshBasicMaterial({ color: 0x4cff8a, transparent: true, opacity: .16, depthWrite: false, toneMapped: false })); box.position.y = 3; g.add(box);
     const ed = new T.LineSegments(new T.EdgesGeometry(box.geometry), new T.LineBasicMaterial({ color: 0x7cffb0, transparent: true, opacity: .9, toneMapped: false })); ed.position.y = 3; g.add(ed);
     const ar = new T.Mesh(new T.ConeGeometry(.8, 1.6, 4).rotateX(PI / 2), new T.MeshBasicMaterial({ color: 0xffe066, toneMapped: false })); ar.position.set(0, .6, fp[1] / 2 + 1.4); g.add(ar);   // kapı yönü
@@ -192,7 +192,7 @@ function init(G) {
   }
   function placeDone(ok) {
     if (!PLACE.on) return; PLACE.on = false; placeUI(false); if (PLACE.ghost) { G.scene.remove(PLACE.ghost); PLACE.ghost = null; }
-    if (!ok) { panelShow(true); return; }
+    if (!ok) { panelShow(true); return; }   // vazgeçince admin paneli geri açılır
     const S = structMake(PLACE.type, PLACE.x, PLACE.z, PLACE.r, 'me'); netSend({ k: 'bs', sid: S.sid, ty: S.type, x: r1(S.x), y: r1(S.y), z: r1(S.z), r: S.rot });
     order({ k: 'build', sid: S.sid });
   }
@@ -426,7 +426,7 @@ function init(G) {
     else if (m.k === 'bx') { for (const S of STR.slice()) if (S.owner === f && (!m.sid || S.sid === m.sid)) structRemove(S); }
   }
   window.__bots = {
-    BOTS, STR, REM, CFG, addBots, removeBots, order, structMake, structPlace, dbg: () => ({ FR, ui: UI.open, place: PLACE.on }), ui: () => UI.open,
+    BOTS, STR, REM, CFG, addBots, removeBots, order, structMake, structPlace, dbg: () => ({ FR, ui: UI.open, place: PLACE.on, view: UI.view, col: UI.col }), ui: () => false, admHTML: () => window.__botsAdmHTML ? window.__botsAdmHTML() : '',
     msg: onMsg,
     hitBy: f => { AGG.set('pl:' + f, now() + 15); },
     hurt: () => { const p = P(); for (const t of enemies()) if (Math.hypot(t.p.x - p.x, t.p.z - p.z) - (t.r || 0) < 8) AGG.set(t.id, now() + 15); },
@@ -434,115 +434,148 @@ function init(G) {
   };
   const holdRev = { t0: 0 };
 
-  /* ---------- 🖥️ arayüz: admin panelinin en üstü + komuta merkezi ---------- */
+  /* ---------- 🖥️ arayüz: admin panelinde diğerleri gibi bir bölüm (🤖 Botlar ▸) — bütün tuşlar burada ---------- */
   const css = document.createElement('style'); css.textContent = `
-#botBar{display:flex;gap:6px;align-items:center;padding:8px 10px;margin:0 0 6px;background:linear-gradient(135deg,rgba(30,136,229,.28),rgba(124,77,255,.22));border:1px solid rgba(124,247,255,.35);border-radius:18px;flex-wrap:wrap}
-#botBar button{border:0;border-radius:14px;padding:7px 11px;font:600 13px system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.12);cursor:pointer}
-#botBar button.main{background:#1e88e5;font-size:14px}#botBar button:active{transform:scale(.96)}
-#botPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(560px,96vw);max-height:92vh;overflow:auto;z-index:100060;background:rgba(18,22,30,.97);color:#eef3ff;border-radius:26px;border:1px solid rgba(124,247,255,.25);box-shadow:0 20px 60px rgba(0,0,0,.55);font:14px system-ui,sans-serif;opacity:0;pointer-events:none;transition:.18s}
-#botPanel.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-#botPanel .bh{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:14px 16px 10px;background:rgba(18,22,30,.98);z-index:2;border-bottom:1px solid rgba(255,255,255,.08)}
-#botPanel .bh b{font-size:17px}#botPanel .bh .sp{flex:1}#botPanel .x{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
-#botPanel .sec{padding:10px 16px}#botPanel h4{margin:6px 0 8px;font-size:13px;letter-spacing:.3px;color:#9fd8ff;text-transform:uppercase}
-#botPanel .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#botPanel .chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:8px 12px;font:600 13px system-ui;cursor:pointer}
-#botPanel .chip.on{background:#1e88e5;border-color:#7cc8ff}#botPanel .chip.red{background:#c62828;border-color:#ff8a80}#botPanel .chip.dis{opacity:.45}
-#botPanel .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
-#botPanel .cmd{border:0;border-radius:18px;padding:12px 8px;font:700 13px system-ui;color:#fff;background:linear-gradient(160deg,#283593,#1565c0);cursor:pointer;text-align:center}
-#botPanel .cmd small{display:block;font-weight:500;opacity:.8;font-size:11px;margin-top:2px}#botPanel .cmd:active{transform:scale(.96)}
-#botPanel .bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:190px;overflow:auto;padding:2px}
-#botPanel .bb{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 4px;background:rgba(255,255,255,.06);color:#fff;font:600 12px system-ui;cursor:pointer;text-align:center}
-#botPanel .bb.on{background:rgba(124,247,255,.25);border-color:#7cf7ff}#botPanel .bb i{font-style:normal;display:block;font-size:11px;opacity:.8}
-#botPanel .it{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:46vh;overflow:auto}
-#botPanel .it button{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.06);color:#fff;padding:8px 4px;font:600 11.5px system-ui;cursor:pointer}
-#botPanel .it button b{display:block;font-size:22px}#botPanel input[type=range]{flex:1}#botPanel input[type=text]{flex:1;min-width:160px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:9px 12px;font:14px system-ui}
-#botPanel .sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.3);cursor:pointer}#botPanel .sw.on{border-color:#fff;box-shadow:0 0 0 3px #7cf7ff}
-#botPanel .note{font-size:12px;opacity:.75;margin-top:6px}
-#botPlace{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:100050;display:none;gap:8px}
-#botPlace.on{display:flex}#botPlace button{border:0;border-radius:18px;padding:12px 16px;font:700 15px system-ui;color:#fff;background:rgba(18,22,30,.9);box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer}#botPlace .ok{background:#2e7d32}
+#admBotsW .bx{overflow:hidden;min-height:0}
+#admBots{padding:2px 1px 4px}
+#admBots .bt{font:700 11px system-ui,sans-serif;opacity:.75;margin:10px 2px 6px;letter-spacing:.2px}
+#admBots .bt:first-child{margin-top:2px}
+#admBots .bg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#admBots .bg.b5{grid-template-columns:repeat(5,1fr)}#admBots .bg.b4{grid-template-columns:repeat(4,1fr)}#admBots .bg.b2{grid-template-columns:repeat(2,1fr)}
+#admBots button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 3px;min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:#e8eeff;font:600 11px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:center;line-height:1.15}
+#admBots button i{font-style:normal;font-size:19px}#admBots button small{font-weight:500;opacity:.7;font-size:9.5px}
+#admBots button:active{transform:scale(.95)}
+#admBots button.on{background:linear-gradient(135deg,#3a7bff,#7a4dff);border-color:#9fb8ff;color:#fff}
+#admBots button.red{background:rgba(220,50,50,.28);border-color:rgba(255,120,120,.5)}
+#admBots button.go{background:linear-gradient(135deg,#2a9d62,#1b7a4a);border-color:#6fe0a5;color:#fff}
+#admBots button.dis{opacity:.4}
+#admBots button.sm{min-height:38px;padding:5px 2px}
+#admBots .bg.b10{grid-template-columns:repeat(10,1fr);gap:5px}#admBots .sw{min-height:0!important;aspect-ratio:1/1;border-radius:50%!important;padding:0!important;border:2px solid rgba(255,255,255,.25)!important}
+#admBots .sw.on{border-color:#fff!important;box-shadow:0 0 0 2px #7cf7ff}
+#admBots .bl{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:172px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:1px}
+#admBots .bl button{min-height:44px;padding:4px 1px;font-size:11px}#admBots .bl button i{font-size:10px}
+#admBots .bl button.on{background:rgba(124,247,255,.28);border-color:#7cf7ff;color:#fff}
+#admBots .it{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:1px}
+#admBots .it button{min-height:58px}#admBots .it button i{font-size:21px}
+#admBots .note{font-size:10.5px;opacity:.62;margin:6px 2px 0;line-height:1.35}
+#admBots .hd{display:flex;align-items:center;gap:8px;margin:2px 0 8px}#admBots .hd b{flex:1;font-size:12.5px}
+#admBots .hd button{flex-direction:row;min-height:34px;padding:6px 12px;font-size:12px}
+#admBots .row{display:flex;gap:6px;align-items:center}
+#admBots input[type=text]{flex:1;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:13px system-ui,sans-serif;outline:none}
+#admBots input[type=color]{width:100%;height:34px;border:0;border-radius:50%;background:none;padding:0}
+#admin .ac.bots .bc{font-weight:600;opacity:.7;font-size:11px;margin-left:4px}
+#botPlace{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100050;display:none;gap:8px}
+#botPlace.on{display:flex}#botPlace button{border:0;border-radius:18px;padding:13px 16px;font:700 15px system-ui;color:#fff;background:rgba(18,22,30,.92);box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation}#botPlace .ok{background:#2e7d32}
 #botCross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #7cffb0;border-radius:50%;z-index:100049;display:none;pointer-events:none}#botCross.on{display:block}`;
   document.head.appendChild(css);
   const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const UI = { open: false, view: 'main' };
-  // admin panelinin en üstüne bot çubuğu
-  { const host = document.querySelector('#admin .as') || $('admBody'); host.insertAdjacentHTML('beforebegin', `<div id="botBar"><button class="main" data-bq="open">🤖 ${tt('Botlar', 'Bots')} <b id="botCnt">0/100</b></button><button data-bq="add1">+1</button><button data-bq="add10">+10</button><button data-bq="protect">🫡 ${tt('Beni koru', 'Protect me')}</button><button data-bq="follow">👣</button><button data-bq="clear">🗑️</button></div>`);
-    const bar = $('botBar'); bar.addEventListener('click', e => { const b = e.target.closest('[data-bq]'); if (!b) return; e.stopPropagation(); snd('ui'); const q = b.dataset.bq;
-      if (q === 'open') panelShow(true); else if (q === 'add1') addBots(1); else if (q === 'add10') addBots(10); else if (q === 'protect') order({ k: 'protect' }, BOTS.slice()); else if (q === 'follow') order({ k: 'follow' }, BOTS.slice()); else if (q === 'clear') { if (BOTS.length) removeBots(BOTS.slice()); } }); }
-  document.body.insertAdjacentHTML('beforeend', `<div id="botPanel"></div><div id="botPlace"><button class="ok" data-pl="ok">✅ ${tt('Buraya yap', 'Build here')}</button><button data-pl="rot">↻ ${tt('Döndür', 'Rotate')}</button><button data-pl="no">✕</button></div><div id="botCross"></div>`);
-  const PN = $('botPanel');
-  for (const el of [PN, $('botPlace'), $('botBar')]) for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel', 'keydown']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
-  $('botPlace').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; e.stopPropagation(); snd('ui'); if (b.dataset.pl === 'ok') placeDone(true); else if (b.dataset.pl === 'rot') PLACE.rot = (PLACE.rot + 1) & 3; else placeDone(false); });
-  addEventListener('keydown', e => { if (!PLACE.on) return; if (e.code === 'Enter') { placeDone(true); e.preventDefault(); } else if (e.code === 'KeyR') PLACE.rot = (PLACE.rot + 1) & 3; else if (e.code === 'Escape') placeDone(false); }, true);
-  function placeUI(on) { $('botPlace').classList.toggle('on', on); $('botCross').classList.toggle('on', on); if (on) { try { G.admToggle && G.admToggle(false); } catch (e) {} } }
-  function panelShow(on) { UI.open = on; PN.classList.toggle('on', on); if (on) { UI.view = UI.view || 'main'; render(); try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} } }
-  function panelRefresh() { const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/100'; if (UI.open && UI.view === 'main') render(); }
+  const UI = { open: false, view: 'main', col: true, hand: null };
+  const admOn = () => { const a = $('admin'); return !!(a && a.classList.contains('on')); };
+  const B_ = (attrs, ic, label, sub, cls = '') => `<button ${attrs}${cls ? ` class="${cls}"` : ''}><i>${ic}</i>${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
   const ST_IC = { follow: '👣', stay: '✋', attack: '⚔️', crush: '🦶', defend: '🛡️', protect: '🫡', line: '📏', queue: '🐍', build: '🏗️', revive: '❤️‍🩹', guard: '🗼', patrol: '🔄', dance: '💃', wave: '👋', cheer: '🎉', sit: '🪑', train: '🏋️', explore: '🧭', custom: '📝' };
-  function listHTML() { return BOTS.map(b => `<button class="bb${SEL.has(b.n) ? ' on' : ''}" data-b="${b.n}">🤖 ${b.n}<i>${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? ' ' + esc((itemDef(b.item) || {}).icon || '') : ''} ${Math.round(b.hp)}</i></button>`).join('') || `<div class="note">${tt('Henüz bot yok — aşağıdan ekle.', 'No bots yet — add some below.')}</div>`; }
-  function listRefresh() { const L = PN.querySelector('.bl'); if (L && UI.view === 'main') { if (L.children.length === BOTS.length && BOTS.length) BOTS.forEach((b, i) => { const c = L.children[i], t = `${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? ' ' + esc((itemDef(b.item) || {}).icon || '') : ''} ${Math.round(b.hp)}`, ii = c.querySelector('i'); if (ii && ii.textContent !== t) ii.textContent = t; c.classList.toggle('on', SEL.has(b.n)); }); else L.innerHTML = listHTML(); } const s = PN.querySelector('#botSelN'); if (s) s.textContent = SEL.size ? SEL.size + ' ' + tt('seçili', 'selected') : tt('seçili yok → emirler hepsine', 'none selected → orders go to all'); }
   const SW = ['#1e88e5', '#e53935', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00acc1', '#212121', '#f5f5f5', '#ec407a'];
   const ABL = [['slide', '🛝', 'Kayma', 'Slide'], ['shield', '🛡️', 'Kalkan', 'Shield'], ['jump', '🦘', 'Zıplama', 'Jump'], ['fly', '🕊️', 'Uçma', 'Fly'], ['giant', '🦖', 'Dev', 'Giant']];
-  const CMDS = [['attack', '⚔️', 'Saldır', 'Attack', 'kime?', 'whom?'], ['defend', '🛡️', 'Savun', 'Defend', 'kimi?', 'whom?'], ['protect', '🫡', 'Beni koru', 'Protect me', 'saldırana saldır', 'hit attackers'], ['follow', '👣', 'Takip et', 'Follow', 'arkamdan gel', 'come along'], ['stay', '✋', 'Bekle', 'Stay', 'olduğun yerde', 'hold position'], ['item', '🎒', 'Eşya al', 'Take item', 'tüm eşyalar', 'all items'], ['line', '📏', 'Sıraya gir', 'Line up', 'arkamda büyük sıra', 'big grid behind'], ['queue', '🐍', 'Kuyruk', 'Queue', '4\'lü sıralar', 'rows of 4'], ['build', '🏗️', 'İnşaat', 'Build', 'ev · kale · sur · kule', 'house · castle · wall · tower'], ['revive', '❤️‍🩹', 'Dirilt', 'Revive', 'düşenleri kaldır', 'lift the fallen'], ['crush', '🦶', 'Ez', 'Crush', 'dev botlar ezer', 'giants stomp'], ['task', '📝', 'Özel görev', 'Special task', 'görev ver', 'give a task']];
-  function render() {
-    const v = UI.view; let h = `<div class="bh"><b>🤖 ${tt('Bot Komuta Merkezi', 'Bot Command Center')}</b><span class="sp"></span><span>${BOTS.length}/100</span>${v !== 'main' ? `<button class="x" data-a="back">←</button>` : ''}<button class="x" data-a="close">✕</button></div>`;
+  const CMDS = [['attack', '⚔️', 'Saldır', 'Attack', 'kime?', 'whom?'], ['defend', '🛡️', 'Savun', 'Defend', 'kimi?', 'whom?'], ['protect', '🫡', 'Beni koru', 'Protect me', 'saldırana', 'attackers'], ['follow', '👣', 'Takip et', 'Follow', '', ''], ['stay', '✋', 'Bekle', 'Stay', '', ''], ['item', '🎒', 'Eşya al', 'Take item', 'tüm eşyalar', 'all items'], ['line', '📏', 'Sıraya gir', 'Line up', 'büyük sıra', 'big grid'], ['queue', '🐍', 'Kuyruk', 'Queue', '4\'lü', 'rows of 4'], ['build', '🏗️', 'İnşaat', 'Build', 'ev·kale·sur·kule', 'house·castle…'], ['revive', '❤️‍🩹', 'Dirilt', 'Revive', '', ''], ['crush', '🦶', 'Ez', 'Crush', 'dev', 'giant'], ['task', '📝', 'Özel görev', 'Task', '', '']];
+  const secHead = () => `🤖 ${tt('Botlar', 'Bots')}<span class="bc" id="botCnt">${BOTS.length}/100</span>`;
+  function listHTML() { return BOTS.map(b => `<button data-b="${b.n}"${SEL.has(b.n) ? ' class="on"' : ''}>🤖${b.n}<i>${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? esc((itemDef(b.item) || {}).icon || '') : ''}</i></button>`).join(''); }
+  function viewHTML() {
+    const v = UI.view; let h = '';
     if (v === 'main') {
-      h += `<div class="sec"><h4>➕ ${tt('Bot ekle', 'Add bots')}</h4><div class="row"><input type="range" id="botN" min="1" max="100" value="${UI.n || 5}"><b id="botNv">${UI.n || 5}</b><button class="chip on" data-a="add">➕ ${tt('Ekle', 'Add')}</button></div>
-        <div class="row" style="margin-top:8px"><button class="chip" data-a="rmSel">🗑️ ${tt('Seçili botu kaldır', 'Remove selected')}</button><button class="chip red" data-a="rmAll">💥 ${tt('Tüm botları kaldır', 'Remove all bots')}</button><button class="chip" data-a="rmStr">🧹 ${tt('Yapıları kaldır', 'Remove buildings')}</button></div></div>
-        <div class="sec"><h4>🎨 ${tt('Bütün botlar için (bir kez seç, hep öyle kalsın)', 'For all bots (pick once, it stays)')}</h4><div class="row">${SW.map(c => `<span class="sw${CFG.color === c ? ' on' : ''}" data-c="${c}" style="background:${c}"></span>`).join('')}<input type="color" id="botCol" value="${CFG.color}" style="width:40px;height:32px;border:0;background:none"></div>
-        <div class="row" style="margin-top:8px">${ABL.map(([k, ic, tr, en]) => `<button class="chip${CFG.ab[k] ? ' on' : ''}" data-ab="${k}">${ic} ${tt(tr, en)}</button>`).join('')}</div><div class="note">${tt('Dev açıkken her bot dev olur ve 🦶 Ez emrini yapabilir; savunurken de ezerler. Okulda dev ve kavga yok.', 'With Giant on every bot grows and can 🦶 Crush; they also stomp while defending. No giants or fighting at school.')}</div></div>
-        <div class="sec"><h4>📋 ${tt('Botlar (dokun = seç)', 'Bots (tap = select)')}</h4><div class="row" style="margin-bottom:6px"><button class="chip" data-a="selAll">☑️ ${tt('Hepsi', 'All')}</button><button class="chip" data-a="selNone">⬜ ${tt('Hiçbiri', 'None')}</button><span id="botSelN" class="note"></span></div><div class="bl">${listHTML()}</div></div>
-        <div class="sec"><h4>🎖️ ${tt('Emirler', 'Orders')}</h4><div class="grid">${CMDS.map(([k, ic, tr, en, s1, s2]) => `<button class="cmd" data-cmd="${k}">${ic} ${tt(tr, en)}<small>${tt(s1, s2)}</small></button>`).join('')}</div><div class="note">${tt('Her emirde seçili botlar "Başım üstüne abi!" der. Botlar yalnızca düşmanlara vurur; oyunculara yalnızca PvP açıkken.', 'Selected bots answer "Yes sir, bro!". Bots only hit enemies; players only when PvP is on.')}</div></div>`;
-    } else if (v === 'attack' || v === 'defend') {
-      const pl = mpOthers(), atk = v === 'attack';
-      h += `<div class="sec"><h4>${atk ? '⚔️ ' + tt('Kime saldırsınlar?', 'Attack whom?') : '🛡️ ' + tt('Kimi savunsunlar?', 'Defend whom?')}</h4><div class="grid">`;
-      if (atk) { h += `<button class="cmd" data-to="foes">👾 ${tt('Tüm düşmanlar', 'All enemies')}<small>${enemies().length} ${tt('düşman burada', 'here')}</small></button>`; for (const o of pl) h += `<button class="cmd${pvpOn() && o.here ? '' : ' dis'}" data-to="pl:${esc(o.id)}" ${pvpOn() && o.here ? '' : 'style="opacity:.5"'}>🧑 ${esc(o.name)}<small>${!pvpOn() ? tt('PvP kapalı', 'PvP off') : o.here ? tt('oyuncu', 'player') : tt('başka yerde', 'elsewhere')}</small></button>`; }
-      else { h += `<button class="cmd" data-who="me">🙋 ${tt('Beni', 'Me')}</button><button class="cmd" data-who="all">🤝 ${tt('Tüm müttefikler', 'All allies')}<small>${tt('ben + oyuncular', 'me + players')}</small></button>`; for (const o of pl) h += `<button class="cmd" data-who="pl:${esc(o.id)}">🧑 ${esc(o.name)}<small>${o.here ? tt('müttefik', 'ally') : tt('başka yerde', 'elsewhere')}</small></button>`; }
-      h += `</div>${!G.MP || !G.MP.on ? `<div class="note">${tt('Çok oyunculuya girince oyuncular da burada listelenir.', 'Join multiplayer to see players here too.')}</div>` : ''}</div>`;
-    } else if (v === 'item') {
-      const its = (G.ITEMS || []).filter(o => o.id); h += `<div class="sec"><h4>🎒 ${tt('Hangi eşyayı alsınlar?', 'Which item?')}</h4><div class="row" style="margin-bottom:8px">${[['R', '🫱 ' + tt('Sağ el', 'Right hand')], ['L', '🫲 ' + tt('Sol el', 'Left hand')], ['2', '🙌 ' + tt('İki el', 'Both hands')]].map(([k, t]) => `<button class="chip${(UI.hand || CFG.hand) === k ? ' on' : ''}" data-hand="${k}">${t}</button>`).join('')}</div><div class="it">${its.map(o => `<button data-item="${esc(o.id)}"><b>${esc(o.icon || '❓')}</b>${esc(EN() && o.en ? o.en : o.name || o.id)}</button>`).join('')}</div><div class="note">${tt('Silahları düşmana kullanırlar; diğer eşyalarla da oynarlar. Okulda silah kullanmazlar.', 'They use weapons on enemies and play with the other items. No weapons at school.')}</div></div>`;
-    } else if (v === 'build') {
-      h += `<div class="sec"><h4>🏗️ ${tt('Ne yapsınlar? (Battle Royale tahtalarıyla)', 'What to build? (Battle Royale boards)')}</h4><div class="grid">${Object.entries(SDEF).map(([k, D]) => `<button class="cmd" data-bt="${k}">${D.ic} ${tt(D.tr, D.en)}<small>${D.mk().length} ${tt('tahta', 'boards')}</small></button>`).join('')}</div><div class="note">${tt('Sonra yerini seçersin: ekranın ortasına bak, ✅ Buraya yap (Enter), ↻ Döndür (R).', 'Then pick the spot: look at it, ✅ Build here (Enter), ↻ Rotate (R).')}</div></div>`;
-    } else if (v === 'task') {
-      const TK = [['guard', '🗼', 'Nöbet tut', 'Stand guard'], ['patrol', '🔄', 'Devriye gez', 'Patrol'], ['dance', '💃', 'Dans et', 'Dance'], ['wave', '👋', 'Selam ver', 'Wave'], ['cheer', '🎉', 'Kutlama', 'Cheer'], ['sit', '🪑', 'Otur', 'Sit'], ['train', '🏋️', 'Antrenman', 'Train'], ['explore', '🧭', 'Etrafı keşfet', 'Explore']];
-      h += `<div class="sec"><h4>📝 ${tt('Özel görev', 'Special task')}</h4><div class="grid">${TK.map(([k, ic, tr, en]) => `<button class="cmd" data-task="${k}">${ic} ${tt(tr, en)}</button>`).join('')}</div>
-        <div class="row" style="margin-top:10px"><input type="text" id="botTask" maxlength="60" placeholder="${tt('Kendi görevini yaz: ör. "dans edin", "kuleyi koruyun"…', 'Type a task: e.g. "dance", "guard here"…')}"><button class="chip on" data-a="taskGo">${tt('Ver', 'Give')}</button></div></div>`;
+      h += `<div class="bt">➕ ${tt('Bot ekle', 'Add bots')} · ${BOTS.length}/100</div><div class="bg b5">${[1, 5, 10, 25, 50].map(n => B_(`data-add="${n}"`, '➕', '+' + n, '', 'sm')).join('')}</div>
+        <div class="bg" style="margin-top:6px">${B_('data-a="rmSel"', '🗑️', tt('Seçiliyi kaldır', 'Remove selected'), '', 'sm')}${B_('data-a="rmAll"', '💥', tt('Hepsini kaldır', 'Remove all'), '', 'sm red')}${B_('data-a="rmStr"', '🧹', tt('Yapıları kaldır', 'Remove builds'), '', 'sm')}</div>
+        <div class="bt">🎨 ${tt('Renk (bütün botlar, hep öyle kalır)', 'Color (all bots, remembered)')}</div><div class="bg b10">${SW.map(c => `<button class="sw${CFG.color === c ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+        <div class="row" style="margin-top:6px"><span class="note" style="margin:0;flex:1">${tt('Başka renk:', 'Other color:')}</span><input type="color" id="botCol" value="${CFG.color}" style="width:60px"></div>
+        <div class="bt">⚡ ${tt('Yetenekler (bütün botlar)', 'Abilities (all bots)')}</div><div class="bg b5">${ABL.map(([k, ic, tr, en]) => B_(`data-ab="${k}"`, ic, tt(tr, en), '', CFG.ab[k] ? 'on' : '')).join('')}</div>
+        <div class="bt">📋 ${tt('Botlar — dokun, seç', 'Bots — tap to select')} · <span id="botSelN"></span></div>
+        <div class="bg b2" style="margin-bottom:6px">${B_('data-a="selAll"', '☑️', tt('Hepsini seç', 'Select all'), '', 'sm')}${B_('data-a="selNone"', '⬜', tt('Seçimi kaldır', 'Clear'), '', 'sm')}</div>
+        <div class="bl">${listHTML() || `<div class="note" style="grid-column:1/-1">${tt('Henüz bot yok — yukarıdan ekle.', 'No bots yet — add some above.')}</div>`}</div>
+        <div class="bt">🎖️ ${tt('Emirler', 'Orders')}</div><div class="bg">${CMDS.map(([k, ic, tr, en, s1, s2]) => B_(`data-cmd="${k}"`, ic, tt(tr, en), tt(s1, s2))).join('')}</div>
+        <div class="note">${tt('Her emirde "Başım üstüne abi!" derler. Yalnızca düşmanlara vururlar; oyunculara PvP açıkken. Okulda kavga, silah, dev yok.', 'They answer "Yes sir, bro!". Enemies only; players only with PvP on. No fighting at school.')}</div>`;
+      return h;
     }
-    PN.innerHTML = h; listRefresh();
-    const rg = $('botN'); if (rg) rg.oninput = () => { UI.n = +rg.value; $('botNv').textContent = rg.value; };
-    const cp = $('botCol'); if (cp) cp.oninput = () => setCfgColor(cp.value);
-    const ti = $('botTask'); if (ti) ti.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') taskText(ti.value); };
+    const back = t => `<div class="hd"><button data-a="back">← ${tt('Geri', 'Back')}</button><b>${t}</b></div>`;
+    if (v === 'attack' || v === 'defend') {
+      const pl = mpOthers(), atk = v === 'attack';
+      h += back(atk ? '⚔️ ' + tt('Kime saldırsınlar?', 'Attack whom?') : '🛡️ ' + tt('Kimi savunsunlar?', 'Defend whom?')) + '<div class="bg b2">';
+      if (atk) { h += B_('data-to="foes"', '👾', tt('Tüm düşmanlar', 'All enemies'), enemies().length + ' ' + tt('burada', 'here')); for (const o of pl) { const ok = pvpOn() && o.here; h += B_(`data-to="pl:${esc(o.id)}"`, '🧑', esc(o.name), !pvpOn() ? tt('PvP kapalı', 'PvP off') : o.here ? tt('oyuncu', 'player') : tt('başka yerde', 'elsewhere'), ok ? '' : 'dis'); } }
+      else { h += B_('data-who="me"', '🙋', tt('Beni', 'Me')) + B_('data-who="all"', '🤝', tt('Tüm müttefikler', 'All allies'), tt('ben + oyuncular', 'me + players')); for (const o of pl) h += B_(`data-who="pl:${esc(o.id)}"`, '🧑', esc(o.name), o.here ? tt('müttefik', 'ally') : tt('başka yerde', 'elsewhere')); }
+      h += `</div>${!G.MP || !G.MP.on ? `<div class="note">${tt('Çok oyunculuya girince oyuncular da burada çıkar.', 'Players show up here in multiplayer.')}</div>` : ''}`;
+    } else if (v === 'item') {
+      const hand = UI.hand || CFG.hand;
+      h += back('🎒 ' + tt('Hangi eşyayı alsınlar?', 'Which item?')) + `<div class="bg">${[['R', '🫱', tt('Sağ el', 'Right')], ['L', '🫲', tt('Sol el', 'Left')], ['2', '🙌', tt('İki el', 'Both')]].map(([k, ic, t]) => B_(`data-hand="${k}"`, ic, t, '', 'sm' + (hand === k ? ' on' : ''))).join('')}</div>
+        <div class="it" style="margin-top:6px">${(G.ITEMS || []).filter(o => o.id).map(o => B_(`data-item="${esc(o.id)}"`, esc(o.icon || '❓'), esc(EN() && o.en ? o.en : o.name || o.id))).join('')}</div>
+        <div class="note">${tt('Silahları düşmana kullanırlar, diğer eşyalarla oynarlar. Okulda silah kullanmazlar.', 'Weapons go to enemies; other items they play with. No weapons at school.')}</div>`;
+    } else if (v === 'build') {
+      h += back('🏗️ ' + tt('Ne yapsınlar?', 'What to build?')) + `<div class="bg b2">${Object.entries(SDEF).map(([k, D]) => B_(`data-bt="${k}"`, D.ic, tt(D.tr, D.en), D.mk().length + ' ' + tt('tahta', 'boards'))).join('')}</div>
+        <div class="note">${tt('Battle Royale tahtalarıyla yaparlar. Seçince panel kapanır: ekranın ortasındaki yeşil çerçeveyi istediğin yere getir, ✅ Buraya yap. ↻ ile döndür.', 'Made of Battle Royale boards. The panel closes: aim the green frame, tap ✅ Build here, ↻ to rotate.')}</div>`;
+    } else if (v === 'task') {
+      const TK = [['guard', '🗼', 'Nöbet tut', 'Guard'], ['patrol', '🔄', 'Devriye', 'Patrol'], ['dance', '💃', 'Dans et', 'Dance'], ['wave', '👋', 'Selam ver', 'Wave'], ['cheer', '🎉', 'Kutlama', 'Cheer'], ['sit', '🪑', 'Otur', 'Sit'], ['train', '🏋️', 'Antrenman', 'Train'], ['explore', '🧭', 'Keşfet', 'Explore']];
+      h += back('📝 ' + tt('Özel görev', 'Special task')) + `<div class="bg">${TK.map(([k, ic, tr, en]) => B_(`data-task="${k}"`, ic, tt(tr, en))).join('')}</div>
+        <div class="bt">✍️ ${tt('Ya da kendin yaz', 'Or type one')}</div><div class="row"><input type="text" id="botTask" maxlength="60" enterkeyhint="send" placeholder="${tt('ör. dans edin, kaleyi yapın', 'e.g. dance, build a castle')}"><button data-a="taskGo" class="go" style="min-height:38px;flex-direction:row;padding:6px 12px">${tt('Ver', 'Give')}</button></div>`;
+    }
+    return h;
   }
-  function setCfgColor(c) { CFG.color = c; saveCfg(); for (const b of BOTS) if (b.v) setColor(b.v, c); syncMeta(true); for (const s of PN.querySelectorAll('.sw')) s.classList.toggle('on', s.dataset.c === c); }
+  // admin panelinin içine (en üste) bölüm
+  window.__botsAdmHTML = () => `<div class="ac bots${UI.col ? ' col' : ''}" data-botsec="1">${secHead()}</div><div class="agw${UI.col ? ' col' : ''}" id="admBotsW"><div class="bx"><div id="admBots">${viewHTML()}</div></div></div>`;
+  function render(scroll) { const el = $('admBots'); if (el) { el.innerHTML = viewHTML(); listRefresh(); if (scroll) try { const h = document.querySelector('[data-botsec]'); (h || el).scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} } }
+  function panelRefresh() { const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/100'; if (UI.view === 'main' && !UI.col) render(); }
+  function panelShow(on) { try { G.admToggle(on); } catch (e) {} if (on) { UI.col = false; UI.view = 'main'; const sec = document.querySelector('[data-botsec]'), W = $('admBotsW'); if (sec) sec.classList.remove('col'); if (W) W.classList.remove('col'); mount(); render(); } }
+  function listRefresh() {
+    const L = document.querySelector('#admBots .bl'); if (L && UI.view === 'main') { if (L.children.length === BOTS.length && BOTS.length) BOTS.forEach((b, i) => { const c = L.children[i], t = `${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? (itemDef(b.item) || {}).icon || '' : ''}`, ii = c.querySelector('i'); if (ii && ii.textContent !== t) ii.textContent = t; c.classList.toggle('on', SEL.has(b.n)); }); else L.innerHTML = listHTML() || `<div class="note" style="grid-column:1/-1">${tt('Henüz bot yok — yukarıdan ekle.', 'No bots yet — add some above.')}</div>`; }
+    const s = $('botSelN'); if (s) s.textContent = SEL.size ? SEL.size + ' ' + tt('seçili', 'selected') : tt('seçili yok → emirler hepsine', 'none → orders go to all');
+    const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/100';
+  }
+  function mount() {   // admin yeniden çizilince bölüm kaybolursa geri koy
+    const body = $('admBody'); if (!body) return; let sec = body.querySelector('[data-botsec]');
+    if (!sec) { const host = $('cheatBox') || body.firstChild; const w = document.createElement('div'); w.innerHTML = window.__botsAdmHTML(); const nodes = [...w.childNodes]; for (const n of nodes) body.insertBefore(n, host || null); sec = body.querySelector('[data-botsec]'); }
+    else return listRefresh(); sec.classList.toggle('col', UI.col); const W = $('admBotsW'); if (W) W.classList.toggle('col', UI.col); if (!UI.col) render();
+  }
+  setInterval(() => { if (admOn()) { mount(); const q = (($('admQ') || {}).value || '').trim().toLocaleLowerCase('tr'), sec = document.querySelector('[data-botsec]'), hit = !q || /bot|robot|asker|ordu|emir|army/.test(q) || 'botlar'.includes(q); if (sec) { sec.classList.toggle('hid', !hit); const W = $('admBotsW'); if (W) W.classList.toggle('hid', !hit); } } }, 700);
+  document.body.insertAdjacentHTML('beforeend', `<div id="botPlace"><button class="ok" data-pl="ok">✅ ${tt('Buraya yap', 'Build here')}</button><button data-pl="rot">↻ ${tt('Döndür', 'Rotate')}</button><button data-pl="no">✕</button></div><div id="botCross"></div>`);
+  const PB = $('botPlace'); for (const ev of ['pointerdown', 'touchstart', 'mousedown']) PB.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  PB.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; e.stopPropagation(); snd('ui'); if (b.dataset.pl === 'ok') placeDone(true); else if (b.dataset.pl === 'rot') PLACE.rot = (PLACE.rot + 1) & 3; else placeDone(false); });
+  addEventListener('keydown', e => { if (!PLACE.on) return; if (e.code === 'Enter') { placeDone(true); e.preventDefault(); } else if (e.code === 'KeyR') PLACE.rot = (PLACE.rot + 1) & 3; else if (e.code === 'Escape') placeDone(false); }, true);
+  function placeUI(on) { PB.classList.toggle('on', on); $('botCross').classList.toggle('on', on); if (on) { try { G.admToggle(false); } catch (e) {} } }
+  function setCfgColor(c) { CFG.color = c; saveCfg(); for (const b of BOTS) if (b.v) setColor(b.v, c); syncMeta(true); for (const s of document.querySelectorAll('#admBots .sw')) s.classList.toggle('on', s.dataset.c === c); }
   function taskText(s) {   // 📝 yazılan görevi anla (anahtar kelimeler)
     const t = (s || '').toLocaleLowerCase('tr'); if (!t.trim()) return; const has = (...w) => w.some(x => t.includes(x));
     let c = { k: 'custom', txt: s };
-    if (has('saldır', 'attack', 'vur', 'döv')) c = { k: 'attack', to: 'foes' }; else if (has('ez', 'crush', 'stomp')) c = { k: 'crush' }; else if (has('koru', 'protect', 'savun', 'defend')) c = { k: has('beni', 'me') ? 'protect' : 'guard' };
+    if (has('saldır', 'attack', 'vur', 'döv')) c = { k: 'attack', to: 'foes' }; else if (has('ezin', 'ez ', 'crush', 'stomp') || t.trim() === 'ez') c = { k: 'crush' }; else if (has('koru', 'protect', 'savun', 'defend')) c = { k: has('beni', 'me') ? 'protect' : 'guard' };
     else if (has('nöbet', 'guard')) c = { k: 'guard' }; else if (has('devriye', 'patrol')) c = { k: 'patrol' }; else if (has('dans', 'dance', 'oyna')) c = { k: 'dance' }; else if (has('selam', 'wave', 'merhaba')) c = { k: 'wave' }; else if (has('kutla', 'cheer', 'sevin')) c = { k: 'cheer' };
     else if (has('otur', 'sit')) c = { k: 'sit' }; else if (has('antrenman', 'train', 'spor')) c = { k: 'train' }; else if (has('keşfet', 'gez', 'explore', 'dolaş')) c = { k: 'explore' }; else if (has('sıra', 'line')) c = { k: 'line' }; else if (has('kuyruk', 'queue', 'peşimden')) c = { k: 'queue' };
-    else if (has('takip', 'follow', 'gel')) c = { k: 'follow' }; else if (has('bekle', 'dur', 'stay', 'wait')) c = { k: 'stay' }; else if (has('dirilt', 'revive', 'kaldır', 'iyileştir')) c = { k: 'revive' };
-    else if (has('kale', 'castle')) { UI.view = 'main'; placeStart('castle'); return; } else if (has('kule', 'tower')) { UI.view = 'main'; placeStart('tower'); return; } else if (has('sur', 'duvar', 'wall')) { UI.view = 'main'; placeStart('wall'); return; } else if (has('ev ', 'house', 'ev yap', 'evi')) { UI.view = 'main'; placeStart('house'); return; }
-    order(c); if (c.k === 'custom') for (const b of selected()) if (b.v) bubble(b.v, '📝 ' + s, 4); UI.view = 'main'; render();
+    else if (has('takip', 'follow', 'gel')) c = { k: 'follow' }; else if (has('bekle', 'dur', 'stay', 'wait')) c = { k: 'stay' }; else if (has('dirilt', 'revive', 'iyileştir')) c = { k: 'revive' };
+    else if (has('kale', 'castle')) { UI.view = 'main'; placeStart('castle'); return; } else if (has('kule', 'tower')) { UI.view = 'main'; placeStart('tower'); return; } else if (has('sur', 'duvar', 'wall')) { UI.view = 'main'; placeStart('wall'); return; } else if (has('ev ', 'house', 'ev yap', 'evi', 'ev')) { UI.view = 'main'; placeStart('house'); return; }
+    order(c); if (c.k === 'custom') for (const b of selected()) if (b.v) bubble(b.v, '📝 ' + s, 4); UI.view = 'main'; render(true);
   }
-  PN.addEventListener('click', e => {
-    const q = s => e.target.closest(s), a = q('[data-a]'), c = q('[data-cmd]'), bb = q('[data-b]');
-    if (a || c || bb || q('[data-ab]') || q('[data-c]') || q('[data-to]') || q('[data-who]') || q('[data-item]') || q('[data-hand]') || q('[data-bt]') || q('[data-task]')) { e.stopPropagation(); snd('ui'); }
-    if (a) { const k = a.dataset.a;
-      if (k === 'close') panelShow(false); else if (k === 'back') { UI.view = 'main'; render(); }
-      else if (k === 'add') addBots(UI.n || 5); else if (k === 'rmSel') { const L = BOTS.filter(b => SEL.has(b.n)); if (L.length) removeBots(L); else msg('🤖 ' + tt('Önce listeden bot seç', 'Select bots in the list first'), 2); }
-      else if (k === 'rmAll') { if (BOTS.length) removeBots(BOTS.slice()); } else if (k === 'rmStr') { for (const S of STR.slice()) if (S.owner === 'me') structRemove(S); netSend({ k: 'bx' }); }
-      else if (k === 'selAll') { for (const b of BOTS) SEL.add(b.n); render(); } else if (k === 'selNone') { SEL.clear(); render(); } else if (k === 'taskGo') taskText(($('botTask') || {}).value);
+  // tıklamalar (admin gövdesi kalıcı: içerik yenilense de çalışır)
+  const ABODY = $('admBody');
+  ABODY.addEventListener('click', e => {
+    const q = s => e.target.closest(s), root = q('#admBots'); if (q('[data-botsec]')) { UI.col = !UI.col; if (!UI.col) render(); return; }   // başlık: admin kendisi açar / kapatır
+    if (!root) return; const btn = q('button'); if (!btn) return; e.stopPropagation(); snd('ui');
+    const d = btn.dataset;
+    if (d.add) { addBots(+d.add); return; }
+    if (d.a) { const k = d.a;
+      if (k === 'back') { UI.view = 'main'; render(true); }
+      else if (k === 'rmSel') { const L = BOTS.filter(b => SEL.has(b.n)); if (L.length) removeBots(L); else msg('🤖 ' + tt('Önce listeden bot seç', 'Select bots in the list first'), 2); }
+      else if (k === 'rmAll') { if (BOTS.length) removeBots(BOTS.slice()); } else if (k === 'rmStr') { for (const S of STR.slice()) if (S.owner === 'me') structRemove(S); netSend({ k: 'bx' }); msg('🧹 ' + tt('Yapılar kaldırıldı', 'Buildings removed'), 1.4); }
+      else if (k === 'selAll') { for (const b of BOTS) SEL.add(b.n); listRefresh(); } else if (k === 'selNone') { SEL.clear(); listRefresh(); } else if (k === 'taskGo') taskText(($('botTask') || {}).value);
       return; }
-    if (bb) { const n = +bb.dataset.b; if (SEL.has(n)) SEL.delete(n); else SEL.add(n); bb.classList.toggle('on', SEL.has(n)); listRefresh(); return; }
-    const ab = q('[data-ab]'); if (ab) { const k = ab.dataset.ab; CFG.ab[k] = !CFG.ab[k]; saveCfg(); ab.classList.toggle('on', CFG.ab[k]); syncMeta(true); if (k === 'giant' && CFG.ab.giant && noFight()) msg('🏫 ' + tt('Okulda dev olunmaz', 'No giants at school'), 2); return; }
-    const sw = q('[data-c]'); if (sw) { setCfgColor(sw.dataset.c); return; }
-    if (c) { const k = c.dataset.cmd; if (['attack', 'defend', 'item', 'build', 'task'].includes(k)) { UI.view = k; render(); return; } order({ k }); if (k === 'crush' && !giantOK()) msg('🦖 ' + tt('Önce Yetenekler\'den Dev\'i aç', 'Turn on Giant in abilities first'), 2.4); return; }
-    const to = q('[data-to]'); if (to) { if (to.classList.contains('dis')) { msg('⚔️ ' + tt('Oyunculara saldırmak için PvP açık olmalı (ve oyuncu burada olmalı)', 'PvP must be on (and the player here) to attack players'), 2.6); return; } order({ k: 'attack', to: to.dataset.to }); UI.view = 'main'; panelShow(false); return; }
-    const who = q('[data-who]'); if (who) { order({ k: 'defend', who: who.dataset.who }); UI.view = 'main'; panelShow(false); return; }
-    const hd = q('[data-hand]'); if (hd) { UI.hand = hd.dataset.hand; for (const x of PN.querySelectorAll('[data-hand]')) x.classList.toggle('on', x === hd); return; }
-    const it = q('[data-item]'); if (it) { giveItem(it.dataset.item, UI.hand || CFG.hand); UI.view = 'main'; render(); return; }
-    const bt = q('[data-bt]'); if (bt) { UI.view = 'main'; placeStart(bt.dataset.bt); return; }
-    const tk = q('[data-task]'); if (tk) { order({ k: tk.dataset.task }); UI.view = 'main'; panelShow(false); return; }
+    if (d.b) { const n = +d.b; if (SEL.has(n)) SEL.delete(n); else SEL.add(n); btn.classList.toggle('on', SEL.has(n)); listRefresh(); return; }
+    if (d.ab) { const k = d.ab; CFG.ab[k] = !CFG.ab[k]; saveCfg(); btn.classList.toggle('on', CFG.ab[k]); syncMeta(true); if (k === 'giant' && CFG.ab.giant && noFight()) msg('🏫 ' + tt('Okulda dev olunmaz', 'No giants at school'), 2); return; }
+    if (d.c) { setCfgColor(d.c); return; }
+    if (d.cmd) { const k = d.cmd; if (['attack', 'defend', 'item', 'build', 'task'].includes(k)) { UI.view = k; render(true); return; } order({ k }); if (k === 'crush' && !giantOK()) msg('🦖 ' + tt('Önce ⚡ Yetenekler\'den 🦖 Dev\'i aç', 'Turn on 🦖 Giant in ⚡ Abilities first'), 2.4); return; }
+    if (d.to) { if (btn.classList.contains('dis')) { msg('⚔️ ' + tt('Oyunculara saldırmak için PvP açık olmalı (ve oyuncu burada olmalı)', 'PvP must be on (and the player here) to attack players'), 2.6); return; } order({ k: 'attack', to: d.to }); UI.view = 'main'; render(true); return; }
+    if (d.who) { order({ k: 'defend', who: d.who }); UI.view = 'main'; render(true); return; }
+    if (d.hand) { UI.hand = d.hand; for (const x of document.querySelectorAll('#admBots [data-hand]')) x.classList.toggle('on', x === btn); return; }
+    if (d.item) { giveItem(d.item, UI.hand || CFG.hand); UI.view = 'main'; render(true); return; }
+    if (d.bt) { UI.view = 'main'; placeStart(d.bt); return; }
+    if (d.task) { order({ k: d.task }); UI.view = 'main'; render(true); return; }
   });
-  panelRefresh();
+  ABODY.addEventListener('input', e => { if (e.target.id === 'botCol') setCfgColor(e.target.value); });
+  ABODY.addEventListener('keydown', e => { if (e.target.id === 'botTask') { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); taskText(e.target.value); } } });
+  // her karede: etiketler / liste yalnızca bölüm açıkken
+  setInterval(() => { UI.open = admOn() && !UI.col; }, 250);
+  try { if (G.admRender) G.admRender(); } catch (e) {} mount();
   console.log('🤖 botlar.js hazır');
 }
 })();
