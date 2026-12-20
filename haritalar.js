@@ -247,8 +247,10 @@ function init(G) {
     guard(M); });
   /* ---------- 🌐 çok oyunculu: arkadaşın bindiği araç da görünür; çan, kristal sesleri herkese ---------- */
   { const NH = A.net.hook, RR = new Map();
-    const o0 = NH.out; NH.out = m => { if (o0) o0(m); try { const M = MAPS.find(q => q.on); if (M && M.ride) m.rd = [M.i, M.rideables.indexOf(M.ride.o), Math.round(M.ride.k * 1000) / 1000]; } catch (e) {} };
-    const a0 = NH.av; NH.av = (p, av, st, dt, here) => { if (a0) a0(p, av, st, dt, here); try { remRide(p, st, here, dt); } catch (e) { console.warn('ağ binek', e); } };
+    const rdOut = m => { try { const M = MAPS.find(q => q.on); if (M && M.ride) m.rd = [M.i, M.rideables.indexOf(M.ride.o), Math.round(M.ride.k * 1000) / 1000]; } catch (e) {} };
+    const rdIn = (p, av, st, dt, here) => { try { remRide(p, st, here, dt); } catch (e) { console.warn('ağ binek', e); } };
+    if (Array.isArray(NH.outs)) { NH.outs.push(rdOut); NH.avs.push(rdIn); }   // 🌐 eşyalar modülü kendi kancasını sonradan kursa da ezilmez
+    else { const o0 = NH.out; NH.out = m => { if (o0) o0(m); rdOut(m); }; const a0 = NH.av; NH.av = (p, av, st, dt, here) => { if (a0) a0(p, av, st, dt, here); rdIn(p, av, st, dt, here); }; }
     function drop(id) { const r = RR.get(id); if (r && r.obj && r.obj.parent) r.obj.parent.remove(r.obj); RR.delete(id); }
     function remRide(p, st, here, dt) { const rd = here && Array.isArray(st.rd) ? st.rd : null, M = rd && MAPS[rd[0]], o = M && M.on && M.rideables[rd[1]]; let r = RR.get(p.id);
       if (!o) { if (r) drop(p.id); return; } if (!r || r.o !== o) { drop(p.id); const c = o.obj.clone(true); M.g.add(c); r = { o, obj: c, k: rd[2], seen: 0 }; RR.set(p.id, r); } r.seen = performance.now(); r.k = lerp(r.k, rd[2], Math.min(1, dt * 8)); place(M, Object.assign({}, o, { obj: r.obj }), r.k); }

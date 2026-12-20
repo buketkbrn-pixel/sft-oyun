@@ -241,7 +241,7 @@ function init(G) {
   function placeDone(ok) {
     if (!PLACE.on) return; PLACE.on = false; placeUI(false); if (PLACE.ghost) { G.scene.remove(PLACE.ghost); PLACE.ghost = null; }
     if (!ok) { panelShow(true); return; }   // vazgeçince admin paneli geri açılır
-    const S = structMake(PLACE.type, PLACE.x, PLACE.z, PLACE.r, 'me'); netSend({ k: 'bs', sid: S.sid, ty: S.type, x: r1(S.x), y: r1(S.y), z: r1(S.z), r: S.rot });
+    const S = structMake(PLACE.type, PLACE.x, PLACE.z, PLACE.r, 'me'); netSend({ k: 'bs', a: G.curKey, sid: S.sid, ty: S.type, x: r1(S.x), y: r1(S.y), z: r1(S.z), r: S.rot });
     order({ k: 'build', sid: S.sid });
   }
 
@@ -420,7 +420,7 @@ function init(G) {
     NF = null; NF = noFight(); X.col = X.colS === CFG.color ? X.col : (X.colS = CFG.color, new T.Color(CFG.color));
     if (!dt || dt > .25) dt = Math.min(dt || .016, .1); FR++; IMP.n = 0; IMP.d = 0; IMP.k.fill(0); gcTick(); flushHits(); { const tc = G.touchMode || G.IS_COARSE; BUD.g = tc ? 14 : 24; BUD.b = tc ? 14 : 24; }
     { const c = G.camera; c.getWorldDirection(tmp); const l = Math.hypot(tmp.x, tmp.z) || 1; X.dx = tmp.x / l; X.dz = tmp.z / l; X.cx = c.position.x; X.cz = c.position.z; X.dd = Math.max(160, Math.min(900, (G.scene.fog && G.scene.fog.far) || 400)); }
-    trailTick(); tracersTick(dt); structTick(dt); placeTick();
+    trailTick(); tracersTick(dt); structTick(dt); placeTick(); netTick();
     const cam = G.camera.position, me = P();
     if (!BOTS.length && !REM.size) { for (const m of IMP.bodies) m.count = 0; IMP.head.count = IMP.dot.count = IMP.dotH.count = 0; RING.count = 0; return; }
     // 🧭 bölge değişince botlar seninle gelir
@@ -452,7 +452,7 @@ function init(G) {
       b.ddt = (b.ddt || 0) + dt; let sp = b.lsp || 0; if (!lo || dc0 < 64 || (FR + b.slot) & 1) { sp = drive(b, r, b.ddt, X); b.ddt = 0; b.lsp = sp; }   // çok uzaktakiler iki karede bir yürür
       if (b.slamT != null) { b.slamT += dt; if (b.slamT > .8) b.slamT = null; }
       const pose = r.pose || {}, dCam = Math.hypot(b.pos.x - cam.x, b.pos.z - cam.z);
-      b.st = b.down ? 4 : pose.crouch ? 7 : b.fly ? 5 : b.slideT > 0 ? 6 : b.slamT != null ? 11 : (now() - b.v.puT < .3 ? 3 : r.arms ? 8 : pose.gsit ? 9 : sp > 5 ? 2 : sp > .5 ? 1 : 0);
+      b.st = b.down ? 4 : pose.crouch ? 7 : b.fly ? 5 : b.slideT > 0 ? 6 : b.slamT != null ? 11 : b.shT > 0 ? 12 : (now() - b.v.puT < .3 ? 3 : r.arms ? 8 : pose.gsit ? 9 : sp > 5 ? 2 : sp > .5 ? 1 : 0);
       const ds = b.v.ds; ds.pos = b.pos; ds.face = b.face; ds.sp = sp; ds.air = b.air; ds.vy = b.vy; ds.fly = b.fly; ds.slide = b.slideT > 0; ds.down = b.down || pose.down; ds.crouch = pose.crouch; ds.gsit = pose.gsit; ds.arms = r.arms; ds.sc = b.sc; ds.shield = pose.shield; ds.shT = b.shT; ds.shOn = false; ds.color = CFG.color; ds.col = X.col; ds.slamT = b.slamT != null ? Math.min(.79, b.slamT) : null; ds.dCam = dCam;
       drawBot(b.v, dt, ds, X);   // durum nesnesi her karede yeniden kullanılır (10000 botta çöp birikmesin)
       if (b.v.rig) setHeld(b.v, noFight() && /gun|melee/.test(itemKind(b.item)) ? null : b.item, b.hand);   // okulda silah elde görünmez
@@ -477,13 +477,19 @@ function init(G) {
   function netSay(list, k) { netSend({ k: 'say', s: list.map(b => b.slot), w: k }); }
   let META = null, metaT = -9, outN = 0;
   function syncMeta(force) { META = { c: CFG.color, it: [...new Set(BOTS.map(b => b.item || ''))] }; if (force) metaT = -9; }
-  const NH = A.net && A.net.hook;
-  if (NH) {
-    const o0 = NH.out; NH.out = m => { if (o0) o0(m); try { botsOut(m); } catch (e) {} };
-    const a0 = NH.av; NH.av = (p, av, st, dt, here) => { if (a0) a0(p, av, st, dt, here); try { botsIn(p, st, here); } catch (e) { console.warn('bot ağ', e); } };
+  // 🌐 botlar artık oyuncunun durum paketine binmiyor: kendi mesajlarıyla, saniyede ~3 kez gider (başka modül kancayı ezse de, dururken de akar)
+  let netT = 0, netHad = false, strT = 0;
+  function netTick() {
+    let on = false; try { on = !!(G.MP && G.MP.on); } catch (e) {} if (!on) { netHad = false; return; }
+    const low = !!(G.MPLOW && G.MPLOW.on), t = now();
+    if (t - netT >= (low ? .6 : .3)) { netT = t;
+      if (BOTS.length) { const m = { k: 'bt', a: G.curKey }; botsOut(m); if (m.bt) { netSend(m); netHad = true; } }
+      else if (netHad) { netHad = false; netSend({ k: 'bt', a: G.curKey, bt: [0, 0, 0] }); }   // son bot da gitti: arkadaşlarda da silinsin
+    }
+    if (t - strT >= 6) { strT = t; const L = STR.filter(S => S.owner === 'me' && S.key === G.curKey).map(S => [S.sid, S.type, r1(S.x), r1(S.y), r1(S.z), S.rot, S.placed]); if (L.length || STR.some(S => S.owner === 'me')) netSend({ k: 'bS', a: G.curKey, L }); }   // 🏗️ sonradan gelen arkadaş da yapıları görsün
   }
   function botsOut(m) {
-    if (!BOTS.length) return; const low = !!(G.MPLOW && G.MPLOW.on); outN++; const ev = (BOTS.length > 120 ? 5 : BOTS.length > 60 ? 4 : 3) * (low ? 2 : 1); if (outN % ev) return;
+    if (!BOTS.length) return; const low = !!(G.MPLOW && G.MPLOW.on); outN++;
     const me = P(), it = (META || (syncMeta(), META)).it, a = [r1(me.x), r1(me.y), r1(me.z)];
     // 2000 bot tek mesaja sığmaz: her mesajda sırayla bir dilim (karşı taraf aradaki hareketi tahmin eder)
     const W = low ? 250 : 600, n = BOTS.length; let list = BOTS; if (n > W) { const o = X.wo = ((X.wo || 0) + W) % n; list = []; for (let i = 0; i < W; i++) list.push(BOTS[(o + i) % n]); m.btp = 1; }
@@ -514,9 +520,11 @@ function init(G) {
         // dilimli güncellemede: son hıza göre ileriyi tahmin et
         const age = Math.min(t - rb.lt, R.part ? 1.6 : .3), gx = rb.tp.x + rb.tv.x * age, gz = rb.tp.z + rb.tv.z * age;
         const k = Math.min(1, dt * 8), ox = rb.pos.x, oz = rb.pos.z; if (Math.hypot(rb.pos.x - gx, rb.pos.z - gz) > 25) rb.pos.set(gx, rb.tp.y, gz); else { rb.pos.x += (gx - rb.pos.x) * k; rb.pos.y += (rb.tp.y - rb.pos.y) * k; rb.pos.z += (gz - rb.pos.z) * k; } rb.sp = rb.sp * .8 + Math.hypot(rb.pos.x - ox, rb.pos.z - oz) / Math.max(dt, 1e-3) * .2; rb.face += wrap(rb.tf - rb.face) * k;
-        if (rb.st === 3 && !rb.v.pu && now() - rb.v.puT > .3 && Math.random() < dt * 4) punchV(rb.v, Math.random() < .5 ? 1 : -1);
+        if (rb.st === 3 && !rb.v.pu && now() - rb.v.puT > .3 && Math.random() < dt * 4) { punchV(rb.v, Math.random() < .5 ? 1 : -1);
+          if (itemKind(rb.item) === 'gun' && Math.hypot(rb.pos.x - cam.x, rb.pos.z - cam.z) < 60) { const fx = Math.sin(rb.face), fz = Math.cos(rb.face), h = 1.3 * rb.sc; tracer(V3(rb.pos.x + fx * .5, rb.pos.y + h, rb.pos.z + fz * .5), V3(rb.pos.x + fx * 22, rb.pos.y + h, rb.pos.z + fz * 22), 0xffe08a); } }   // 🔫 arkadaşın botu ateş ediyor
         const s = rb.st;
-        const ds = rb.v.ds; ds.pos = rb.pos; ds.face = rb.face; ds.sp = rb.sp; ds.air = s === 5; ds.vy = 0; ds.fly = s === 5; ds.slide = s === 6; ds.down = s === 4; ds.crouch = s === 7; ds.gsit = s === 9; ds.arms = s === 8 ? ARMS_UP : null; ds.sc = rb.sc; ds.shield = false; ds.shT = 0; ds.shOn = false; ds.color = R.c; ds.col = R.col || (R.col = new T.Color(R.c)); ds.slamT = s === 11 ? .4 : null; ds.dCam = Math.hypot(rb.pos.x - cam.x, rb.pos.z - cam.z);
+        const ds = rb.v.ds; ds.pos = rb.pos; ds.face = rb.face; ds.sp = rb.sp; ds.air = s === 5; ds.vy = 0; ds.fly = s === 5; ds.slide = s === 6; ds.down = s === 4; ds.crouch = s === 7; ds.gsit = s === 9; ds.arms = s === 8 ? ARMS_UP : null; ds.sc = rb.sc; ds.shield = false; ds.shT = s === 12 ? .3 : 0; ds.shOn = false; ds.color = R.c;   // 🛡️ kalkan parlaması da görünür
+        ds.color = R.c; ds.col = R.col || (R.col = new T.Color(R.c)); ds.slamT = s === 11 ? .4 : null; ds.dCam = Math.hypot(rb.pos.x - cam.x, rb.pos.z - cam.z);
         drawBot(rb.v, dt, ds, X);
         if (rb.v.rig) setHeld(rb.v, rb.item, rb.hand);
       }
@@ -524,8 +532,14 @@ function init(G) {
   }
   function onMsg(m, f) {
     if (m.k === 'say') { const R = REM.get(f); if (!R) return; const txt = say(m.w || 'ok'); for (const s of m.s || []) { const rb = R.bots.get(s); if (rb && rb.v) bubble(rb.v, txt); } }
-    else if (m.k === 'bs') { if (STR.some(s => s.sid === m.sid)) return; const S = structMake(m.ty, m.x, m.z, m.r | 0, f, m.sid, m.y); if (S) S.key = G.curKey; }
+    else if (m.k === 'bs') { if (STR.some(s => s.sid === m.sid) || (m.a && m.a !== G.curKey)) return; const S = structMake(m.ty, m.x, m.z, m.r | 0, f, m.sid, m.y); if (S) S.key = m.a || G.curKey; }
     else if (m.k === 'bp') { const S = STR.find(s => s.sid === m.sid); if (S) structPlace(S, m.n | 0); }
+    else if (m.k === 'bt') { let here = false; try { here = m.a === G.curKey && !!plPos(f); } catch (e) {} botsIn({ id: f }, m, here); }   // 🤖 arkadaşın botları
+    else if (m.k === 'bS') {   // 🏗️ arkadaşın yapıları (sonradan gelen de görsün, kaçan mesaj da tamamlansın)
+      if (m.a !== G.curKey || !Array.isArray(m.L)) return; const have = new Set();
+      for (const q of m.L) { const [sid, ty, x, y, z, r, n] = q; have.add(sid); let S = STR.find(o => o.sid === sid); if (!S) { S = structMake(ty, x, z, r | 0, f, sid, y); if (!S) continue; S.key = m.a; structPlace(S, n | 0, true); } else if ((n | 0) > S.placed) structPlace(S, n | 0); }
+      for (const S of STR.slice()) if (S.owner === f && S.key === m.a && !have.has(S.sid)) structRemove(S);
+    }
     else if (m.k === 'bx') { for (const S of STR.slice()) if (S.owner === f && (!m.sid || S.sid === m.sid)) structRemove(S); }
     else if (m.k === 'bk') { const R = REM.get(f); if (!R) return; for (const s of m.s || []) { const rb = R.bots.get(s); if (rb) remDel(R, rb, !!m.d); } }   // 💀 arkadaşın botu öldü / kaldırıldı
     else if (m.k === 'bh') {   // 💥 arkadaş (ya da botları) benim botlarıma vurdu

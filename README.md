@@ -312,3 +312,12 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   çok botta yakınlık ızgarası iki karede bir kurulur; GPU'ya yalnızca dolu kısım gönderilir; yeni bot sırası hızlı bulunur.
   (Test tarayıcısında 10000 botun ek yükü kare başına ~11–13 ms; telefonda oyun yavaşlayabilir.)
 - 🌐 Çok oyunculu: her mesajda 600 botluk dilim (~14 KB), uzun süre haber gelmeyen arkadaş botu 20 sn sonra kaybolur.
+
+### 18.45.1
+- 🌐 **Çok oyunculuda botlar görünmüyordu — düzeltildi.** Botların bilgisi oyuncunun durum paketine bir "kanca" ile ekleniyordu; eşyalar modülü
+  (internetten geç yüklenince) bu kancayı kendi kancasıyla eziyordu, bot bilgisi hiç gitmiyordu. Artık botlar **kendi mesajıyla**, saniyede ~3 kez gider
+  (az internette ~1,5): sen dururken de akar, hiçbir modül ezemez. Son bot da silinince arkadaşlarda da silinir.
+- 🔗 Ağ kancaları artık liste (`hook.outs` / `hook.avs`): haritalardaki binek (araç) eşlemesi de aynı ezilmeden kurtuldu.
+- 🏗️ Yapılar: 6 sn'de bir yapı özeti gider — sonradan odaya gelen arkadaş da evleri, kaleleri, surları, kuleleri görür; kaçan mesaj tamamlanır,
+  silinen yapı onda da silinir. Yapı mesajı artık bölgesini de taşır (başka bölgede kurulan yapı yanlış yerde çıkmaz).
+- 🔫🛡️ Arkadaşın silahlı botları ateş edince iz görünür; botun kalkan parlaması da görünür.

@@ -417,7 +417,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.45</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.45.1</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -544,7 +544,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.45</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.45.1</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -4026,7 +4026,7 @@ for (const [id, p, rx] of [['rifle', [0, 0, 0], 0], ['sword', [0, -.01, 0], 0], 
   slotHolders[id] = [h]; INV.holders[id] = wrap;
 }
 // 🧩 Eklenti eşyalar (esyalar.js): her birinin kendi 3D modeli, kol duruşu ve işi var
-const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null, post: null, aim: false, colR: 0, colTop: 0 }, FXN = { out: null, in: null, av: null };   // FXN: 🌐 eşyaların çok oyunculu kancaları
+const FXI = [], FXT = [], FXS = { spd: 1, grip: 1, cam: null, post: null, aim: false, colR: 0, colTop: 0 }, FXN = { out: null, in: null, av: null, outs: [], avs: [] };   // FXN: 🌐 eşyaların çok oyunculu kancaları
 function fxAddItem(def) {
   if (!def || !def.id || ITEM_BY[def.id]) return null;
   const it = Object.assign({ kind: 'fx' }, def); { const ai = def.after ? ITEMS.findIndex(o => o.id === def.after) : -1; if (ai >= 0) ITEMS.splice(ai + 1, 0, it); else ITEMS.push(it); } ITEM_BY[it.id] = it; FXI.push(it);   // after: envanterde o eşyanın hemen yanına
@@ -28739,6 +28739,7 @@ function mpState() {
   if (carried && carried.type === 'mp') { const o = carried.ref.av && carried.ref.av.holder; if (o) m.hp = [r2(o.position.x), r2(o.position.y), r2(o.position.z)]; }
   const ob = mpObjOut(); if (ob.length) m.ob = ob; try { sftMpOut(m); } catch (e) {}
   try { if (FXN.out) FXN.out(m); } catch (e) {}   // 🎒 elindeki eşya, kol fırlatıcı
+  for (const f of FXN.outs) try { f(m); } catch (e) {}   // 🌐 ek modüller (haritalar…): sırayla, kimse kimsenin kancasını ezmez
   try { const vr = mpxVrMode(); if (vr) m.vr = vr; const xf = mpxFlags(); if (xf) m.x = xf; if (MPX.sign && mpxHas('sign')) m.sg = MPX.sign; mpxHandsOut(m); } catch (e) {}   // ✨ süsler, 🥽 VR, eller
   return m;
 }
@@ -28758,7 +28759,7 @@ function mpAvLabel(p) {
 }
 function mpAvTick(p, dt) {
   const st = p.st; if (!st) return; const av = p.av || mpAvatar(p), H = av.holder;
-  const here = st.a === curKey && (!inHouse || st.h === MP.myHouse) && !st.iv && elapsed - (p.stT || 0) < 6 && !(curKey === 'race' && window.__race && __race.hideAv(p)); H.visible = here; try { if (FXN.av) FXN.av(p, av, st, dt, here); } catch (e) { console.warn('fx ağ', e); } if (!here) { if (p.rvM) p.rvM.g.visible = false; return; }
+  const here = st.a === curKey && (!inHouse || st.h === MP.myHouse) && !st.iv && elapsed - (p.stT || 0) < 6 && !(curKey === 'race' && window.__race && __race.hideAv(p)); H.visible = here; try { if (FXN.av) FXN.av(p, av, st, dt, here); } catch (e) { console.warn('fx ağ', e); } for (const f of FXN.avs) try { f(p, av, st, dt, here); } catch (e) { console.warn('ağ kancası', e); } if (!here) { if (p.rvM) p.rvM.g.visible = false; return; }
   const held = carried && carried.type === 'mp' && carried.ref === p, k = Math.min(1, dt * 12);
   let loc = false; if (!held && p.net) try { loc = mpNetPose(p, av, st, dt); } catch (e) { console.warn('mp ağ', e); }
   else if (!held) { H.position.x += (st.p[0] - H.position.x) * k; H.position.y += (st.p[1] - H.position.y) * k; H.position.z += (st.p[2] - H.position.z) * k; H.rotation.y += wrapAng(st.ry - H.rotation.y) * k; }
