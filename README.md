@@ -294,3 +294,13 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🚁 **Drone hareketleri** (foto modu → **🚁 Drone** satırı): **🤸 Takla · 🔄 Ters takla · ↪️ Sağa tur · ↩️ Sola tur**.
   Kameranın kendisi (bizim görüntümüz) takla atar / yana tam tur döner, dönerken biraz yükselip iner — 🎥 videoda ve 📷 ekran görüntüsünde de görünür.
   Karakter hareketleri (**🧍 Karakter** satırı) aynen duruyor; ikisi aynı anda da yapılabilir.
+
+### 18.44
+- 🤖 **Bot sınırı 2000** — Bot ekle: **+1 · +10 · +50 · +100 · +500 · +1000**. 60'tan sonrası ayçiçeği gibi sıkı dizilir; kuyruk 160 botu geçince 8'li, 12'li… olur.
+  2000 bot için: tam çöp adam yalnızca yakındakilerde (havuzdan), uzaktakiler hareketli hafif kopya; kameranın arkasındakiler çizilmez;
+  uzaktakiler her 3 karede bir karar verir, zemini ve engelleri 1–2 m'lik kare önbelleğinden okur. Listede ilk 300 bot görünür (emir için "Hepsini seç" / seçimsiz).
+- 💀 **Botlar ölebilir**: yaralanan bot **15 sn** içinde diriltilmezse ölür, kaybolur ve sayı azalır (ör. 1997/2000). Çok oyunculuda arkadaşlarda da kaybolur.
+- ⚔️ **Arkadaşlara saldırı**: Saldır → arkadaşın adı her zaman seçilebilir. Botlar arkadaşa **ve onun botlarına** saldırır; onun botları yaralanıp ölebilir
+  (vuruşlar sahibine gider). Arkadaşın kendi canı yalnızca odada **PvP açıkken** azalır. PvP açıkken oyuncular da arkadaşlarının botlarına vurabilir.
+  Biri senin botlarına vurursa "Savun / Beni koru"daki botlar ona ve botlarına karşılık verir.
+- 🌐 Çok oyunculu: 450'den çok bot varsa her mesajda sırayla bir dilim gider, karşı taraf aradaki hareketi tahmin eder (mesaj ~10 KB).
