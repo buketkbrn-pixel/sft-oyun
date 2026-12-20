@@ -1,4 +1,4 @@
-/* 🤖 S.F.T · botlar.js — Admin paneli → en üstte 🤖 Botlar (en çok 100 bot, hepsi "Men" çöp adam).
+/* 🤖 S.F.T · botlar.js — Admin paneli → en üstte 🤖 Botlar (en çok 200 bot, hepsi "Men" çöp adam).
    Emirler: ⚔️ Saldır (kime? çok oyunculudaki oyuncular · tüm düşmanlar) · 🛡️ Savun (kimi? müttefikler) · 🫡 Beni koru (sana saldıran her şeye saldırırlar)
    · 👣 Takip et · ✋ Bekle · 🎒 Eşya al (bütün eşyalar; sağ el / sol el / iki el) · 📏 Sıraya gir (arkanda büyük, eşit aralıklı sıra)
    · 🐍 Kuyruk (4'lü sıralar halinde arkandan gelirler) · 🏗️ İnşaat (seçtiğin yere Battle Royale tahtalarıyla ev / kale / sur / kule)
@@ -18,7 +18,7 @@ function init(G) {
   const snd = (n, o) => { try { G.play(n, o); } catch (e) {} };
   const dust = (x, y, z, s, u, vx, vz, c) => { try { A.spawnDust(x, y, z, s, u, vx, vz, c); } catch (e) {} };
   const LS = k => { try { return JSON.parse(localStorage.getItem('sftBot_' + k)); } catch (e) { return null; } }, SS = (k, v) => { try { localStorage.setItem('sftBot_' + k, JSON.stringify(v)); } catch (e) {} };
-  const MAX = 100, AB0 = { slide: true, shield: true, jump: true, fly: false, giant: false };
+  const MAX = 200, AB0 = { slide: true, shield: true, jump: true, fly: false, giant: false };
   const CFG = Object.assign({ color: '#1e88e5', hand: 'R' }, LS('cfg') || {}); CFG.ab = Object.assign({}, AB0, CFG.ab || {});
   const saveCfg = () => SS('cfg', CFG);
   const BOTS = [], SEL = new Set(), STR = [], AGG = new Map();   // botlar · seçili bot no'ları · yapılar · saldırganlar (id → bitiş)
@@ -29,18 +29,24 @@ function init(G) {
 
   /* ---------- 🧍 görünüm: çöp adam + uzakta tek çizimlik hafif kopya ---------- */
   const IMP = (() => {
-    const merge = window.__LIB.mergeGeometries, cap = (r, l, x, y) => new T.CapsuleGeometry(r, l, 2, 6).translate(x, y, 0);
-    const bodyG = merge([cap(.075, .58, 0, 1.3), cap(.065, .9, -.06, .52), cap(.065, .9, .06, .52), cap(.055, .6, -.15, 1.22), cap(.055, .6, .15, 1.22)]);
+    const merge = window.__LIB.mergeGeometries, CAP = 640;
+    // uzuv: eklemden aşağı sarkan kapsül, öne/arkaya (ax) ve yana (az) döndürülmüş
+    const limb = (r, l, x, y, ax, az) => new T.CapsuleGeometry(r, l, 2, 6).translate(0, -l / 2, 0).rotateX(ax).rotateZ(az).translate(x, y, 0);
+    const pose = (lg, ar) => merge([new T.CapsuleGeometry(.075, .58, 2, 6).translate(0, 1.29, 0), new T.CapsuleGeometry(.05, .1, 2, 6).translate(0, 1.63, 0),
+      limb(.062, .86, .06, 1, -lg, .03), limb(.062, .86, -.06, 1, lg, -.03), limb(.052, .62, .07, 1.54, ar, .16), limb(.052, .62, -.07, 1.54, -ar, -.16)]);
     const headG = new T.SphereGeometry(.17, 10, 8).translate(0, 1.84, 0);
-    const mk = (g, c) => { const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: c, roughness: .6 }), 260); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); G.scene.add(m); return m; };
-    const body = mk(bodyG, 0xffffff), head = mk(headG, 0xf4f4f4); body.setColorAt(0, new T.Color()); body.instanceColor.setUsage(T.DynamicDrawUsage);
-    return { body, head, n: 0, m: new T.Matrix4(), q: new T.Quaternion(), s: V3(), c: new T.Color() };
+    const mk = (g, c) => { const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: c, roughness: .6 }), CAP); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); G.scene.add(m); return m; };
+    // 0: duruş · 1: sol adım · 2: sağ adım · 3: kollar yukarıda (dans / sevinç / inşaat)
+    const bodies = [pose(0, 0), pose(.42, .38), pose(-.42, -.38), (() => { const g = merge([new T.CapsuleGeometry(.075, .58, 2, 6).translate(0, 1.29, 0), new T.CapsuleGeometry(.05, .1, 2, 6).translate(0, 1.63, 0), limb(.062, .86, .06, 1, 0, .05), limb(.062, .86, -.06, 1, 0, -.05), limb(.052, .62, .07, 1.54, 0, 2.7), limb(.052, .62, -.07, 1.54, 0, -2.7)]); return g; })()].map(g => { const m = mk(g, 0xffffff); m.setColorAt(0, new T.Color()); m.instanceColor.setUsage(T.DynamicDrawUsage); return m; });
+    const head = mk(headG, 0xf4f4f4);
+    return { bodies, head, CAP, k: [0, 0, 0, 0], n: 0, m: new T.Matrix4(), q: new T.Quaternion(), qx: new T.Quaternion(), s: V3(), c: new T.Color() };
   })();
   const SH_G = new T.SphereGeometry(1.15, 20, 14), SH_M = new T.MeshStandardMaterial({ color: 0x6fd3ff, emissive: 0x2a8cff, emissiveIntensity: .8, transparent: true, opacity: .1, depthWrite: false, roughness: .1 });
   const RING = (() => { const m = new T.InstancedMesh(new T.RingGeometry(.55, .72, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x7cf7ff, transparent: true, opacity: .85, depthWrite: false, toneMapped: false }), MAX); m.count = 0; m.frustumCulled = false; m.renderOrder = 30; G.scene.add(m); return m; })();
   function makeVis(color) {
     const holder = new T.Group(), body = new T.Group(); holder.add(body); holder.rotation.order = 'YXZ';
     const rig = G.createStickman(new T.Color(color).getHex()); body.add(rig.stick); G.scene.add(holder);
+    rig.noRtx = rig.noTalk = true; rig.stick.userData.noRtx = true; try { const i = G.STK.indexOf(rig); if (i >= 0) G.STK.splice(i, 1); } catch (e) {}   // 🚫 RTX modu botu takım elbiseli insana çevirmesin (eşya, yumruk, uçma kaybolmasın)
     rig.stick.traverse(o => { if (o.isMesh) o.castShadow = false; });
     return { holder, body, rig, held: [], hk: '', sh: null, bub: null, bubT: 0, lab: null, labN: -1, far: false, sc: 1, tilt: 0, pt: 0 };
   }
@@ -93,10 +99,10 @@ function init(G) {
   /* ---------- 🤖 botlar ---------- */
   function freeSlot() { for (let i = 0; i < MAX; i++) if (!BOTS.some(b => b.slot === i)) return i; return -1; }
   function addBots(n) {
-    n = Math.min(n, MAX - BOTS.length); if (n <= 0) { msg('🤖 ' + tt('En fazla 100 bot olabilir', 'At most 100 bots'), 2); return 0; }
+    n = Math.min(n, MAX - BOTS.length); if (n <= 0) { msg('🤖 ' + tt('En fazla ' + MAX + ' bot olabilir', 'At most ' + MAX + ' bots'), 2); return 0; }
     const p = P(), f = G.facing, c0 = BOTS.length;
     for (let i = 0; i < n; i++) { const slot = freeSlot(), k = c0 + i, a = f + PI + (k % 12 - 5.5) * .22, r = 3 + Math.floor(k / 12) * 1.6, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
-      const b = { slot, n: slot + 1, v: null, pos: V3(x, p.y, z), vel: V3(), vy: 0, air: false, face: f, hp: 100, down: false, downT: 0, cmd: { k: 'follow', t0: now() }, item: null, hand: 'R', punchCd: rnd(0, .4), slideT: 0, slideCd: 0, shT: 0, fly: false, sc: 1, gy: p.y, gyF: 0, st: 0, rv: null, revT: 0, hit: 0, useT: rnd(2, 6), slamT: null, stuck: 0, born: now() + i * .05, key: G.curKey, saidNo: 0 };
+      const b = { slot, n: slot + 1, v: null, pos: V3(x, p.y, z), vel: V3(), vy: 0, air: false, face: f, hp: 100, down: false, downT: 0, cmd: { k: 'follow', t0: now() }, item: null, hand: 'R', punchCd: rnd(0, .4), slideT: 0, slideCd: 0, shT: 0, fly: false, sc: 1, gy: p.y, gyF: 0, st: 0, rv: null, revT: 0, hit: 0, useT: rnd(2, 6), slamT: null, stuck: 0, born: now() + i * .04, key: G.curKey, saidNo: 0 };
       b.pos.y = safeGround(x, z, p.y + 2); b.gy = b.pos.y; BOTS.push(b); }
     BOTS.sort((a, b) => a.slot - b.slot); snd('magic', { gain: .4 }); syncMeta(true); panelRefresh(); return n;
   }
@@ -311,12 +317,14 @@ function init(G) {
     const sMul = sc > 1.5 ? 1.6 : 1, v = spd * sMul;
     if (dist > .05 && v) { b.vel.x += (dx / dist * v - b.vel.x) * Math.min(1, dt * 9); b.vel.z += (dz / dist * v - b.vel.z) * Math.min(1, dt * 9); } else { b.vel.x *= Math.exp(-10 * dt); b.vel.z *= Math.exp(-10 * dt); }
     p.x += b.vel.x * dt; p.z += b.vel.z * dt; sepPush(b, dt);
-    const near = X.dMe(b) < 70;
-    if (((FR + b.slot) % 3 === 0) || b.air || b.fly) b.gy = safeGround(p.x, p.z, p.y + 1.2 * sc);
+    const near = X.dMe(b) < 70, lo = !b.v || b.v.far, K = X.K || 3, ph = FR + b.slot;
+    // ⚡ zemin ölçümü pahalı: duran bot ölçmez, uzaktakiler sırayla (her karede yalnızca birkaçı) ölçer
+    const mv = Math.abs(p.x - b.gx) + Math.abs(p.z - b.gz);
+    if ((b.air || b.fly) ? ph % (lo ? 4 : 2) === 0 : (!(mv < .08) && (lo ? ph % K === 0 : ph % 3 === 0)) || ph % 90 === 0) { b.gy = safeGround(p.x, p.z, p.y + 1.2 * sc); b.gx = p.x; b.gz = p.z; }
     if (b.fly) { const ty = Math.max(b.gy + 2.5, (G.flyingNow && b.cmd.k === 'follow') ? P().y + rnd(-.1, .1) : b.gy + 3); p.y += (ty - p.y) * Math.min(1, dt * 2); b.air = true; b.vy = 0; }
     else { if (CFG.ab.jump && !b.air && v > 2 && Math.random() < dt * .18) { b.vy = 7.2; b.air = true; }
-      if (b.air || p.y > b.gy + .05) { b.vy -= 24 * dt; p.y += b.vy * dt; b.air = true; if (p.y <= b.gy) { p.y = b.gy; b.vy = 0; b.air = false; } } else p.y = b.gy; }
-    if (near && !b.fly && sc < 1.5 && !b.air && (FR + b.slot) % 2 === 0) { const q = tmp.set(p.x, p.y + .3, p.z), bx = q.x, bz = q.z; try { G.collideObstacles(q, .38, 0); } catch (e) {} if (Math.hypot(q.x - bx, q.z - bz) > .005) { p.x = q.x; p.z = q.z; b.stuck += dt * 2; if (b.stuck > .5 && v > 1) { b.stuck = 0; if (CFG.ab.jump) { b.vy = 8.5; b.air = true; } else { p.x += rnd(-.4, .4); p.z += rnd(-.4, .4); } } } else b.stuck = Math.max(0, b.stuck - dt); }
+      if (b.air || p.y > b.gy + .05) { b.vy -= 24 * dt; p.y += b.vy * dt; b.air = true; if (p.y <= b.gy) { p.y = b.gy; b.vy = 0; b.air = false; } } else p.y = lo && Math.abs(b.gy - p.y) < 2 ? p.y + (b.gy - p.y) * Math.min(1, dt * 10) : b.gy; }
+    if (near && !b.fly && sc < 1.5 && !b.air && (lo ? (ph + 5) % K === 0 : ph % 2 === 0) && !(Math.abs(p.x - b.cx) + Math.abs(p.z - b.cz) < .02)) { b.cx = p.x; b.cz = p.z; const q = tmp.set(p.x, p.y + .3, p.z), bx = q.x, bz = q.z; try { G.collideObstacles(q, .38, 0); } catch (e) {} if (Math.hypot(q.x - bx, q.z - bz) > .005) { p.x = q.x; p.z = q.z; b.stuck += dt * 2; if (b.stuck > .5 && v > 1) { b.stuck = 0; if (CFG.ab.jump) { b.vy = 8.5; b.air = true; } else { p.x += rnd(-.4, .4); p.z += rnd(-.4, .4); } } } else b.stuck = Math.max(0, b.stuck - dt); }
     // çok geride kaldıysa yanına ışınlanır
     if (X.dMe(b) > 220 && b.cmd.k !== 'stay' && b.cmd.k !== 'guard' && b.cmd.k !== 'build') { const q = P(), a = rnd(0, TAU); p.set(q.x + Math.cos(a) * 4, q.y, q.z + Math.sin(a) * 4); b.gy = safeGround(p.x, p.z, p.y + 2); p.y = b.gy; }
     const sp = Math.hypot(b.vel.x, b.vel.z), want = r.face != null ? r.face : sp > .6 ? Math.atan2(b.vel.x, b.vel.z) : b.face; b.face += wrap(want - b.face) * Math.min(1, dt * 9);
@@ -326,10 +334,15 @@ function init(G) {
   function drawBot(v, dt, st, X) {
     // st: { pos, face, sp, air, vy, fly, slide, down, pose, arms, sc, shield, color, slamT }
     const H = v.holder, far = st.dCam > (v.far ? 46 : 52) * Math.max(1, st.sc * .6) || v.lod === false;   // çok bot varken yalnızca en yakındakiler tam çizilir
-    v.far = far; H.visible = !far; H.position.copy(st.pos); H.rotation.y = st.face; H.scale.setScalar(st.sc);
+    v.far = far; H.visible = !far; if (far) { if (H.parent) H.parent.remove(H); } else if (!H.parent) G.scene.add(H); H.position.copy(st.pos); H.rotation.y = st.face; H.scale.setScalar(st.sc);
     v.tilt += ((st.down ? -1.45 : st.fly && st.sp > 9 ? 1.1 : 0) - v.tilt) * Math.min(1, dt * 5); v.body.rotation.x = v.tilt; v.body.position.y = st.down ? .12 : 0;
     if (v.bubT > 0) { v.bubT -= dt; if (v.bubT <= 0 && v.bub) v.bub.visible = false; }
-    if (far) { const I = IMP, i = I.n++; if (i < 260) { I.q.setFromAxisAngle(tmp2.set(0, 1, 0), st.face); if (st.down) { const qx = new T.Quaternion().setFromAxisAngle(tmp2.set(1, 0, 0), -1.45); I.q.multiply(qx); } I.m.compose(st.pos, I.q, I.s.setScalar(st.sc)); I.body.setMatrixAt(i, I.m); I.head.setMatrixAt(i, I.m); I.body.setColorAt(i, I.c.set(st.color)); } return; }
+    if (far) { const I = IMP, i = I.n++; if (i < I.CAP) {
+        v.wp = (v.wp || 0) + dt * Math.min(14, st.sp) * 1.15 / Math.max(1, st.sc * .8);   // adım sayacı: hızlandıkça bacaklar daha sık değişir
+        const pi = st.down || st.fly ? 0 : st.arms && st.arms.R && Math.abs(st.arms.R[1]) > 2 ? 3 : st.sp > .5 ? [1, 0, 2, 0][Math.floor(v.wp) & 3] : 0, j = I.k[pi]++;
+        I.q.setFromAxisAngle(tmp2.set(0, 1, 0), st.face); const tx = st.down ? -1.45 : st.fly && st.sp > 9 ? 1.1 : 0; if (tx) I.q.multiply(I.qx.setFromAxisAngle(tmp2.set(1, 0, 0), tx));
+        const y0 = st.pos.y + (st.sp > .5 && !st.fly && !st.down ? Math.abs(Math.sin(v.wp * PI / 2)) * .05 * st.sc : 0);
+        I.m.compose(tmp2.set(st.pos.x, y0, st.pos.z), I.q, I.s.setScalar(st.sc)); I.bodies[pi].setMatrixAt(j, I.m); I.bodies[pi].setColorAt(j, I.c.set(st.color)); I.head.setMatrixAt(i, I.m); } return; }
     // yakındakiler: tam animasyon (uzaktakiler yarı hızda)
     v.pt += dt; if (st.dCam > 24 && (FR & 1)) return; const adt = v.pt; v.pt = 0;
     const o = v.o || (v.o = Object.assign({}, ANIM)); o.speed = st.sp / Math.max(1, st.sc * .8); o.running = o.speed > 5; o.airborne = st.air && !st.fly; o.vy = st.vy; o.sliding = !!st.slide; o.fly = st.fly ? (st.sp > 9 ? 'super' : 'hover') : null; o.shield = !!st.shield; o.down = !!st.down; o.crouch = !!st.crouch; o.gsit = !!st.gsit; o.arms = st.arms || null; o.slamT = st.slamT;
@@ -339,23 +352,24 @@ function init(G) {
   }
   const ST = { pos: null };
   function tick(dt) {
-    if (!dt || dt > .25) dt = Math.min(dt || .016, .1); FR++; IMP.n = 0;
+    if (!dt || dt > .25) dt = Math.min(dt || .016, .1); FR++; IMP.n = 0; IMP.k.fill(0);
     trailTick(); tracersTick(dt); structTick(dt); placeTick();
     const cam = G.camera.position, me = P();
-    if (!BOTS.length && !REM.size) { IMP.body.count = IMP.head.count = 0; RING.count = 0; return; }
+    if (!BOTS.length && !REM.size) { for (const m of IMP.bodies) m.count = 0; IMP.head.count = 0; RING.count = 0; return; }
     // 🧭 bölge değişince botlar seninle gelir
     if (BOTS.length && BOTS[0].key !== G.curKey && !G.teleporting) { for (const b of BOTS) { b.key = G.curKey; const a = rnd(0, TAU), r = rnd(2.5, 7); b.pos.set(me.x + Math.cos(a) * r, me.y, me.z + Math.sin(a) * r); b.gy = safeGround(b.pos.x, b.pos.z, me.y + 3); b.pos.y = b.gy; b.vel.set(0, 0, 0); b.rv = null; b.claim = null; if (b.cmd.k === 'build' || b.cmd.k === 'guard' || b.cmd.k === 'stay') b.cmd = { k: 'follow', t0: now() }; } }
     const foes = enemies(); GRID.clear(); for (const b of BOTS) { const k = Math.floor(b.pos.x / 2.5) * 100003 + Math.floor(b.pos.z / 2.5); let L = GRID.get(k); if (!L) GRID.set(k, L = []); L.push(b); }
     // ortak bilgiler
     const groups = {}; for (const b of BOTS) (groups[b.cmd.k] || (groups[b.cmd.k] = [])).push(b);
-    const fol = BOTS.filter(b => !b.down); const allyL = allies();
+    const fol = BOTS.filter(b => !b.down); for (const b of BOTS) b.fi = -1; fol.forEach((b, i) => { b.fi = i; }); const allyL = allies();
     if (groups.line && (!X.lineA || Math.hypot(me.x - X.lineA.x, me.z - X.lineA.z) > 5 || Math.abs(wrap(G.facing - X.lineF)) > .6)) { X.lineA = me.clone(); X.lineF = G.facing; }
-    X.foes = foes; X.allies = allyL; X.group = k => groups[k] || []; X.maxSc = k => Math.max(1, ...(groups[k] || []).map(b => b.sc)); X.idx = b => fol.indexOf(b); X.dMe = b => Math.hypot(b.pos.x - me.x, b.pos.z - me.z);
-    X.ring = b => { const i = Math.max(0, fol.indexOf(b)), ring = Math.floor(i / 10), a = G.facing + PI + ((i % 10) - 4.5) * .32 * (1 - ring * .05), r = (2.8 + ring * 1.7) * Math.max(1, b.sc * .65); return V3(me.x + Math.sin(a) * r, me.y, me.z + Math.cos(a) * r); };
+    X.foes = foes; X.allies = allyL; X.group = k => groups[k] || []; X.maxSc = k => { const g = groups[k]; if (!g) return 1; if (g.ms == null) { let m = 1; for (const b of g) m = Math.max(m, b.sc); g.ms = m; } return g.ms; }; X.idx = b => b.fi; X.dMe = b => Math.hypot(b.pos.x - me.x, b.pos.z - me.z);
+    X.ring = b => { const i = Math.max(0, b.fi), ring = Math.floor(i / 10), a = G.facing + PI + ((i % 10) - 4.5) * .32 * (1 - ring * .05), r = (2.8 + ring * 1.7) * Math.max(1, b.sc * .65); return V3(me.x + Math.sin(a) * r, me.y, me.z + Math.cos(a) * r); };
     X.allyFor = b => allyL[b.slot % allyL.length].p;
+    { let nf = 0; for (const b of BOTS) if (!b.v || b.v.far) nf++; X.K = Math.max(3, Math.ceil(nf / ((G.touchMode || G.IS_COARSE) ? 9 : 14))); }
     hurtBots(dt, foes);
     if (FR % 10 === 0) { const all = []; for (const b of BOTS) if (b.v) all.push([Math.hypot(b.pos.x - cam.x, b.pos.z - cam.z), b.v]); for (const R of REM.values()) for (const rb of R.bots.values()) if (rb.v) all.push([Math.hypot(rb.pos.x - cam.x, rb.pos.z - cam.z), rb.v]);
-      all.sort((a, b) => a[0] - b[0]); const FULL = (G.touchMode || G.IS_COARSE) ? 10 : 20; all.forEach((e, i) => { e[1].lod = i < FULL; }); }
+      all.sort((a, b) => a[0] - b[0]); const FULL = window.__botFULL ?? ((G.touchMode || G.IS_COARSE) ? 12 : 22); all.forEach((e, i) => { e[1].lod = i < FULL || (i < FULL + 5 && e[1].lod === true && e[0] < 40); }); }
     let ri = 0;
     for (const b of BOTS) {
       if (now() < b.born) continue;
@@ -370,13 +384,13 @@ function init(G) {
     }
     RING.count = ri; RING.instanceMatrix.needsUpdate = true;
     remTick(dt, cam);
-    IMP.body.count = IMP.head.count = Math.min(260, IMP.n); IMP.body.instanceMatrix.needsUpdate = IMP.head.instanceMatrix.needsUpdate = true; if (IMP.body.instanceColor) IMP.body.instanceColor.needsUpdate = true;
+    IMP.bodies.forEach((m, i) => { m.count = Math.min(IMP.CAP, IMP.k[i]); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); IMP.head.count = Math.min(IMP.CAP, IMP.n); IMP.head.instanceMatrix.needsUpdate = true;
     // gölge: yalnızca yakındaki 12 bot
     if (FR % 20 === 0) { const L = BOTS.filter(b => b.v && !b.v.far).sort((a, b) => X.dMe(a) - X.dMe(b)); L.forEach((b, i) => { const on = i < 12; if (b.v.shd !== on) { b.v.shd = on; b.v.rig.stick.traverse(o => { if (o.isMesh) o.castShadow = on; }); } }); }
     if (UI.open && FR % 15 === 0) listRefresh();
   }
-  const X = {};
-  G.fx.onTick(dt => tick(dt));
+  const X = {}; const PF = window.__botPF = { all: 0 };   // ⏱️ botların kare başına harcadığı süre (ölçüm için)
+  G.fx.onTick(dt => { const t = performance.now(); tick(dt); PF.all += performance.now() - t; });
 
   /* ---------- 🌐 çok oyunculu: botlar, konuşmalar, yapılar herkeste ---------- */
   const r1 = v => Math.round(v * 10) / 10;
@@ -390,7 +404,7 @@ function init(G) {
     const a0 = NH.av; NH.av = (p, av, st, dt, here) => { if (a0) a0(p, av, st, dt, here); try { botsIn(p, st, here); } catch (e) { console.warn('bot ağ', e); } };
   }
   function botsOut(m) {
-    if (!BOTS.length) return; const low = !!(G.MPLOW && G.MPLOW.on); outN++; if (outN % (low ? 6 : 3)) return;
+    if (!BOTS.length) return; const low = !!(G.MPLOW && G.MPLOW.on); outN++; const ev = (BOTS.length > 120 ? 5 : BOTS.length > 60 ? 4 : 3) * (low ? 2 : 1); if (outN % ev) return;
     const me = P(), it = (META || (syncMeta(), META)).it, a = [r1(me.x), r1(me.y), r1(me.z)];
     for (const b of BOTS) { if (!b.v && now() < b.born) continue; const ii = Math.max(0, it.indexOf(b.item || '')), hd = b.hand === 'L' ? 1 : b.hand === '2' ? 2 : 0, fc = ((Math.round(b.face / TAU * 64) % 64) + 64) % 64, sc = Math.round(clamp(b.sc, 1, 4.5) * 3);
       a.push(Math.round((b.pos.x - me.x) * 10), Math.round((b.pos.y - me.y) * 10), Math.round((b.pos.z - me.z) * 10), ((((b.slot * 16 + (b.st & 15)) * 64 + fc) * 16 + sc) * 128 + (ii & 127)) * 4 + hd); }
@@ -441,7 +455,7 @@ function init(G) {
 #admBots .bt{font:700 11px system-ui,sans-serif;opacity:.75;margin:10px 2px 6px;letter-spacing:.2px}
 #admBots .bt:first-child{margin-top:2px}
 #admBots .bg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#admBots .bg.b5{grid-template-columns:repeat(5,1fr)}#admBots .bg.b4{grid-template-columns:repeat(4,1fr)}#admBots .bg.b2{grid-template-columns:repeat(2,1fr)}
+#admBots .bg.b5{grid-template-columns:repeat(5,1fr)}#admBots .bg.b3{grid-template-columns:repeat(3,1fr)}#admBots .bg.b4{grid-template-columns:repeat(4,1fr)}#admBots .bg.b2{grid-template-columns:repeat(2,1fr)}
 #admBots button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 3px;min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:#e8eeff;font:600 11px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:center;line-height:1.15}
 #admBots button i{font-style:normal;font-size:19px}#admBots button small{font-weight:500;opacity:.7;font-size:9.5px}
 #admBots button:active{transform:scale(.95)}
@@ -476,12 +490,12 @@ function init(G) {
   const SW = ['#1e88e5', '#e53935', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00acc1', '#212121', '#f5f5f5', '#ec407a'];
   const ABL = [['slide', '🛝', 'Kayma', 'Slide'], ['shield', '🛡️', 'Kalkan', 'Shield'], ['jump', '🦘', 'Zıplama', 'Jump'], ['fly', '🕊️', 'Uçma', 'Fly'], ['giant', '🦖', 'Dev', 'Giant']];
   const CMDS = [['attack', '⚔️', 'Saldır', 'Attack', 'kime?', 'whom?'], ['defend', '🛡️', 'Savun', 'Defend', 'kimi?', 'whom?'], ['protect', '🫡', 'Beni koru', 'Protect me', 'saldırana', 'attackers'], ['follow', '👣', 'Takip et', 'Follow', '', ''], ['stay', '✋', 'Bekle', 'Stay', '', ''], ['item', '🎒', 'Eşya al', 'Take item', 'tüm eşyalar', 'all items'], ['line', '📏', 'Sıraya gir', 'Line up', 'büyük sıra', 'big grid'], ['queue', '🐍', 'Kuyruk', 'Queue', '4\'lü', 'rows of 4'], ['build', '🏗️', 'İnşaat', 'Build', 'ev·kale·sur·kule', 'house·castle…'], ['revive', '❤️‍🩹', 'Dirilt', 'Revive', '', ''], ['crush', '🦶', 'Ez', 'Crush', 'dev', 'giant'], ['task', '📝', 'Özel görev', 'Task', '', '']];
-  const secHead = () => `🤖 ${tt('Botlar', 'Bots')}<span class="bc" id="botCnt">${BOTS.length}/100</span>`;
+  const secHead = () => `🤖 ${tt('Botlar', 'Bots')}<span class="bc" id="botCnt">${BOTS.length}/${MAX}</span>`;
   function listHTML() { return BOTS.map(b => `<button data-b="${b.n}"${SEL.has(b.n) ? ' class="on"' : ''}>🤖${b.n}<i>${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? esc((itemDef(b.item) || {}).icon || '') : ''}</i></button>`).join(''); }
   function viewHTML() {
     const v = UI.view; let h = '';
     if (v === 'main') {
-      h += `<div class="bt">➕ ${tt('Bot ekle', 'Add bots')} · ${BOTS.length}/100</div><div class="bg b5">${[1, 5, 10, 25, 50].map(n => B_(`data-add="${n}"`, '➕', '+' + n, '', 'sm')).join('')}</div>
+      h += `<div class="bt">➕ ${tt('Bot ekle', 'Add bots')} · ${BOTS.length}/${MAX}</div><div class="bg b3">${[1, 5, 10, 25, 50, 100].map(n => B_(`data-add="${n}"`, '➕', '+' + n, '', 'sm')).join('')}</div>
         <div class="bg" style="margin-top:6px">${B_('data-a="rmSel"', '🗑️', tt('Seçiliyi kaldır', 'Remove selected'), '', 'sm')}${B_('data-a="rmAll"', '💥', tt('Hepsini kaldır', 'Remove all'), '', 'sm red')}${B_('data-a="rmStr"', '🧹', tt('Yapıları kaldır', 'Remove builds'), '', 'sm')}</div>
         <div class="bt">🎨 ${tt('Renk (bütün botlar, hep öyle kalır)', 'Color (all bots, remembered)')}</div><div class="bg b10">${SW.map(c => `<button class="sw${CFG.color === c ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
         <div class="row" style="margin-top:6px"><span class="note" style="margin:0;flex:1">${tt('Başka renk:', 'Other color:')}</span><input type="color" id="botCol" value="${CFG.color}" style="width:60px"></div>
@@ -518,12 +532,12 @@ function init(G) {
   // admin panelinin içine (en üste) bölüm
   window.__botsAdmHTML = () => `<div class="ac bots${UI.col ? ' col' : ''}" data-botsec="1">${secHead()}</div><div class="agw${UI.col ? ' col' : ''}" id="admBotsW"><div class="bx"><div id="admBots">${viewHTML()}</div></div></div>`;
   function render(scroll) { const el = $('admBots'); if (el) { el.innerHTML = viewHTML(); listRefresh(); if (scroll) try { const h = document.querySelector('[data-botsec]'); (h || el).scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} } }
-  function panelRefresh() { const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/100'; if (UI.view === 'main' && !UI.col) render(); }
+  function panelRefresh() { const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/' + MAX; if (UI.view === 'main' && !UI.col) render(); }
   function panelShow(on) { try { G.admToggle(on); } catch (e) {} if (on) { UI.col = false; UI.view = 'main'; const sec = document.querySelector('[data-botsec]'), W = $('admBotsW'); if (sec) sec.classList.remove('col'); if (W) W.classList.remove('col'); mount(); render(); } }
   function listRefresh() {
     const L = document.querySelector('#admBots .bl'); if (L && UI.view === 'main') { if (L.children.length === BOTS.length && BOTS.length) BOTS.forEach((b, i) => { const c = L.children[i], t = `${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? (itemDef(b.item) || {}).icon || '' : ''}`, ii = c.querySelector('i'); if (ii && ii.textContent !== t) ii.textContent = t; c.classList.toggle('on', SEL.has(b.n)); }); else L.innerHTML = listHTML() || `<div class="note" style="grid-column:1/-1">${tt('Henüz bot yok — yukarıdan ekle.', 'No bots yet — add some above.')}</div>`; }
     const s = $('botSelN'); if (s) s.textContent = SEL.size ? SEL.size + ' ' + tt('seçili', 'selected') : tt('seçili yok → emirler hepsine', 'none → orders go to all');
-    const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/100';
+    const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/' + MAX;
   }
   function mount() {   // admin yeniden çizilince bölüm kaybolursa geri koy
     const body = $('admBody'); if (!body) return; let sec = body.querySelector('[data-botsec]');

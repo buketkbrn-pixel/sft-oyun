@@ -253,7 +253,7 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🌊 Kıyılarda derin suya yürünmez (sığ suda yürünür). Uzaktaki çimen / kaya / ağaç öbekleri çizilmez → büyük haritalar da akıcı.
 
 ### 18.42
-- 🤖 **Botlar** (admin paneli → en üstte): en çok 100 bot, hepsi "Men" çöp adam. Üst çubukta hızlı tuşlar (+1, +10, 🫡 Beni koru, 👣, 🗑️),
+- 🤖 **Botlar** (admin paneli → en üstte): en çok 200 bot, hepsi "Men" çöp adam. Üst çubukta hızlı tuşlar (+1, +10, 🫡 Beni koru, 👣, 🗑️),
   **🤖 Botlar** tuşu Bot Komuta Merkezi'ni açar.
   - 🎨 Renk ve yetenekler bir kez seçilir, bütün botlara uygulanır ve hatırlanır: 🛝 kayma, 🛡️ kalkan, 🦘 zıplama, 🕊️ uçma, 🦖 dev.
   - 📋 Bütün botlar listede görünür (no, emir, eşya, can); dokunarak seçilir, emirler seçilenlere gider (seçili yoksa hepsine).
@@ -272,3 +272,11 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   Ayrı açılan "Bot Komuta Merkezi" penceresi ve üstteki çubuk kaldırıldı (telefonda kapanmıyordu).
 - 🏗️ İnşaatta yer seçerken alttaki ✅ / ↻ / ✕ tuşları dokunmatik kumandaların üstünde; ✕ deyince admin paneli geri açılır.
 - 🐞 Admin aramasında, modüllerin sonradan eklediği bölümler yüzünden çıkan çökme düzeltildi.
+
+### 18.42.2
+- 🤖 **Bot sınırı 200** (Bot ekle'ye **+100** tuşu geldi; çok oyunculuda 200 bot da aynı görünür).
+- 🧍 **Garipleşen botlar düzeltildi**: en yüksek grafikte (RTX) yakındaki bazı botlar takım elbiseli / iş kıyafetli gerçekçi insanlara dönüşüyordu;
+  o zaman eşyaları görünmüyor, yumruk, uçma ve dans hareketleri kayboluyordu. Botlar artık hep "Men" çöp adam kalıyor.
+- 🚶 Uzaktaki botlar artık donuk kaymıyor: hafif kopyaları da adım atıyor, el sallıyor, yere düşüyor. Yakın/uzak geçişinde botlar titremiyor.
+- ⚡ 200 bot akıcı çalışsın diye: duran bot zemini yeniden ölçmüyor, uzaktakiler sırayla ölçüyor, uzaktakiler sahneden çıkarılıyor
+  (200 botun bilgisayardaki ek yükü kare başına ~10 ms'den ~2–4 ms'ye indi).
