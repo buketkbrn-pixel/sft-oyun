@@ -237,3 +237,17 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🎯 **Yumrukta sağ tık = hedef kilidi**: kamera en yakın düşmana döner (canavarlar, boss, zindan / uzay / şehir düşmanları, Süper Macera,
   düşman mekalar, Battle Royale botları; PvP açıksa oyuncular). Basılı tuttukça kilitli kalır, düşmanın üstünde kırmızı nişangâh döner,
   yüzün de ona döner; uzaktaysa kamera omzun üstünden bakar. Bırakınca hizalanıp serbest kalır. Yakında düşman yoksa haber verir.
+
+### 18.41
+- 🗺️ **10 haritanın görünmez duvarları 4 kat uzakta** ve harita o kadar devam ediyor (iç alan aynı, dışına yeni yerler):
+  - 🏔️ Karlı Dağlar: yeni tepeler ve vadiler, 3 yeni donmuş göl (hepsinde kayılır), 2 yeni dağ köyü, karlı çam ormanları; zirveler artık en dışta.
+  - 🌋 Volkan Adası: ada 3,5 kat büyük; 4 küçük cüruf konisi (buhar tüter), yeşil ovalar, kıyı palmiyeleri, orman; lav nehri yeni kıyıya kadar akar.
+  - 🏜️ Kızıl Kanyon: kanyon ve dere boyunca devam eder; yaylada masa tepeler ve kuru dereler, 3 yeni doğal kemer, daha çok çalı topu ve kartal.
+  - 🌲 Sisli Orman: dev ağaçlı orman, dere ve kütükler, parlayan mantarlar, ışık huzmeleri haritanın sonuna kadar.
+  - 🏝️ Tropik Ada: sığ lagün 4 kat geniş (yürüyerek gezilir), 8 yeni adacık (palmiye, kulübe, şemsiye), lagün boyunca mercanlar ve balık sürüleri.
+  - 🌾 Çiftlik: tarlalar sonuna kadar; 4 yeni çiftlik evi (ahır, silo, ev, inek, koyun, tavuk), 2 yeni yel değirmeni, tarla kenarında ağaç sıraları.
+  - 🌸 Japon Bahçesi: 3 yeni koi göleti (fenerli), 3 küçük tapınak (torii + salon), kiraz koruları, bambu ormanı, tepeler.
+  - 🏛️ Antik Harabeler: 6 yeni harabe alanı (sütun sıraları, kaideler, kapılar), zeytinlik, servi, gelincik; sahil boyunca uzar.
+  - 🌕 Ay Üssü: 170 yeni krater, radyo çanaklı ikinci istasyon, düşmüş eski sonda.
+  - 💎 Kristal Mağara: dev mağara; 4 yeni parlayan yer altı gölü, yüzlerce yeni kristal (çınlar), sarkıt, dikit ve sütun.
+- 🌊 Kıyılarda derin suya yürünmez (sığ suda yürünür). Uzaktaki çimen / kaya / ağaç öbekleri çizilmez → büyük haritalar da akıcı.
