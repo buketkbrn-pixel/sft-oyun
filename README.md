@@ -304,3 +304,11 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   (vuruşlar sahibine gider). Arkadaşın kendi canı yalnızca odada **PvP açıkken** azalır. PvP açıkken oyuncular da arkadaşlarının botlarına vurabilir.
   Biri senin botlarına vurursa "Savun / Beni koru"daki botlar ona ve botlarına karşılık verir.
 - 🌐 Çok oyunculu: 450'den çok bot varsa her mesajda sırayla bir dilim gider, karşı taraf aradaki hareketi tahmin eder (mesaj ~10 KB).
+
+### 18.45
+- 🤖 **Bot sınırı 10000** — Bot ekle: **+1 · +10 · +100 · +500 · +1000 · +5000**.
+- ⚡ 10000 bot için: uzaktaki botlarda hiç 3B nesne yok (tutucu + çöp adam birlikte havuzdan, yalnızca en yakın ~22 bota);
+  45 m'den uzaktakiler tek çizimde binlercesi giden **basit kutu çöp adam**; 64 m'den uzaktakiler 6 karede bir karar verir, 2 karede bir yürür;
+  çok botta yakınlık ızgarası iki karede bir kurulur; GPU'ya yalnızca dolu kısım gönderilir; yeni bot sırası hızlı bulunur.
+  (Test tarayıcısında 10000 botun ek yükü kare başına ~11–13 ms; telefonda oyun yavaşlayabilir.)
+- 🌐 Çok oyunculu: her mesajda 600 botluk dilim (~14 KB), uzun süre haber gelmeyen arkadaş botu 20 sn sonra kaybolur.

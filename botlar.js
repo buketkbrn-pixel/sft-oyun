@@ -1,4 +1,4 @@
-/* 🤖 S.F.T · botlar.js — Admin paneli → en üstte 🤖 Botlar (en çok 2000 bot, hepsi "Men" çöp adam).
+/* 🤖 S.F.T · botlar.js — Admin paneli → en üstte 🤖 Botlar (en çok 10000 bot, hepsi "Men" çöp adam).
    Emirler: ⚔️ Saldır (kime? çok oyunculudaki oyuncular · tüm düşmanlar) · 🛡️ Savun (kimi? müttefikler) · 🫡 Beni koru (sana saldıran her şeye saldırırlar)
    · 👣 Takip et · ✋ Bekle · 🎒 Eşya al (bütün eşyalar; sağ el / sol el / iki el) · 📏 Sıraya gir (arkanda büyük, eşit aralıklı sıra)
    · 🐍 Kuyruk (4'lü sıralar halinde arkandan gelirler) · 🏗️ İnşaat (seçtiğin yere Battle Royale tahtalarıyla ev / kale / sur / kule)
@@ -18,7 +18,7 @@ function init(G) {
   const snd = (n, o) => { try { G.play(n, o); } catch (e) {} };
   const dust = (x, y, z, s, u, vx, vz, c) => { try { A.spawnDust(x, y, z, s, u, vx, vz, c); } catch (e) {} };
   const LS = k => { try { return JSON.parse(localStorage.getItem('sftBot_' + k)); } catch (e) { return null; } }, SS = (k, v) => { try { localStorage.setItem('sftBot_' + k, JSON.stringify(v)); } catch (e) {} };
-  const MAX = 2000, DIE_T = 15, AB0 = { slide: true, shield: true, jump: true, fly: false, giant: false };
+  const MAX = 10000, DIE_T = 15, AB0 = { slide: true, shield: true, jump: true, fly: false, giant: false };
   const CFG = Object.assign({ color: '#1e88e5', hand: 'R' }, LS('cfg') || {}); CFG.ab = Object.assign({}, AB0, CFG.ab || {});
   const saveCfg = () => SS('cfg', CFG);
   const BOTS = [], SEL = new Set(), STR = [], AGG = new Map(), USED = new Set(), BYSLOT = new Map(), DEADQ = [];   // botlar · seçili bot no'ları · yapılar · saldırganlar (id → bitiş)
@@ -30,7 +30,7 @@ function init(G) {
 
   /* ---------- 🧍 görünüm: çöp adam + uzakta tek çizimlik hafif kopya ---------- */
   const IMP = (() => {
-    const merge = window.__LIB.mergeGeometries, CAP = 4600;
+    const merge = window.__LIB.mergeGeometries, CAP = 8000, CAP2 = 22000;
     // uzuv: eklemden aşağı sarkan kapsül, öne/arkaya (ax) ve yana (az) döndürülmüş
     const limb = (r, l, x, y, ax, az) => new T.CapsuleGeometry(r, l, 1, 5).translate(0, -l / 2, 0).rotateX(ax).rotateZ(az).translate(x, y, 0);
     const pose = (lg, ar) => merge([new T.CapsuleGeometry(.075, .58, 1, 5).translate(0, 1.29, 0), new T.CapsuleGeometry(.05, .1, 1, 5).translate(0, 1.63, 0),
@@ -40,29 +40,35 @@ function init(G) {
     // 0: duruş · 1: sol adım · 2: sağ adım · 3: kollar yukarıda (dans / sevinç / inşaat)
     const bodies = [pose(0, 0), pose(.42, .38), pose(-.42, -.38), (() => { const g = merge([new T.CapsuleGeometry(.075, .58, 1, 5).translate(0, 1.29, 0), new T.CapsuleGeometry(.05, .1, 1, 5).translate(0, 1.63, 0), limb(.062, .86, .06, 1, 0, .05), limb(.062, .86, -.06, 1, 0, -.05), limb(.052, .62, .07, 1.54, 0, 2.7), limb(.052, .62, -.07, 1.54, 0, -2.7)]); return g; })()].map(g => { const m = mk(g, 0xffffff); m.setColorAt(0, new T.Color()); m.instanceColor.setUsage(T.DynamicDrawUsage); return m; });
     const head = mk(headG, 0xf4f4f4);
-    return { bodies, head, CAP, k: [0, 0, 0, 0], n: 0, m: new T.Matrix4(), q: new T.Quaternion(), qx: new T.Quaternion(), s: V3(), c: new T.Color() };
+    // 🟦 çok uzaktakiler (45 m+): birkaç kutudan çöp adam, tek çizimde binlercesi
+    const bx = (w, h, d, x, y) => new T.BoxGeometry(w, h, d).translate(x, y, 0);
+    const dotG = merge([bx(.13, .62, .11, 0, 1.29), bx(.1, .92, .1, .06, .5), bx(.1, .92, .1, -.06, .5), bx(.08, .6, .08, .14, 1.22), bx(.08, .6, .08, -.14, 1.22)]);
+    const mk2 = (g, c, n) => { const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: c, roughness: .7 }), n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); G.scene.add(m); return m; };
+    const dot = mk2(dotG, 0xffffff, CAP2); dot.setColorAt(0, new T.Color()); dot.instanceColor.setUsage(T.DynamicDrawUsage); const dotH = mk2(new T.IcosahedronGeometry(.17, 0).translate(0, 1.84, 0), 0xf4f4f4, CAP2);
+    return { bodies, head, CAP, CAP2, dot, dotH, d: 0, k: [0, 0, 0, 0], n: 0, m: new T.Matrix4(), q: new T.Quaternion(), qx: new T.Quaternion(), s: V3(), c: new T.Color() };
   })();
   const SH_G = new T.SphereGeometry(1.15, 20, 14), SH_M = new T.MeshStandardMaterial({ color: 0x6fd3ff, emissive: 0x2a8cff, emissiveIntensity: .8, transparent: true, opacity: .1, depthWrite: false, roughness: .1 });
   const RING = (() => { const m = new T.InstancedMesh(new T.RingGeometry(.55, .72, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x7cf7ff, transparent: true, opacity: .85, depthWrite: false, toneMapped: false }), MAX); m.count = 0; m.frustumCulled = false; m.renderOrder = 30; G.scene.add(m); return m; })();
   // 2000 botun hepsine çöp adam kurmak çok ağır: her botta yalnızca boş bir tutucu var, tam çöp adam (iskelet) yalnızca yakındakilere havuzdan verilir
   const POOL = [];
-  function makeVis(color) {
-    const holder = new T.Group(), body = new T.Group(); holder.add(body); holder.rotation.order = 'YXZ';
-    return { holder, body, rig: null, color, held: [], hk: '', sh: null, bub: null, bubT: 0, lab: null, labN: -1, far: true, farT: 0, sc: 1, tilt: 0, pt: 0, pu: null, puT: -9 };
-  }
+  function makeVis(color) { return { holder: null, body: null, rig: null, color, held: [], hk: '', sh: null, bub: null, bubT: 0, lab: null, labN: -1, far: true, farT: 0, sc: 1, tilt: 0, pt: 0, pu: null, puT: -9, ds: {} }; }
   function rigOn(v) {
-    if (v.rig) return v.rig; let rig = POOL.pop();
-    if (!rig) { rig = G.createStickman(new T.Color(v.color).getHex()); rig.noRtx = rig.noTalk = true; rig.stick.userData.noRtx = true; try { const i = G.STK.indexOf(rig); if (i >= 0) G.STK.splice(i, 1); } catch (e) {}   // 🚫 RTX modu botu takım elbiseli insana çevirmesin
-      rig.stick.traverse(o => { if (o.isMesh) o.castShadow = false; }); }
-    else try { rig.bodyMat.color.set(v.color); } catch (e) {}
-    v.body.add(rig.stick); v.rig = rig; v.hk = ''; v.shd = false; rig.punch = null; return rig;
+    if (v.rig) return v.rig; let u = POOL.pop();
+    if (!u) { const holder = new T.Group(), body = new T.Group(); holder.add(body); holder.rotation.order = 'YXZ';
+      const rig = G.createStickman(new T.Color(v.color).getHex()); rig.noRtx = rig.noTalk = true; rig.stick.userData.noRtx = true; try { const i = G.STK.indexOf(rig); if (i >= 0) G.STK.splice(i, 1); } catch (e) {}   // 🚫 RTX modu botu takım elbiseli insana çevirmesin
+      rig.stick.traverse(o => { if (o.isMesh) o.castShadow = false; }); body.add(rig.stick); u = { holder, body, rig }; }
+    else try { u.rig.bodyMat.color.set(v.color); } catch (e) {}
+    v.holder = u.holder; v.body = u.body; v.rig = u.rig; v.u = u; v.hk = ''; v.shd = false; u.rig.punch = null; v.tilt = 0; u.body.rotation.x = 0;
+    for (const o of [v.bub, v.lab, v.sh]) if (o) u.holder.add(o);
+    return u.rig;
   }
-  function disposeRig(r) { r.stick.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); try { r.bodyMat.dispose(); r.headMat.dispose(); } catch (e) {} }
-  function rigOff(v) { if (!v.rig) return; clearHeld(v); const r = v.rig; v.body.remove(r.stick); v.rig = null; r.punch = null; if (v.shd) r.stick.traverse(o => { if (o.isMesh) o.castShadow = false; }); v.shd = false; if (POOL.length < 48) POOL.push(r); else disposeRig(r); }
-  function disposeVis(v) {
-    if (v.holder.parent) v.holder.parent.remove(v.holder); rigOff(v);
-    if (v.lab) { v.lab.material.map.dispose(); v.lab.material.dispose(); }
+  function disposeRig(u) { u.rig.stick.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); try { u.rig.bodyMat.dispose(); u.rig.headMat.dispose(); } catch (e) {} }
+  function rigOff(v) {
+    if (!v.rig) return; clearHeld(v); const u = v.u; for (const o of [v.bub, v.lab, v.sh]) if (o && o.parent) o.parent.remove(o);
+    if (u.holder.parent) u.holder.parent.remove(u.holder); v.holder = v.body = v.rig = v.u = null; u.rig.punch = null;
+    if (v.shd) u.rig.stick.traverse(o => { if (o.isMesh) o.castShadow = false; }); v.shd = false; if (POOL.length < 48) POOL.push(u); else disposeRig(u);
   }
+  function disposeVis(v) { rigOff(v); if (v.lab) { v.lab.material.map.dispose(); v.lab.material.dispose(); v.lab = null; } }
   const setColor = (v, c) => { v.color = c; try { if (v.rig) v.rig.bodyMat.color.set(c); } catch (e) {} };
   const punchV = (v, side) => { if (!v) return; v.pu = { t: 0, side }; v.puT = now(); };   // 👊 yumruk (çöp adamı yoksa bile durum olarak tutulur)
   // 🎒 elde tutulan eşya (çok oyunculudaki arkadaşların elinde nasıl görünüyorsa öyle)
@@ -91,9 +97,9 @@ function init(G) {
   // 💬 konuşma balonu (aynı söz bütün botlarda tek dokuyu paylaşır)
   const BUBM = new Map();
   function bubbleMat(txt) { let m = BUBM.get(txt); if (!m) { const s = G.mpTxtSprite(txt, 'rgba(25,118,210,.94)', 640, 34); m = s.material; m.userData.sc = s.scale.clone(); BUBM.set(txt, m); if (BUBM.size > 40) { const k0 = BUBM.keys().next().value; BUBM.delete(k0); } } return m; }
-  function bubble(v, txt, dur = 2.6) { if (!v.bub) { v.bub = new T.Sprite(); v.bub.center.set(.5, 0); v.bub.renderOrder = 52; v.holder.add(v.bub); } const m = bubbleMat(txt); v.bub.material = m; v.bub.scale.copy(m.userData.sc); v.bub.position.y = 2.55; v.bub.visible = true; v.bubT = dur; }
+  function bubble(v, txt, dur = 2.6) { if (!v.holder) return; if (!v.bub) { v.bub = new T.Sprite(); v.bub.center.set(.5, 0); v.bub.renderOrder = 52; v.holder.add(v.bub); } const m = bubbleMat(txt); v.bub.material = m; v.bub.scale.copy(m.userData.sc); v.bub.position.y = 2.55; v.bub.visible = true; v.bubT = dur; }
   function label(v, n, color, on) {
-    if (on && v.labN !== n) { if (v.lab) { v.holder.remove(v.lab); v.lab.material.map.dispose(); v.lab.material.dispose(); } const c = new T.Color(color); v.lab = G.mpTxtSprite('🤖 ' + n, `rgba(${(c.r * 150) | 0},${(c.g * 150) | 0},${(c.b * 150) | 0},.92)`, 256, 34); v.lab.scale.multiplyScalar(.7); v.lab.position.y = 2.2; v.holder.add(v.lab); v.labN = n; }
+    if (on && !v.holder) on = false; if (on && v.labN !== n) { if (v.lab) { if (v.lab.parent) v.lab.parent.remove(v.lab); v.lab.material.map.dispose(); v.lab.material.dispose(); } const c = new T.Color(color); v.lab = G.mpTxtSprite('🤖 ' + n, `rgba(${(c.r * 150) | 0},${(c.g * 150) | 0},${(c.b * 150) | 0},.92)`, 256, 34); v.lab.scale.multiplyScalar(.7); v.lab.position.y = 2.2; v.holder.add(v.lab); v.labN = n; }
     if (v.lab) v.lab.visible = !!on && !(v.bub && v.bub.visible);
   }
   // 🗣️ sesli "Başım üstüne abi!" (bir kez, bütün botlar adına)
@@ -106,7 +112,8 @@ function init(G) {
   const itemColor = id => { const c = { yildirim: 0x9fd8ff, donendisk: 0x7cf7ff, buzarbalet: 0xaee9ff, havatopu: 0xe0f7fa, karadelik: 0xb388ff, isinhancer: 0xff80ab, pistol: 0xffd54f, rifle: 0xffb74d }[id]; return c || 0xffe082; };
 
   /* ---------- 🤖 botlar ---------- */
-  function freeSlot() { for (let i = 0; i < MAX; i++) if (!USED.has(i)) return i; return -1; }
+  let SLOT0 = 0;
+  function freeSlot() { if (USED.size >= MAX) return -1; for (let k = 0; k < MAX; k++) { const i = (SLOT0 + k) % MAX; if (!USED.has(i)) { SLOT0 = i + 1; return i; } } return -1; }
   function addBots(n) {
     n = Math.min(n, MAX - BOTS.length); if (n <= 0) { msg('🤖 ' + tt('En fazla ' + MAX + ' bot olabilir', 'At most ' + MAX + ' bots'), 2); return 0; }
     const p = P(), f = G.facing, c0 = BOTS.length;
@@ -365,7 +372,7 @@ function init(G) {
     b.fly = CFG.ab.fly && !b.down && (dist > 26 || (r.goal && tgY - p.y > 3.5) || (G.flyingNow && b.cmd.k === 'follow')) && b.sc < 1.5;
     const sMul = sc > 1.5 ? 1.6 : 1, v = spd * sMul;
     if (dist > .05 && v) { b.vel.x += (dx / dist * v - b.vel.x) * Math.min(1, dt * 9); b.vel.z += (dz / dist * v - b.vel.z) * Math.min(1, dt * 9); } else { b.vel.x *= Math.exp(-10 * dt); b.vel.z *= Math.exp(-10 * dt); }
-    const ox = p.x, oz = p.z; p.x += b.vel.x * dt; p.z += b.vel.z * dt; if (!(b.v && b.v.far) || (FR + b.slot) & 1) sepPush(b, b.v && b.v.far ? dt * 2 : dt);
+    const ox = p.x, oz = p.z; p.x += b.vel.x * dt; p.z += b.vel.z * dt; { const lf = b.v && b.v.far, ve = lf ? (Math.abs(b.pos.x - X.cx) + Math.abs(b.pos.z - X.cz) > 64 ? 4 : 2) : 1; if ((FR + b.slot) % ve === 0) sepPush(b, dt * ve); }
     const dm = X.dMe(b), near = dm < 70, lo = !b.v || b.v.far, ph = FR + b.slot;
     // 🧱 uzaktakiler: engelli kareye girmez (önbellekten), kayarak yanından geçer
     if (lo && near && !b.fly && sc < 1.5 && !b.air && (Math.floor(p.x) !== Math.floor(ox) || Math.floor(p.z) !== Math.floor(oz)) && blocked(p.x, p.z, p.y)) {
@@ -387,11 +394,14 @@ function init(G) {
   const ANIM = { speed: 0, running: false, airborne: false, vy: 0, sliding: false, fly: null, shield: false, down: false, crouch: false, gsit: false, arms: null, slamT: null };
   function drawBot(v, dt, st, X) {
     // st: { pos, face, sp, air, vy, fly, slide, down, pose, arms, sc, shield, color, slamT }
-    const H = v.holder, far = st.dCam > (v.far ? 46 : 52) * Math.max(1, st.sc * .6) || v.lod !== true;   // çok bot varken yalnızca en yakındakiler tam çizilir
-    v.far = far; H.visible = !far; if (v.bubT > 0) { v.bubT -= dt; if (v.bubT <= 0 && v.bub) v.bub.visible = false; }
-    if (far) { if (H.parent) H.parent.remove(H); v.farT += dt; if (v.rig && v.farT > 1.5) rigOff(v); } else { v.farT = 0; if (!H.parent) G.scene.add(H); rigOn(v); H.position.copy(st.pos); H.rotation.y = st.face; H.scale.setScalar(st.sc);
+    const far = st.dCam > (v.far ? 46 : 52) * Math.max(1, st.sc * .6) || v.lod !== true;   // çok bot varken yalnızca en yakındakiler tam çizilir
+    v.far = far; if (v.bubT > 0) { v.bubT -= dt; if (v.bubT <= 0 && v.bub) v.bub.visible = false; }
+    if (far) { if (v.holder) { if (v.holder.parent) v.holder.parent.remove(v.holder); v.farT += dt; if (v.farT > 1.5) rigOff(v); } } else { v.farT = 0; rigOn(v); const H = v.holder; H.visible = true; if (!H.parent) G.scene.add(H); H.position.copy(st.pos); H.rotation.y = st.face; H.scale.setScalar(st.sc);
       v.tilt += ((st.down ? -1.45 : st.fly && st.sp > 9 ? 1.1 : 0) - v.tilt) * Math.min(1, dt * 5); v.body.rotation.x = v.tilt; v.body.position.y = st.down ? .12 : 0; }
     if (far) { if (st.dCam > X.dd || ((st.pos.x - X.cx) * X.dx + (st.pos.z - X.cz) * X.dz < -5 * st.sc && st.dCam > 8 * st.sc)) return;   // kameranın arkası / görüş dışı
+      if (st.dCam > 45 * Math.max(1, st.sc * .5)) { const I = IMP, j = I.d++; if (j < I.CAP2) {   // 🟦 çok uzak: basit kutu çöp adam
+          I.q.setFromAxisAngle(tmp2.set(0, 1, 0), st.face); if (st.down) I.q.multiply(I.qx.setFromAxisAngle(tmp2.set(1, 0, 0), -1.45));
+          I.m.compose(st.pos, I.q, I.s.setScalar(st.sc)); I.dot.setMatrixAt(j, I.m); I.dotH.setMatrixAt(j, I.m); I.dot.setColorAt(j, st.col || I.c.set(st.color)); } return; }
       const I = IMP, i = I.n++; if (i < I.CAP) {
         v.wp = (v.wp || 0) + dt * Math.min(14, st.sp) * 1.15 / Math.max(1, st.sc * .8);   // adım sayacı: hızlandıkça bacaklar daha sık değişir
         const pi = st.down || st.fly ? 0 : st.arms && st.arms.R && Math.abs(st.arms.R[1]) > 2 ? 3 : st.sp > .5 ? [1, 0, 2, 0][Math.floor(v.wp) & 3] : 0, j = I.k[pi]++;
@@ -408,14 +418,14 @@ function init(G) {
   const ST = { pos: null };
   function tick(dt) {
     NF = null; NF = noFight(); X.col = X.colS === CFG.color ? X.col : (X.colS = CFG.color, new T.Color(CFG.color));
-    if (!dt || dt > .25) dt = Math.min(dt || .016, .1); FR++; IMP.n = 0; IMP.k.fill(0); gcTick(); flushHits(); { const tc = G.touchMode || G.IS_COARSE; BUD.g = tc ? 14 : 24; BUD.b = tc ? 14 : 24; }
+    if (!dt || dt > .25) dt = Math.min(dt || .016, .1); FR++; IMP.n = 0; IMP.d = 0; IMP.k.fill(0); gcTick(); flushHits(); { const tc = G.touchMode || G.IS_COARSE; BUD.g = tc ? 14 : 24; BUD.b = tc ? 14 : 24; }
     { const c = G.camera; c.getWorldDirection(tmp); const l = Math.hypot(tmp.x, tmp.z) || 1; X.dx = tmp.x / l; X.dz = tmp.z / l; X.cx = c.position.x; X.cz = c.position.z; X.dd = Math.max(160, Math.min(900, (G.scene.fog && G.scene.fog.far) || 400)); }
     trailTick(); tracersTick(dt); structTick(dt); placeTick();
     const cam = G.camera.position, me = P();
-    if (!BOTS.length && !REM.size) { for (const m of IMP.bodies) m.count = 0; IMP.head.count = 0; RING.count = 0; return; }
+    if (!BOTS.length && !REM.size) { for (const m of IMP.bodies) m.count = 0; IMP.head.count = IMP.dot.count = IMP.dotH.count = 0; RING.count = 0; return; }
     // 🧭 bölge değişince botlar seninle gelir
     if (BOTS.length && BOTS[0].key !== G.curKey && !G.teleporting) { for (const b of BOTS) { b.key = G.curKey; const a = rnd(0, TAU), r = rnd(2.5, 7); b.pos.set(me.x + Math.cos(a) * r, me.y, me.z + Math.sin(a) * r); b.gy = safeGround(b.pos.x, b.pos.z, me.y + 3); b.pos.y = b.gy; b.vel.set(0, 0, 0); b.rv = null; b.claim = null; if (b.cmd.k === 'build' || b.cmd.k === 'guard' || b.cmd.k === 'stay') b.cmd = { k: 'follow', t0: now() }; } }
-    const foes = enemies(); GRID.clear(); for (const b of BOTS) { const k = Math.floor(b.pos.x / 2.5) * 100003 + Math.floor(b.pos.z / 2.5); let L = GRID.get(k); if (!L) GRID.set(k, L = []); L.push(b); }
+    const foes = enemies(); if (BOTS.length < 1500 || FR & 1) { GRID.clear(); for (const b of BOTS) { const k = Math.floor(b.pos.x / 2.5) * 100003 + Math.floor(b.pos.z / 2.5); let L = GRID.get(k); if (!L) GRID.set(k, L = []); L.push(b); } }   // çok botta ızgara iki karede bir kurulur
     // ortak bilgiler
     const groups = {}; for (const b of BOTS) { const g = groups[b.cmd.k] || (groups[b.cmd.k] = []); b.gi = g.length; g.push(b); }
     X.downed = []; for (const b of BOTS) if (b.down && !b.dead) X.downed.push({ k: 'bot', b, p: b.pos }); if (G.dead) X.downed.push({ k: 'me', p: P() });
@@ -428,20 +438,23 @@ function init(G) {
       return (b.gv || (b.gv = V3())).set(me.x + Math.sin(a) * r, me.y, me.z + Math.cos(a) * r); };
     X.allyFor = b => allyL[b.slot % allyL.length].p;
     hurtBots(dt, foes);
-    if (FR % 10 === 0) { const all = []; for (const b of BOTS) if (b.v) all.push([Math.hypot(b.pos.x - cam.x, b.pos.z - cam.z), b.v]); for (const R of REM.values()) for (const rb of R.bots.values()) if (rb.v) all.push([Math.hypot(rb.pos.x - cam.x, rb.pos.z - cam.z), rb.v]);
+    if (FR % 10 === 0) { const all = [], LC = 40; const pick = (p, v) => { const d = Math.hypot(p.x - cam.x, p.z - cam.z); if (d < LC) all.push([d, v]); else v.lod = false; };   // yalnızca 40 m içindekiler sıralanır
+      for (const b of BOTS) if (b.v) pick(b.pos, b.v); for (const R of REM.values()) for (const rb of R.bots.values()) if (rb.v) pick(rb.pos, rb.v);
       all.sort((a, b) => a[0] - b[0]); const FULL = window.__botFULL ?? ((G.touchMode || G.IS_COARSE) ? 12 : 22); all.forEach((e, i) => { e[1].lod = i < FULL || (i < FULL + 5 && e[1].lod === true && e[0] < 40); }); }
     let ri = 0;
     for (const b of BOTS) {
       if (now() < b.born) continue;
-      if (!b.v) { b.v = makeVis(CFG.color); if (X.spawn++ < 6) { for (let i = 0; i < 8; i++) dust(b.pos.x, b.pos.y + 1, b.pos.z, .6, 2, rnd(-1, 1), rnd(-1, 1), new T.Color(CFG.color).getHex()); if (b.slot % 7 === 0) bubble(b.v, say('hi'), 1.6); } if (b.gy == null || isNaN(b.gx)) { const g = gAt(b.pos.x, b.pos.z, b.pos.y + 3, true); b.gy = g; b.pos.y = g; } }
+      if (!b.v) { b.v = makeVis(CFG.color); if (X.spawn++ < 6 && Math.hypot(b.pos.x - cam.x, b.pos.z - cam.z) < 40) { for (let i = 0; i < 8; i++) dust(b.pos.x, b.pos.y + 1, b.pos.z, .6, 2, rnd(-1, 1), rnd(-1, 1), new T.Color(CFG.color).getHex()); if (b.slot % 7 === 0) bubble(b.v, say('hi'), 1.6); } if (b.gy == null || isNaN(b.gx)) { const g = gAt(b.pos.x, b.pos.z, b.pos.y + 3, X.spawn < 60); if (g != null) { b.gy = g; b.pos.y = g; } else b.gy = b.pos.y; } }
       // 🧠 uzaktakiler her 3 karede bir karar verir (aradaki karelerde son kararla yürür)
       const lo = b.v.far; b.tdt = (b.tdt || 0) + dt; let r;
-      if (!lo || !b.lr || (FR + b.slot) % 3 === 0 || b.down !== b.lrD) { r = think(b, b.tdt, X); b.lr = r; b.lrD = b.down; b.tdt = 0; } else r = b.lr;
-      const sp = drive(b, r, dt, X);
+      const dc0 = Math.abs(b.pos.x - cam.x) + Math.abs(b.pos.z - cam.z), ev = !lo ? 1 : dc0 > 64 ? 6 : 3;   // çok uzaktakiler 6 karede bir
+      if (!lo || !b.lr || (FR + b.slot) % ev === 0 || b.down !== b.lrD) { r = think(b, b.tdt, X); b.lr = r; b.lrD = b.down; b.tdt = 0; } else r = b.lr;
+      b.ddt = (b.ddt || 0) + dt; let sp = b.lsp || 0; if (!lo || dc0 < 64 || (FR + b.slot) & 1) { sp = drive(b, r, b.ddt, X); b.ddt = 0; b.lsp = sp; }   // çok uzaktakiler iki karede bir yürür
       if (b.slamT != null) { b.slamT += dt; if (b.slamT > .8) b.slamT = null; }
       const pose = r.pose || {}, dCam = Math.hypot(b.pos.x - cam.x, b.pos.z - cam.z);
       b.st = b.down ? 4 : pose.crouch ? 7 : b.fly ? 5 : b.slideT > 0 ? 6 : b.slamT != null ? 11 : (now() - b.v.puT < .3 ? 3 : r.arms ? 8 : pose.gsit ? 9 : sp > 5 ? 2 : sp > .5 ? 1 : 0);
-      drawBot(b.v, dt, { pos: b.pos, face: b.face, sp, air: b.air, vy: b.vy, fly: b.fly, slide: b.slideT > 0, down: b.down || pose.down, crouch: pose.crouch, gsit: pose.gsit, arms: r.arms, sc: b.sc, shield: pose.shield, shT: b.shT, shOn: false, color: CFG.color, col: X.col, slamT: b.slamT != null ? Math.min(.79, b.slamT) : null, dCam }, X);
+      const ds = b.v.ds; ds.pos = b.pos; ds.face = b.face; ds.sp = sp; ds.air = b.air; ds.vy = b.vy; ds.fly = b.fly; ds.slide = b.slideT > 0; ds.down = b.down || pose.down; ds.crouch = pose.crouch; ds.gsit = pose.gsit; ds.arms = r.arms; ds.sc = b.sc; ds.shield = pose.shield; ds.shT = b.shT; ds.shOn = false; ds.color = CFG.color; ds.col = X.col; ds.slamT = b.slamT != null ? Math.min(.79, b.slamT) : null; ds.dCam = dCam;
+      drawBot(b.v, dt, ds, X);   // durum nesnesi her karede yeniden kullanılır (10000 botta çöp birikmesin)
       if (b.v.rig) setHeld(b.v, noFight() && /gun|melee/.test(itemKind(b.item)) ? null : b.item, b.hand);   // okulda silah elde görünmez
       label(b.v, b.n, CFG.color, UI.open && !b.v.far);
       if (SEL.has(b.n) && ri < MAX) { IMP.m.compose(tmp.set(b.pos.x, b.pos.y + .06, b.pos.z), IMP.q.identity(), IMP.s.setScalar(b.sc)); RING.setMatrixAt(ri++, IMP.m); }
@@ -449,7 +462,8 @@ function init(G) {
     RING.count = ri; RING.instanceMatrix.needsUpdate = true;
     if (DEADQ.length) { const L = DEADQ.splice(0).filter(b => BYSLOT.get(b.slot) === b); killBots(L); }
     remTick(dt, cam);
-    IMP.bodies.forEach((m, i) => { m.count = Math.min(IMP.CAP, IMP.k[i]); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); IMP.head.count = Math.min(IMP.CAP, IMP.n); IMP.head.instanceMatrix.needsUpdate = true;
+    const up = (m, n) => { m.count = n; for (const a of [m.instanceMatrix, m.instanceColor]) { if (!a) continue; const w = a.itemSize * n; if (a.addUpdateRange) { a.clearUpdateRanges(); if (w) a.addUpdateRange(0, w); } else if (a.updateRange) { a.updateRange.offset = 0; a.updateRange.count = w; } if (w) a.needsUpdate = true; } };   // yalnızca dolu kısım GPU'ya gider
+    IMP.bodies.forEach((m, i) => up(m, Math.min(IMP.CAP, IMP.k[i]))); up(IMP.head, Math.min(IMP.CAP, IMP.n)); up(IMP.dot, Math.min(IMP.CAP2, IMP.d)); up(IMP.dotH, Math.min(IMP.CAP2, IMP.d));
     // gölge: yalnızca yakındaki 12 bot
     if (FR % 20 === 0) { const L = BOTS.filter(b => b.v && !b.v.far).sort((a, b) => X.dMe(a) - X.dMe(b)); L.forEach((b, i) => { const on = i < 12; if (b.v.shd !== on) { b.v.shd = on; if (b.v.rig) b.v.rig.stick.traverse(o => { if (o.isMesh) o.castShadow = on; }); } }); }
     if (UI.open && FR % 15 === 0) listRefresh();
@@ -472,7 +486,7 @@ function init(G) {
     if (!BOTS.length) return; const low = !!(G.MPLOW && G.MPLOW.on); outN++; const ev = (BOTS.length > 120 ? 5 : BOTS.length > 60 ? 4 : 3) * (low ? 2 : 1); if (outN % ev) return;
     const me = P(), it = (META || (syncMeta(), META)).it, a = [r1(me.x), r1(me.y), r1(me.z)];
     // 2000 bot tek mesaja sığmaz: her mesajda sırayla bir dilim (karşı taraf aradaki hareketi tahmin eder)
-    const W = low ? 200 : 450, n = BOTS.length; let list = BOTS; if (n > W) { const o = X.wo = ((X.wo || 0) + W) % n; list = []; for (let i = 0; i < W; i++) list.push(BOTS[(o + i) % n]); m.btp = 1; }
+    const W = low ? 250 : 600, n = BOTS.length; let list = BOTS; if (n > W) { const o = X.wo = ((X.wo || 0) + W) % n; list = []; for (let i = 0; i < W; i++) list.push(BOTS[(o + i) % n]); m.btp = 1; }
     for (const b of list) { if (!b.v && now() < b.born) continue; const ii = Math.max(0, it.indexOf(b.item || '')), hd = b.hand === 'L' ? 1 : b.hand === '2' ? 2 : 0, fc = ((Math.round(b.face / TAU * 64) % 64) + 64) % 64, sc = Math.round(clamp(b.sc, 1, 4.5) * 3);
       a.push(Math.round((b.pos.x - me.x) * 10), Math.round((b.pos.y - me.y) * 10), Math.round((b.pos.z - me.z) * 10), ((((b.slot * 16 + (b.st & 15)) * 64 + fc) * 16 + sc) * 128 + (ii & 127)) * 4 + hd); }
     m.bt = a; if (now() - metaT > 2.5) { metaT = now(); m.btm = Object.assign({}, META, { ab: CFG.ab }); }
@@ -487,21 +501,23 @@ function init(G) {
       rb.tp.set(nx, oy + a[i + 1] / 10, nz); rb.tf = fc / 64 * TAU; rb.sc = Math.max(1, sc); rb.st = s; rb.item = R.it[ii] || ''; rb.hand = hd === 1 ? 'L' : hd === 2 ? '2' : 'R'; }
     if (!R.part) for (const [slot, rb] of R.bots) if (!seen.has(slot)) remDel(R, rb);
   }
+  const ARMS_UP = { R: [0, -2.75, -.2], L: [0, 2.75, -.2], k: 16 };
   function remDel(R, rb, dead) { if (dead && rb.v && R.here) for (let i = 0; i < 10; i++) dust(rb.pos.x, rb.pos.y + .3, rb.pos.z, .7, 1.4, rnd(-1, 1), rnd(-1, 1), 0x9a9a9a); if (rb.v) disposeVis(rb.v); rb.gone = true; R.bots.delete(rb.slot); }
   function remTick(dt, cam) {
     const t = now();
     for (const [id, R] of REM) {
       if (t - R.seen > 5 || !(G.MP && G.MP.on && G.MP.players[id])) { for (const rb of R.bots.values()) remDel(R, rb); REM.delete(id); continue; }
       for (const rb of R.bots.values()) {
-        if (R.part && t - rb.lt > 14) { remDel(R, rb); continue; }   // uzun süre haber gelmeyen bot
-        if (!R.here) { if (rb.v) { rb.v.holder.visible = false; if (rb.v.holder.parent) rb.v.holder.parent.remove(rb.v.holder); } continue; }
+        if (R.part && t - rb.lt > 20) { remDel(R, rb); continue; }   // uzun süre haber gelmeyen bot
+        if (!R.here) { if (rb.v && rb.v.holder) rigOff(rb.v); continue; }
         if (!rb.v) { rb.v = makeVis(R.c); rb.pos.copy(rb.tp); } if (rb.c !== R.c) { rb.c = R.c; setColor(rb.v, R.c); R.col = new T.Color(R.c); }
         // dilimli güncellemede: son hıza göre ileriyi tahmin et
         const age = Math.min(t - rb.lt, R.part ? 1.6 : .3), gx = rb.tp.x + rb.tv.x * age, gz = rb.tp.z + rb.tv.z * age;
         const k = Math.min(1, dt * 8), ox = rb.pos.x, oz = rb.pos.z; if (Math.hypot(rb.pos.x - gx, rb.pos.z - gz) > 25) rb.pos.set(gx, rb.tp.y, gz); else { rb.pos.x += (gx - rb.pos.x) * k; rb.pos.y += (rb.tp.y - rb.pos.y) * k; rb.pos.z += (gz - rb.pos.z) * k; } rb.sp = rb.sp * .8 + Math.hypot(rb.pos.x - ox, rb.pos.z - oz) / Math.max(dt, 1e-3) * .2; rb.face += wrap(rb.tf - rb.face) * k;
         if (rb.st === 3 && !rb.v.pu && now() - rb.v.puT > .3 && Math.random() < dt * 4) punchV(rb.v, Math.random() < .5 ? 1 : -1);
         const s = rb.st;
-        drawBot(rb.v, dt, { pos: rb.pos, face: rb.face, sp: rb.sp, air: s === 5, vy: 0, fly: s === 5, slide: s === 6, down: s === 4, crouch: s === 7, gsit: s === 9, arms: s === 8 ? { R: [0, -2.75, -.2], L: [0, 2.75, -.2], k: 16 } : null, sc: rb.sc, shield: false, shT: 0, color: R.c, col: R.col || (R.col = new T.Color(R.c)), slamT: s === 11 ? .4 : null, dCam: Math.hypot(rb.pos.x - cam.x, rb.pos.z - cam.z) }, X);
+        const ds = rb.v.ds; ds.pos = rb.pos; ds.face = rb.face; ds.sp = rb.sp; ds.air = s === 5; ds.vy = 0; ds.fly = s === 5; ds.slide = s === 6; ds.down = s === 4; ds.crouch = s === 7; ds.gsit = s === 9; ds.arms = s === 8 ? ARMS_UP : null; ds.sc = rb.sc; ds.shield = false; ds.shT = 0; ds.shOn = false; ds.color = R.c; ds.col = R.col || (R.col = new T.Color(R.c)); ds.slamT = s === 11 ? .4 : null; ds.dCam = Math.hypot(rb.pos.x - cam.x, rb.pos.z - cam.z);
+        drawBot(rb.v, dt, ds, X);
         if (rb.v.rig) setHeld(rb.v, rb.item, rb.hand);
       }
     }
@@ -575,7 +591,7 @@ function init(G) {
   function viewHTML() {
     const v = UI.view; let h = '';
     if (v === 'main') {
-      h += `<div class="bt">➕ ${tt('Bot ekle', 'Add bots')} · ${BOTS.length}/${MAX}</div><div class="bg b3">${[1, 10, 50, 100, 500, 1000].map(n => B_(`data-add="${n}"`, '➕', '+' + n, '', 'sm')).join('')}</div>
+      h += `<div class="bt">➕ ${tt('Bot ekle', 'Add bots')} · ${BOTS.length}/${MAX}</div><div class="bg b3">${[1, 10, 100, 500, 1000, 5000].map(n => B_(`data-add="${n}"`, '➕', '+' + n, '', 'sm')).join('')}</div>
         <div class="bg" style="margin-top:6px">${B_('data-a="rmSel"', '🗑️', tt('Seçiliyi kaldır', 'Remove selected'), '', 'sm')}${B_('data-a="rmAll"', '💥', tt('Hepsini kaldır', 'Remove all'), '', 'sm red')}${B_('data-a="rmStr"', '🧹', tt('Yapıları kaldır', 'Remove builds'), '', 'sm')}</div>
         <div class="bt">🎨 ${tt('Renk (bütün botlar, hep öyle kalır)', 'Color (all bots, remembered)')}</div><div class="bg b10">${SW.map(c => `<button class="sw${CFG.color === c ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
         <div class="row" style="margin-top:6px"><span class="note" style="margin:0;flex:1">${tt('Başka renk:', 'Other color:')}</span><input type="color" id="botCol" value="${CFG.color}" style="width:60px"></div>
