@@ -321,3 +321,11 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🏗️ Yapılar: 6 sn'de bir yapı özeti gider — sonradan odaya gelen arkadaş da evleri, kaleleri, surları, kuleleri görür; kaçan mesaj tamamlanır,
   silinen yapı onda da silinir. Yapı mesajı artık bölgesini de taşır (başka bölgede kurulan yapı yanlış yerde çıkmaz).
 - 🔫🛡️ Arkadaşın silahlı botları ateş edince iz görünür; botun kalkan parlaması da görünür.
+
+### 18.46
+- ⚔️ **Botlar arkadaşa saldırınca arkadaş hasar alır** (oda PvP ayarından bağımsız; vuruşlar 0,12 sn'de bir toplu gider). Arkadaşa "🤖 X adlı oyuncunun botları sana saldırıyor!" yazar,
+  onun "Savun / Beni koru"daki botları saldırana ve botlarına karşılık verir.
+- ❤️‍🩹 **Ölen arkadaşları da diriltirler**: oyuncu öldüğünde durum paketine küçük bir işaret gider; aynı bölgedeki botlar koşup başında çömelir, arkadaş yerinde dirilir.
+- ⭐ **Tüm botlar eşit** — ⚙️ Ayarlar → 🖼️ Grafik → 🤖 Botlar: **⚙️ Otomatik** (Yüksek / Ultra / RTX'te açık) · **⭐ Hepsi eşit** · **⚡ Hızlı**.
+  Eşitken: uzaktaki botlar da kutu değil aynı çöp adam; adım, yumruk, oturma, çömelme duruşları, **eldeki eşya** ve **gölge**; hepsi her karede düşünür ve yürür;
+  en yakın 60 bot (telefonda 30) tam çizilir. Her oyuncu kendi cihazında seçer. (Çok botta oyunu yavaşlatabilir: 2000 botta test tarayıcısında ~14 → ~22 ms.)
