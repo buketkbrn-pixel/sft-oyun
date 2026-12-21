@@ -336,3 +336,10 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   1) 🌙 **Hilal düzeni**: botlar hedefin önünde yay olur (çok botta sıra sıra). 2) 😏 **Sahte çekilme**: merkez saldırır gibi yaklaşıp kaçar gibi geri koşar,
   sağ ve sol kanat geniş dolanıp hedefin arkasına geçer. 3) 🐺 **Kurt kapanı**: çember her yönden daralır. 4) ⚔️ **Hücum!** Hedef düşünce "Kapan kapandı abi! 🐺".
   Her aşamada ekranda yazar, botlar bağırır (arkadaşlarda da görünür); arkadaşa yapılınca o da hasar alır. Okulda yapılmaz.
+
+### 18.48
+- 🦍 **Goril**:
+  - 📷 Kamerayla oynarken kol hareketin oyuna **2 katı** yansır (dinlenme yerinden ne kadar uzaklaşırsan sanal el iki katı gider; beden, el ve hareket algılamada).
+  - **Bacak yok** — yalnızca gövde ve kollar. **Kollar daha uzun** (üst kol 0,64 → 0,86, ön kol 0,68 → 0,92; erişim 1,32 → 1,78 m), klavye / joystick adımı da uzadı.
+  - 🔄 **Başla dönüş çok daha hızlı**: ölü bölge küçüldü, başını eğdikçe hızlanır, yumuşatıldı. Kamera açıkken üstte **🔄 Normal / Hızlı / Çok hızlı** tuşu
+    (eskisine göre ~5 / ~10 / ~15 kat; seçim hatırlanır, ilk açılışta Hızlı).

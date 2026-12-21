@@ -8,12 +8,14 @@
 (function (G) {
 'use strict';
 const T = G.THREE, $ = id => document.getElementById(id), adT = s => G.adT(s), CL = (v, a, b) => Math.max(a, Math.min(b, v));
-const HEAD_H = 1.08, ARM = 1.32, HR = .1, UA = .64, FA = .68, FOV = 88;
+const HEAD_H = 1.08, ARM = 1.78, HR = .1, UA = .86, FA = .92, FOV = 88;   // 💪 kollar uzun (eskiden 0,64 + 0,68)
+const GAIN = 2, REST = [.4, -1.1, .85];   // 📷 kameradaki kol hareketi oyuna 2 katı yansır (dinlenme yerinin çevresinde büyütülür)
+const TURNS = [[1, 'Normal', 'Normal'], [2, 'Hızlı', 'Fast'], [3.2, 'Çok hızlı', 'Very fast']];   // 🔄 başla dönüş hızı (HUD tuşu)
 const MPV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS_POSE = ['models/pose_landmarker_lite.task', 'https://cdn.jsdelivr.net/gh/buketkbrn-pixel/sft-oyun@main/models/pose_landmarker_lite.task', 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'];
 const MODELS = ['models/hand_landmarker.task', 'https://cdn.jsdelivr.net/gh/buketkbrn-pixel/sft-oyun@main/models/hand_landmarker.task', 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'];
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-const GR = { on: false, fp: true, H: V3(), V: V3(), prev: V3(), last: V3(), area: null, ph: 0, jump: 0, jumpHit: false, spPrev: false, mb: [false, false], ly: 0, lp: 0, ground: false, prevEq: null, tapT: 0, M: null, tried: false, vh: [], wasC: false, camJump: false };
+const GR = { ts: (() => { try { const v = +localStorage.getItem('sftGorTurn'); return v >= 0 && v < 3 && localStorage.getItem('sftGorTurn') != null ? v : 1; } catch (e) { return 1; } })(), on: false, fp: true, H: V3(), V: V3(), prev: V3(), last: V3(), area: null, ph: 0, jump: 0, jumpHit: false, spPrev: false, mb: [false, false], ly: 0, lp: 0, ground: false, prevEq: null, tapT: 0, M: null, tried: false, vh: [], wasC: false, camJump: false };
 const F = V3(), Rt = V3(), UP = V3(0, 1, 0), TMP = V3(), TMP2 = V3(), TMP3 = V3(), CORR = V3(), CNEW = V3(), PEN = V3(), SP = V3();
 const hands = [-1, 1].map(side => ({ side, loc: V3(side * .4, -1.1, .85), tgt: V3(), pos: V3(), n: V3(0, 1, 0), c: false, man: V3(), cam: V3(side * .4, -1.1, .85), camRaw: V3(), camT: 0 }));
 function basis() { const y = G.yaw; F.set(-Math.sin(y), 0, -Math.cos(y)); Rt.set(Math.cos(y), 0, -Math.sin(y)); }
@@ -54,7 +56,7 @@ function autoLoc(h, i, mv, dx, dz, run, wallD, out) {
   out.set(h.side * .4, -1.1, .85);
   if (GR.jump > 0) return out.set(h.side * .38, -1.7, .7);   // iki elle yere vur
   if (mv < .1) return out;
-  const u = ((GR.ph + (i ? .5 : 0)) % 1 + 1) % 1, L = run ? .74 : .56;
+  const u = ((GR.ph + (i ? .5 : 0)) % 1 + 1) % 1, L = run ? .96 : .73;   // uzun kollarla daha uzun adım
   if (wallD) {   // 🧗 duvarda: yukarı uzan, aşağı çek
     const z = wallD - .03;   // el duvarın yüzeyinde (içine bastırmaz: gövde duvardan itilmez)
     if (u < .55) { const k = u / .55; return out.set(h.side * .34, .6 - 1.3 * k, z); }
@@ -129,7 +131,7 @@ function build() {
   const nose = new T.Mesh(SPH, dark); nose.scale.set(.045, .025, .02); nose.position.set(0, -.05, -.275); head.add(nose);
   const torso = mk(CYL, body), chest = mk(SPH, body);
   const arms = hands.map(() => ({ up: mk(CYL, body), fo: mk(CYL, body), el: mk(SPH, body), fist: mk(SPH, dark), sh: mk(SPH, body) }));
-  const legs = [0, 1].map(() => ({ a: mk(CYL, body), b: mk(CYL, body), kn: mk(SPH, body), ft: mk(SPH, dark) }));
+  const legs = [];   // 🦍 bacak yok: yalnızca gövde ve uzun kollar
   return { g, head, torso, chest, arms, legs, body };
 }
 const EL = V3(), KN = V3(), PO = V3();
@@ -152,7 +154,7 @@ function pose() {
     A.el.position.copy(EL); A.el.scale.setScalar(.075); A.sh.position.copy(S); A.sh.scale.setScalar(.1);
     A.fist.position.copy(h.pos); A.fist.scale.setScalar(h.c ? .135 : .125);
   });
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < M.legs.length; i++) {
     const L = M.legs[i], s = i ? 1 : -1, hp = V3().copy(hips).addScaledVector(Rt, s * .13);
     let ft;
     if (GR.ground || hands.some(h => h.c)) { ft = V3().copy(hp).addScaledVector(Rt, s * .1).addScaledVector(F, .14 + Math.sin(GR.ph * 6.283 + i * 3.14) * .06); ft.y = Math.max(G.groundAt(ft.x, ft.z, hp.y) + .07, hp.y - .62); ft.addScaledVector(F, -.1); }
@@ -178,9 +180,13 @@ function camSet() {
       başını sağa / sola eğ → dön · iki kolunu birden hızla aşağı vur → zıpla
    2) beden görünmezse (çok yakınsan) el izleme (MediaPipe Hands) · 3) ikisi de yüklenemezse hareket algılama */
 const CAM = { on: false, mode: '', pose: null, lm: null, last: 0, stream: null, prevG: null, loading: false, hLoading: false, sc: null, sx: null, miss: 0, turn: 0, slam: 0, wy: [null, null], wv: [0, 0], sk: null, V: null, fs: null };
+function camPut(h, lx, ly, lz, t) {   // görüntüden gelen el yeri → oyuna 2 katı (dinlenme yerinden uzaklık ikiye katlanır)
+  const x = CL(h.side * REST[0] + (lx - h.side * REST[0]) * GAIN, -1.75, 1.75), y = CL(REST[1] + (ly - REST[1]) * GAIN, -2.4, 1.7), z = CL(REST[2] + (lz - REST[2]) * GAIN, .02, 1.8);
+  h.camRaw.set(x, y, z); if (h.camT <= 0) h.cam.copy(h.camRaw); h.camT = t;
+}
 function camLocSet(h, mx, y, s) {   // el izleme / hareket algılama: görüntüdeki yer → sanal el
   const lx = CL((mx - .5) * 1.9 + h.side * .05, -1.05, 1.05), ly = CL((.5 - y) * 2.0 - .35, -1.6, .8), lz = CL(.72 + (s - .14) * 2.6 + (ly + .35) * .35, .1, 1.15);
-  h.camRaw.set(lx, ly, lz); if (h.camT <= 0) h.cam.copy(h.camRaw); h.camT = .5;
+  camPut(h, lx, ly, lz, .5);
 }
 async function camStart() {
   if (CAM.on) { camStop(); return; }
@@ -236,11 +242,11 @@ function poseApply(L, dtc) {
     }
     CAM.wv[i] = CAM.wy[i] == null ? 0 : CAM.wv[i] * .4 + (ry - CAM.wy[i]) / Math.max(dtc, .016) * .6; CAM.wy[i] = ry;
     const lx = CL(h.side * .28 + rx * .52, -1.15, 1.15), ly = CL(-.3 + ry * .64, -1.8, 1.0), lz = CL(.55 + ry * .32 + CL(rz, -1, 1.6) * .32, .02, 1.25);
-    h.camRaw.set(lx, ly, lz); if (h.camT <= 0) h.cam.copy(h.camRaw); h.camT = .45;
+    camPut(h, lx, ly, lz, .45);
   });
   // ↩️ dönüş: başını sağa-sola eğ (burun omuzların ortasından kayar)
-  const nose = MIR(L[0]), tx = (nose.x - mx) / sw, dz = .16;
-  CAM.turn = nose.v > .4 && Math.abs(tx) > dz ? -(tx - Math.sign(tx) * dz) * 3.4 : 0;
+  const nose = MIR(L[0]), tx = (nose.x - mx) / sw, dz = .11, a = Math.abs(tx) - dz, k = TURNS[GR.ts][0];
+  CAM.turn = nose.v > .4 && a > 0 ? -Math.sign(tx) * Math.min(6.5, (a * 8 + a * a * 18) * k) : 0;   // eskisinden ~5 kat hızlı (Hızlı'da ~10 kat)
   // ⤒ zıplama: iki kolunu birden hızla aşağı vur
   CAM.slam -= dtc; if (CAM.slam <= 0 && CAM.wv[0] < -7 && CAM.wv[1] < -7) { CAM.slam = .6; GR.camJump = true; }
 }
@@ -304,7 +310,7 @@ function tick(dt) {
     // 🖱️ fare tuşu basılıyken o el fareyle oynar (bakış dönmez)
     if (GR.mb[0] || GR.mb[1]) { const dY = G.yaw - GR.ly, dP = G.pitch - GR.lp; G.yaw = GR.ly; G.pitch = GR.lp; basis(); hands.forEach((h, i) => { if (!GR.mb[i]) return; h.man.x = CL(h.man.x - dY * 1.7, -1, 1); h.man.y = CL(h.man.y - dP * 1.9, -.9, 1.2); h.man.z = CL(h.man.y * .45, -.4, .5); }); }
     camStep(dt);
-    if (CAM.on && CAM.turn) { G.yaw += CAM.turn * dt; basis(); }   // 📷 başını eğerek dön
+    CAM.ts = (CAM.ts || 0) + ((CAM.on ? CAM.turn : 0) - (CAM.ts || 0)) * Math.min(1, dt * 12); if (CAM.on && Math.abs(CAM.ts) > .01) { G.yaw += CAM.ts * dt; basis(); }   // 📷 başını eğerek dön (yumuşak)
     if (GR.camJump) { GR.camJump = false; if (hands.some(h => h.c) || GR.ground) { GR.V.y = Math.max(GR.V.y, 0) * .3 + 7; GR.V.addScaledVector(F, 2.4); for (const h of hands) h.c = false; GR.vh.length = 0; try { G.play('jump'); } catch (e) {} } }
     if (mv > .1 && !hands.some(h => h.c) && !GR.ground) { GR.V.addScaledVector(F, dz * 2.2 * dt).addScaledVector(Rt, dx * 2.2 * dt); }   // havada hafif yön
     const wallD = dz > .7 ? wallAhead() : 0;
@@ -335,13 +341,16 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 body.touch #gorHud{top:calc(100px + env(safe-area-inset-top))}body.touch #gorPrev{top:calc(140px + env(safe-area-inset-top))}
 body.gor #touchUI .tb:not(#tbJump),body.gor #webBar,body.gor #btnInv,body.gor #mode,body.gor #crosshair{display:none !important}
 </style>`);
-document.body.insertAdjacentHTML('beforeend', `<div id="gorHud"><span class="pill">🦍 ${adT('Goril')}</span><button id="gorCam" type="button">📷 ${adT('Kamerayla oyna')}</button><span class="pill" id="gorSt" style="display:none"></span></div>
+document.body.insertAdjacentHTML('beforeend', `<div id="gorHud"><span class="pill">🦍 ${adT('Goril')}</span><button id="gorCam" type="button">📷 ${adT('Kamerayla oyna')}</button><button id="gorTurn" type="button"></button><span class="pill" id="gorSt" style="display:none"></span></div>
 <div id="gorPrev"><video id="gorVid" playsinline muted autoplay></video><canvas id="gorCv" width="176" height="132"></canvas><small>${adT('görüntü cihazında kalır')}</small></div>`);
 for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorCam').addEventListener(ev, e => e.stopPropagation(), { passive: true });
 $('gorCam').addEventListener('click', e => { e.stopPropagation(); camStart(); });
+for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorTurn').addEventListener(ev, e => e.stopPropagation(), { passive: true });
+$('gorTurn').addEventListener('click', e => { e.stopPropagation(); GR.ts = (GR.ts + 1) % TURNS.length; try { localStorage.setItem('sftGorTurn', GR.ts); } catch (x) {} ui(); G.showMsg('🔄 ' + adT('Başla dönüş') + ': ' + (G.LANG === 'en' ? TURNS[GR.ts][2] : TURNS[GR.ts][1]), 1.4); });
 function setSt(t) { const e = $('gorSt'); if (!e) return; e.textContent = t; e.style.display = t ? '' : 'none'; }
 function ui() {
   const s = GR.on && !G.paused && !G.photoMode && G.started; $('gorHud').style.display = s ? 'flex' : 'none'; $('gorPrev').style.display = s && CAM.on ? 'block' : 'none';
+  const tb = $('gorTurn'); if (tb) { tb.style.display = CAM.on ? '' : 'none'; tb.textContent = '🔄 ' + (G.LANG === 'en' ? TURNS[GR.ts][2] : TURNS[GR.ts][1]); }
   const b = $('gorCam'); if (b) { b.classList.toggle('on', CAM.on); b.textContent = CAM.on ? '📷 ' + adT('Kamerayı kapat') : '📷 ' + adT('Kamerayla oyna'); }
   const f = $('btnFp'); if (f && GR.on) f.textContent = GR.fp ? '🎥 3' : '👁️ 1';
 }
