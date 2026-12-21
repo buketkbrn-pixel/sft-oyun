@@ -329,3 +329,10 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - ⭐ **Tüm botlar eşit** — ⚙️ Ayarlar → 🖼️ Grafik → 🤖 Botlar: **⚙️ Otomatik** (Yüksek / Ultra / RTX'te açık) · **⭐ Hepsi eşit** · **⚡ Hızlı**.
   Eşitken: uzaktaki botlar da kutu değil aynı çöp adam; adım, yumruk, oturma, çömelme duruşları, **eldeki eşya** ve **gölge**; hepsi her karede düşünür ve yürür;
   en yakın 60 bot (telefonda 30) tam çizilir. Her oyuncu kendi cihazında seçer. (Çok botta oyunu yavaşlatabilir: 2000 botta test tarayıcısında ~14 → ~22 ms.)
+
+### 18.47
+- 🐺 **Turan taktiği** (Botlar → emirler → 🐺 Turan taktiği → **kime?**): 👾 En yakın düşman · 👑 En büyük düşman (dev / boss) · 🧑 çok oyunculu arkadaşlar
+  (kendisi + botları) — ya da **kime olduğunu yaz** (ör. "Ali", "en büyük", "en yakın") ve 🐺 Başla. Özel görev kutusuna "Ali'ye turan taktiği yap" yazmak da olur.
+  1) 🌙 **Hilal düzeni**: botlar hedefin önünde yay olur (çok botta sıra sıra). 2) 😏 **Sahte çekilme**: merkez saldırır gibi yaklaşıp kaçar gibi geri koşar,
+  sağ ve sol kanat geniş dolanıp hedefin arkasına geçer. 3) 🐺 **Kurt kapanı**: çember her yönden daralır. 4) ⚔️ **Hücum!** Hedef düşünce "Kapan kapandı abi! 🐺".
+  Her aşamada ekranda yazar, botlar bağırır (arkadaşlarda da görünür); arkadaşa yapılınca o da hasar alır. Okulda yapılmaz.

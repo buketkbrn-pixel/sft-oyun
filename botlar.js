@@ -25,7 +25,7 @@ function init(G) {
   const P = () => G.player.position, now = () => G.elapsed;
   let NF = null;   // bu karenin "okulda mıyız" sonucu (2000 botta her bot ayrı sormasın)
   const noFight = () => NF != null ? NF : G.curKey === 'school' || G.curKey === 'uni' || !!(window.__okul && __okul.inside && (() => { try { return __okul.inside(); } catch (e) { return false; } })());
-  const SAYS = { ok: ['Başım üstüne abi!', 'Yes sir, bro!'], hi: ['Hazırım abi!', 'Ready, bro!'], none: ['Düşman yok abi!', 'No enemies, bro!'], giant: ['Dev olamıyorum abi, Yetenekler\'den Dev\'i aç!', 'Can\'t go giant bro — turn on Giant in Abilities!'], rev: ['Kalk kardeşim!', 'Get up, brother!'], thx: ['Sağ ol abi!', 'Thanks, bro!'], ow: ['Ahh!', 'Ouch!'], pvp: ['PvP kapalı abi, oyunculara vuramam!', 'PvP is off bro, can\'t hit players!'], school: ['Okulda kavga olmaz abi!', 'No fighting at school, bro!'], done: ['Bitti abi!', 'Done, bro!'] };
+  const SAYS = { tu0: ['Hilal düzenine geçin! 🌙', 'Crescent formation! 🌙'], tu1: ['Geri çekilin! 😏', 'Fall back! 😏'], tu2: ['Kurt kapanı! Kuşatın! 🐺', 'Wolf trap! Surround them! 🐺'], tu3: ['Hücuuum!', 'Chaaarge!'], tu4: ['Kapan kapandı abi! 🐺', 'The trap is shut, bro! 🐺'], tuN: ['Kimi bulamadım abi!', 'Can\'t find them, bro!'], ok: ['Başım üstüne abi!', 'Yes sir, bro!'], hi: ['Hazırım abi!', 'Ready, bro!'], none: ['Düşman yok abi!', 'No enemies, bro!'], giant: ['Dev olamıyorum abi, Yetenekler\'den Dev\'i aç!', 'Can\'t go giant bro — turn on Giant in Abilities!'], rev: ['Kalk kardeşim!', 'Get up, brother!'], thx: ['Sağ ol abi!', 'Thanks, bro!'], ow: ['Ahh!', 'Ouch!'], pvp: ['PvP kapalı abi, oyunculara vuramam!', 'PvP is off bro, can\'t hit players!'], school: ['Okulda kavga olmaz abi!', 'No fighting at school, bro!'], done: ['Bitti abi!', 'Done, bro!'] };
   const say = k => EN() ? SAYS[k][1] : SAYS[k][0];
 
   /* ---------- 🧍 görünüm: çöp adam + uzakta tek çizimlik hafif kopya ---------- */
@@ -166,6 +166,75 @@ function init(G) {
   function mpOthers() { const L = []; try { if (!G.MP.on) return L; for (const id in G.MP.players) { if (id === G.MP.me.id) continue; const q = G.MP.players[id]; L.push({ id, name: (G.mpName ? G.mpName(id) : q.name) || id, here: !!(q.av && q.av.holder.visible) }); } } catch (e) {} return L; }
 
   /* ---------- 🎖️ emirler ---------- */
+  /* ---------- 🐺 Turan taktiği: hilal düzeni → sahte çekilme (merkez kaçar gibi yapar, kanatlar arkaya dolanır) → kurt kapanı (çember daralır) → hücum ---------- */
+  const TUR = new Map(); let turN = 0;
+  const TU_PH = [['🌙', 'Hilal düzeni', 'Crescent'], ['😏', 'Sahte çekilme — kanatlar arkaya dolanıyor', 'Feigned retreat — wings swing behind'], ['🐺', 'Kurt kapanı — çember daralıyor', 'Wolf trap — the ring closes'], ['⚔️', 'Hücum!', 'Charge!']];
+  // yazılan / seçilen hedef: 'foes' (en yakın düşman), 'big' (en büyük), 'near', 'pl:id' (arkadaş + botları), ya da arkadaşın adı
+  function turanSpec(txt) {
+    const t = String(txt || '').toLocaleLowerCase('tr').trim(); if (!t) return 'foes'; if (t.startsWith('pl:') || t === 'foes' || t === 'big' || t === 'near') return t;
+    for (const o of mpOthers()) { const nm = String(o.name || '').toLocaleLowerCase('tr'); if (nm && (t.includes(nm) || (t.length >= 3 && nm.includes(t.replace(/['’]?(ye|ya|e|a|yi|yı|i|ı|nin|nın|in|ın)\b.*$/, ''))))) return 'pl:' + o.id; }
+    if (/büyük|dev|boss|patron|kral|lider|güçlü|big|giant/.test(t)) return 'big';
+    if (/yakın|near|en yakın/.test(t)) return 'near';
+    return 'foes';
+  }
+  function turanFind(g, C) {   // hedefi (yeniden) bul
+    if (g.spec.startsWith('pl:')) { const id = g.spec.slice(3), pt = plTarget(id); if (!pt || (g.ph >= 2 && plDead(id))) return null; return { p: pt.p, pl: id, name: (mpOthers().find(o => o.id === id) || {}).name || id }; }
+    const F = enemies(); if (!F.length) return null;
+    if (g.tid0) { const t = F.find(o => o.id === g.tid0); if (t) return { p: t.p, t }; }
+    let best = null, bv = -1e9; for (const t of F) { const v = g.spec === 'big' ? (t.h || 1) * 10 + (t.boss ? 1e3 : 0) - Math.hypot(t.p.x - C.x, t.p.z - C.z) * .01 : -Math.hypot(t.p.x - C.x, t.p.z - C.z); if (v > bv) { bv = v; best = t; } }
+    if (!best) return null; g.tid0 = best.id; return { p: best.p, t: best };
+  }
+  function turanTick(dt) {
+    for (const [tid, g] of TUR) {
+      const L = BOTS.filter(b => b.cmd.k === 'turan' && b.cmd.tid === tid && !b.down);
+      if (!L.length) { TUR.delete(tid); continue; }
+      let cx = 0, cz = 0; for (const b of L) { cx += b.pos.x; cz += b.pos.z; } const C = { x: cx / L.length, z: cz / L.length };
+      if (noFight()) { for (const b of L) b.cmd = { k: 'follow', t0: now() }; if (L[0].v) bubble(L[0].v, say('school'), 3); TUR.delete(tid); continue; }
+      const T0 = turanFind(g, C);
+      if (!T0) {   // hedef öldü / gitti: kapan kapandı ya da hiç bulunamadı
+        const ok = g.ph >= 2; for (const b of L) { b.cmd = { k: 'follow', t0: now() }; b.tu = null; }
+        const near = L.slice().sort((a, b) => a.pos.distanceToSquared(P()) - b.pos.distanceToSquared(P())).slice(0, 8); for (const b of near) if (b.v) bubble(b.v, say(ok ? 'tu4' : 'tuN'), 2.6); netSay(near, ok ? 'tu4' : 'tuN');
+        msg('🐺 ' + (ok ? tt('Turan taktiği tamam — kapan kapandı!', 'Turan tactic done — the trap is shut!') : tt('Turan taktiği: hedef bulunamadı', 'Turan tactic: target not found')), 2.4); TUR.delete(tid); continue; }
+      g.T = T0;
+      if (g.ph == null) {   // başlangıç: eksen (bizden hedefe) ve kanatlar (sağdan sola sıralama)
+        let dx = T0.p.x - C.x, dz = T0.p.z - C.z, l = Math.hypot(dx, dz); if (l < 1) { dx = Math.sin(G.facing); dz = Math.cos(G.facing); l = 1; } g.d = { x: dx / l, z: dz / l }; g.n = { x: g.d.z, z: -g.d.x };
+        L.sort((a, b) => ((a.pos.x - C.x) * g.n.x + (a.pos.z - C.z) * g.n.z) - ((b.pos.x - C.x) * g.n.x + (b.pos.z - C.z) * g.n.z));
+        const N = L.length, PR = Math.max(6, Math.min(40, Math.ceil(N / Math.max(1, Math.ceil(N / 40)))));
+        L.forEach((b, k) => { const rank = Math.floor(k / PR), inR = Math.min(PR, N - rank * PR), j = k % PR; b.tu = { u: inR > 1 ? j / (inR - 1) : .5, rank }; });
+        g.N = N; g.ph = 0; g.t = 0; g.sc = Math.max(1, ...L.slice(0, 50).map(b => b.sc)); turanSay(g, L, 0);
+      }
+      g.t += dt; const inPlace = g.ph === 0 ? L.filter(b => b.tuOk).length / L.length : 0;
+      if (g.ph === 0 && (g.t > 7 || (g.t > 2.2 && inPlace > .7))) { g.ph = 1; g.t = 0; turanSay(g, L, 1); }
+      else if (g.ph === 1 && g.t > 4.5) { g.ph = 2; g.t = 0; turanSay(g, L, 2); }
+      else if (g.ph === 2 && g.t > 3.2) { g.ph = 3; g.t = 0; turanSay(g, L, 3); }
+    }
+  }
+  function turanSay(g, L, ph) {
+    const k = 'tu' + ph, near = L.slice().sort((a, b) => a.pos.distanceToSquared(P()) - b.pos.distanceToSquared(P())).slice(0, ph === 1 ? 6 : 8), pick = ph === 1 ? near.filter(b => b.tu && b.tu.u > .3 && b.tu.u < .7) : near;
+    for (const b of pick) if (b.v) bubble(b.v, say(k), 2.4); netSay(pick, k); snd(ph === 3 ? 'monster' : 'ui', { gain: .4 });
+    const P0 = TU_PH[ph]; msg(P0[0] + ' ' + tt('Turan taktiği', 'Turan tactic') + (g.T && g.T.name ? ' → ' + g.T.name : '') + ': ' + tt(P0[1], P0[2]), 2.2);
+  }
+  // botun o anki yeri: φ açısı hedefin çevresinde (0 = bizim taraf), R = uzaklık
+  function turanGoal(b, g) {
+    const T = g.T.p, d = g.d, n = g.n, u = b.tu.u, rk = b.tu.rank, s0 = Math.max(1, g.sc * .8), side = u < .5 ? -1 : 1, wing = u < .3 || u > .7;
+    const at = (phi, R) => V3(T.x - d.x * R * Math.cos(phi) + n.x * R * Math.sin(phi), 0, T.z - d.z * R * Math.cos(phi) + n.z * R * Math.sin(phi));
+    const phi0 = (u - .5) * 2.3, R0 = (22 + rk * 1.7) * s0, e = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    let goal, spd, face = null, fight = null;
+    if (g.ph === 0) { goal = at(phi0, R0); }
+    else if (g.ph === 1) { const s = g.t / 4.5;
+      if (!wing) { const R = s < .3 ? R0 - (R0 - 9 * s0) * e(s / .3) : 9 * s0 + (R0 + 16 * s0 - 9 * s0) * e((s - .3) / .7); goal = at(phi0, R); if (s >= .3) face = Math.atan2(goal.x - b.pos.x, goal.z - b.pos.z); }   // merkez: önce saldırır gibi yaklaşır, sonra kaçar gibi geri koşar
+      else { const ph = side * (Math.abs(phi0) + (2.75 - Math.abs(phi0)) * e(s)); goal = at(ph, (26 + rk * 1.7) * s0); face = Math.atan2(goal.x - b.pos.x, goal.z - b.pos.z); } }   // kanatlar: geniş dolanıp düşmanın arkasına
+    else if (g.ph === 2) { const s = e(g.t / 3.2), phF = (u - .5) * TAU * .97, ph1 = wing ? side * 2.75 : phi0, Rs = (wing ? 26 + rk * 1.7 : 38 + rk * 1.7) * s0, Rf = (1.8 + rk * 1.1) * s0;
+      goal = at(ph1 + (phF - ph1) * s, Rs + (Rf - Rs) * s); }   // çember her yönden daralır
+    else { fight = g.T.t || (g.T.pl ? plTarget(g.T.pl) : null); if (g.T.pl && (FR + b.slot) % 20 === 0) { const rl = remTargets(g.T.pl); if (rl.length && Math.random() < .35) fight = threatNear(b.pos, 30, rl) || fight; } goal = T; }
+    const dd = Math.hypot(goal.x - b.pos.x, goal.z - b.pos.z); b.tuOk = dd < 2.5;
+    spd = g.ph === 3 ? 12 : dd > .6 ? clamp(dd * 2.2, 3, g.ph === 1 ? 12.5 : 11) : 0; if (face == null && dd < 1.5) face = Math.atan2(T.x - b.pos.x, T.z - b.pos.z);
+    return { goal, spd, face, fight };
+  }
+  function turanStart(spec, list = selected()) {
+    if (!list.length) { msg('🤖 ' + tt('Önce bot ekle', 'Add bots first'), 2); return; }
+    const tid = 'tu' + (++turN) + '_' + Math.floor(now() * 10); TUR.set(tid, { spec: turanSpec(spec), ph: null, t: 0 }); order({ k: 'turan', tid, to: TUR.get(tid).spec }, list);
+  }
   function order(cmd, list = selected(), quiet) {
     if (!list.length) { msg('🤖 ' + tt('Önce bot ekle', 'Add bots first'), 2); return; }
     const t = now(); for (const b of list) { b.cmd = Object.assign({ t0: t }, cmd); b.tg = null; b.claim = null; b.saidNo = 0; if (cmd.k === 'stay' || cmd.k === 'guard') b.hold = b.pos.clone(); }
@@ -277,6 +346,7 @@ function init(G) {
     const foes = X.foes, big = sc > 1.5;
     switch (cmd.k) {
       case 'stay': { const h = b.hold || p; if (Math.hypot(h.x - p.x, h.z - p.z) > 1) { goal = h; spd = 4; } const t = threatNear(p, 4 * sc, foes); if (t) fight = t; break; }
+      case 'turan': { const g = TUR.get(cmd.tid); if (!g || !g.T || !b.tu) { goal = X.ring(b); spd = 6; break; } const r = turanGoal(b, g); goal = r.goal; spd = r.spd; if (r.face != null) face = r.face; if (r.fight) fight = r.fight; break; }
       case 'attack': {
         if (cmd.to && cmd.to.startsWith('pl:')) { const id = cmd.to.slice(3); let L = X.plT.get(id); if (!L) { L = remTargets(id); const pt = plTarget(id); if (pt) L.push(pt); X.plT.set(id, L); }
           if (!L.length) { if (!b.saidNo) { b.saidNo = 1; if (b.v) bubble(b.v, say('none')); } goal = X.ring(b); spd = 6; break; }
@@ -443,7 +513,7 @@ function init(G) {
     X.downed = []; for (const b of BOTS) if (b.down && !b.dead) X.downed.push({ k: 'bot', b, p: b.pos }); if (G.dead) X.downed.push({ k: 'me', p: P() });
     try { if (G.MP && G.MP.on) for (const id in G.MP.players) { const q = G.MP.players[id]; if (q && q.st && q.st.dd && q.st.a === G.curKey) { const pp = plPos(id); if (pp) X.downed.push({ k: 'pl', id, p: pp }); } } } catch (e) {}   // 🧑 ölen arkadaşlar da diriltilir
     X.rvN = new Map(); for (const b of BOTS) if (b.rv) { const kk = b.rv.k === 'me' ? 'me' : b.rv.k === 'pl' ? 'pl:' + b.rv.id : b.rv.b; X.rvN.set(kk, (X.rvN.get(kk) || 0) + 1); }
-    X.plT = new Map(); X.spawn = 0;
+    X.plT = new Map(); X.spawn = 0; turanTick(dt);
     const fol = BOTS.filter(b => !b.down); for (const b of BOTS) b.fi = -1; fol.forEach((b, i) => { b.fi = i; }); const allyL = allies();
     if (groups.line && (!X.lineA || Math.hypot(me.x - X.lineA.x, me.z - X.lineA.z) > 5 || Math.abs(wrap(G.facing - X.lineF)) > .6)) { X.lineA = me.clone(); X.lineF = G.facing; }
     X.foes = foes; X.allies = allyL; X.group = k => groups[k] || []; X.maxSc = k => { const g = groups[k]; if (!g) return 1; if (g.ms == null) { let m = 1; for (const b of g) m = Math.max(m, b.sc); g.ms = m; } return g.ms; }; X.idx = b => b.fi; X.dMe = b => Math.hypot(b.pos.x - me.x, b.pos.z - me.z);
@@ -571,7 +641,7 @@ function init(G) {
     }
   }
   window.__bots = {
-    BOTS, STR, REM, CFG, MAX, addBots, removeBots, order, structMake, structPlace, remTargets: () => pvpOn() ? remTargets() : [], kill: L => killBots(L), down: b => downBot(b), dbg: () => ({ hq: !!X.hq, box: IMP.d, itm: IMP.ni, FR, ui: UI.open, place: PLACE.on, view: UI.view, col: UI.col, hq: X.hqN || 0, rigs: BOTS.filter(b => b.v && b.v.rig).length, pool: POOL.length, imp: IMP.n }), ui: () => false, admHTML: () => window.__botsAdmHTML ? window.__botsAdmHTML() : '',
+    BOTS, STR, REM, CFG, MAX, TUR, turan: (spec, list) => turanStart(spec, list || BOTS.slice()), turanSpec, addBots, removeBots, order, structMake, structPlace, remTargets: () => pvpOn() ? remTargets() : [], kill: L => killBots(L), down: b => downBot(b), dbg: () => ({ hq: !!X.hq, box: IMP.d, itm: IMP.ni, FR, ui: UI.open, place: PLACE.on, view: UI.view, col: UI.col, hq: X.hqN || 0, rigs: BOTS.filter(b => b.v && b.v.rig).length, pool: POOL.length, imp: IMP.n }), ui: () => false, admHTML: () => window.__botsAdmHTML ? window.__botsAdmHTML() : '',
     msg: onMsg,
     hitBy: f => { AGG.set('pl:' + f, now() + 15); },
     hurt: () => { const p = P(); for (const t of enemies()) if (Math.hypot(t.p.x - p.x, t.p.z - p.z) - (t.r || 0) < 8) AGG.set(t.id, now() + 15); },
@@ -620,7 +690,7 @@ function init(G) {
   const ST_IC = { follow: '👣', stay: '✋', attack: '⚔️', crush: '🦶', defend: '🛡️', protect: '🫡', line: '📏', queue: '🐍', build: '🏗️', revive: '❤️‍🩹', guard: '🗼', patrol: '🔄', dance: '💃', wave: '👋', cheer: '🎉', sit: '🪑', train: '🏋️', explore: '🧭', custom: '📝' };
   const SW = ['#1e88e5', '#e53935', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00acc1', '#212121', '#f5f5f5', '#ec407a'];
   const ABL = [['slide', '🛝', 'Kayma', 'Slide'], ['shield', '🛡️', 'Kalkan', 'Shield'], ['jump', '🦘', 'Zıplama', 'Jump'], ['fly', '🕊️', 'Uçma', 'Fly'], ['giant', '🦖', 'Dev', 'Giant']];
-  const CMDS = [['attack', '⚔️', 'Saldır', 'Attack', 'kime?', 'whom?'], ['defend', '🛡️', 'Savun', 'Defend', 'kimi?', 'whom?'], ['protect', '🫡', 'Beni koru', 'Protect me', 'saldırana', 'attackers'], ['follow', '👣', 'Takip et', 'Follow', '', ''], ['stay', '✋', 'Bekle', 'Stay', '', ''], ['item', '🎒', 'Eşya al', 'Take item', 'tüm eşyalar', 'all items'], ['line', '📏', 'Sıraya gir', 'Line up', 'büyük sıra', 'big grid'], ['queue', '🐍', 'Kuyruk', 'Queue', '4\'lü', 'rows of 4'], ['build', '🏗️', 'İnşaat', 'Build', 'ev·kale·sur·kule', 'house·castle…'], ['revive', '❤️‍🩹', 'Dirilt', 'Revive', '', ''], ['crush', '🦶', 'Ez', 'Crush', 'dev', 'giant'], ['task', '📝', 'Özel görev', 'Task', '', '']];
+  const CMDS = [['attack', '⚔️', 'Saldır', 'Attack', 'kime?', 'whom?'], ['defend', '🛡️', 'Savun', 'Defend', 'kimi?', 'whom?'], ['protect', '🫡', 'Beni koru', 'Protect me', 'saldırana', 'attackers'], ['follow', '👣', 'Takip et', 'Follow', '', ''], ['stay', '✋', 'Bekle', 'Stay', '', ''], ['item', '🎒', 'Eşya al', 'Take item', 'tüm eşyalar', 'all items'], ['line', '📏', 'Sıraya gir', 'Line up', 'büyük sıra', 'big grid'], ['queue', '🐍', 'Kuyruk', 'Queue', '4\'lü', 'rows of 4'], ['build', '🏗️', 'İnşaat', 'Build', 'ev·kale·sur·kule', 'house·castle…'], ['revive', '❤️‍🩹', 'Dirilt', 'Revive', '', ''], ['crush', '🦶', 'Ez', 'Crush', 'dev', 'giant'], ['turan', '🐺', 'Turan taktiği', 'Turan tactic', 'kime?', 'whom?'], ['task', '📝', 'Özel görev', 'Task', '', '']];
   const secHead = () => `🤖 ${tt('Botlar', 'Bots')}<span class="bc" id="botCnt">${BOTS.length}/${MAX}</span>`;
   const LISTN = 300;   // listede en fazla 300 bot (2000 tuş telefonu yorar); hepsine emir için "Hepsini seç"
   function listHTML() { return BOTS.slice(0, LISTN).map(b => `<button data-b="${b.n}"${SEL.has(b.n) ? ' class="on"' : ''}>🤖${b.n}<i>${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? esc((itemDef(b.item) || {}).icon || '') : ''}</i></button>`).join(''); }
@@ -640,7 +710,13 @@ function init(G) {
       return h;
     }
     const back = t => `<div class="hd"><button data-a="back">← ${tt('Geri', 'Back')}</button><b>${t}</b></div>`;
-    if (v === 'attack' || v === 'defend') {
+    if (v === 'turan') {
+      const pl = mpOthers(), F = enemies();
+      h += back('🐺 ' + tt('Turan taktiği — kime?', 'Turan tactic — on whom?')) + '<div class="bg b2">' + B_('data-tu="foes"', '👾', tt('En yakın düşman', 'Nearest enemy'), F.length + ' ' + tt('düşman burada', 'enemies here')) + B_('data-tu="big"', '👑', tt('En büyük düşman', 'Biggest enemy'), tt('dev / boss', 'giant / boss'));
+      for (const o of pl) { const R = REM.get(o.id), nb = R && R.here ? R.bots.size : 0; h += B_(`data-tu="pl:${esc(o.id)}"`, '🧑', esc(o.name), o.here ? (nb ? tt('kendisi + ' + nb + ' botu', 'them + ' + nb + ' bots') : tt('oyuncu', 'player')) : tt('başka yerde', 'elsewhere'), o.here ? '' : 'dis'); }
+      h += `</div><div class="bt">✍️ ${tt('Ya da kime olduğunu yaz', 'Or type who')}</div><div class="row"><input type="text" id="botTu" maxlength="40" enterkeyhint="go" placeholder="${tt('ör. Ali · en büyük · en yakın', 'e.g. Ali · biggest · nearest')}"><button data-a="tuGo">🐺 ${tt('Başla', 'Go')}</button></div>
+        <div class="note">${tt('1) 🌙 Hilal düzeni: botlar hedefin önünde yay olur. 2) 😏 Sahte çekilme: merkez saldırır gibi yapıp kaçar, sağ ve sol kanat geniş dolanıp arkasına geçer. 3) 🐺 Kurt kapanı: çember her yönden daralır. 4) ⚔️ Hücum! Hedef düşünce "Kapan kapandı abi!" derler.', '1) 🌙 Crescent in front of the target. 2) 😏 Feigned retreat: the center fakes an attack and flees while both wings swing around behind. 3) 🐺 Wolf trap: the ring closes from every side. 4) ⚔️ Charge!')}</div>`;
+    } else if (v === 'attack' || v === 'defend') {
       const pl = mpOthers(), atk = v === 'attack';
       h += back(atk ? '⚔️ ' + tt('Kime saldırsınlar?', 'Attack whom?') : '🛡️ ' + tt('Kimi savunsunlar?', 'Defend whom?')) + '<div class="bg b2">';
       if (atk) { h += B_('data-to="foes"', '👾', tt('Tüm düşmanlar', 'All enemies'), enemies().length + ' ' + tt('burada', 'here')); for (const o of pl) { const R = REM.get(o.id), nb = R && R.here ? R.bots.size : 0; h += B_(`data-to="pl:${esc(o.id)}"`, '🧑', esc(o.name), o.here ? (nb ? tt('kendisi + ' + nb + ' botu', 'them + ' + nb + ' bots') : tt('oyuncu', 'player')) : tt('başka yerde', 'elsewhere'), o.here ? '' : 'dis'); } }
@@ -688,6 +764,7 @@ function init(G) {
   function taskText(s) {   // 📝 yazılan görevi anla (anahtar kelimeler)
     const t = (s || '').toLocaleLowerCase('tr'); if (!t.trim()) return; const has = (...w) => w.some(x => t.includes(x));
     let c = { k: 'custom', txt: s };
+    if (has('turan', 'kurt kapanı', 'hilal', 'kuşat', 'sahte çekil')) { turanStart(t.replace(/turan|taktiği|taktik|kurt kapanı|hilal|kuşat\w*|sahte çekil\w*|yap\w*|uygula\w*/g, ' ')); UI.view = 'main'; render(true); return; }
     if (has('saldır', 'attack', 'vur', 'döv')) c = { k: 'attack', to: 'foes' }; else if (has('ezin', 'ez ', 'crush', 'stomp') || t.trim() === 'ez') c = { k: 'crush' }; else if (has('koru', 'protect', 'savun', 'defend')) c = { k: has('beni', 'me') ? 'protect' : 'guard' };
     else if (has('nöbet', 'guard')) c = { k: 'guard' }; else if (has('devriye', 'patrol')) c = { k: 'patrol' }; else if (has('dans', 'dance', 'oyna')) c = { k: 'dance' }; else if (has('selam', 'wave', 'merhaba')) c = { k: 'wave' }; else if (has('kutla', 'cheer', 'sevin')) c = { k: 'cheer' };
     else if (has('otur', 'sit')) c = { k: 'sit' }; else if (has('antrenman', 'train', 'spor')) c = { k: 'train' }; else if (has('keşfet', 'gez', 'explore', 'dolaş')) c = { k: 'explore' }; else if (has('sıra', 'line')) c = { k: 'line' }; else if (has('kuyruk', 'queue', 'peşimden')) c = { k: 'queue' };
@@ -706,12 +783,13 @@ function init(G) {
       if (k === 'back') { UI.view = 'main'; render(true); }
       else if (k === 'rmSel') { const L = BOTS.filter(b => SEL.has(b.n)); if (L.length) removeBots(L); else msg('🤖 ' + tt('Önce listeden bot seç', 'Select bots in the list first'), 2); }
       else if (k === 'rmAll') { if (BOTS.length) removeBots(BOTS.slice()); } else if (k === 'rmStr') { for (const S of STR.slice()) if (S.owner === 'me') structRemove(S); netSend({ k: 'bx' }); msg('🧹 ' + tt('Yapılar kaldırıldı', 'Buildings removed'), 1.4); }
-      else if (k === 'selAll') { for (const b of BOTS) SEL.add(b.n); listRefresh(); } else if (k === 'selNone') { SEL.clear(); listRefresh(); } else if (k === 'taskGo') taskText(($('botTask') || {}).value);
+      else if (k === 'selAll') { for (const b of BOTS) SEL.add(b.n); listRefresh(); } else if (k === 'selNone') { SEL.clear(); listRefresh(); } else if (k === 'tuGo') { const v = ($('botTu') || {}).value || ''; turanStart(v); UI.view = 'main'; render(true); } else if (k === 'taskGo') taskText(($('botTask') || {}).value);
       return; }
     if (d.b) { const n = +d.b; if (SEL.has(n)) SEL.delete(n); else SEL.add(n); btn.classList.toggle('on', SEL.has(n)); listRefresh(); return; }
     if (d.ab) { const k = d.ab; CFG.ab[k] = !CFG.ab[k]; saveCfg(); btn.classList.toggle('on', CFG.ab[k]); syncMeta(true); if (k === 'giant' && CFG.ab.giant && noFight()) msg('🏫 ' + tt('Okulda dev olunmaz', 'No giants at school'), 2); return; }
     if (d.c) { setCfgColor(d.c); return; }
-    if (d.cmd) { const k = d.cmd; if (['attack', 'defend', 'item', 'build', 'task'].includes(k)) { UI.view = k; render(true); return; } order({ k }); if (k === 'crush' && !giantOK()) msg('🦖 ' + tt('Önce ⚡ Yetenekler\'den 🦖 Dev\'i aç', 'Turn on 🦖 Giant in ⚡ Abilities first'), 2.4); return; }
+    if (d.cmd) { const k = d.cmd; if (['attack', 'defend', 'item', 'build', 'task', 'turan'].includes(k)) { UI.view = k; render(true); return; } order({ k }); if (k === 'crush' && !giantOK()) msg('🦖 ' + tt('Önce ⚡ Yetenekler\'den 🦖 Dev\'i aç', 'Turn on 🦖 Giant in ⚡ Abilities first'), 2.4); return; }
+    if (d.tu) { if (btn.classList.contains('dis')) { msg('🐺 ' + tt('Bu oyuncu başka yerde — aynı bölgeye gidin', 'That player is elsewhere — go to the same area'), 2.6); return; } turanStart(d.tu); UI.view = 'main'; render(true); return; }
     if (d.to) { if (btn.classList.contains('dis')) { msg('⚔️ ' + tt('Bu oyuncu başka yerde — aynı bölgeye gidin', 'That player is elsewhere — go to the same area'), 2.6); return; } order({ k: 'attack', to: d.to }); UI.view = 'main'; render(true); return; }
     if (d.who) { order({ k: 'defend', who: d.who }); UI.view = 'main'; render(true); return; }
     if (d.hand) { UI.hand = d.hand; for (const x of document.querySelectorAll('#admBots [data-hand]')) x.classList.toggle('on', x === btn); return; }
@@ -720,7 +798,7 @@ function init(G) {
     if (d.task) { order({ k: d.task }); UI.view = 'main'; render(true); return; }
   });
   ABODY.addEventListener('input', e => { if (e.target.id === 'botCol') setCfgColor(e.target.value); });
-  ABODY.addEventListener('keydown', e => { if (e.target.id === 'botTask') { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); taskText(e.target.value); } } });
+  ABODY.addEventListener('keydown', e => { if (e.target.id === 'botTu') { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); turanStart(e.target.value); UI.view = 'main'; render(true); } return; } if (e.target.id === 'botTask') { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); taskText(e.target.value); } } });
   // her karede: etiketler / liste yalnızca bölüm açıkken
   setInterval(() => { UI.open = admOn() && !UI.col; }, 250);
   try { if (G.admRender) G.admRender(); } catch (e) {} mount();
