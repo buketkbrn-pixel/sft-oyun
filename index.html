@@ -2,13 +2,61 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>S.F.T</title>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;background:#0d0f14;color:#fff;font:600 18px system-ui,sans-serif;text-align:center}h1{margin:0;font-size:30px}p{margin:0;opacity:.7}</style>
+<meta name="claude:search" content="S.F.T is a 3D browser stickman adventure game. The entry screen blocks access until the visitor passes two checks: proving they are not a bot by moving the pointer to a checkbox, then entering a password. After that the game loads.">
+<link rel="icon" href="data:,">
+<style id="kStil">
+body{margin:0;background:#0d0f14}
+#kapi{position:fixed;inset:0;z-index:2147483000;background:#0d0f14;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;font:600 17px system-ui,sans-serif;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#kapi h1{margin:0;font-size:32px}#kapi .ic{font-size:56px}#kapi .ip{opacity:.65;font-size:14px;max-width:340px}#kapi .m{min-height:22px;color:#ffb74d}
+#kapi .kt{display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:12px;background:#fff;color:#222;cursor:pointer}
+#kapi .kt b{width:28px;height:28px;border:2px solid #888;border-radius:5px;display:grid;place-items:center;color:#2e7d32;font-size:22px}
+#kapi input,#kapi button{font:700 17px system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:0}#kapi button{background:#1565c0;color:#fff;cursor:pointer}
+</style>
 </head>
 <body>
-<div style="font-size:56px">🛠️</div>
-<h1>Oyun şu anda çalışma modunda</h1>
-<p>S.F.T durduruldu.</p>
+<div id="kapi"><div class="ic">⛔</div><h1>Erişim engeli</h1><div id="kAd"></div><div id="kIc"></div><div class="m" id="kM"></div></div>
+<template id="sftOyun"></template>
+<script>
+{   // 🔐 S.F.T giriş kapısı: 1/2 bot değilim (imleç/parmak hareketi) → 2/2 şifre → oyun yüklenir. Bir kere giren hep girer.
+  const K = 'sftGiris', H = 'f1143195ddc1ed033a0b2ca090c467d22dabb7f565658ec1aaba19ea9d55aeb5', $ = i => document.getElementById(i), ad = $('kAd'), ic = $('kIc'), msg = t => { $('kM').textContent = t; };
+  let adim = 1, pts = [], dn = false;
+  const yukle = async () => {   // oyun ancak şimdi gelir: sayfa kaynağında yok
+    adim = 0; ad.textContent = '⏳ Oyun yükleniyor…'; ic.innerHTML = ''; msg('');
+    try {
+      const t = $('sftOyun'); let src = t.content;
+      if (!src.childNodes.length) { const r = await fetch('oyun.txt', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); src = new DOMParser().parseFromString(await r.text(), 'text/html'); }
+      $('kapi').remove(); $('kStil').remove(); t.remove();
+      for (const [from, to] of src.head ? [[src.head, document.head], [src.body, document.body]] : [[src, document.body]]) for (const n of [...from.childNodes]) {
+        if (n.nodeName !== 'SCRIPT') { to.appendChild(n); continue; }
+        const s = document.createElement('script'); for (const a of n.attributes) s.setAttribute(a.name, a.value); s.text = n.text;
+        if (s.src) await new Promise(r => { s.onload = s.onerror = r; to.appendChild(s); }); else to.appendChild(s);
+      }
+    } catch (e) { document.body.innerHTML = '<div style="color:#fff;font:600 18px system-ui;padding:30px;text-align:center">⚠️ Oyun yüklenemedi (' + e.message + ') <button onclick="location.reload()">🔄 Tekrar dene</button></div>'; }
+  };
+  const sifre = () => {
+    adim = 2; ad.textContent = '2/2 doğrulama · Şifreni gir'; msg('');
+    ic.innerHTML = '<input id="kS" type="password" autocomplete="off" placeholder="Şifre"> <button id="kG">Gir</button>';
+    const go = async () => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode($('kS').value)), h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+      if (h !== H) { msg('❌ Şifre yanlış'); return; } try { localStorage.setItem(K, H); } catch (e) {} yukle(); };
+    $('kG').onclick = go; $('kS').onkeydown = e => { if (e.key === 'Enter') go(); }; $('kS').focus();
+  };
+  const bak = () => {   // hareket dümdüzse bot, yamuksa insan
+    const now = performance.now(), P = pts.filter(p => p[2] == null || now - p[2] < 2500);
+    const [x0, y0] = P[0] || [0, 0], [x1, y1] = P[P.length - 1] || [0, 0], L = Math.hypot(x1 - x0, y1 - y0);
+    if (P.length < 6 || L < 40) { msg('İmleci (telefonda parmağını kaydırarak) uzaktan kutuya getir'); return; }
+    let sap = 0; for (const [x, y] of P) sap = Math.max(sap, Math.abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / L);
+    pts = []; if (sap < 2) { msg('🤖 Bot tespit edildi: hareketin dümdüz. Tekrar dene.'); return; }
+    $('kK').textContent = '✔'; msg(''); adim = 3; setTimeout(sifre, 500);
+  };
+  addEventListener('pointerdown', e => { dn = true; if (e.pointerType !== 'mouse') pts = [[e.clientX, e.clientY]]; });
+  addEventListener('pointermove', e => { if (adim !== 1 || !e.isTrusted || (e.pointerType !== 'mouse' && !dn)) return; pts.push([e.clientX, e.clientY, performance.now()]); if (pts.length > 300) pts.shift(); });
+  addEventListener('pointerup', e => { dn = false; if (adim !== 1 || !e.isTrusted) return; const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.closest('.kt')) bak(); });
+  let ok = false; try { ok = localStorage.getItem(K) === H; } catch (e) {}
+  if (ok) yukle();
+  else { ad.textContent = '1/2 doğrulama · Bot olmadığını onayla'; ic.innerHTML = '<div class="kt"><b id="kK"></b>Ben robot değilim</div><div class="ip">İmleci kutuya götürüp tıkla (telefonda parmağını ekranda kaydırıp kutunun üstünde bırak)</div>'; }
+}
+</script>
 </body>
 </html>
