@@ -79,12 +79,14 @@ function step(dt) {
   H.addScaledVector(V, dt);
   CORR.set(0, 0, 0); CNEW.set(0, 0, 0); let nc = 0, nn = 0;
   for (const h of hands) {
-    const lv = (h.loc.y - (h.ly0 == null ? h.loc.y : h.ly0)) / Math.max(dt, 1e-3), ls = TMP3.copy(h.loc).sub(h.l0 || h.loc).length() / Math.max(dt, 1e-3); h.ly0 = h.loc.y; (h.l0 || (h.l0 = V3())).copy(h.loc); h.lv = (h.lv || 0) * .4 + lv * .6; h.ls = (h.ls || 0) * .4 + ls * .6;
+    const lv = (h.loc.y - (h.ly0 == null ? h.loc.y : h.ly0)) / Math.max(dt, 1e-3), ls = TMP3.copy(h.loc).sub(h.l0 || h.loc).length() / Math.max(dt, 1e-3); h.ly0 = h.loc.y; (h.l0 || (h.l0 = V3())).copy(h.loc); h.lv = (h.lv || 0) * .4 + lv * .6; h.ls = (h.ls || 0) * .4 + ls * .6; h.lz = (h.lz || 0) * .4 + (h.loc.z - (h.lz0 == null ? h.loc.z : h.lz0)) / Math.max(dt, 1e-3) * .6; h.lz0 = h.loc.z;
     toWorld(h.loc, h.tgt); shoulder(h, TMP); TMP2.copy(h.tgt).sub(TMP); if (TMP2.length() > ARM) h.tgt.copy(TMP).add(TMP2.setLength(ARM));
     if (h.c) {   // tutunuyor: el yerinde kalır, gövde ele göre kayar · istenen yer yüzeyden dışarı çıkarsa el kalkar
       const out = TMP2.copy(h.tgt).sub(h.pos).dot(h.n);
-      if (out > .07 || h.pos.distanceTo(TMP) > ARM * 1.08) h.c = false;
-      else { TMP2.copy(h.pos).sub(h.tgt); if (h.n.y < .6) { const o = TMP2.dot(h.n); if (o > 0 && !h.fast) TMP2.addScaledVector(h.n, -o * .9); if (TMP2.y > 0) TMP2.y *= 1.35; }   // 🧗 duvar: yavaş değdiysen seni duvardan itmez, yukarı çekiş güçlü
+      const cam = h.auto === false && h.n.y > .6, grip = cam && h.lz < .5;   // 📷 kamerayla: geri çekerken yeri bırakma, öne uzatınca hemen bırak (geri sürüklemesin)
+      if (out > (grip ? .6 : .07) || (cam && h.lz > .8) || h.pos.distanceTo(TMP) > ARM * 1.08) h.c = false;
+      else { TMP2.copy(h.pos).sub(h.tgt); if (out > .07 && TMP2.y < 0) TMP2.y = 0;   // tutarken gövdeyi yere çekme, yalnız ileri it
+        if (h.n.y < .6) { const o = TMP2.dot(h.n); if (o > 0 && !h.fast) TMP2.addScaledVector(h.n, -o * .9); if (TMP2.y > 0) TMP2.y *= 1.35; }   // 🧗 duvar: yavaş değdiysen seni duvardan itmez, yukarı çekiş güçlü
         if (h.n.y > .6 && h.pos.y > H.y - .55) { TMP2.y += 2.4 * dt; TMP2.addScaledVector(TMP3.copy(h.pos).sub(H).setY(0).normalize(), 1.3 * dt); GR.mt = .3; }   // 🧱 el kenarın üstünde (göğüs hizası): gövdeyi yukarı ve üstüne çek
         CORR.add(TMP2); nc++; }
     }
@@ -93,14 +95,14 @@ function step(dt) {
       if (solidPush(h.pos, HR, PEN)) {   // ✋ değdi: tutun
         h.pos.add(PEN); h.n.copy(PEN).normalize(); h.c = true;
         h.fast = -V.dot(h.n) > 6 || (h.auto === false && h.ls > 7);   // duvara hızlı çarptın (gövdeyle ya da elle)
-        if (h.n.y > .6 && h.auto === false && -h.lv > 4 && GR.jump <= 0) GR.slamV = Math.max(GR.slamV || 0, -h.lv);   // 🦍 eli yere hızlı vurdun
+        if (h.n.y > .6 && h.auto === false && -h.lv > 6 && GR.jump <= 0) { h.slT = GR.t || 0; const o = hands.find(q => q !== h), both = o.slT != null && Math.abs((GR.t || 0) - o.slT) < .25; if (both || -h.lv > 11) GR.slamV = Math.max(GR.slamV || 0, -h.lv); }   // 🦍 eli yere hızlı vurdun
         if (h.n.y > .6) { CNEW.add(TMP2.copy(h.pos).sub(h.tgt)); nn++; }   // ilk değiş: yerdeyse gövdeyi kaldır (hız vermez) · duvarda el yüzeyde durur
         if (GR.tapT <= 0 && h.pos.distanceTo(h.tgt) > .02) { GR.tapT = .12; try { G.play('land', { k: .18, gap: .1 }); } catch (e) {} }
       }
     }
   }
   if (GR.slamV) {   // ⤒ yere ne kadar hızlı vurursan o kadar yükseğe zıpla
-    const v = GR.slamV, k = CL(1 + (v - 4) * 1.1, 1, 10); GR.slamV = 0; V.y = Math.max(V.y, 6.8 * Math.sqrt(k));   // ⤒ yükseklik: normal zıplamanın 1–10 katı (vuruş hızına göre) for (const h of hands) h.c = false; GR.vh.length = 0; nc = nn = 0; CORR.set(0, 0, 0); try { G.play('jump'); } catch (e) {}
+    const v = GR.slamV, k = CL(1 + (v - 6) * 1.3, 1, 10); GR.slamV = 0; V.y = Math.max(V.y, 6.8 * Math.sqrt(k));   // ⤒ yükseklik: normal zıplamanın 1–10 katı (vuruş hızına göre) for (const h of hands) h.c = false; GR.vh.length = 0; nc = nn = 0; CORR.set(0, 0, 0); try { G.play('jump'); } catch (e) {}
   }
   if (nc || nn) { CORR.add(CNEW).multiplyScalar(1 / (nc + nn)); if (CORR.length() > .45) CORR.setLength(.45); H.add(CORR); if (nn) { CNEW.multiplyScalar(1 / (nc + nn)); GR.prev.add(CNEW); } if (GR.jump > 0) GR.jumpHit = true; }
   // 🧍 gövde: kafa ve karın küresi duvarların, yerin içine girmesin
@@ -121,7 +123,7 @@ function step(dt) {
     }
     if (GR.ground) { V.x *= Math.exp(-7 * dt); V.z *= Math.exp(-7 * dt); if (V.y < 0) V.y = 0; }
   }
-  GR.wasC = nc > 0; GR.mt = (GR.mt || 0) - dt;
+  GR.wasC = nc > 0; GR.mt = (GR.mt || 0) - dt; GR.t = (GR.t || 0) + dt;
   // alan sınırı
   const A = G.AREAS && G.AREAS[G.curKey];
   if (A && A.r) { const dx = H.x - A.cx, dz = H.z - A.cz, d = Math.hypot(dx, dz); if (d > A.r) { H.x = A.cx + dx / d * A.r; H.z = A.cz + dz / d * A.r; } }

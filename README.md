@@ -352,3 +352,9 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🧗 **Tırmanma kolay**: duvarda aşağı çekiş daha güçlü; elin göğüs hizasındaki bir kenarın üstündeyse gövde yukarı ve üstüne çekilir.
 - ⤒ **Yere ne kadar hızlı vurursan o kadar yükseğe**: elin iniş hızına göre normal zıplamanın **1–10 katı** yükseklik (kamerada iki kolu birden aşağı vurmak da öyle).
   Klavye / joystick ile yürürken eller kendiliğinden vurduğu için zıplatmaz.
+
+### 18.49.1
+- 🦍 **Kamerayla goril yürüyüşü düzeltildi.** Kol birebir olunca uzun kol yay çizdiği için el yere ancak dimdik aşağıdayken değiyordu, ileri gidilemiyordu
+  (test: 8 sn kürek hareketinde ~0 m). Artık kamerayla oynarken yere değen el **geri çekerken yeri bırakmaz** (yayla biraz kalksa da tutar, gövdeyi yere çekmez, yalnız ileri iter),
+  **öne uzatınca hemen bırakır** (geri sürüklemez). Aynı test: ~21–39 m.
+- ⤒ Yere vurma zıplaması yürürken kazara olmasın: **iki el birden** (0,25 sn içinde) ya da tek el çok hızlı vurunca; yükseklik yine 1–10 kat.
