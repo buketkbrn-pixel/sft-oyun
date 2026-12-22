@@ -343,3 +343,12 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   - **Bacak yok** — yalnızca gövde ve kollar. **Kollar daha uzun** (üst kol 0,64 → 0,86, ön kol 0,68 → 0,92; erişim 1,32 → 1,78 m), klavye / joystick adımı da uzadı.
   - 🔄 **Başla dönüş çok daha hızlı**: ölü bölge küçüldü, başını eğdikçe hızlanır, yumuşatıldı. Kamera açıkken üstte **🔄 Normal / Hızlı / Çok hızlı** tuşu
     (eskisine göre ~5 / ~10 / ~15 kat; seçim hatırlanır, ilk açılışta Hızlı).
+
+### 18.49
+- 🐵 **Daha tatlı maymun**: büyük yuvarlak kafa, parıltılı iri gözler, yanak pembesi, gülümseme, pembe içli yuvarlak kulaklar, minik burun, perçem.
+- 💪 **Kamerada kol çizgisi neyse oyunda o**: beden izlemede omuz→dirsek ve dirsek→bilek yönleri birebir alınır (MediaPipe 3B noktaları varsa onlarla);
+  oyundaki dirsek de oradan çizilir (el bir yere tutunmuyorsa). Uzun kollar aynı açılarla durur.
+- 🧱 **Duvar**: yavaşça değince seni duvardan itmez / fırlatmaz; yalnızca gövdeyle ya da elle hızlı çarparsan fırlarsın.
+- 🧗 **Tırmanma kolay**: duvarda aşağı çekiş daha güçlü; elin göğüs hizasındaki bir kenarın üstündeyse gövde yukarı ve üstüne çekilir.
+- ⤒ **Yere ne kadar hızlı vurursan o kadar yükseğe**: elin iniş hızına göre normal zıplamanın **1–10 katı** yükseklik (kamerada iki kolu birden aşağı vurmak da öyle).
+  Klavye / joystick ile yürürken eller kendiliğinden vurduğu için zıplatmaz.
