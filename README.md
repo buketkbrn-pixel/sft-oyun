@@ -362,3 +362,8 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 ### 18.49.2
 - 🦍 Goril: kamerada kolu omuz hizasında dümdüz öne uzatınca kol direk 6 m'ye kadar uzar, yoldaki ilk şeyi (yer, duvar, eşya) tutar; kolu geri bükünce oraya doğru çekilirsin, yaklaşınca bırakır. Yere doğru kürek çekme (yürüme) etkilenmez.
 - 🦍 Goril kolları yeniden görünüyor (çizim satırı yanlışlıkla yorumda kalmıştı).
+
+### 18.50
+- 🔐 Giriş kapısı: site açılınca önce “⛔ Erişim engeli” ekranı gelir. 1/2 doğrulama: “Ben robot değilim” kutusuna imleç (telefonda parmak kaydırarak) getirilir; hareket dümdüzse bot sayılır, yamuksa geçer. 2/2 doğrulama: şifre (kodda yalnızca SHA-256 özeti var). Doğrulayan cihaz hatırlanır, bir kere giren hep girer.
+- Sitedeki tek HTML artık bu kapı (`index.html`). Oyunun kendisi `oyun.txt` içinde; kapı geçilince indirilip sayfaya eklenir, sayfa kaynağında görünmez. Çevrimdışı tek dosyada oyun kapının içindeki şablonda durur.
+- 🌍 Admin → Hesapları yönet → “Tüm oyuncular”: oyunu açan herkes `sftbrk-var-0…39` kanalına kaydolur; admin tuşa basınca hepsine bağlanır. Aynı yönetim: admin yap / adminliği al, oyununu kapat, at (odasından çıkar), uzaktan kontrol ve seç (önce kişiyi senin odana getirir).
