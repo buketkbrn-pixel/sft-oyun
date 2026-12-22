@@ -358,3 +358,7 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
   (test: 8 sn kürek hareketinde ~0 m). Artık kamerayla oynarken yere değen el **geri çekerken yeri bırakmaz** (yayla biraz kalksa da tutar, gövdeyi yere çekmez, yalnız ileri iter),
   **öne uzatınca hemen bırakır** (geri sürüklemez). Aynı test: ~21–39 m.
 - ⤒ Yere vurma zıplaması yürürken kazara olmasın: **iki el birden** (0,25 sn içinde) ya da tek el çok hızlı vurunca; yükseklik yine 1–10 kat.
+
+### 18.49.2
+- 🦍 Goril: kamerada kolu omuz hizasında dümdüz öne uzatınca kol direk 6 m'ye kadar uzar, yoldaki ilk şeyi (yer, duvar, eşya) tutar; kolu geri bükünce oraya doğru çekilirsin, yaklaşınca bırakır. Yere doğru kürek çekme (yürüme) etkilenmez.
+- 🦍 Goril kolları yeniden görünüyor (çizim satırı yanlışlıkla yorumda kalmıştı).

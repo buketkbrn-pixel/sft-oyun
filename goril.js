@@ -9,12 +9,14 @@
 'use strict';
 const T = G.THREE, $ = id => document.getElementById(id), adT = s => G.adT(s), CL = (v, a, b) => Math.max(a, Math.min(b, v));
 const HEAD_H = 1.08, ARM = 1.78, HR = .1, UA = .86, FA = .92, FOV = 88;   // 💪 kollar uzun (eskiden 0,64 + 0,68)
-const GAIN = 2, REST = [.4, -1.1, .85];   // 📷 kameradaki kol hareketi oyuna 2 katı yansır (dinlenme yerinin çevresinde büyütülür)
+const GAIN = 2, REST = [.4, -1.1, .85], STRETCH = 6;   // 🤸 kolu dümdüz öne uzatınca kol 6 m'ye kadar uzar ve değdiği yeri tutar
+   // 📷 kameradaki kol hareketi oyuna 2 katı yansır (dinlenme yerinin çevresinde büyütülür)
 const TURNS = [[1, 'Normal', 'Normal'], [2, 'Hızlı', 'Fast'], [3.2, 'Çok hızlı', 'Very fast']];   // 🔄 başla dönüş hızı (HUD tuşu)
 const MPV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS_POSE = ['models/pose_landmarker_lite.task', 'https://cdn.jsdelivr.net/gh/buketkbrn-pixel/sft-oyun@main/models/pose_landmarker_lite.task', 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'];
 const MODELS = ['models/hand_landmarker.task', 'https://cdn.jsdelivr.net/gh/buketkbrn-pixel/sft-oyun@main/models/hand_landmarker.task', 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'];
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+const SW = V3(), SW0 = V3();   // uzayan kol için geçici vektörler
 const GR = { ts: (() => { try { const v = +localStorage.getItem('sftGorTurn'); return v >= 0 && v < 3 && localStorage.getItem('sftGorTurn') != null ? v : 1; } catch (e) { return 1; } })(), on: false, fp: true, H: V3(), V: V3(), prev: V3(), last: V3(), area: null, ph: 0, jump: 0, jumpHit: false, spPrev: false, mb: [false, false], ly: 0, lp: 0, ground: false, prevEq: null, tapT: 0, M: null, tried: false, vh: [], wasC: false, camJump: false };
 const F = V3(), Rt = V3(), UP = V3(0, 1, 0), TMP = V3(), TMP2 = V3(), TMP3 = V3(), CORR = V3(), CNEW = V3(), PEN = V3(), SP = V3();
 const hands = [-1, 1].map(side => ({ side, loc: V3(side * .4, -1.1, .85), tgt: V3(), pos: V3(), n: V3(0, 1, 0), c: false, man: V3(), cam: V3(side * .4, -1.1, .85), camRaw: V3(), camT: 0 }));
@@ -80,29 +82,36 @@ function step(dt) {
   CORR.set(0, 0, 0); CNEW.set(0, 0, 0); let nc = 0, nn = 0;
   for (const h of hands) {
     const lv = (h.loc.y - (h.ly0 == null ? h.loc.y : h.ly0)) / Math.max(dt, 1e-3), ls = TMP3.copy(h.loc).sub(h.l0 || h.loc).length() / Math.max(dt, 1e-3); h.ly0 = h.loc.y; (h.l0 || (h.l0 = V3())).copy(h.loc); h.lv = (h.lv || 0) * .4 + lv * .6; h.ls = (h.ls || 0) * .4 + ls * .6; h.lz = (h.lz || 0) * .4 + (h.loc.z - (h.lz0 == null ? h.loc.z : h.lz0)) / Math.max(dt, 1e-3) * .6; h.lz0 = h.loc.z;
-    toWorld(h.loc, h.tgt); shoulder(h, TMP); TMP2.copy(h.tgt).sub(TMP); if (TMP2.length() > ARM) h.tgt.copy(TMP).add(TMP2.setLength(ARM));
-    if (h.c) {   // tutunuyor: el yerinde kalır, gövde ele göre kayar · istenen yer yüzeyden dışarı çıkarsa el kalkar
+    const reach = h.st > 0 && h.camT > 0 ? STRETCH : ARM; if (h.c && reach > ARM && (h.reach || ARM) <= ARM * 1.05) h.c = false;   // kol uzamaya başladı: eski tutuşu bırak, ileri fırlasın
+    h.reach = h.c ? Math.max(h.reach || ARM, reach) : reach;
+    toWorld(h.loc, h.tgt); shoulder(h, TMP); TMP2.copy(h.tgt).sub(TMP); if (TMP2.length() > reach) h.tgt.copy(TMP).add(TMP2.setLength(reach));
+    if (h.c && (h.reach || ARM) > ARM * 1.05) {   // 🤸 uzayan kolla bir yeri tuttun: kol uzalıyken orada asılı kalırsın, kolu geri çekince gövde oraya çekilir
+      if (h.pos.distanceTo(TMP) < .8) { h.c = false; h.reach = ARM; V.multiplyScalar(.45); }   // vardın: bırak
+      else { SW.copy(h.pos).sub(H); if (h.n.y > .6 && SW.y < 0) SW.y = 0; SW.normalize(); const t = TMP2.copy(h.pos).sub(h.tgt).dot(SW); if (t > 0) CORR.addScaledVector(SW, t); nc++; }   // yere tuttuysan yatay çekilirsin
+    } else if (h.c) {   // tutunuyor: el yerinde kalır, gövde ele göre kayar · istenen yer yüzeyden dışarı çıkarsa el kalkar
       const out = TMP2.copy(h.tgt).sub(h.pos).dot(h.n);
       const cam = h.auto === false && h.n.y > .6, grip = cam && h.lz < .5;   // 📷 kamerayla: geri çekerken yeri bırakma, öne uzatınca hemen bırak (geri sürüklemesin)
-      if (out > (grip ? .6 : .07) || (cam && h.lz > .8) || h.pos.distanceTo(TMP) > ARM * 1.08) h.c = false;
+      if (out > (grip ? .6 : .07) || (cam && h.lz > .8 && !(h.st > 0)) || h.pos.distanceTo(TMP) > Math.max(ARM, h.reach || ARM) * 1.08) h.c = false;
       else { TMP2.copy(h.pos).sub(h.tgt); if (out > .07 && TMP2.y < 0) TMP2.y = 0;   // tutarken gövdeyi yere çekme, yalnız ileri it
         if (h.n.y < .6) { const o = TMP2.dot(h.n); if (o > 0 && !h.fast) TMP2.addScaledVector(h.n, -o * .9); if (TMP2.y > 0) TMP2.y *= 1.35; }   // 🧗 duvar: yavaş değdiysen seni duvardan itmez, yukarı çekiş güçlü
         if (h.n.y > .6 && h.pos.y > H.y - .55) { TMP2.y += 2.4 * dt; TMP2.addScaledVector(TMP3.copy(h.pos).sub(H).setY(0).normalize(), 1.3 * dt); GR.mt = .3; }   // 🧱 el kenarın üstünde (göğüs hizası): gövdeyi yukarı ve üstüne çek
         CORR.add(TMP2); nc++; }
     }
     if (!h.c) {
-      h.pos.lerp(h.tgt, 1 - Math.exp(-34 * dt));
+      if (h.st > .05 && h.camT > 0) { shoulder(h, SW0); h.pos.copy(h.tgt); }   // 🤸 uzayan kol omuzdan dümdüz fırlar: yoldaki ilk şeyi tutar
+      else { SW0.copy(h.pos); h.pos.lerp(h.tgt, 1 - Math.exp(-34 * dt)); }
+      const mvd = SW0.distanceTo(h.pos); if (h.st > 0 && mvd > .3) { const n = Math.ceil(mvd / .25); for (let k = 1; k < n; k++) { SW.lerpVectors(SW0, h.pos, k / n); if (solidPush(SW, HR, PEN)) { h.pos.copy(SW); break; } } }   // uzayan el ince duvarı delip geçmesin
       if (solidPush(h.pos, HR, PEN)) {   // ✋ değdi: tutun
         h.pos.add(PEN); h.n.copy(PEN).normalize(); h.c = true;
-        h.fast = -V.dot(h.n) > 6 || (h.auto === false && h.ls > 7);   // duvara hızlı çarptın (gövdeyle ya da elle)
-        if (h.n.y > .6 && h.auto === false && -h.lv > 6 && GR.jump <= 0) { h.slT = GR.t || 0; const o = hands.find(q => q !== h), both = o.slT != null && Math.abs((GR.t || 0) - o.slT) < .25; if (both || -h.lv > 11) GR.slamV = Math.max(GR.slamV || 0, -h.lv); }   // 🦍 eli yere hızlı vurdun
+        h.fast = -V.dot(h.n) > 6 || (h.auto === false && h.ls > 7 && !(h.st > 0));   // duvara hızlı çarptın (gövdeyle ya da elle)
+        if (h.n.y > .6 && h.auto === false && !(h.st > 0) && -h.lv > 6 && GR.jump <= 0) { h.slT = GR.t || 0; const o = hands.find(q => q !== h), both = o.slT != null && Math.abs((GR.t || 0) - o.slT) < .25; if (both || -h.lv > 11) GR.slamV = Math.max(GR.slamV || 0, -h.lv); }   // 🦍 eli yere hızlı vurdun
         if (h.n.y > .6) { CNEW.add(TMP2.copy(h.pos).sub(h.tgt)); nn++; }   // ilk değiş: yerdeyse gövdeyi kaldır (hız vermez) · duvarda el yüzeyde durur
         if (GR.tapT <= 0 && h.pos.distanceTo(h.tgt) > .02) { GR.tapT = .12; try { G.play('land', { k: .18, gap: .1 }); } catch (e) {} }
       }
     }
   }
   if (GR.slamV) {   // ⤒ yere ne kadar hızlı vurursan o kadar yükseğe zıpla
-    const v = GR.slamV, k = CL(1 + (v - 6) * 1.3, 1, 10); GR.slamV = 0; V.y = Math.max(V.y, 6.8 * Math.sqrt(k));   // ⤒ yükseklik: normal zıplamanın 1–10 katı (vuruş hızına göre) for (const h of hands) h.c = false; GR.vh.length = 0; nc = nn = 0; CORR.set(0, 0, 0); try { G.play('jump'); } catch (e) {}
+    const v = GR.slamV, k = CL(1 + (v - 6) * 1.3, 1, 10); GR.slamV = 0; V.y = Math.max(V.y, 6.8 * Math.sqrt(k));   // ⤒ yükseklik: normal zıplamanın 1–10 katı (vuruş hızına göre)
   }
   if (nc || nn) { CORR.add(CNEW).multiplyScalar(1 / (nc + nn)); if (CORR.length() > .45) CORR.setLength(.45); H.add(CORR); if (nn) { CNEW.multiplyScalar(1 / (nc + nn)); GR.prev.add(CNEW); } if (GR.jump > 0) GR.jumpHit = true; }
   // 🧍 gövde: kafa ve karın küresi duvarların, yerin içine girmesin
@@ -113,7 +122,7 @@ function step(dt) {
     if (solidPush(TMP2, .38, PEN)) { H.add(PEN); const n = TMP.copy(PEN).normalize(), vn = V.dot(n); if (vn < 0) V.addScaledVector(n, -vn); if (PEN.y > 0) GR.ground = true; }
   }
   if (nc || nn) {   // tutunurken hız elin itişinden
-    TMP.copy(H).sub(GR.prev).divideScalar(Math.max(dt, 1e-3)); if (TMP.length() > 14) TMP.setLength(14); if (GR.jump > 0 && TMP.y > 2.5) TMP.y = 2.5; if (GR.mt > 0 && TMP.y > 4.5) TMP.y = 4.5;   // kenara çıkarken fırlamasın V.lerp(TMP, nc ? .6 : 0); if (!nc && V.y < 0) V.y = 0;
+    TMP.copy(H).sub(GR.prev).divideScalar(Math.max(dt, 1e-3)); if (TMP.length() > 14) TMP.setLength(14); if (GR.jump > 0 && TMP.y > 2.5) TMP.y = 2.5; if (GR.mt > 0 && TMP.y > 4.5) TMP.y = 4.5;   // kenara çıkarken fırlamasın
     if (nc) { GR.vh.push(TMP.clone()); if (GR.vh.length > 6) GR.vh.shift(); }
   } else {
     if (GR.wasC && GR.vh.length) {   // 🦍 iki el de kalktı: son itişlerin ortalamasıyla fırla (Gorilla Tag gibi)
@@ -171,7 +180,7 @@ function pose() {
   hands.forEach((h, i) => {
     const A = M.arms[i], S = shoulder(h, V3());
     TMP3.copy(Rt).multiplyScalar(h.side * .8).addScaledVector(F, -.45).addScaledVector(UP, -.2);
-    if (h.elbT > 0 && !h.c) toWorld(h.elb, EL); else ik(S, h.pos, UA, FA, TMP3, EL); seg(A.up, S, EL, .075); seg(A.fo, EL, h.pos, .068);
+    if (S.distanceTo(h.pos) > (UA + FA) * 1.02) EL.lerpVectors(S, h.pos, UA / (UA + FA)); else if (h.elbT > 0 && !h.c) toWorld(h.elb, EL); else ik(S, h.pos, UA, FA, TMP3, EL); seg(A.up, S, EL, .075); seg(A.fo, EL, h.pos, .068);   // uzamış kol dümdüz
     A.el.position.copy(EL); A.el.scale.setScalar(.075); A.sh.position.copy(S); A.sh.scale.setScalar(.1);
     A.fist.position.copy(h.pos); A.fist.scale.setScalar(h.c ? .135 : .125);
   });
@@ -268,10 +277,14 @@ function poseApply(L, dtc, Wl, asp = 4 / 3) {
     }
     CAM.wv[i] = CAM.wy[i] == null ? 0 : CAM.wv[i] * .4 + (ry - CAM.wy[i]) / Math.max(dtc, .016) * .6; CAM.wy[i] = ry;
     const ek = i ? 14 : 13, wk = i ? 16 : 15, ev = L[ek].visibility == null ? 1 : L[ek].visibility;
-    if (ev > .4 && w.v > .4) {   // 💪 birebir: kameradaki kol çizgisi neyse oyundaki kol o (uzun kollarla aynı açılar)
+    h.st0 = h.st; h.st = 0; if (ev > .4 && w.v > .4) {   // 💪 birebir: kameradaki kol çizgisi neyse oyundaki kol o (uzun kollarla aynı açılar)
       const P = Wl || L; dirOf(P[i ? 12 : 11], P[ek], Wl, asp, U1); dirOf(P[ek], P[wk], Wl, asp, U2);
       (h.elb || (h.elb = V3())).set(h.side * .22, -.3, 0).addScaledVector(U1, UA); h.elbT = .45;
-      h.camRaw.copy(h.elb).addScaledVector(U2, FA); if (h.camT <= 0) h.cam.copy(h.camRaw); h.camT = .45; return;
+      h.camRaw.copy(h.elb).addScaledVector(U2, FA);
+      SW.copy(U1).multiplyScalar(UA).addScaledVector(U2, FA); const sl = SW.length() / (UA + FA); SW.normalize();   // omuz→el yönü, düzlük (1 = dümdüz)
+      const sg = CL((SW.z - .55) / .3, 0, 1) * CL((sl - .88) / .09, 0, 1) * CL((SW.y + .35) / .1, 0, 1); h.st = sg > (h.st0 ? .3 : .6) ? 1 : 0;   // omuz hizasında öne + dirsek düz → direk uzar (yere kürek çekerken değil)
+      if (h.st > 0) { const len = (UA + FA) + h.st * (STRETCH - UA - FA); h.camRaw.set(h.side * .22, -.3, 0).addScaledVector(SW, len); h.elb.set(h.side * .22, -.3, 0).addScaledVector(SW, len * UA / (UA + FA)); h.cam.copy(h.camRaw); }
+      if (h.camT <= 0) h.cam.copy(h.camRaw); h.camT = .45; return;
     }
     const lx = CL(h.side * .28 + rx * .52, -1.15, 1.15), ly = CL(-.3 + ry * .64, -1.8, 1.0), lz = CL(.55 + ry * .32 + CL(rz, -1, 1.6) * .32, .02, 1.25);
     camPut(h, lx, ly, lz, .45);
