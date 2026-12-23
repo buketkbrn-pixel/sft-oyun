@@ -12,7 +12,7 @@ body{margin:0;background:#0d0f14}
 #kapi h1{margin:0;font-size:32px}#kapi .ic{font-size:56px}#kapi .ip{opacity:.65;font-size:14px;max-width:340px}#kapi .m{min-height:22px;color:#ffb74d}
 #kapi .kt{display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:12px;background:#fff;color:#222;cursor:pointer}
 #kapi .kt b{width:28px;height:28px;border:2px solid #888;border-radius:5px;display:grid;place-items:center;color:#2e7d32;font-size:22px}
-#kapi input,#kapi button{font:700 17px system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:0}#kapi button{background:#1565c0;color:#fff;cursor:pointer}
+#kapi input{-webkit-text-security:disc}#kapi input,#kapi button{font:700 17px system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:0}#kapi button{background:#1565c0;color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
@@ -40,7 +40,8 @@ body{margin:0;background:#0d0f14}
   };
   const sifre = () => {
     adim = 2; ad.textContent = '2/2 doğrulama · Şifreni gir'; msg('');
-    ic.innerHTML = '<input id="kS" type="password" autocomplete="off" placeholder="Şifre"> <button id="kG">Gir</button>';
+    ic.innerHTML = '<input id="kS" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Şifre"> <button id="kG">Gir</button>';   // şifre alanı değil: tarayıcı kaydetmez, göz tuşu yok, yalnızca ••• görünür
+    if (!CSS.supports('-webkit-text-security', 'disc')) $('kS').type = 'password';
     const go = async () => { msg('⏳'); const k = await anahtar($('kS').value.replace(/[“”„″]/g, '"'));   // telefonun akıllı tırnağı da olur
       if (await sha(k) !== V) { msg('❌ Şifre yanlış'); return; } try { localStorage.setItem(K, k); } catch (e) {} yukle(); };
     $('kG').onclick = go; $('kS').onkeydown = e => { if (e.key === 'Enter') go(); }; $('kS').focus();

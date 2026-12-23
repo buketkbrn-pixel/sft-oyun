@@ -374,3 +374,6 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 
 ### 18.52
 - 🔐 Admin şifresi değişti ve gizlendi: kodda yalnızca PBKDF2 (600 bin tur, tuzlu) anahtarının SHA-256 özeti var. Büyük/küçük harf fark etmez. Eski şifreyle açılmış adminlik kapandı, yeni şifreyle bir kere açılır.
+
+### 18.53
+- 🔐 Şifre alanları (giriş, admin, harita yükleme anahtarı) artık tarayıcının “parola” alanı değil: tarayıcı kaydetmeyi önermez, göz (göster) tuşu yok, yazılan yalnızca ••• görünür, otomatik düzeltme/öneri kapalı.
