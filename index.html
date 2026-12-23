@@ -19,8 +19,11 @@ body{margin:0;background:#0d0f14}
 <div id="kapi"><div class="ic">⛔</div><h1>Erişim engeli</h1><div id="kAd"></div><div id="kIc"></div><div class="m" id="kM"></div></div>
 <template id="sftOyun"></template>
 <script>
-{   // 🔐 S.F.T giriş kapısı: 1/2 bot değilim (imleç/parmak hareketi) → 2/2 şifre → oyun yüklenir. Bir kere giren hep girer.
-  const K = 'sftGiris', H = 'f1143195ddc1ed033a0b2ca090c467d22dabb7f565658ec1aaba19ea9d55aeb5', $ = i => document.getElementById(i), ad = $('kAd'), ic = $('kIc'), msg = t => { $('kM').textContent = t; };
+(async () => {   // 🔐 S.F.T giriş kapısı: 1/2 bot değilim (imleç/parmak hareketi) → 2/2 şifre → oyun yüklenir. Bir kere giren hep girer.
+  const K = 'sftGiris', S = '278b1dea6276e9fd237a6b4d5b9c0c86', V = 'bea6d84c6d9c1cedc7665e8f80fc765fe290bb0098f19ec35994dfdb2017f480', TE = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''),
+    sha = async t => hex(await crypto.subtle.digest('SHA-256', TE.encode(t))),   // 🔐 şifre kodda yok: PBKDF2 (600 bin tur, tuzlu) anahtarının yalnızca özeti var
+    anahtar = async pw => hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: TE.encode(S), iterations: 600000 }, await crypto.subtle.importKey('raw', TE.encode(pw), 'PBKDF2', false, ['deriveBits']), 256)),
+    $ = i => document.getElementById(i), ad = $('kAd'), ic = $('kIc'), msg = t => { $('kM').textContent = t; };
   let adim = 1, pts = [], dn = false;
   const yukle = async () => {   // oyun ancak şimdi gelir: sayfa kaynağında yok
     adim = 0; ad.textContent = '⏳ Oyun yükleniyor…'; ic.innerHTML = ''; msg('');
@@ -38,8 +41,8 @@ body{margin:0;background:#0d0f14}
   const sifre = () => {
     adim = 2; ad.textContent = '2/2 doğrulama · Şifreni gir'; msg('');
     ic.innerHTML = '<input id="kS" type="password" autocomplete="off" placeholder="Şifre"> <button id="kG">Gir</button>';
-    const go = async () => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode($('kS').value)), h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-      if (h !== H) { msg('❌ Şifre yanlış'); return; } try { localStorage.setItem(K, H); } catch (e) {} yukle(); };
+    const go = async () => { msg('⏳'); const k = await anahtar($('kS').value.replace(/[“”„″]/g, '"'));   // telefonun akıllı tırnağı da olur
+      if (await sha(k) !== V) { msg('❌ Şifre yanlış'); return; } try { localStorage.setItem(K, k); } catch (e) {} yukle(); };
     $('kG').onclick = go; $('kS').onkeydown = e => { if (e.key === 'Enter') go(); }; $('kS').focus();
   };
   const bak = () => {   // hareket dümdüzse bot, yamuksa insan
@@ -53,10 +56,11 @@ body{margin:0;background:#0d0f14}
   addEventListener('pointerdown', e => { dn = true; if (e.pointerType !== 'mouse') pts = [[e.clientX, e.clientY]]; });
   addEventListener('pointermove', e => { if (adim !== 1 || !e.isTrusted || (e.pointerType !== 'mouse' && !dn)) return; pts.push([e.clientX, e.clientY, performance.now()]); if (pts.length > 300) pts.shift(); });
   addEventListener('pointerup', e => { dn = false; if (adim !== 1 || !e.isTrusted) return; const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.closest('.kt')) bak(); });
-  let ok = false; try { ok = localStorage.getItem(K) === H; } catch (e) {}
-  if (ok) yukle();
+  if (location.protocol === 'file:') { document.body.innerHTML = ''; document.body.style.background = '#000'; return; }   // 📴 çevrimdışı dosya: siyah ekran, oyun yalnızca siteden
+  let k = null; try { k = localStorage.getItem(K); } catch (e) {}
+  if (k && await sha(k) === V) yukle();
   else { ad.textContent = '1/2 doğrulama · Bot olmadığını onayla'; ic.innerHTML = '<div class="kt"><b id="kK"></b>Ben robot değilim</div><div class="ip">İmleci kutuya götürüp tıkla (telefonda parmağını ekranda kaydırıp kutunun üstünde bırak)</div>'; }
-}
+})();
 </script>
 </body>
 </html>

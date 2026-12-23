@@ -367,3 +367,7 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 - 🔐 Giriş kapısı: site açılınca önce “⛔ Erişim engeli” ekranı gelir. 1/2 doğrulama: “Ben robot değilim” kutusuna imleç (telefonda parmak kaydırarak) getirilir; hareket dümdüzse bot sayılır, yamuksa geçer. 2/2 doğrulama: şifre (kodda yalnızca SHA-256 özeti var). Doğrulayan cihaz hatırlanır, bir kere giren hep girer.
 - Sitedeki tek HTML artık bu kapı (`index.html`). Oyunun kendisi `oyun.txt` içinde; kapı geçilince indirilip sayfaya eklenir, sayfa kaynağında görünmez. Çevrimdışı tek dosyada oyun kapının içindeki şablonda durur.
 - 🌍 Admin → Hesapları yönet → “Tüm oyuncular”: oyunu açan herkes `sftbrk-var-0…39` kanalına kaydolur; admin tuşa basınca hepsine bağlanır. Aynı yönetim: admin yap / adminliği al, oyununu kapat, at (odasından çıkar), uzaktan kontrol ve seç (önce kişiyi senin odana getirir).
+
+### 18.51
+- 🔐 Giriş şifresi değişti. Şifre kodda yok: yalnızca PBKDF2 (600 bin tur, tuzlu) anahtarının SHA-256 özeti duruyor; cihazda hatırlanan da bu anahtar. Telefonun akıllı tırnakları (“ ”) düz tırnak sayılır. Eski şifreyle girmiş cihazlar bir kere yeniden doğrular.
+- 📴 Oyun yalnızca siteden: çevrimdışı dosya (file://) açılırsa siyah ekranda kalır, oyun yüklenmez.
