@@ -19943,8 +19943,8 @@ async function admCodeTry() {
   const inp = $('admCode'), v = (inp.value || '').trim().toLocaleLowerCase('tr'); inp.value = '';
   if (!v) { inp.focus(); return; }
   const TE = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  let ok = false; try { const k = hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: TE.encode('981dc9b9632ea321d12675300d9025e7'), iterations: 600000 }, await crypto.subtle.importKey('raw', TE.encode(v), 'PBKDF2', false, ['deriveBits']), 256));
-    ok = hex(await crypto.subtle.digest('SHA-256', TE.encode(k))) === '376143e7c5f4449a640cc7263268b6c085a886bc2e85cb5557ed916845770e35'; } catch (e) {}
+  let ok = false; try { const k = hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: TE.encode('75b01567fd1e7babf4f8630315e566dc'), iterations: 600000 }, await crypto.subtle.importKey('raw', TE.encode(v), 'PBKDF2', false, ['deriveBits']), 256));
+    ok = hex(await crypto.subtle.digest('SHA-256', TE.encode(k))) === '793dc91d5289462992ddfa39394cccd837dfd451c70e7805106080fd8fab1201'; } catch (e) {}
   if (!ok) { showMsg(adT('❌ Yanlış kod'), 1.6); play('hit', { gain: .4 }); inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); return; }
   ADM_UNLOCK = !ADM_UNLOCK; try { localStorage.setItem('sftAdminAcik', ADM_UNLOCK ? '2' : '0'); } catch (e) {}
   if (!ADM_UNLOCK) { admToggle(false); admResetAll(); }
