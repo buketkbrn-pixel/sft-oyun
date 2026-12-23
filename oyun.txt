@@ -417,7 +417,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.51</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.52</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -544,7 +544,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.51</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.52</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -1010,9 +1010,9 @@ let curKey = 'hub', FRAME = 0;
 const DYN = { s: 1, user: 1, auto: false, acc: 0, n: 0, last: performance.now(), t: 0 };   // keskinlik: kullanıcı ölçeği × otomatik ölçek
 // Admin paneli (M) açık / kapalı özellikleri ve ayarlardaki tam vücut boyu (1 = normal; üstü doğal büyüme, altı doğaüstü küçülme)
 const ADM = { open: false, wt: 0, spPrev: false, save: null };
-let ADM_UNLOCK = false; try { ADM_UNLOCK = localStorage.getItem('sftAdminAcik') === '1'; } catch (e) {}   // admin şifreli: Ayarlar → 🔐 Admin → BRK
+let ADM_UNLOCK = false; try { ADM_UNLOCK = localStorage.getItem('sftAdminAcik') === '2'; } catch (e) {}   // admin şifreli: Ayarlar → 🔐 Admin → şifre
 // 🔒 "İncele" caydırıcı: sağ tık menüsü ve geliştirici araçları kısayolları kapalı (admin açıkken serbest). Tarayıcı kodu yine de tamamen gizleyemez.
-(function () { const adm = () => { try { return localStorage.getItem('sftAdminAcik') === '1'; } catch (e) { return false; } }, typing = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+(function () { const adm = () => { try { return localStorage.getItem('sftAdminAcik') === '2'; } catch (e) { return false; } }, typing = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
   document.addEventListener('contextmenu', e => { if (!adm() && !typing(e.target)) e.preventDefault(); }, true);
   document.addEventListener('keydown', e => { if (adm()) return; const c = e.ctrlKey || e.metaKey, k = e.code; if (e.key === 'F12' || (c && e.shiftKey && ['KeyI', 'KeyJ', 'KeyC', 'KeyK'].includes(k)) || (e.metaKey && e.altKey && ['KeyI', 'KeyJ', 'KeyC', 'KeyU'].includes(k)) || (c && !e.shiftKey && (k === 'KeyU' || k === 'KeyS'))) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   document.addEventListener('dragstart', e => { if (!adm() && e.target && e.target.tagName === 'IMG') e.preventDefault(); }, true);
@@ -19930,18 +19930,22 @@ function admUpdate4b(A, P, wd, s, F) {
   }
 }
 
-/* ---------- 🔐 Admin şifresi: Ayarlar → 🔐 Admin bölümüne BRK yazınca açılır, tekrar BRK yazınca kapanır ---------- */
+/* ---------- 🔐 Admin şifresi: Ayarlar → 🔐 Admin bölümüne şifre yazınca açılır, tekrar yazınca kapanır.
+   Şifre kodda yok: PBKDF2 (600 bin tur, tuzlu) anahtarının yalnızca SHA-256 özeti var ---------- */
 function admLockApply() {
   document.body.classList.toggle('admLocked', !ADM_UNLOCK);
   const st = $('admLockSt'), b = $('admCodeBtn');
   if (st) st.textContent = ADM_UNLOCK ? adT('Admin: 🔓 açık') : adT('Admin: 🔒 kapalı');
   if (b) b.textContent = ADM_UNLOCK ? adT('🔒 Admini kapat') : adT('🔑 Admini etkinleştir');
 }
-function admCodeTry() {
-  const inp = $('admCode'), v = (inp.value || '').trim().toUpperCase(); inp.value = '';
+async function admCodeTry() {
+  const inp = $('admCode'), v = (inp.value || '').trim().toLocaleLowerCase('tr'); inp.value = '';
   if (!v) { inp.focus(); return; }
-  if (v !== 'BRK') { showMsg(adT('❌ Yanlış kod'), 1.6); play('hit', { gain: .4 }); inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); return; }
-  ADM_UNLOCK = !ADM_UNLOCK; try { localStorage.setItem('sftAdminAcik', ADM_UNLOCK ? '1' : '0'); } catch (e) {}
+  const TE = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  let ok = false; try { const k = hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: TE.encode('981dc9b9632ea321d12675300d9025e7'), iterations: 600000 }, await crypto.subtle.importKey('raw', TE.encode(v), 'PBKDF2', false, ['deriveBits']), 256));
+    ok = hex(await crypto.subtle.digest('SHA-256', TE.encode(k))) === '376143e7c5f4449a640cc7263268b6c085a886bc2e85cb5557ed916845770e35'; } catch (e) {}
+  if (!ok) { showMsg(adT('❌ Yanlış kod'), 1.6); play('hit', { gain: .4 }); inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); return; }
+  ADM_UNLOCK = !ADM_UNLOCK; try { localStorage.setItem('sftAdminAcik', ADM_UNLOCK ? '2' : '0'); } catch (e) {}
   if (!ADM_UNLOCK) { admToggle(false); admResetAll(); }
   admLockApply(); play(ADM_UNLOCK ? 'magic' : 'ui', { gain: .8 });
   showMsg(ADM_UNLOCK ? adT('🛠️ Admin açıldı! M ya da 🛠️ Admin düğmesi') : adT('🔒 Admin kapatıldı'), 2.4);
@@ -28485,7 +28489,7 @@ function crigUI() {
    · 💬 sohbet (herkese + karakterin üstünde balon) ve 🔒 özel mesaj · 😀 emote (çak bir beşlik, sarıl, taş-kâğıt-makas dahil)
    · 🎤 bas-konuş mikrofon (uzaklaştıkça ses azalır, her oyuncuyu susturabilirsin)
    · 🤚 devken başka oyuncuyu tutmak: o oyuncu izin vermiş olmalı (👥 menüsünden); tutulan Boşluk ile kurtulur
-   · 🏠 oda sahibi yalnızca odadan atar (admin bunu kapatabilir, oyuncuları koruyabilir) · 👑 admin (Ayarlar → BRK) her şeyi yönetir
+   · 🏠 oda sahibi yalnızca odadan atar (admin bunu kapatabilir, oyuncuları koruyabilir) · 👑 admin (Ayarlar → 🔐 Admin) her şeyi yönetir
    · Admin panelinde yapılan her şey odadaki herkese de uygulanır · odada GLB (kendi modelim) yasak
    ===================================================================== */
 const MP_MAX = 5, MP_PFX = 'sftbrk-oda-', MP_COLORS = [0xe53935, 0x1e88e5, 0x43a047, 0xfdd835, 0x8e24aa], MP_VER = 1;

@@ -371,3 +371,6 @@ pus seviyesi, gerçekçi yapraklar) · ⚡ Performans (FPS sınırı, gölge, ç
 ### 18.51
 - 🔐 Giriş şifresi değişti. Şifre kodda yok: yalnızca PBKDF2 (600 bin tur, tuzlu) anahtarının SHA-256 özeti duruyor; cihazda hatırlanan da bu anahtar. Telefonun akıllı tırnakları (“ ”) düz tırnak sayılır. Eski şifreyle girmiş cihazlar bir kere yeniden doğrular.
 - 📴 Oyun yalnızca siteden: çevrimdışı dosya (file://) açılırsa siyah ekranda kalır, oyun yüklenmez.
+
+### 18.52
+- 🔐 Admin şifresi değişti ve gizlendi: kodda yalnızca PBKDF2 (600 bin tur, tuzlu) anahtarının SHA-256 özeti var. Büyük/küçük harf fark etmez. Eski şifreyle açılmış adminlik kapandı, yeni şifreyle bir kere açılır.
