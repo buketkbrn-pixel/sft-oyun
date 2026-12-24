@@ -431,6 +431,6 @@ function init(G) {
   };
   addGameBtn();
 
-  window.__devler = { tick, area, open, goHome, slash, hit, near, smash, D, build };
+  window.__devler = { newGiant: i => { const g = makeGiant(i, 'out'); D.g.remove(g.root); return g; }, tick, area, open, goHome, slash, hit, near, smash, D, build };
 }
 })();

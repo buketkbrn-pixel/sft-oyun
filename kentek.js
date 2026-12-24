@@ -138,7 +138,7 @@ function holes(rc) {
   // yol ortası kesik çizgileri: boşluğun üstündekiler kalkar
   for (const o of C.g.children) if (o.isInstancedMesh && o.geometry && o.geometry.type === 'BoxGeometry' && Math.abs(o.geometry.parameters.width - .25) < .01 && Math.abs(o.geometry.parameters.depth - 3) < .01) {
     const m4 = new T.Matrix4(), p = new T.Vector3(), Z = new T.Matrix4().makeScale(0, 0, 0); let ch = false;
-    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); for (const [x0, x1, za, zb] of H) if (p.x > x0 - .6 && p.x < x1 + .6 && p.z > za - 2 && p.z < zb + 2) { o.setMatrixAt(i, Z); ch = true; } }
+    for (let i = 0, N = G.icN ? G.icN(o) : o.count; i < N; i++) { o.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); for (const [x0, x1, za, zb] of H) if (p.x > x0 - .6 && p.x < x1 + .6 && p.z > za - 2 && p.z < zb + 2) { o.setMatrixAt(i, Z); ch = true; } }
     if (ch) o.instanceMatrix.needsUpdate = true; }
 }
 function metroGround(lx, lz, y, g) {
@@ -310,7 +310,7 @@ function varyTrees() {
   for (const o of C.g.children) if (o.isInstancedMesh && o.geometry && o.geometry.type === 'CylinderGeometry' && Math.abs(o.geometry.parameters.height - 3) < .01 && Math.abs(o.geometry.parameters.radiusTop - .18) < .01) { tk = o; break; }
   if (!lf) return; const col = new T.Color(), m4 = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3();
   lf.material.color.setHex(0xffffff);
-  for (let i = 0; i < lf.count; i++) { lf.getMatrixAt(i, m4); m4.decompose(p, q, s); const street = Math.round(p.z / 35) * 7 + Math.round(p.x / 70); const kind = ((street % LEAF.length) + LEAF.length) % LEAF.length;
+  for (let i = 0, N = G.icN ? G.icN(lf) : lf.count; i < N; i++) { lf.getMatrixAt(i, m4); m4.decompose(p, q, s); const street = Math.round(p.z / 35) * 7 + Math.round(p.x / 70); const kind = ((street % LEAF.length) + LEAF.length) % LEAF.length;
     const tall = (i * 7) % 5 === 0 ? 1.35 : 1, sc = s.x * (.8 + ((i * 13) % 7) * .07); q.setFromEuler(new T.Euler(0, i * 1.7, 0)); s.set(sc, sc * tall * (kind === 4 ? 1.6 : 1), sc); m4.compose(p, q, s); lf.setMatrixAt(i, m4);
     col.setHex(LEAF[kind]).offsetHSL(((i * 31) % 10 - 5) * .004, 0, ((i * 17) % 10 - 5) * .012); lf.setColorAt(i, col); }
   lf.instanceMatrix.needsUpdate = true; if (lf.instanceColor) lf.instanceColor.needsUpdate = true; lf.material.needsUpdate = true;

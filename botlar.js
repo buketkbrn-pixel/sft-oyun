@@ -1,4 +1,4 @@
-/* 🤖 S.F.T · botlar.js — Admin paneli → en üstte 🤖 Botlar (en çok 10000 bot, hepsi "Men" çöp adam).
+/* 🤖 S.F.T · botlar.js — Admin paneli → en üstte 🤖 Botlar (en çok 1.000.000 bot, hepsi "Men" çöp adam).
    Emirler: ⚔️ Saldır (kime? çok oyunculudaki oyuncular · tüm düşmanlar) · 🛡️ Savun (kimi? müttefikler) · 🫡 Beni koru (sana saldıran her şeye saldırırlar)
    · 👣 Takip et · ✋ Bekle · 🎒 Eşya al (bütün eşyalar; sağ el / sol el / iki el) · 📏 Sıraya gir (arkanda büyük, eşit aralıklı sıra)
    · 🐍 Kuyruk (4'lü sıralar halinde arkandan gelirler) · 🏗️ İnşaat (seçtiğin yere Battle Royale tahtalarıyla ev / kale / sur / kule)
@@ -18,7 +18,7 @@ function init(G) {
   const snd = (n, o) => { try { G.play(n, o); } catch (e) {} };
   const dust = (x, y, z, s, u, vx, vz, c) => { try { A.spawnDust(x, y, z, s, u, vx, vz, c); } catch (e) {} };
   const LS = k => { try { return JSON.parse(localStorage.getItem('sftBot_' + k)); } catch (e) { return null; } }, SS = (k, v) => { try { localStorage.setItem('sftBot_' + k, JSON.stringify(v)); } catch (e) {} };
-  const MAX = 10000, DIE_T = 15, AB0 = { slide: true, shield: true, jump: true, fly: false, giant: false };
+  const MAX = 1000000, ACT = 10000, DIE_T = 15, AB0 = { slide: true, shield: true, jump: true, fly: false, giant: false };
   const CFG = Object.assign({ color: '#1e88e5', hand: 'R', hq: 'auto' }, LS('cfg') || {}); CFG.ab = Object.assign({}, AB0, CFG.ab || {});
   const saveCfg = () => SS('cfg', CFG);
   const BOTS = [], SEL = new Set(), STR = [], AGG = new Map(), USED = new Set(), BYSLOT = new Map(), DEADQ = [];   // botlar · seçili bot no'ları · yapılar · saldırganlar (id → bitiş)
@@ -53,7 +53,7 @@ function init(G) {
     return { bodies, head, itm, ni: 0, CAP, CAP2, dot, dotH, d: 0, k: [0, 0, 0, 0, 0, 0, 0], HY: [0, 0, 0, 0, 0, -.55, -.28], HAND: [[-.17, .93, 0], [-.2, .98, .2], [-.2, .98, -.2], [-.17, 2.1, 0], [-.07, 1.5, .62], [-.17, .45, .1], [-.13, .9, .5]], n: 0, m: new T.Matrix4(), q: new T.Quaternion(), qx: new T.Quaternion(), s: V3(), c: new T.Color() };
   })();
   const SH_G = new T.SphereGeometry(1.15, 20, 14), SH_M = new T.MeshStandardMaterial({ color: 0x6fd3ff, emissive: 0x2a8cff, emissiveIntensity: .8, transparent: true, opacity: .1, depthWrite: false, roughness: .1 });
-  const RING = (() => { const m = new T.InstancedMesh(new T.RingGeometry(.55, .72, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x7cf7ff, transparent: true, opacity: .85, depthWrite: false, toneMapped: false }), MAX); m.count = 0; m.frustumCulled = false; m.renderOrder = 30; G.scene.add(m); return m; })();
+  const RING = (() => { const m = new T.InstancedMesh(new T.RingGeometry(.55, .72, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x7cf7ff, transparent: true, opacity: .85, depthWrite: false, toneMapped: false }), ACT); m.count = 0; m.frustumCulled = false; m.renderOrder = 30; G.scene.add(m); return m; })();
   // 2000 botun hepsine çöp adam kurmak çok ağır: her botta yalnızca boş bir tutucu var, tam çöp adam (iskelet) yalnızca yakındakilere havuzdan verilir
   const POOL = [];
   function makeVis(color) { return { holder: null, body: null, rig: null, color, held: [], hk: '', sh: null, bub: null, bubT: 0, lab: null, labN: -1, far: true, farT: 0, sc: 1, tilt: 0, pt: 0, pu: null, puT: -9, ds: {} }; }
@@ -118,14 +118,15 @@ function init(G) {
 
   /* ---------- 🤖 botlar ---------- */
   let SLOT0 = 0;
-  function freeSlot() { if (USED.size >= MAX) return -1; for (let k = 0; k < MAX; k++) { const i = (SLOT0 + k) % MAX; if (!USED.has(i)) { SLOT0 = i + 1; return i; } } return -1; }
-  function addBots(n) {
-    n = Math.min(n, MAX - BOTS.length); if (n <= 0) { msg('🤖 ' + tt('En fazla ' + MAX + ' bot olabilir', 'At most ' + MAX + ' bots'), 2); return 0; }
+  function freeSlot() { if (USED.size >= ACT) return -1; for (let k = 0; k < ACT; k++) { const i = (SLOT0 + k) % ACT; if (!USED.has(i)) { SLOT0 = i + 1; return i; } } return -1; }
+  function addBots(n, refill) {
+    n = Math.min(n, MAX - total()); if (n <= 0) { msg('🤖 ' + tt('En fazla ' + fmt(MAX) + ' bot olabilir', 'At most ' + fmt(MAX) + ' bots'), 2); return 0; }
+    { const act = refill ? n : clamp(actCap(total() + n) - BOTS.length, 0, n), rest = n - act, all = n; if (rest > 0) crowdAdd(rest); n = act; if (!n) { snd('magic', { gain: .4 }); panelRefresh(); return all; } }   // 🪖 fazlası yedek orduya
     const p = P(), f = G.facing, c0 = BOTS.length;
     for (let i = 0; i < n; i++) { const slot = freeSlot(), k = c0 + i, a = k < 60 ? f + PI + (k % 12 - 5.5) * .22 : f + PI + k * 2.39996, r = k < 60 ? 3 + Math.floor(k / 12) * 1.6 : 11 + Math.sqrt(k - 60) * 1.05, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; USED.add(slot);
-      const b = { slot, n: slot + 1, v: null, pos: V3(x, p.y, z), vel: V3(), vy: 0, air: false, face: f, hp: 100, down: false, downT: 0, cmd: { k: 'follow', t0: now() }, item: null, hand: 'R', punchCd: rnd(0, .4), slideT: 0, slideCd: 0, shT: 0, fly: false, sc: 1, gy: p.y, gyF: 0, st: 0, rv: null, revT: 0, hit: 0, useT: rnd(2, 6), slamT: null, stuck: 0, born: now() + (n > 75 ? i / n * 3 : i * .04), key: G.curKey, saidNo: 0 };
+      const b = { slot, n: slot + 1, v: null, pos: V3(x, p.y, z), vel: V3(), vy: 0, air: false, face: f, hp: 100, down: false, downT: 0, cmd: { k: 'follow', t0: now() }, item: null, hand: 'R', punchCd: rnd(0, .4), slideT: 0, slideCd: 0, shT: 0, fly: false, sc: 1, gy: p.y, gyF: 0, st: 0, rv: null, revT: 0, hit: 0, useT: rnd(2, 6), slamT: null, stuck: 0, born: now() + (refill ? 0 : n > 75 ? i / n * 3 : i * .04), key: G.curKey, saidNo: 0 };
       b.pos.y = n > 300 ? p.y : safeGround(x, z, p.y + 2); b.gy = b.pos.y; b.gx = NaN; BOTS.push(b); BYSLOT.set(slot, b); }
-    BOTS.sort((a, b) => a.slot - b.slot); snd('magic', { gain: .4 }); syncMeta(true); panelRefresh(); return n;
+    BOTS.sort((a, b) => a.slot - b.slot); if (!refill) snd('magic', { gain: .4 }); syncMeta(true); panelRefresh(); return n;
   }
   function removeBots(list, dead) {
     if (!list.length) return; const gone = new Set(list), me = P(); let fx = 0;
@@ -138,7 +139,8 @@ function init(G) {
   // 💀 ölüm: yaralı bot DIE_T saniye içinde diriltilmezse ölür, sayı azalır
   function killBots(list) {
     if (!list.length) return; snd('hit', { at: list[0].pos, gain: .35 }); removeBots(list, true);
-    msg('💀 ' + tt(list.length === 1 ? 'Bot ' + list[0].n + ' öldü' : list.length + ' bot öldü', list.length === 1 ? 'Bot ' + list[0].n + ' died' : list.length + ' bots died') + ' · ' + BOTS.length + '/' + MAX, 2.2);
+    msg('💀 ' + tt(list.length === 1 ? 'Bot ' + list[0].n + ' öldü' : list.length + ' bot öldü', list.length === 1 ? 'Bot ' + list[0].n + ' died' : list.length + ' bots died') + ' · ' + fmt(total()) + '/' + fmt(MAX), 2.2);
+    if (CR.n > 0) { const k = Math.min(CR.n, list.length), c = CR.own.cmd; CR.n -= k; const had = new Set(BOTS); addBots(k, true); for (const b of BOTS) if (!had.has(b)) b.cmd = Object.assign({}, c, { t0: now() }); }   // 🪖 yerlerini yedekler doldurur
   }
   const safeGround = (x, z, y) => { try { return G.groundAt(x, z, y); } catch (e) { return y - 2; } };
   const selected = () => { const L = BOTS.filter(b => SEL.has(b.n)); return L.length ? L : BOTS.slice(); };
@@ -236,6 +238,7 @@ function init(G) {
     const tid = 'tu' + (++turN) + '_' + Math.floor(now() * 10); TUR.set(tid, { spec: turanSpec(spec), ph: null, t: 0 }); order({ k: 'turan', tid, to: TUR.get(tid).spec }, list);
   }
   function order(cmd, list = selected(), quiet) {
+    if (CR.own && CR.n && list.length === BOTS.length) CR.own.cmd = cmd;   // 🪖 emir herkese verildiyse yedek ordu da uyar
     if (!list.length) { msg('🤖 ' + tt('Önce bot ekle', 'Add bots first'), 2); return; }
     const t = now(); for (const b of list) { b.cmd = Object.assign({ t0: t }, cmd); b.tg = null; b.claim = null; b.saidNo = 0; if (cmd.k === 'stay' || cmd.k === 'guard') b.hold = b.pos.clone(); }
     if (!quiet) { const txt = say('ok'), me = P(); list.slice().sort((a, b) => a.pos.distanceToSquared(me) - b.pos.distanceToSquared(me)).forEach((b, i) => { b.salT = 1.1; if (b.v && i < 10) bubble(b.v, txt); }); voice(txt); netSay(list, 'ok'); snd('ui'); }
@@ -495,6 +498,88 @@ function init(G) {
     const r = v.rig; if (v.pu) { r.punch = v.pu; v.pu = null; } if (r.punch) { r.punch.t += adt; if (r.punch.t > .3) r.punch = null; }
     if (st.shT > 0 || st.shOn) { if (!v.sh) { v.sh = new T.Mesh(SH_G, SH_M); v.sh.position.y = 1.05; v.holder.add(v.sh); } v.sh.visible = true; } else if (v.sh) v.sh.visible = false;
   }
+  /* ---------- 🪖 yedek ordu: tam akıllı botların üstündeki herkes (1.000.000'a kadar) ----------
+     Her biri için nesne tutulmaz: düzenli bir ızgarada durdukları yer hesaplanır, 1024'lük parçalar halinde GPU'da çizilir ve yürütülür.
+     Yalnızca kameranın gördüğü ve sise girmeyen parçalar çizilir. Akıllı botlar öldükçe yerlerini bunlar doldurur. */
+  const CR = { n: 0, S: 1.86, W: 32, pool: [], free: [], own: null, rem: new Map(), base: null, sendT: 0, mov: false, dmgT: 0 };
+  const actCap = t => t <= 10000 ? ACT : (G.touchMode || G.IS_COARSE) ? 1200 : 4000, total = () => BOTS.length + CR.n, fmt = n => n.toLocaleString(EN() ? 'en' : 'tr');
+  const hash2 = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function crBase() {   // ortak geometriler: yakın (kapsül), uzak (kutu), en uzak (iki parça)
+    if (CR.base) return CR.base; const merge = window.__LIB.mergeGeometries, W = CR.W;
+    const tag = (g, sw, pv, hd) => { g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = sw; a[i * 3 + 1] = pv; a[i * 3 + 2] = hd; } g.setAttribute('aL', new T.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };   // sw: 1/-1 bacak, 2/-2 kol
+    const cap = (r, l, x, y) => new T.CapsuleGeometry(r, l, 2, 6).translate(x, y - l / 2, 0), bx = (w, h, d, x, y) => new T.BoxGeometry(w, h, d).translate(x, y, 0);
+    const near = merge([tag(cap(.075, .58, 0, 1.58), 0, 0, 0), tag(new T.SphereGeometry(.17, 10, 8).translate(0, 1.84, 0), 0, 0, 1), tag(cap(.062, .86, .06, 1), 1, 1, 0), tag(cap(.062, .86, -.06, 1), -1, 1, 0), tag(cap(.052, .62, .13, 1.54), -2, 1.54, 0), tag(cap(.052, .62, -.13, 1.54), 2, 1.54, 0)]);
+    const mid = merge([tag(bx(.13, .62, .11, 0, 1.29), 0, 0, 0), tag(new T.OctahedronGeometry(.19, 0).translate(0, 1.84, 0), 0, 0, 1), tag(bx(.1, .95, .1, .06, .52), 1, 1, 0), tag(bx(.1, .95, .1, -.06, .52), -1, 1, 0), tag(bx(.08, .62, .08, .14, 1.23), -2, 1.54, 0), tag(bx(.08, .62, .08, -.14, 1.23), 2, 1.54, 0)]);
+    const fr = merge([tag(new T.CylinderGeometry(.13, .11, 1.6, 3, 1, true).translate(0, .82, 0), 0, 0, 0), tag(new T.TetrahedronGeometry(.25, 0).translate(0, 1.84, 0), 0, 0, 1)]);
+    const o = new Float32Array(W * W * 3); for (let i = 0; i < W * W; i++) { const x = i % W, z = (i / W) | 0; o[i * 3] = (x + .5 + (hash2(x, z) - .5) * .5) * CR.S; o[i * 3 + 1] = (z + .5 + (hash2(z + 91, x) - .5) * .5) * CR.S; o[i * 3 + 2] = hash2(x + 7, z + 33); }
+    return CR.base = { g: [near, mid, fr], o: new T.InstancedBufferAttribute(o, 3) };
+  }
+  function crMat(color) {
+    const m = new T.MeshStandardMaterial({ color, roughness: .65 }), u = m.userData.u = { uT: { value: 0 }, uW: { value: 0 }, uA: { value: 0 }, uF: { value: 0 }, uP: { value: 0 } };
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+attribute vec3 aL; attribute vec3 aO; attribute vec2 aY; uniform float uT, uW, uA, uF, uP; varying float vHd; float crH;`)
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+crH = uF + (aO.z - .5) * (uP > .5 ? 1.6 : .35 + (1. - uA) * .8); { float c = cos(crH), s = sin(crH); objectNormal.xz = vec2(c * objectNormal.x + s * objectNormal.z, -s * objectNormal.x + c * objectNormal.z); }`)
+        .replace('#include <begin_vertex>', `vec3 transformed = position; vHd = aL.z; {
+ float ph = uW + aO.z * 6.283, a = sign(aL.x) * sin(ph) * .62 * uA, leg = step(.5, abs(aL.x)) * step(abs(aL.x), 1.5), arm = step(1.5, abs(aL.x));
+ if (uP > .5 && uP < 1.5) a = arm * (2.6 + sin(uT * 7. + aO.z * 6.283 + aL.x) * .35);
+ if (uP > 1.5) a = leg * -1.45 + arm * -.3;
+ float c = cos(a), s = sin(a), y = transformed.y - aL.y, z = transformed.z; if (abs(aL.x) > .5) { transformed.y = aL.y + y * c - z * s; transformed.z = y * s + z * c; }
+ transformed.y += abs(sin(ph)) * .05 * uA + (uP > .5 && uP < 1.5 ? abs(sin(uT * 5. + aO.z * 6.283)) * .12 : 0.) - (uP > 1.5 ? .88 : 0.);
+ c = cos(crH); s = sin(crH); transformed.xz = vec2(c * transformed.x + s * transformed.z, -s * transformed.x + c * transformed.z);
+ transformed *= aY.y; transformed.xz += aO.xy; transformed.y += aY.x; }`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHd;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93), step(.5, vHd));'); };
+    m.customProgramCacheKey = () => 'sftKalabalik'; return m;
+  }
+  const crNew = color => ({ n: 0, x: 0, y: 0, z: 0, f: 0, sp: 0, w: 0, amp: 0, pose: 0, cmd: { k: 'follow' }, color, mat: crMat(color), ch: new Map(), rIn: 0, rOut: 0, key: '' });
+  function crChunk() {   // havuzdan bir parça ağı
+    let q = CR.free.pop(); if (q) return q; const B = crBase(), a = new T.InstancedBufferAttribute(new Float32Array(CR.W * CR.W * 2), 2); a.setUsage(T.DynamicDrawUsage);
+    q = { a, g: B.g.map(b => { const g = new T.InstancedBufferGeometry(); for (const k in b.attributes) g.setAttribute(k, b.attributes[k]); g.setAttribute('aO', B.o); g.setAttribute('aY', a); g.instanceCount = CR.W * CR.W; return g; }) };
+    q.m = new T.Mesh(q.g[1], undefined); q.m.frustumCulled = false; q.m.castShadow = false; q.m.matrixAutoUpdate = false; q.m.userData.noIc = 1; G.scene.add(q.m); CR.pool.push(q); return q;
+  }
+  function crDrop(C, k) { const q = C.ch.get(k); if (!q) return; q.m.visible = false; C.ch.delete(k); CR.free.push(q); }
+  function crClear(C) { for (const k of [...C.ch.keys()]) crDrop(C, k); }
+  const crY = (x, z, y) => { const f = G.XMAP.ground[G.curKey]; try { if (f) return f(x, z, 1e4, -1e4); if (/city|yasam|atlantis|race|maker|blok|space|quest/.test(G.curKey)) return safeGround(x, z, y + 4); return G.terrH(x, z); } catch (e) { return y; } };
+  function crFill(C, q, i, j) {   // bu parçadaki herkesin zemin yüksekliği ve gerçekten var olup olmadığı
+    const W = CR.W, S = CR.S, L = W * S, N = 6, H = q.H || (q.H = new Float32Array(N * N)), ox = C.x + i * L, oz = C.z + j * L, o = crBase().o.array, a = q.a.array, A = G.curArea, lim = A && !A.box ? (A.r || 300) + 60 : 1e9, r0 = C.rIn * C.rIn, r1 = C.rOut * C.rOut; let any = 0;
+    for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) H[v * N + u] = crY(ox + u / (N - 1) * L, oz + v / (N - 1) * L, C.y);
+    for (let k = 0; k < W * W; k++) { const lx = o[k * 3], lz = o[k * 3 + 1], x = i * L + lx, z = j * L + lz, r = x * x + z * z; let on = r >= r0 && r < r1; if (on && Math.hypot(C.x + x - A.cx, C.z + z - A.cz) > lim) on = false;
+      if (!on) { a[k * 2 + 1] = 0; continue; } const fu = Math.min(N - 1.001, lx / L * (N - 1)), fv = Math.min(N - 1.001, lz / L * (N - 1)), u = fu | 0, v = fv | 0, tu = fu - u, tv = fv - v, b = v * N + u;
+      a[k * 2] = (H[b] * (1 - tu) + H[b + 1] * tu) * (1 - tv) + (H[b + N] * (1 - tu) + H[b + N + 1] * tu) * tv; a[k * 2 + 1] = .94 + o[k * 3 + 2] * .12; any++; }
+    q.a.needsUpdate = true; q.sx = C.x; q.sz = C.z; q.any = any; q.t = now();
+  }
+  const crFr = new T.Frustum(), crM4 = new T.Matrix4(), crSp = new T.Sphere();
+  function crDraw(C) {   // yalnızca ekranda görünen parçalar
+    const cam = G.camera, g = G.GFX || {}, coarse = G.touchMode || G.IS_COARSE, D = Math.min((G.scene.fog && G.scene.fog.far) || 600, coarse ? 150 : g.rtx ? 520 : g.q === 'ultra' ? 420 : g.q === 'high' ? 340 : g.q === 'mid' ? 260 : 180), L = CR.W * CR.S, cx = cam.position.x - C.x, cz = cam.position.z - C.z, R = Math.min(D, 700), want = [];
+    crFr.setFromProjectionMatrix(crM4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    for (let j = Math.floor((cz - R) / L); j <= Math.floor((cz + R) / L); j++) for (let i = Math.floor((cx - R) / L); i <= Math.floor((cx + R) / L); i++) {
+      const x0 = i * L, z0 = j * L, dx = Math.max(x0 - cx, 0, cx - x0 - L), dz = Math.max(z0 - cz, 0, cz - z0 - L), d = Math.hypot(dx, dz); if (d > R) continue;
+      const mx = Math.max(x0, 0, -x0 - L), mz = Math.max(z0, 0, -z0 - L); if (Math.hypot(mx, mz) > C.rOut || Math.hypot(Math.max(Math.abs(x0), Math.abs(x0 + L)), Math.max(Math.abs(z0), Math.abs(z0 + L))) < C.rIn) continue;
+      const q0 = C.ch.get(i + ',' + j), y = q0 && q0.H ? (q0.H[0] + q0.H[35]) / 2 : C.y; crSp.center.set(C.x + x0 + L / 2, y + 1, C.z + z0 + L / 2); crSp.radius = L * .71 + 6; if (!crFr.intersectsSphere(crSp)) continue; want.push([d, i, j, i + ',' + j]); }
+    want.sort((a, b) => a[0] - b[0]); const keep = new Set(), cap = coarse ? 26 : 160; let bud = coarse ? 2 : 6;
+    for (const [d, i, j, k] of want.slice(0, cap)) { let q = C.ch.get(k); if (!q) { if (bud <= 0) continue; bud--; q = crChunk(); C.ch.set(k, q); q.m.material = C.mat; crFill(C, q, i, j); } else if (q.dirty !== C.ver || Math.hypot(q.sx - C.x, q.sz - C.z) > (d < 60 ? 1.2 : 3)) { if (bud > 0) { bud--; crFill(C, q, i, j); q.dirty = C.ver; } }
+      keep.add(k); q.dirty = C.ver; const lod = d < (coarse ? 12 : 34) ? 0 : d < (coarse ? 55 : 130) ? 1 : 2; q.m.geometry = q.g[lod]; q.m.visible = q.any > 0; q.m.matrix.makeTranslation(C.x + i * L, 0, C.z + j * L); q.m.matrixWorld.copy(q.m.matrix); q.m.matrixWorldNeedsUpdate = false; }
+    for (const k of [...C.ch.keys()]) if (!keep.has(k)) crDrop(C, k);
+  }
+  function crSize(C, act) { const rIn = act > 0 ? (act > 60 ? 15 + Math.sqrt(act - 60) * 1.1 : 12) : 2.5, rOut = Math.sqrt(rIn * rIn + C.n * CR.S * CR.S / PI); if (Math.abs(rIn - C.rIn) > .6 || Math.abs(rOut - C.rOut) > .3) { C.rIn = rIn; C.rOut = rOut; C.ver = (C.ver || 0) + 1; for (const q of C.ch.values()) q.sx = 1e9; } }
+  function crMove(C, dt, foes) {
+    const p = P(), c = C.cmd, k = c.k; let tx = p.x, tz = p.z, go = true, stop = 5; C.pose = k === 'dance' || k === 'cheer' || k === 'wave' || k === 'train' ? 1 : k === 'sit' ? 2 : 0;
+    if (k === 'stay' || k === 'guard' || k === 'build' || C.pose) go = false;
+    if ((k === 'attack' || k === 'crush' || k === 'protect' || k === 'defend') && !noFight()) { let b = null, bd = 260; if (c.to && String(c.to).startsWith('pl:')) { const q = plPos(String(c.to).slice(3)); if (q) b = q; } else for (const t of foes) { const d = Math.hypot(t.p.x - C.x, t.p.z - C.z); if (d < bd) { bd = d; b = t.p; } } if (b) { tx = b.x; tz = b.z; stop = 3; } }
+    const dx = tx - C.x, dz = tz - C.z, d = Math.hypot(dx, dz), far = d > 260; if (C.key !== G.curKey || (far && go && k === 'follow')) { C.x = p.x; C.z = p.z; C.y = p.y; C.sp = 0; C.key = G.curKey; crClear(C); return; }
+    const v = go && (d > stop || (C.sp > .5 && d > 1.5)) ? Math.min(11, 2 + d * 1.1) : 0; C.sp += (v - C.sp) * Math.min(1, dt * 3); if (C.sp > .05 && d > .01) { const s = Math.min(d, C.sp * dt); C.x += dx / d * s; C.z += dz / d * s; C.f += wrap(Math.atan2(dx, dz) - C.f) * Math.min(1, dt * 4); } C.y = p.y;
+    if (foes.length && !noFight() && (CR.dmgT -= dt) <= 0) { CR.dmgT = .5; const dm = Math.min(160, 6 + Math.sqrt(C.n) * .16); for (const t of foes) { const r = Math.hypot(t.p.x - C.x, t.p.z - C.z); if (r > C.rIn - 2 && r < C.rOut + 2 || (k === 'attack' && r < C.rOut + 4)) try { t.hit(dm, tmp.set(rnd(-1, 1), 0, rnd(-1, 1)).normalize(), 0); } catch (e) {} } }
+  }
+  function crAnim(C, dt) { const a = C.sp > .3 ? Math.min(1, C.sp / 3) : 0; C.amp += (a - C.amp) * Math.min(1, dt * 6); C.w += dt * (3 + C.sp * 1.5) * (C.sp > .3 ? 1 : 0); const u = C.mat.userData.u; u.uT.value = now() % 1000; u.uW.value = C.w % (PI * 200); u.uA.value = C.amp; u.uF.value = C.f; u.uP.value = C.pose; }
+  function crowdTick(dt) {
+    const C = CR.own; if (C) { C.n = CR.n; if (!CR.n) crClear(C); else { if (C.color !== CFG.color) { C.color = CFG.color; C.mat.color.set(CFG.color); } let foes = []; try { foes = enemies(); } catch (e) {} crMove(C, dt, foes); crSize(C, BOTS.length); crAnim(C, dt); crDraw(C); } }
+    for (const [id, R] of CR.rem) { if (!(G.MP && G.MP.on && G.MP.players[id]) || now() - R.seen > 8 || R.a !== G.curKey || !R.n) { crClear(R); if (now() - R.seen > 8) CR.rem.delete(id); continue; } const k = Math.min(1, dt * 2.5), ox = R.x, oz = R.z; if (Math.hypot(R.tx - R.x, R.tz - R.z) > 60) { R.x = R.tx; R.z = R.tz; } R.x += (R.tx - R.x) * k; R.z += (R.tz - R.z) * k; R.sp = R.sp * .85 + Math.hypot(R.x - ox, R.z - oz) / Math.max(dt, .001) * .15; crAnim(R, dt); crDraw(R); }
+    if (CR.n || CR.had) { CR.sendT -= dt; if (CR.sendT <= 0) { CR.sendT = CR.n && CR.own.sp > .5 ? .5 : 2; CR.had = CR.n > 0; const C = CR.own; try { if (G.MP && G.MP.on) G.mpSend({ t: 'ins', k: 'cr', a: G.curKey, n: CR.n, x: r1(C.x), y: r1(C.y), z: r1(C.z), f: r1(C.f), i: r1(C.rIn), o: r1(C.rOut), c: CFG.color, p: C.pose }); } catch (e) {} } }
+  }
+  function crowdNet(m, f) { let R = CR.rem.get(f); const n = clamp(m.n | 0, 0, MAX); if (!R) { if (!n) return; CR.rem.set(f, R = crNew('#1e88e5')); R.x = +m.x || 0; R.z = +m.z || 0; } R.seen = now(); R.n = n; R.a = m.a; R.tx = +m.x || 0; R.tz = +m.z || 0; R.y = +m.y || 0; R.f = +m.f || 0; R.pose = m.p | 0; const c = /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '#1e88e5'; if (c !== R.color) { R.color = c; R.mat.color.set(c); } if (Math.abs(R.rIn - m.i) > .5 || Math.abs(R.rOut - m.o) > .3) { R.rIn = +m.i || 0; R.rOut = Math.min(2000, +m.o || 0); R.ver = (R.ver || 0) + 1; for (const q of R.ch.values()) q.sx = 1e9; } }
+  function crowdAdd(n) { if (!CR.own) { const p = P(); CR.own = crNew(CFG.color); CR.own.x = p.x; CR.own.y = p.y; CR.own.z = p.z; CR.own.f = G.facing; CR.own.key = G.curKey; } CR.n = Math.max(0, CR.n + n); CR.sendT = 0; }
+
   const ST = { pos: null };
   function tick(dt) {
     NF = null; NF = noFight(); X.col = X.colS === CFG.color ? X.col : (X.colS = CFG.color, new T.Color(CFG.color));
@@ -504,6 +589,7 @@ function init(G) {
     { const c = G.camera; c.getWorldDirection(tmp); const l = Math.hypot(tmp.x, tmp.z) || 1; X.dx = tmp.x / l; X.dz = tmp.z / l; X.cx = c.position.x; X.cz = c.position.z; X.dd = Math.max(160, Math.min(900, (G.scene.fog && G.scene.fog.far) || 400)); }
     trailTick(); tracersTick(dt); structTick(dt); placeTick(); netTick();
     const cam = G.camera.position, me = P();
+    crowdTick(dt);
     if (!BOTS.length && !REM.size) { for (const m of IMP.bodies) m.count = 0; IMP.head.count = IMP.dot.count = IMP.dotH.count = IMP.itm.count = 0; RING.count = 0; return; }
     // 🧭 bölge değişince botlar seninle gelir
     if (BOTS.length && BOTS[0].key !== G.curKey && !G.teleporting) { for (const b of BOTS) { b.key = G.curKey; const a = rnd(0, TAU), r = rnd(2.5, 7); b.pos.set(me.x + Math.cos(a) * r, me.y, me.z + Math.sin(a) * r); b.gy = safeGround(b.pos.x, b.pos.z, me.y + 3); b.pos.y = b.gy; b.vel.set(0, 0, 0); b.rv = null; b.claim = null; if (b.cmd.k === 'build' || b.cmd.k === 'guard' || b.cmd.k === 'stay') b.cmd = { k: 'follow', t0: now() }; } }
@@ -540,7 +626,7 @@ function init(G) {
       drawBot(b.v, dt, ds, X);   // durum nesnesi her karede yeniden kullanılır (10000 botta çöp birikmesin)
       if (b.v.rig) setHeld(b.v, noFight() && /gun|melee/.test(itemKind(b.item)) ? null : b.item, b.hand);   // okulda silah elde görünmez
       label(b.v, b.n, CFG.color, UI.open && !b.v.far);
-      if (SEL.has(b.n) && ri < MAX) { IMP.m.compose(tmp.set(b.pos.x, b.pos.y + .06, b.pos.z), IMP.q.identity(), IMP.s.setScalar(b.sc)); RING.setMatrixAt(ri++, IMP.m); }
+      if (SEL.has(b.n) && ri < ACT) { IMP.m.compose(tmp.set(b.pos.x, b.pos.y + .06, b.pos.z), IMP.q.identity(), IMP.s.setScalar(b.sc)); RING.setMatrixAt(ri++, IMP.m); }
     }
     RING.count = ri; RING.instanceMatrix.needsUpdate = true;
     if (DEADQ.length) { const L = DEADQ.splice(0).filter(b => BYSLOT.get(b.slot) === b); killBots(L); }
@@ -642,7 +728,7 @@ function init(G) {
   }
   window.__bots = {
     BOTS, STR, REM, CFG, MAX, TUR, turan: (spec, list) => turanStart(spec, list || BOTS.slice()), turanSpec, addBots, removeBots, order, structMake, structPlace, remTargets: () => pvpOn() ? remTargets() : [], kill: L => killBots(L), down: b => downBot(b), dbg: () => ({ hq: !!X.hq, box: IMP.d, itm: IMP.ni, FR, ui: UI.open, place: PLACE.on, view: UI.view, col: UI.col, hq: X.hqN || 0, rigs: BOTS.filter(b => b.v && b.v.rig).length, pool: POOL.length, imp: IMP.n }), ui: () => false, admHTML: () => window.__botsAdmHTML ? window.__botsAdmHTML() : '',
-    msg: onMsg,
+    msg: onMsg, hurtBot: hurt1, crowdNet, crowd: CR, total,
     hitBy: f => { AGG.set('pl:' + f, now() + 15); },
     hurt: () => { const p = P(); for (const t of enemies()) if (Math.hypot(t.p.x - p.x, t.p.z - p.z) - (t.r || 0) < 8) AGG.set(t.id, now() + 15); },
     holdRev: () => { if (!G.dead) { holdRev.t0 = 0; return false; } if (!holdRev.t0) holdRev.t0 = now(); const t = now() - holdRev.t0, p = P(); if (t > 14) return false; if (BOTS.some(b => !b.down && b.rv && b.rv.k === 'me')) return true; return t < 2.5 && BOTS.some(b => !b.down && !/attack|crush|build/.test(b.cmd.k) && Math.hypot(b.pos.x - p.x, b.pos.z - p.z) < 70); },
@@ -691,13 +777,13 @@ function init(G) {
   const SW = ['#1e88e5', '#e53935', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00acc1', '#212121', '#f5f5f5', '#ec407a'];
   const ABL = [['slide', '🛝', 'Kayma', 'Slide'], ['shield', '🛡️', 'Kalkan', 'Shield'], ['jump', '🦘', 'Zıplama', 'Jump'], ['fly', '🕊️', 'Uçma', 'Fly'], ['giant', '🦖', 'Dev', 'Giant']];
   const CMDS = [['attack', '⚔️', 'Saldır', 'Attack', 'kime?', 'whom?'], ['defend', '🛡️', 'Savun', 'Defend', 'kimi?', 'whom?'], ['protect', '🫡', 'Beni koru', 'Protect me', 'saldırana', 'attackers'], ['follow', '👣', 'Takip et', 'Follow', '', ''], ['stay', '✋', 'Bekle', 'Stay', '', ''], ['item', '🎒', 'Eşya al', 'Take item', 'tüm eşyalar', 'all items'], ['line', '📏', 'Sıraya gir', 'Line up', 'büyük sıra', 'big grid'], ['queue', '🐍', 'Kuyruk', 'Queue', '4\'lü', 'rows of 4'], ['build', '🏗️', 'İnşaat', 'Build', 'ev·kale·sur·kule', 'house·castle…'], ['revive', '❤️‍🩹', 'Dirilt', 'Revive', '', ''], ['crush', '🦶', 'Ez', 'Crush', 'dev', 'giant'], ['turan', '🐺', 'Turan taktiği', 'Turan tactic', 'kime?', 'whom?'], ['task', '📝', 'Özel görev', 'Task', '', '']];
-  const secHead = () => `🤖 ${tt('Botlar', 'Bots')}<span class="bc" id="botCnt">${BOTS.length}/${MAX}</span>`;
+  const secHead = () => `🤖 ${tt('Botlar', 'Bots')}<span class="bc" id="botCnt">${fmt(total())}/${fmt(MAX)}</span>`;
   const LISTN = 300;   // listede en fazla 300 bot (2000 tuş telefonu yorar); hepsine emir için "Hepsini seç"
   function listHTML() { return BOTS.slice(0, LISTN).map(b => `<button data-b="${b.n}"${SEL.has(b.n) ? ' class="on"' : ''}>🤖${b.n}<i>${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? esc((itemDef(b.item) || {}).icon || '') : ''}</i></button>`).join(''); }
   function viewHTML() {
     const v = UI.view; let h = '';
     if (v === 'main') {
-      h += `<div class="bt">➕ ${tt('Bot ekle', 'Add bots')} · ${BOTS.length}/${MAX}</div><div class="bg b3">${[1, 10, 100, 500, 1000, 5000].map(n => B_(`data-add="${n}"`, '➕', '+' + n, '', 'sm')).join('')}</div>
+      h += `<div class="bt">➕ ${tt('Bot ekle', 'Add bots')} · ${fmt(total())}/${fmt(MAX)}</div><div class="bg b4">${[1, 10, 100, 1000, 10000, 100000, 500000, 1000000].map(n => B_(`data-add="${n}"`, '➕', '+' + fmt(n), '', 'sm')).join('')}</div>
         <div class="bg" style="margin-top:6px">${B_('data-a="rmSel"', '🗑️', tt('Seçiliyi kaldır', 'Remove selected'), '', 'sm')}${B_('data-a="rmAll"', '💥', tt('Hepsini kaldır', 'Remove all'), '', 'sm red')}${B_('data-a="rmStr"', '🧹', tt('Yapıları kaldır', 'Remove builds'), '', 'sm')}</div>
         <div class="bt">🎨 ${tt('Renk (bütün botlar, hep öyle kalır)', 'Color (all bots, remembered)')}</div><div class="bg b10">${SW.map(c => `<button class="sw${CFG.color === c ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
         <div class="row" style="margin-top:6px"><span class="note" style="margin:0;flex:1">${tt('Başka renk:', 'Other color:')}</span><input type="color" id="botCol" value="${CFG.color}" style="width:60px"></div>
@@ -706,7 +792,7 @@ function init(G) {
         <div class="bg b2" style="margin-bottom:6px">${B_('data-a="selAll"', '☑️', tt('Hepsini seç', 'Select all'), '', 'sm')}${B_('data-a="selNone"', '⬜', tt('Seçimi kaldır', 'Clear'), '', 'sm')}</div>
         <div class="bl">${listHTML() || `<div class="note" style="grid-column:1/-1">${tt('Henüz bot yok — yukarıdan ekle.', 'No bots yet — add some above.')}</div>`}</div><div class="note" id="botMore">${listMore()}</div>
         <div class="bt">🎖️ ${tt('Emirler', 'Orders')}</div><div class="bg">${CMDS.map(([k, ic, tr, en, s1, s2]) => B_(`data-cmd="${k}"`, ic, tt(tr, en), tt(s1, s2))).join('')}</div>
-        <div class="note">${tt('Her emirde "Başım üstüne abi!" derler. En fazla ' + MAX + ' bot. Yaralanan bot ' + DIE_T + ' sn içinde diriltilmezse ölür ve sayı azalır. Kendiliğinden düşmanlara vururlar; arkadaşlarına ve onların botlarına yalnızca "Saldır → arkadaşın adı" deyince. Ölen arkadaşlarını da diriltirler. Okulda kavga, silah, dev yok.', 'They answer "Yes sir, bro!". Up to ' + MAX + ' bots. A wounded bot dies unless revived within ' + DIE_T + ' s, and the count drops. They hit enemies; friends and their bots only via "Attack → friend". No fighting at school.')}</div>`;
+        <div class="note">${tt('Her emirde "Başım üstüne abi!" derler. En fazla ' + fmt(MAX) + ' bot: yakındaki binlercesi tam akıllı, gerisi yedek ordu (ölenlerin yerini doldurur). Yaralanan bot ' + DIE_T + ' sn içinde diriltilmezse ölür ve sayı azalır. Kendiliğinden düşmanlara vururlar; arkadaşlarına ve onların botlarına yalnızca "Saldır → arkadaşın adı" deyince. Ölen arkadaşlarını da diriltirler. Okulda kavga, silah, dev yok.', 'They answer "Yes sir, bro!". Up to ' + fmt(MAX) + ' bots: thousands nearby are fully smart, the rest are a reserve army that refills them. A wounded bot dies unless revived within ' + DIE_T + ' s, and the count drops. They hit enemies; friends and their bots only via "Attack → friend". No fighting at school.')}</div>`;
       return h;
     }
     const back = t => `<div class="hd"><button data-a="back">← ${tt('Geri', 'Back')}</button><b>${t}</b></div>`;
@@ -740,14 +826,14 @@ function init(G) {
   // admin panelinin içine (en üste) bölüm
   window.__botsAdmHTML = () => `<div class="ac bots${UI.col ? ' col' : ''}" data-botsec="1">${secHead()}</div><div class="agw${UI.col ? ' col' : ''}" id="admBotsW"><div class="bx"><div id="admBots">${viewHTML()}</div></div></div>`;
   function render(scroll) { const el = $('admBots'); if (el) { el.innerHTML = viewHTML(); listRefresh(); if (scroll) try { const h = document.querySelector('[data-botsec]'); (h || el).scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} } }
-  function panelRefresh() { const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/' + MAX; if (UI.view === 'main' && !UI.col) render(); }
+  function panelRefresh() { const c = $('botCnt'); if (c) c.textContent = fmt(total()) + '/' + fmt(MAX); if (UI.view === 'main' && !UI.col) render(); }
   function panelShow(on) { try { G.admToggle(on); } catch (e) {} if (on) { UI.col = false; UI.view = 'main'; const sec = document.querySelector('[data-botsec]'), W = $('admBotsW'); if (sec) sec.classList.remove('col'); if (W) W.classList.remove('col'); mount(); render(); } }
   function listMore() { const dn = BOTS.filter(b => b.down).length; return (BOTS.length > LISTN ? tt('Listede ilk ' + LISTN + ' bot var · ' + (BOTS.length - LISTN) + ' bot daha · hepsine emir için "Hepsini seç" ya da hiç seçme. ', 'First ' + LISTN + ' bots listed · ' + (BOTS.length - LISTN) + ' more · select none or all to order everyone. ') : '') + (dn ? '💤 ' + tt(dn + ' yaralı bot — ' + DIE_T + ' sn içinde diriltilmezse ölür.', dn + ' wounded — they die unless revived within ' + DIE_T + ' s.') : ''); }
   function listRefresh() {
     const mo = $('botMore'); if (mo) { const t = listMore(); if (mo.textContent !== t) mo.textContent = t; }
     const L = document.querySelector('#admBots .bl'), N = Math.min(BOTS.length, LISTN); if (L && UI.view === 'main') { if (L.children.length === N && N) BOTS.slice(0, N).forEach((b, i) => { const c = L.children[i], t = `${b.down ? '💤' : ST_IC[b.cmd.k] || '•'}${b.item ? (itemDef(b.item) || {}).icon || '' : ''}`, ii = c.querySelector('i'); if (ii && ii.textContent !== t) ii.textContent = t; c.classList.toggle('on', SEL.has(b.n)); }); else L.innerHTML = listHTML() || `<div class="note" style="grid-column:1/-1">${tt('Henüz bot yok — yukarıdan ekle.', 'No bots yet — add some above.')}</div>`; }
     const s = $('botSelN'); if (s) s.textContent = SEL.size ? SEL.size + ' ' + tt('seçili', 'selected') : tt('seçili yok → emirler hepsine', 'none → orders go to all');
-    const c = $('botCnt'); if (c) c.textContent = BOTS.length + '/' + MAX;
+    const c = $('botCnt'); if (c) c.textContent = fmt(total()) + '/' + fmt(MAX);
   }
   function mount() {   // admin yeniden çizilince bölüm kaybolursa geri koy
     const body = $('admBody'); if (!body) return; let sec = body.querySelector('[data-botsec]');
@@ -782,7 +868,7 @@ function init(G) {
     if (d.a) { const k = d.a;
       if (k === 'back') { UI.view = 'main'; render(true); }
       else if (k === 'rmSel') { const L = BOTS.filter(b => SEL.has(b.n)); if (L.length) removeBots(L); else msg('🤖 ' + tt('Önce listeden bot seç', 'Select bots in the list first'), 2); }
-      else if (k === 'rmAll') { if (BOTS.length) removeBots(BOTS.slice()); } else if (k === 'rmStr') { for (const S of STR.slice()) if (S.owner === 'me') structRemove(S); netSend({ k: 'bx' }); msg('🧹 ' + tt('Yapılar kaldırıldı', 'Buildings removed'), 1.4); }
+      else if (k === 'rmAll') { if (CR.n) { CR.n = 0; CR.sendT = 0; } if (BOTS.length) removeBots(BOTS.slice()); } else if (k === 'rmStr') { for (const S of STR.slice()) if (S.owner === 'me') structRemove(S); netSend({ k: 'bx' }); msg('🧹 ' + tt('Yapılar kaldırıldı', 'Buildings removed'), 1.4); }
       else if (k === 'selAll') { for (const b of BOTS) SEL.add(b.n); listRefresh(); } else if (k === 'selNone') { SEL.clear(); listRefresh(); } else if (k === 'tuGo') { const v = ($('botTu') || {}).value || ''; turanStart(v); UI.view = 'main'; render(true); } else if (k === 'taskGo') taskText(($('botTask') || {}).value);
       return; }
     if (d.b) { const n = +d.b; if (SEL.has(n)) SEL.delete(n); else SEL.add(n); btn.classList.toggle('on', SEL.has(n)); listRefresh(); return; }

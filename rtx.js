@@ -241,6 +241,22 @@ function detailScan(on) { const sc = G.scene; if (!sc) return; sc.traverse(o => 
 const TM = { saved: null };
 function toneOn(on) { const R = G.renderer; if (on) { if (!TM.saved) TM.saved = [R.toneMapping, R.toneMappingExposure]; window.__sftExpK = T.AgXToneMapping != null ? 1.18 : 1.04; if (T.AgXToneMapping != null) R.toneMapping = T.AgXToneMapping; R.toneMappingExposure = window.__sftExpK; }
   else if (TM.saved) { R.toneMapping = TM.saved[0]; R.toneMappingExposure = TM.saved[1]; TM.saved = null; window.__sftExpK = 1; } }
+/* ---------- 🔬 görüntü yükseltici: en son çizilen filtre (yalnız RTX 5000) — uyarlamalı keskinlik, yerel kontrast, parlak yerlerde yumuşak ışıma, canlı renk ---------- */
+const BoostShader = { uniforms: { tDiffuse: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uK: { value: 1 } }, vertexShader: VS_Q,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uK; varying vec2 vUv;
+const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
+void main() {
+  vec2 p = 1.0 / uRes; vec4 t = texture2D(tDiffuse, vUv); vec3 c = t.rgb, n = texture2D(tDiffuse, vUv + vec2(0.0, p.y)).rgb, s = texture2D(tDiffuse, vUv - vec2(0.0, p.y)).rgb, e = texture2D(tDiffuse, vUv + vec2(p.x, 0.0)).rgb, w = texture2D(tDiffuse, vUv - vec2(p.x, 0.0)).rgb;
+  vec3 mn = min(c, min(min(n, s), min(e, w))), mx = max(c, max(max(n, s), max(e, w)));
+  vec3 wt = -sqrt(clamp(min(mn, 1.0 - mx) / max(mx, 1e-4), 0.0, 1.0)) * 0.15 * uK;            // kenarda halka yapmadan keskinleştir
+  vec3 r = clamp(((n + s + e + w) * wt + c) / (1.0 + 4.0 * wt), 0.0, 1.0);
+  vec3 b = vec3(0.0); float R = uRes.y / 1080.0;
+  for (int i = 0; i < 14; i++) { float k = float(i), q = k * 2.39996, d = (4.0 + 24.0 * sqrt((k + 0.5) / 14.0)) * R; b += texture2D(tDiffuse, vUv + vec2(cos(q), sin(q)) * d * p).rgb; } b /= 14.0;
+  float L = dot(r, LW), d = L - dot(b, LW); d /= 1.0 + abs(d) * 7.0; r *= 1.0 + d * 0.5 * uK * (1.0 - smoothstep(0.7, 1.0, L));   // yerel kontrast: duvar, yaprak, kumaş dokusu öne çıkar
+  vec3 g = max(b - 0.74, 0.0) * 0.5 * uK; r = 1.0 - (1.0 - clamp(r, 0.0, 1.0)) * (1.0 - g);   // parlak yerlerin çevresinde yumuşak ışıma
+  float hi = max(r.r, max(r.g, r.b)), lo = min(r.r, min(r.g, r.b)); L = dot(r, LW); r = mix(vec3(L), r, 1.0 + 0.2 * uK * (1.0 - (hi - lo)));   // soluk renkler canlanır, canlılar taşmaz
+  r += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0; gl_FragColor = vec4(clamp(r, 0.0, 1.0), t.a); }` };
+function final(c) { const p = new G.ShaderPass(BoostShader), r0 = p.render.bind(p); p.render = function (rd, wb, rb, dt, mask) { this.uniforms.uRes.value.set(rb.width, rb.height); r0(rd, wb, rb, dt, mask); }; c.addPass(p); return p; }
 function build(c) {
   const ao = new G.ShaderPass(AOShader), r0 = ao.render.bind(ao);
   ao.render = function (rd, wb, rb, dt, mask) { const u = this.uniforms, cam = G.camera; u.tDepth.value = rb.depthTexture; u.uProjInv.value.copy(cam.projectionMatrixInverse); u.uProj.value.copy(cam.projectionMatrix); u.uRes.value.set(rb.width, rb.height); u.uOn.value = rb.depthTexture ? 1 : 0; r0(rd, wb, rb, dt, mask); };
@@ -456,6 +472,6 @@ function tick(dt, ic) {
   try { birdsTick(dt, out && N < .55); leavesTick(dt, out && N < .7); steamTick(dt, ic); } catch (e) { console.warn('rtx anim', e); }
 }
 (window.__sx = window.__sx || []).push({ tick: (dt, ic) => tick(dt, ic), blast });
-window.__rtx = { RX, AD, LN, WS, WXU, LensShader, build, mode, detailScan, toneOn, PhotoShader, DET, loadModels, balHit, knock, applyBody, peopleTick, dressTick, DR, balTick, tick };
+window.__rtx = { final, RX, AD, LN, WS, WXU, LensShader, build, mode, detailScan, toneOn, PhotoShader, DET, loadModels, balHit, knock, applyBody, peopleTick, dressTick, DR, balTick, tick };
 try { if (G.GFX && G.GFX.rtx) G.gfxBuild(); } catch (e) { console.warn('rtx başlat', e); }
 })(window.__sftG);

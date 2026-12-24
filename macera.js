@@ -1116,6 +1116,7 @@ $('macQTE').querySelector('button').addEventListener('pointerdown', e => { e.pre
 function prompt() { if (MC.menu || CS.L || G.dead) return null; if (!MC.on) { const p = nearTP(); return p ? [adT('V — 🌟 Süper Macera (ışınlanma noktası)'), openMenu] : null; } if (MC.seg && MC.seg.prompt) return MC.seg.prompt(); return null; }
 
 window.__mac = {
+  mk: { beast: mkBeast, beastPose, tree: mkTree, treePose, colossus: mkColossus, colPose, minion: mkMinion, minPose },   // 👹 inşaat menüsünden çağırma
   on: () => MC.on, targets: () => TG, ray: macRay, punch: macPunch, ground, get gOn() { return INS.on; }, ctl: () => MC.on && PC.on, pose, cam, look, tick, key, prompt, ui: () => MC.menu, P: null,
   start, abort, runCP, csSkip, openMenu, MC, S, CS, PC, UN, EN, DM, SV, FRD, dimSet, mood, MU, TP, INS, finish,
 };

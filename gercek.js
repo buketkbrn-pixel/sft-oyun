@@ -274,7 +274,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       for (const o of NAT.obs) A_obs().push(o);
       natQuality(S.q);
     }
-    function natQuality(q) { const f = !CF.nat ? 0 : ({ low: 0, mid: .45, high: .75, ultra: 1 }[q] ?? .75); for (const m of NAT.list) m.count = Math.round((m.userData.full || 0) * f); if (NAT.g) NAT.g.visible = f > 0 && G.curArea === G.AREAS.hub; }
+    function natQuality(q) { const f = !CF.nat ? 0 : ({ low: 0, mid: .45, high: .75, ultra: 1 }[q] ?? .75); for (const m of NAT.list) if (G.icOff) G.icOff(m); for (const m of NAT.list) m.count = Math.round((m.userData.full || 0) * f); if (NAT.g) NAT.g.visible = f > 0 && G.curArea === G.AREAS.hub; }
 
     /* ---------- ⚙️ ayarlar: 🎨 canlı filtre · 🎯 kasma önleyici · 🌄 gerçekçilik · ⚡ performans ---------- */
     function shadowApply() {

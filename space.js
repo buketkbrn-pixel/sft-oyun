@@ -289,5 +289,5 @@ try {
   if (G.ADM_LIST && G.ADM_F) { G.ADM_LIST.splice(1, 0, cat); for (const [id, ic, tr, en, fn] of cat[2]) G.ADM_F[id] = { id, ic, tr, en, fn }; }
 } catch (e) { console.warn('uzay admin', e); }
 
-window.__spc = { tick, area, open, prompt, attack, ray, targets, skyMat, ground, SP, BTN, groundHere };
+window.__spc = { mobMesh, tick, area, open, prompt, attack, ray, targets, skyMat, ground, SP, BTN, groundHere };
 })(window.__sftG);
