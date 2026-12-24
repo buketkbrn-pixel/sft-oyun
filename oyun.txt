@@ -417,7 +417,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.54</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.55</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -544,7 +544,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.54</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.55</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -10481,6 +10481,7 @@ function showMsg(text, dur = 1.6) {
   const el = $('msg'); el.textContent = text; el.style.display = 'block';
   clearTimeout(showMsg.t); showMsg.t = setTimeout(() => { el.style.display = 'none'; }, dur * 1000);
 }
+function deathRevive() { dead = false; deadT = 0; hp = HPMAX; hurtFlash = 0; charHolder.rotation.x = 0; charHolder.position.y = 0; }
 function damagePlayer(dmg, dir) {
   if (window.__cos && __cos.blocks()) return;   // 🔮 kozmik kalkan (kendi ya da arkadaşının)
   if (dead || ADM.god || ADM.bubbleShield || window.__rcSafe > elapsed) return;   // 📞 hava desteği sırasında zarar yok   // admin: ölümsüzlük / baloncuk kalkanı
@@ -10492,7 +10493,7 @@ function damagePlayer(dmg, dir) {
   if (hp <= 0) {
     dead = true; deadT = 0; slide = null; punch = null; mouseHeld = false;
     dropCarried(false); giant = false;
-    showMsg('Yenildin!', 2);
+    if (!(window.__olum && __olum.use())) showMsg('Yenildin!', 2);
   }
 }
 // Işınlanma (beyaz parlamayla): portal, ev kapıları, ölünce köye dönüş
@@ -11692,7 +11693,8 @@ function update(dt) {
     deadT += dt;
     charHolder.rotation.x = THREE.MathUtils.lerp(charHolder.rotation.x, -1.45, 1 - Math.exp(-8 * dt));
     charHolder.position.set(0, .1, 0);
-    if (deadT > 2 && !teleporting && !inRoyale && !(window.__bots && __bots.holdRev())) { const rv = () => { dead = false; hp = HPMAX; charHolder.rotation.x = 0; charHolder.position.y = 0; }; if (inArena && ARENA.theme === 'all') questReturn(rv); else if (inCity) cityRespawn(rv); else if (inMaker && window.__mk) __mk.respawn(rv); else teleport(false, rv); }
+    if (window.__olum && __olum.use()) { if (deadT > .75 && !teleporting) __olum.open(); }   // 💀 ölüm ekranı
+    else if (deadT > 2 && !teleporting && !inRoyale && !(window.__bots && __bots.holdRev())) { const rv = deathRevive; if (inArena && ARENA.theme === 'all') questReturn(rv); else if (inCity) cityRespawn(rv); else if (inMaker && window.__mk) __mk.respawn(rv); else teleport(false, rv); }
   }
 
   if (charRig) {
@@ -12977,11 +12979,11 @@ function pickWeather() {
 }
 const WXC = new THREE.Color(), WX_GRAY = new THREE.Color(0x8a94a0), WX_FOG = new THREE.Color(0xa7b1bc);
 function updateWeather(dt) {
-  const hub = curArea === AREAS.hub || inMaker || inRace;
+  const hubS = curArea === AREAS.hub || inMaker || inRace, hub = hubS || !!(WX.all && !curArea.box && curKey !== 'closet');   // WX.all: 🎮 kontrol modundan her bölgeye hava
   if (WX.mode === 'auto' && dt > 0) { WX.next -= dt; if (WX.next <= 0) pickWeather(); }
   const wet = WX.cur === 'rain' || WX.cur === 'storm', snow = WX.cur === 'snow', fog = WX.cur === 'fog';
   WX.k = THREE.MathUtils.lerp(WX.k, hub && WX.cur !== 'clear' ? 1 : 0, 1 - Math.exp(-.8 * Math.max(dt, .016)));
-  const k = WX.k, C = camera.position, t = elapsed;
+  const k = WX.k, C = camera.position, t = elapsed + (WX.tx || 0), R = WX.rs || 1;   // WX.tx / WX.rs: kontrol modunda dünya dururken de yağar, yüksekten de görünür
   // yağmur damlaları kameranın etrafında düşer
   RAIN.l.visible = hub && wet && k > .02;
   if (RAIN.l.visible) {
@@ -12989,6 +12991,7 @@ function updateWeather(dt) {
     for (let i = 0; i < WX_N; i++) {
       let y = s[i * 3 + 1] - ((t * fall + i * 1.37) % 26); if (y < 0) y += 26;
       const x = C.x + ((s[i * 3] + t * wind + 22) % 44 + 44) % 44 - 22, z = C.z + s[i * 3 + 2], yy = C.y - 8 + y;
+      if (R > 1) { const a = C.x + (x - C.x) * R, b = C.y + (yy - C.y) * R, c = C.z + (z - C.z) * R; p[i * 6] = a; p[i * 6 + 1] = b; p[i * 6 + 2] = c; p[i * 6 + 3] = a - wind * .05 * R; p[i * 6 + 4] = b + .8 * R; p[i * 6 + 5] = c; continue; }
       p[i * 6] = x; p[i * 6 + 1] = yy; p[i * 6 + 2] = z; p[i * 6 + 3] = x - wind * .05; p[i * 6 + 4] = yy + .8; p[i * 6 + 5] = z;
     }
     RAIN.l.geometry.attributes.position.needsUpdate = true; RAIN.l.material.opacity = .62 * k;
@@ -13001,12 +13004,12 @@ function updateWeather(dt) {
     for (let i = 0; i < WX_N; i++) {
       let y = s[i * 4 + 1] - ((t * 1.4 + i * .73) % 22); if (y < 0) y += 22;
       const w = s[i * 4 + 3];
-      p[i * 3] = C.x + s[i * 4] + Math.sin(t * .8 + w) * 1.2; p[i * 3 + 1] = C.y - 6 + y; p[i * 3 + 2] = C.z + s[i * 4 + 2] + Math.cos(t * .6 + w) * 1.2;
+      p[i * 3] = C.x + (s[i * 4] + Math.sin(t * .8 + w) * 1.2) * R; p[i * 3 + 1] = C.y + (y - 6) * R; p[i * 3 + 2] = C.z + (s[i * 4 + 2] + Math.cos(t * .6 + w) * 1.2) * R;
     }
-    SNOW.pts.geometry.attributes.position.needsUpdate = true; SNOW.pts.material.opacity = iceSnow ? .75 : .95 * k;
+    if (SNOW.R !== R) { SNOW.R = R; SNOW.pts.material.size = .22 * R; } SNOW.pts.geometry.attributes.position.needsUpdate = true; SNOW.pts.material.opacity = iceSnow ? .75 : .95 * k;
   }
   // gökyüzü kararır, sis yaklaşır; karlıda çimler beyazlar
-  if (hub && k > .002) {
+  if (hubS && k > .002) {
     const dark = wet ? (WX.cur === 'storm' ? .5 : .32) : snow ? .12 : fog ? .15 : 0;
     hemi.intensity *= 1 - dark * k; sun.intensity *= 1 - (dark + (fog ? .3 : 0)) * k;
     WXC.copy(scene.background).lerp(fog ? WX_FOG : WX_GRAY, (wet ? .55 : snow ? .35 : .6) * k * (1 - DAY.N * .6));
@@ -13020,7 +13023,7 @@ function updateWeather(dt) {
     WX.boltT -= dt;
     if (WX.boltT <= 0) { WX.boltT = 5 + Math.random() * 10; WX.flash = 1; const delay = 400 + Math.random() * 1600; setTimeout(() => play('thunder', { gain: 1 - delay / 2600 }), delay); }
   }
-  if (WX.flash > 0) { hemi.intensity += WX.flash * 1.4; scene.background.lerp(WXC.setRGB(.85, .88, 1), WX.flash * .32); WX.flash = Math.max(0, WX.flash - dt * (WX.flash > .5 ? 5 : 2.5)); if (Math.random() < .08) WX.flash = Math.min(1, WX.flash + .4); }
+  if (WX.flash > 0) { if (hubS) { hemi.intensity += WX.flash * 1.4; scene.background.lerp(WXC.setRGB(.85, .88, 1), WX.flash * .32); } WX.flash = Math.max(0, WX.flash - dt * (WX.flash > .5 ? 5 : 2.5)); if (Math.random() < .08) WX.flash = Math.min(1, WX.flash + .4); }
   setLoop('rain', hub && wet ? k * (WX.cur === 'storm' ? .5 : .32) : 0);
   PATH_WET.value = hub && wet ? k : PATH_WET.value * .995;
   setLoop('wind', hub && (snow || WX.cur === 'storm') ? k * .25 : 0);
@@ -17957,8 +17960,9 @@ const ADM_LIST = [
 ];
 const ADM_F = {}; for (const [, , items] of ADM_LIST) for (const [id, ic, tr, en, fn] of items) ADM_F[id] = { id, ic, tr, en, fn };
 const adName = f => LANG === 'en' ? f.en : f.tr;
+function admReg() { for (const [, , items] of ADM_LIST) for (const [id, ic, tr, en, fn] of items) if (!ADM_F[id] || !ADM_F[id].ic) ADM_F[id] = { id, ic, tr, en, fn }; }   // modüllerin sonradan eklediği düğmeler de çalışsın
 function admRender() {
-  const body = $('admBody');
+  admReg(); const body = $('admBody');
   let gi = 0;
   body.innerHTML = (window.__insAdmHTML ? window.__insAdmHTML() : '') + (window.__botsAdmHTML ? window.__botsAdmHTML() : '') + cheatHTML() + ADM_LIST.map(([cat, catEn, items], ci) => `<div class="ac${ADM.col && ADM.col[ci] ? ' col' : ''}" data-ci="${ci}" style="--i:${gi++ % 24}">${LANG === 'en' ? catEn : cat}</div><div class="agw${ADM.col && ADM.col[ci] ? ' col' : ''}"><div class="ag">` + items.map(([id, ic, tr, en], k) => `<button data-adm="${id}" class="${ADM[id] === true ? 'on' : ''}" style="--i:${Math.min(k, 18) + (ci < 2 ? ci * 4 : 6)}"><i>${ic}</i>${LANG === 'en' ? en : tr}</button>`).join('') + '</div></div>').join('');
   $('admCnt').textContent = Object.keys(ADM_F).length + ' ' + adT('özellik');
@@ -17986,7 +17990,7 @@ function admFilter() {
   $('admQ').addEventListener('input', admFilter);
   $('admQ').addEventListener('keydown', e => e.stopPropagation());
   $('admX').addEventListener('click', () => admToggle(false));
-  $('admReset').addEventListener('click', () => { play('ui'); admResetAll(); });
+  $('admReset').addEventListener('click', () => { play('ui'); if (window.__mp && __mp.apTo('r')) return; admResetAll(); if (window.__mp) __mp.adm('*'); });
   $('btnAdmin').addEventListener('click', e => { e.stopPropagation(); admToggle(); });
   for (const el of [$('admin'), $('btnAdmin')]) for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 }
@@ -17994,11 +17998,12 @@ function admToggle(on = !ADM.open) {
   if (on && !ADM_UNLOCK) { showMsg(adT('🔒 Admin kilitli — Ayarlar → 🔐 Admin bölümüne kodu yaz'), 2.6); return; }
   ADM.open = on; $('admin').classList.toggle('on', on); $('btnAdmin').classList.toggle('on', on);
   if (on && ADM._n !== ADM_LIST.length) { ADM._n = ADM_LIST.length; admRender(); }   // modüllerin sonradan eklediği bölümler (🤖 Mekalar, 🏘️ Hayat Kasabası) görünsün
-  if (on) { if (isLocked()) document.exitPointerLock(); clearInputs(); const ab = $('admBody'); ab.classList.remove('play'); void ab.offsetWidth; ab.classList.add('play'); clearTimeout(ADM.playT); ADM.playT = setTimeout(() => ab.classList.remove('play'), 1400); play('magic', { gain: .35 }); }
+  if (on) { if (window.__mp && __mp.apUI) __mp.apUI(); if (isLocked()) document.exitPointerLock(); clearInputs(); const ab = $('admBody'); ab.classList.remove('play'); void ab.offsetWidth; ab.classList.add('play'); clearTimeout(ADM.playT); ADM.playT = setTimeout(() => ab.classList.remove('play'), 1400); play('magic', { gain: .35 }); }
   else { $('admQ').blur(); if (started && !paused && !touchMode && !lockFailed) tryLock(); }
 }
 function admPress(id, btn) {
-  const f = ADM_F[id]; if (!f) return;
+  if (!ADM_F[id] || !ADM_F[id].ic) admReg(); const f = ADM_F[id]; if (!f) return;
+  if (btn && window.__mp && __mp.apTo('p', id)) { btn.classList.remove('fl'); void btn.offsetWidth; btn.classList.add('fl'); setTimeout(() => btn.classList.remove('fl'), 520); return; }   // 🎯 seçilen arkadaşa gitti
   if (f.fn) {
     const r = f.fn(); if (r !== '') showMsg(r && r.length > 3 ? r : `${f.ic} ${adName(f)}`, 1.4); if (window.__mp) window.__mp.adm(id);
     if (btn) { btn.classList.remove('fl'); void btn.offsetWidth; btn.classList.add('fl'); setTimeout(() => btn.classList.remove('fl'), 520); }
@@ -18019,7 +18024,7 @@ function ncFlyVy() {   // 👻 noclip uçuşu: ileri giderken kameranın baktı�
   if (keys.Space) return 8; if (keys.KeyC) return -8;
   const fw = -(vel.x * Math.sin(yaw) + vel.z * Math.cos(yaw)), p = pitch - .3; return Math.abs(p) < .07 ? 0 : -Math.sin(p) * fw * 2.2;
 }
-function ncBtnSync() { const b = $('ncBtn'); if (!b) return; b.style.display = ADM_UNLOCK && started && !paused && !photoMode ? 'block' : 'none'; b.classList.toggle('on', !!ADM.ncfly); b.textContent = ADM.ncfly ? '👻 Noclip AÇIK' : '👻 Noclip'; }
+function ncBtnSync() { const b = $('ncBtn'); if (!b) return; b.style.display = ADM_UNLOCK && started && !paused && !photoMode && !ADM.open ? 'block' : 'none'; b.classList.toggle('on', !!ADM.ncfly); b.textContent = ADM.ncfly ? '👻 Noclip AÇIK' : '👻 Noclip'; }
 document.body.insertAdjacentHTML('beforeend', `<button id="ncBtn">👻 Noclip</button><style>#ncBtn{position:fixed;left:12px;top:calc(92px + env(safe-area-inset-top));z-index:7;display:none;padding:8px 13px;border-radius:14px;border:2px solid rgba(155,231,255,.55);background:rgba(10,16,30,.62);color:#fff;font:800 13px system-ui;cursor:pointer;-webkit-tap-highlight-color:transparent}#ncBtn.on{background:linear-gradient(135deg,#7b2ff7,#4cc9f0);border-color:#fff;box-shadow:0 0 14px rgba(76,201,240,.7)}</style>`);
 for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('ncBtn').addEventListener(ev, e => e.stopPropagation(), { passive: true });
 $('ncBtn').addEventListener('click', e => { e.stopPropagation(); if (ADM_UNLOCK) admSet('ncfly', !ADM.ncfly); });   // 👻 tek düğme: aç / kapat
@@ -22655,9 +22660,9 @@ function cheatSet(k, val, quiet) {
 function cheatAll(max) { for (const [k, , , , mn, mx, , df] of CHEAT_DEF) cheatSet(k, max ? ({ hp: 1000, spd: 3, jmp: 3, pow: 20, grav: 1 })[k] : df); }
 {
   const body = $('admBody');
-  body.addEventListener('input', e => { const r = e.target.closest('[data-cheat]'); if (r) cheatSet(r.dataset.cheat, r.value); });
+  body.addEventListener('input', e => { const r = e.target.closest('[data-cheat]'); if (!r) return; const k = r.dataset.cheat; if (window.__mp && __mp.apTo('c', k, +r.value)) { const b = $('chv_' + k); if (b) b.textContent = k === 'hp' ? r.value : (+r.value).toFixed(k === 'pow' ? 1 : 2) + '×'; return; } cheatSet(k, r.value); if (window.__mp) __mp.cheat(k, +r.value); });
   body.addEventListener('change', e => { if (e.target.closest('[data-cheat]')) play('ui', { gain: .4 }); });
-  body.addEventListener('click', e => { if (e.target.id === 'cheatReset') { e.stopPropagation(); cheatAll(false); play('ui'); showMsg(adT('🎛️ Hile barları sıfırlandı'), 1.2); } }, true);
+  body.addEventListener('click', e => { if (e.target.id === 'cheatReset') { e.stopPropagation(); play('ui'); const tg = window.__mp && __mp.apTo('c0'); if (!tg) { cheatAll(false); if (window.__mp) for (const [k, , , , , , , df] of CHEAT_DEF) __mp.cheat(k, df); } showMsg(adT('🎛️ Hile barları sıfırlandı'), 1.2); } }, true);
   body.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('[data-cheat]')) e.stopPropagation(); });
 }
 { const _r = admResetAll; admResetAll = function () { _r(); cheatAll(false); }; }
@@ -24529,6 +24534,7 @@ function cityRespawn(rv) {
   cyNews(busted ? adT('Aranan kişi yakalandı ve karakola götürüldü') : adT('Yaralı biri hastaneye kaldırıldı'));
   teleportTo('city', A.cx + L.spot.x, A.cz + L.spot.z - 2, Math.PI, busted ? `👮 ${adT('Tutuklandın!')} −${fee} 🪙` : `🏥 ${adT('Hastanede uyandın')} −${fee} 🪙`, rv);
 }
+function cityDied() { CITY.sav.deaths++; cySave(); CITY.wanted = 0; if (CITY.act) cyActEnd(false); cyNews(adT('Yaralı biri hastaneye kaldırıldı')); }   // 💀 ölüm ekranı açıldı
 function cyHomeIn() {
   const f = CITY.follow; CITY.homeFrom = true;
   if (f && !f.dead) { CITY.guest = { color: f.color, name: f.name }; f.follow = false; cyRespawn(f); } else if (CITY.sav.partner && CITY.sav.partner.married) CITY.guest = { color: CITY.sav.partner.color, name: CITY.sav.partner.name }; CITY.follow = null; CITY.hold = null;
@@ -24588,7 +24594,7 @@ function cityUpdate(dt) {
   CITY.cmT = (CITY.cmT || 0) - dt;
   const crims = CITY.peds.filter(n => !n.dead && n.holder.visible && npcSolid(n) && ((n.role === 'robber' && !n.caught) || (n.role === 'thug' && n.angry)));
   for (const n of CITY.peds) {
-    if (!n.holder.visible) continue;
+    if (!n.holder.visible || n.possessed) continue;
     cyFallTick(n);
     const q = n.holder.position, dP = Math.hypot(q.x - P.x, q.z - P.z);
     if (n.state === 'held' || n.state === 'thrown') { if (!n.wasHeld) { n.wasHeld = 1; cySay(n, cyPick([adT('İndir beni!!!'), adT('İmdaaat!'), adT('Yükseklik korkum var!')]), 2); cyCrime(1, adT('Dev bir yaratık insanları kaçırıyor!')); } if (n.state === 'thrown') n.wasHeld = 2; continue; }
@@ -28728,6 +28734,8 @@ function mpOnMsg(m) {
     case 'free': if (MP.holding === f) { if (carried && carried.type === 'mp' && carried.ref.id === f) carried = null; MP.holding = null; mpNote(`🤸 ${mpName(f)} ${adT('kurtuldu')}`); } break;
     case 'w': mpWorld(m); break;
     case 'admp': mpAdmApply(m); break;
+    case 'admc': if (pl && pl.admin) mpCheatIn(m.k, m.v); break;   // 🎛️ hile barı herkeste
+    case 'km': try { if (window.__kontrol) __kontrol.net(m, f, pl); } catch (e) { console.warn('kontrol ağ', e); } break;   // 🎮 kontrol modu
     case 'ad': mpAdmCmd(m); break;
     case 'adr': mpAdmReply(m); break;
     case 'in': if (MP.ctlBy === f) mpCtlInput(m); break;
@@ -28883,8 +28891,8 @@ function mpTpGate(key, x, z, face, msg, onArrive) {   // teleportTo başında: b
   mpSend({ t: 'vs', key, x, z, face, msg: msg || '', hint }); return true;
 }
 function mpVoteOpen(m) {   // ev sahibi
-  if (MP.vote) return; const V = MP.vote = { id: Math.random().toString(36).slice(2, 8), key: m.key, by: m.f, yes: [m.f], no: [], until: performance.now() + 15000, p: { key: m.key, x: m.x, z: m.z, face: m.face, msg: m.msg, hint: m.hint, cs: m.cs } };
-  const s = { t: 'vs', id: V.id, key: V.key, by: V.by, n: Object.keys(MP.players).length, cs: m.cs }; mpBroadcast(s); mpVoteShow(s); mpVoteCheck();
+  if (MP.vote) return; const V = MP.vote = { id: Math.random().toString(36).slice(2, 8), key: m.key, by: m.f, yes: [m.f], no: [], until: performance.now() + 15000, p: { key: m.key, x: m.x, z: m.z, face: m.face, msg: m.msg, hint: m.hint, cs: m.cs, dv: m.dv } };
+  const s = { t: 'vs', id: V.id, key: V.key, by: V.by, n: Object.keys(MP.players).length, cs: m.cs, dv: m.dv }; mpBroadcast(s); mpVoteShow(s); mpVoteCheck();
 }
 function mpVoteCheck() {
   const V = MP.vote; if (!V || !MP.host) return; const n = Object.keys(MP.players).length, y = V.yes.filter(i => MP.players[i]).length, no = V.no.filter(i => MP.players[i]).length;
@@ -28892,12 +28900,12 @@ function mpVoteCheck() {
 }
 function mpVoteEnd(ok) {
   const V = MP.vote; if (!V) return; MP.vote = null; const m = { t: 'vr', id: V.id, ok, by: V.by, p: V.p, y: V.yes.length, n: Object.keys(MP.players).length };
-  if (ok && !V.p.cs) { MP.region = V.p.key; MP.regHint = V.p.hint || null; } mpBroadcast(m); mpVoteResult(m);
+  if (ok && !V.p.cs && !V.p.dv) { MP.region = V.p.key; MP.regHint = V.p.hint || null; } mpBroadcast(m); mpVoteResult(m);
 }
 function mpVoteShow(m) {
   MP.vote = MP.vote || { id: m.id, key: m.key, by: m.by }; MP.vote.id = m.id; MP.myVote = m.by === MP.me.id ? true : null;
   const b = $('mpVote'); b.style.display = 'block'; b.dataset.id = m.id; b.dataset.until = performance.now() + 15000;
-  b.querySelector('.vq').textContent = m.cs ? `🗳️ ${mpName(m.by)}: ${adT('Şehir boyutu')} ${m.cs} ${adT('kat olsun mu?')}` : `🗳️ ${mpName(m.by)}: ${adT(MP_REGIONS[m.key] || m.key)} ${adT('bölgesine gidelim mi?')}`; mpVoteUpd(1, 0);
+  b.querySelector('.vq').textContent = m.dv ? `💀 ${mpName(m.by)} ${adT('öldü. Köyde yeniden doğsun mu?')}` : m.cs ? `🗳️ ${mpName(m.by)}: ${adT('Şehir boyutu')} ${m.cs} ${adT('kat olsun mu?')}` : `🗳️ ${mpName(m.by)}: ${adT(MP_REGIONS[m.key] || m.key)} ${adT('bölgesine gidelim mi?')}`; mpVoteUpd(1, 0);
   b.querySelectorAll('button').forEach(x => x.classList.toggle('on', false)); if (MP.myVote) b.querySelector('[data-v="y"]').classList.add('on'); play('ui');
 }
 function mpVoteUpd(y, n) { const e = $('mpVote').querySelector('.vc'); if (e) e.textContent = `👍 ${y} · 👎 ${n} / ${Object.keys(MP.players).length}`; }
@@ -28905,6 +28913,7 @@ function mpVoteTick() { const b = $('mpVote'); if (b.style.display !== 'block') 
 function mpVoteCast(yes) { const b = $('mpVote'); if (b.style.display !== 'block') return; MP.myVote = yes; b.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === (yes ? 'y' : 'n'))); mpSend({ t: 'vc', id: b.dataset.id, yes }); }
 function mpVoteResult(m) {
   $('mpVote').style.display = 'none'; MP.vote = null;
+  if (m.p && m.p.dv) { mpNote(m.ok ? `✅ ${adT('Oylama geçti')} — ${mpName(m.by)} ${adT('köye dönüyor')}` : `🗳️ ${adT('Oylama geçmedi')} (${m.y}/${m.n})`, 3); if (m.by === MP.me.id && window.__olum) __olum.voted(!!m.ok); return; }   // 💀 yalnız ölen köye döner
   if (m.p && m.p.cs) { if (m.ok) { mpNote(`✅ ${adT('Oylama geçti')} — ${adT('şehir')} ${m.p.cs} ${adT('kat')}`, 3); cityResize(m.p.cs, false, false, true); } else mpNote(`🗳️ ${adT('Oylama geçmedi')} (${m.y}/${m.n}) — ${adT('şehir boyutu aynı kalıyor')}`, 3); return; }
   if (!m.ok) { mpNote(`🗳️ ${adT('Oylama geçmedi')} (${m.y}/${m.n}) — ${adT('gidilmiyor')}`, 3); if (m.by === MP.me.id) MP.pend = null; return; }
   MP.region = m.p.key; MP.regHint = m.p.hint || null; mpNote(`✅ ${adT('Oylama geçti')} — ${adT(MP_REGIONS[m.p.key] || m.p.key)}`, 3);
@@ -29133,6 +29142,9 @@ function mpAdmCmd(m, ok) {   // hedef oyuncu: admin komutunu uygular (ok: 🌍 t
     case 'item': try { if (a.take) { equip('fist'); mpNote('🎒 ' + adT('Admin eşyanı aldı'), 2); } else if (HERO.on) mpNote('🐾 ' + adT('Pati / hamam böceği eşya kullanmaz'), 2); else { const pool = ITEMS.filter(i => i.id !== 'fist' && i.id !== INV.eq), it = pool[Math.random() * pool.length | 0]; if (it) { equip(it.id); mpNote(`🎁 ${adT('Admin sana eşya verdi')}: ${it.icon || ''} ${adT(it.name || it.id)}`, 2.4); } } } catch (e) { console.warn(e); } break;   // (düzeltildi: önce hiçbir şey vermiyordu)
     case 'getset': { const vals = {}; document.querySelectorAll('#settings input[id], #settings select[id]').forEach(el => { vals[el.id] = el.type === 'checkbox' ? !!el.checked : el.value; }); mpTo(m.f, { t: 'adr', c: 'set', vals, from: MP.me.id }); break; }
     case 'x': mpxRun(a, m.f); break;
+    case 'ap': MP.admApplying = true; try { if (!ADM_F[a.id] || !ADM_F[a.id].ic) admReg(); const f = ADM_F[a.id]; if (f) { if (f.fn) admPress(a.id); else admSet(a.id, !!a.on); } } finally { MP.admApplying = false; } break;   // 🎯 panelden yalnız bana
+    case 'ch': mpCheatIn(a.k, a.v); break;
+    case 'apr': admResetAll(); break;
     case 'quit': mpGameClosed(mpName(m.f)); break;   // ⛔ admin oyununu kapattı
     case 'set1': { const el = $(a.id); if (el && el.closest('#settings')) { if (el.type === 'checkbox') el.checked = !!a.v; else el.value = a.v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } break; }
   }
@@ -29140,9 +29152,30 @@ function mpAdmCmd(m, ok) {   // hedef oyuncu: admin komutunu uygular (ok: 🌍 t
 function mpAdmReply(m) { if (m.c === 'set') mpSetEditor(m.from, m.vals); else if (m.c === 'qz') { mpNote(`❓ ${mpName(m.f)}: ${String(m.ans || '').slice(0, 24)}`, 6); play('ding', { gain: .5 }); } }
 function mpAdmApply(m) {   // admin panelinde yapılan herkese aynı uygulanır
   const from = MP.players[m.f]; if (!from || !from.admin) return; MP.admApplying = true;
-  try { const f = ADM_F[m.id]; if (!f) return; if (f.fn) admPress(m.id); else admSet(m.id, !!m.on); } finally { MP.admApplying = false; }
+  try { if (m.id === '*') { admResetAll(); return; } if (!ADM_F[m.id] || !ADM_F[m.id].ic) admReg(); const f = ADM_F[m.id]; if (!f) return; if (f.fn) admPress(m.id); else admSet(m.id, !!m.on); } finally { MP.admApplying = false; }
 }
-function mpAdmHook(id) { if (!MP.on || MP.admApplying || !mpIsAdm()) return; const f = ADM_F[id]; if (!f) return; mpSend({ t: 'admp', id, on: f.fn ? null : !!ADM[id] }); }
+// 🎯 admin panelindeki her şey kime uygulansın: herkes · yalnız ben · seçilen arkadaş
+MP.ap = 'all'; MP.apSt = {}; MP.chQ = {};
+function mpApTo(kind, k, v) {   // true: seçilen arkadaşa gönderildi, bende çalışmasın
+  if (!MP.on || MP.admApplying || !mpIsAdm()) return false; const t = MP.ap; if (t === 'all' || t === 'me' || t === MP.me.id || !MP.players[t]) return false;
+  if (kind === 'p') mpApPress(t, k); else if (kind === 'c') mpCheatOut(t, k, v); else if (kind === 'c0') for (const [q, , , , , , , df] of CHEAT_DEF) mpCheatOut(t, q, df); else if (kind === 'r') { mpAdm(t, 'apr'); MP.apSt[t] = {}; mpNote(`🎯 ${mpName(t)}: ${adT('♻️ Admin özellikleri kapatıldı')}`, 1.8); }
+  return true;
+}
+function mpApPress(t, id) { if (!ADM_F[id] || !ADM_F[id].ic) admReg(); const f = ADM_F[id]; if (!f) return; const S = MP.apSt[t] = MP.apSt[t] || {}, on = f.fn ? null : (S[id] = !S[id]); mpAdm(t, 'ap', { id, on }); mpNote(`🎯 ${mpName(t)}: ${f.ic} ${adName(f)}${on == null ? '' : ' · ' + adT(on ? 'açık' : 'kapalı')}`, 1.8); }
+function mpCheatOut(t, k, v) {   // kaydırırken saniyede en çok 8 kez gönderilir (t: '' = herkes)
+  const q = t + ':' + k, Q = MP.chQ; if (Q[q]) { Q[q].v = v; return; } Q[q] = { v }; const go = () => { const u = Q[q].v; if (t) mpAdm(t, 'ch', { k, v: u }); else mpSend({ t: 'admc', k, v: u }); return u; }, last = go();
+  setTimeout(() => { const c = Q[q]; if (c && c.v !== last) go(); delete Q[q]; }, 130);
+}
+function mpCheat(k, v) { if (!MP.on || MP.admApplying || !mpIsAdm() || MP.ap !== 'all') return; mpCheatOut('', k, v); }
+function mpCheatIn(k, v) { const D = CHEAT_DEF.find(d => d[0] === k); if (D && Number.isFinite(+v)) cheatSet(k, THREE.MathUtils.clamp(+v, D[4], D[5])); }
+function mpApUI() {   // admin panelinin üstündeki "Kime" satırı
+  let E = $('admTgt'); if (!E) { $('admBody').insertAdjacentHTML('beforebegin', '<div id="admTgt"></div>'); E = $('admTgt'); E.addEventListener('click', e => { const b = e.target.closest('[data-apt]'); if (!b) return; play('ui'); MP.ap = b.dataset.apt; mpApUI(); }); }
+  E.style.display = MP.on ? 'flex' : 'none'; if (!MP.on) { MP.ap = 'all'; return; } if (MP.ap !== 'all' && MP.ap !== 'me' && !MP.players[MP.ap]) MP.ap = 'all';
+  const h = `<span>🎯 ${adT('Kime')}:</span>` + [['all', '🌍 ' + adT('Herkes')], ['me', '🙋 ' + adT('Yalnız ben')], ...Object.values(MP.players).filter(p => p.id !== MP.me.id).map(p => [p.id, mpEsc(p.name)])].map(([k, t]) => `<button data-apt="${k}"${MP.ap === k ? ' class="on"' : ''}>${t}</button>`).join('');
+  if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; }
+}
+document.head.insertAdjacentHTML('beforeend', '<style>#admTgt{display:none;gap:5px;align-items:center;overflow-x:auto;padding:8px 10px 0;scrollbar-width:none;flex:none}#admTgt span{opacity:.75;white-space:nowrap}#admTgt button{flex:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:7px 12px;font:600 12px system-ui;cursor:pointer}#admTgt button.on{background:linear-gradient(135deg,#3a7bff,#7a4dff);border-color:#9fb8ff}@media(max-width:560px){#admin .ah{gap:5px;padding:10px 8px}#admin .ah small,#admin .ah .gear{display:none}#admin .ah b{font-size:13px;margin-right:auto}#admin .ah #admMp{margin-left:0!important}}</style>');
+function mpAdmHook(id) { if (!MP.on || MP.admApplying || !mpIsAdm() || MP.ap !== 'all') return; if (id === '*') { mpSend({ t: 'admp', id }); return; } const f = ADM_F[id]; if (!f) return; mpSend({ t: 'admp', id, on: f.fn ? null : !!ADM[id] }); }
 // 🎮 karakter kontrolü: admin tuşları hedefe gider; hedefte "Yönetim değişti"
 function mpCtlStart(id) { if (MP.ctlTgt) mpCtlStop(); MP.ctlTgt = id; MP.spec = id; MP.ctlFrom = player.position.clone(); mpAdm(id, 'ctl', { on: true }); document.body.classList.add('mpCtl'); mpNote(`🎮 ${mpName(id)} ${adT('karakterini yönetiyorsun — bırakmak için Esc')}`, 3.5); }
 function mpCtlStop() { const id = MP.ctlTgt; if (!id) return; MP.ctlTgt = null; MP.spec = null; mpAdm(id, 'ctl', { on: false }); document.body.classList.remove('mpCtl'); }
@@ -29385,7 +29418,7 @@ function mpAdmUI() {
   <div class="row" style="display:flex;gap:4px;margin-top:6px"><select id="mpRegSel">${Object.entries(MP_REGIONS).map(([k, v]) => `<option value="${k}">${adT(v)}</option>`).join('')}</select><button data-ma="regAll">🚌 ${adT('Herkesi oylamasız götür')}</button></div>
   <h4>📢 ${adT('Ekranlara mesaj')}</h4><div class="pls">${ps.map(p => `<label style="display:flex;align-items:center;gap:3px"><input type="checkbox" data-annto="${p.id}" ${MP.annTo[p.id] !== false ? 'checked' : ''}>${mpEsc(p.name)}</label>`).join('')}</div>
   <div style="display:flex;gap:4px;margin-top:5px"><input id="mpAnnIn" maxlength="80" placeholder="${adT('Ekranların ortasında yazacak mesaj…')}" style="flex:1"><button data-ma="ann">📢</button></div>
-  <div class="hint" style="opacity:.7;margin-top:6px">${adT('Admin panelinde yaptığın her şey odadaki herkese de uygulanır.')}</div>`;
+  <div class="hint" style="opacity:.7;margin-top:6px">${adT('Admin panelindeki her şey odada da çalışır: panelin üstünden kime olacağını seç.')}</div>`;
 }
 $('mpAdm').addEventListener('change', e => { const c = e.target.closest('[data-annto]'); if (c) MP.annTo[c.dataset.annto] = c.checked; const s = e.target.closest('[data-setid]'); if (s) mpAdm(s.dataset.tgt, 'set1', { id: s.dataset.setid, v: s.type === 'checkbox' ? s.checked : s.value }); });
 $('mpAdm').addEventListener('click', e => {   // 🌍 tüm oyuncular
@@ -29463,7 +29496,8 @@ $('mpMap').addEventListener('wheel', e => { if (!MP.map) return; MP.map.h = THRE
 {
   $('pResume').insertAdjacentHTML('afterend', `<button id="pMp">👥 ${adT('Çok oyunculu')} <small>${adT('oda kur / koda bağlan')}</small></button>`);
   $('pMp').addEventListener('click', () => { resumeGame(); setTimeout(() => mpPanel(true), 60); });
-  try { $('admX').insertAdjacentHTML('beforebegin', `<button id="admMp" title="${adT('Çok oyunculu')}" style="margin-left:auto;background:#1565c0;border:1px solid #90caf9;color:#fff;border-radius:8px;padding:3px 7px;cursor:pointer">👥</button>`); $('admMp').addEventListener('click', e => { e.stopPropagation(); mpAdmOpen(); }); } catch (e) {}
+  try { $('admX').insertAdjacentHTML('beforebegin', `<button id="admMp" title="${adT('Çok oyunculu')}" style="margin-left:auto;background:#1565c0;border:1px solid #90caf9;color:#fff;border-radius:8px;padding:3px 7px;cursor:pointer">👥</button>`); $('admMp').addEventListener('click', e => { e.stopPropagation(); mpAdmOpen(); });
+    $('admMp').insertAdjacentHTML('afterend', `<button id="admKm" title="${adT('Kontrol modu')}" style="background:linear-gradient(135deg,#e65100,#ad1457);border:1px solid #ffb74d;color:#fff;border-radius:8px;padding:3px 7px;cursor:pointer;white-space:nowrap">🎮 ${adT('Kontrol')}</button>`); $('admKm').addEventListener('click', e => { e.stopPropagation(); if (window.__kontrol) __kontrol.enter(); }); } catch (e) {}
   try { MP.me.name = localStorage.getItem('sftMpAd') || ''; } catch (e) {}
   try { mpMachine(); } catch (e) { console.warn('mp machine', e); }
   mpUI();
@@ -29764,7 +29798,7 @@ for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('mpPhoto').addEve
 $('mpPanel').addEventListener('click', e => { const b = e.target.closest('[data-fun]'); if (b) { e.stopPropagation(); play('ui'); mpFunPress(b.dataset.fun); return; } const s = e.target.closest('[data-sfx]'); if (s) { e.stopPropagation(); const m = { t: 'fx', k: 'sfx', id: s.dataset.sfx }; mpSend(m); mpFx(Object.assign({ f: MP.me.id }, m)); } });
 
 function mpDropHook(throwIt) { const id = MP.holding; MP.holding = null; if (!id) return; const v = throwIt ? [r2(Math.sin(facing) * 22), 9, r2(Math.cos(facing) * 22)] : [0, 0, 0]; mpSend({ t: 'drop', to: id, v }); }
-window.__mp = { ui: () => $('mpPanel').classList.contains('on') || $('mpChat').classList.contains('on') || $('mpAdm').classList.contains('on') || $('mpEmo').classList.contains('on') || !!MP.map, gate: mpTpGate, grab: mpGrabCands, npc: mpNpcFollow, adm: mpAdmHook, world: mpWorldOut, drop: mpDropHook, cam: mpCam, tick: mpTick, hint: h => { MP.hint = h; } };
+window.__mp = { ui: () => $('mpPanel').classList.contains('on') || $('mpChat').classList.contains('on') || $('mpAdm').classList.contains('on') || $('mpEmo').classList.contains('on') || !!MP.map || !!(window.__olum && __olum.on) || !!(window.__kontrol && __kontrol.on), gate: mpTpGate, grab: mpGrabCands, npc: mpNpcFollow, adm: mpAdmHook, apTo: mpApTo, apUI: mpApUI, cheat: mpCheat, world: mpWorldOut, drop: mpDropHook, cam: mpCam, tick: mpTick, hint: h => { MP.hint = h; } };
 
 
 /* ---------- 🧩 Oyun başı sorusu: 3D modeller olsun mu? (Hayır = hafif mod: telefonda bellek dolup sayfanın yeniden başlaması önlenir) ---------- */
@@ -33602,7 +33636,8 @@ d('sftIdent', () => sftIdent);
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
-  d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('LANG', () => LANG);
+  d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('teleport', () => teleport); d('cityDied', () => cityDied); d('deathRevive', () => deathRevive); d('deadT', () => deadT); d('inRoyale', () => inRoyale); d('inCity', () => inCity); d('OUTFIT', () => OUTFIT); d('applyOutfit', () => applyOutfit); d('BODY', () => BODY); d('pickChar', () => pickChar); d('mpxMyChar', () => mpxMyChar); d('mpCtlStart', () => mpCtlStart); d('mpCtlStop', () => mpCtlStop); d('possStart', () => possStart); d('possEnd', () => possEnd); d('POSS', () => POSS); d('npcHumanOf', () => npcHuman); d('mpAdm', () => mpAdm); d('mpAdmCmd', () => mpAdmCmd); d('mpAdmOpen', () => mpAdmOpen); d('mpApPress', () => mpApPress); d('mpApUI', () => mpApUI); d('mpCheat', () => mpCheat); d('CHEAT', () => CHEAT); d('CHEAT_DEF', () => CHEAT_DEF); d('cheatSet', () => cheatSet); d('admSet', () => admSet); d('admPress', () => admPress); d('admWx', () => admWx); d('admTime', () => admTime); d('mpxBolt', () => mpxBolt); d('mpFx', () => mpFx); d('mpxRun', () => mpxRun); d('MPX_CHARS', () => MPX_CHARS); d('setHeadHidden', () => setHeadHidden); d('pauseEl', () => pauseEl); d('mpEsc', () => mpEsc); d('dropCarried', () => dropCarried); d('VRMA', () => VRMA); d('CAMB', () => CAMB);   // 🎮 kontrol.js · 💀 olum.js
+  d('LANG', () => LANG);
   return G; })();
 { const s = document.createElement('script'), ms = document.getElementById('sftMakerSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'maker.js'; s.onerror = () => console.warn('🗺️ maker.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftRaceSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'race.js'; s.onerror = () => console.warn('🗺️ race.js yüklenemedi'); document.head.appendChild(s); }   // 🏎️ yarış
@@ -33633,6 +33668,8 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftBotSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'botlar.js'; s.onerror = () => console.warn('🤖 botlar.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftKayitSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kayit.js'; s.onerror = () => console.warn('🎥 kayit.js yüklenemedi'); document.head.appendChild(s); }
 { const s = document.createElement('script'), ms = document.getElementById('sftInsaatSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'insaat.js'; s.onerror = () => console.warn('🏗️ insaat.js yüklenemedi'); document.head.appendChild(s); }   // 🏗️ inşaat menüsü
+{ const s = document.createElement('script'), ms = document.getElementById('sftOlumSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'olum.js'; s.onerror = () => console.warn('💀 olum.js yüklenemedi'); document.head.appendChild(s); }   // 💀 ölüm ekranı
+{ const s = document.createElement('script'), ms = document.getElementById('sftKontrolSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kontrol.js'; s.onerror = () => console.warn('🎮 kontrol.js yüklenemedi'); document.head.appendChild(s); }   // 🎮 kontrol modu
 { const s = document.createElement('script'), ms = document.getElementById('sftHaritaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'haritalar.js'; s.onerror = () => console.warn('🗺️ haritalar.js yüklenemedi'); document.head.appendChild(s); }
 
 const sftLoop = dtF => {

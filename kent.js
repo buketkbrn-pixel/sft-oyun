@@ -679,13 +679,14 @@ function c2Clone(o) {
   if (sA.length > 1 && sA.length < 400 && o.children.length) c.userData.c2deep = [sA, dA];
   return c;
 }
+const c2Col = (s, d) => { if (s.isInstancedMesh && s.instanceColor && d.instanceColor !== s.instanceColor) { d.instanceColor = s.instanceColor; for (const m of [].concat(d.material)) if (m) m.needsUpdate = true; } };   // 🌳 renkler sonradan boyanınca ikinci şehre de geçer (beyaz ağaç kalmasın)
 function c2Sync(S, full) {
-  const { src, dst, map } = S;
+  const { src, dst, map } = S, col = full || S.k % 30 === 0;
   const A = CA(), cp = G.camera.position, ex = cp.x - A.cx - HD, ez = cp.z - A.cz;   // kamera, ikinci şehrin yerel (dönük) çerçevesinde: (-ex, -ez)
   for (const o of src.children) { let c = map.get(o); if (c === undefined) { c = c2Clone(o); map.set(o, c); if (c) { dst.add(c); let rad = 1e4; try { if (!o.isInstancedMesh && !o.isPoints) { const bx = new T.Box3().setFromObject(o, true), sz = bx.getSize(V2); rad = Number.isFinite(sz.x) ? Math.max(sz.x, sz.y, sz.z) / 2 : 1e4; } } catch (e) {} c.userData.rad = rad; } } if (!c) continue;
     c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); if (!o.matrixAutoUpdate) { c.matrixAutoUpdate = false; c.matrix.copy(o.matrix); }
     const rad = c.userData.rad; c.visible = o.visible && (rad > 22 || Math.hypot(o.position.x + ex, o.position.z + ez) < (rad < 5 ? 240 : 620) + rad);   // 🔭 uzaktaki küçük eşyalar çizilmez
-    if (o.isInstancedMesh) c.count = o.count; }
+    if (o.isInstancedMesh) { c.count = o.count; if (col) c2Col(o, c); } else if (col && c.userData.c2deep) { const [sA, dA] = c.userData.c2deep; for (let i = 0; i < sA.length && i < dA.length; i++) c2Col(sA[i], dA[i]); } }
   if (full || ++S.k % 90 === 0) for (const [o, c] of map) if (o.parent !== src) { if (c) dst.remove(c); map.delete(o); }
 }
 function c2Deep(c, near) { const dp = c.userData.c2deep; if (!dp || !near) return; const [sA, dA] = dp; for (let i = 1; i < sA.length; i++) { const s = sA[i], d = dA[i]; if (!d) break; d.position.copy(s.position); d.quaternion.copy(s.quaternion); d.scale.copy(s.scale); d.visible = s.visible; } }

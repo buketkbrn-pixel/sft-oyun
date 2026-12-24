@@ -392,6 +392,6 @@ function init(G) {
     monTick(dt); netTick(dt);
   }
   G.fx.onTick(dt => { if (bad > 20 || !(dt > 0)) return; try { tick(Math.min(dt, .1)); bad = 0; } catch (e) { if (!bad++) console.error('insaat', e); } });
-  window.__ins = { ST, PL, M: M_, MON, FN, BR, PK, TABS, listOf, defOf, buildOf, sizeOf, packLoad, setDim, SEATS, place: placeStart, put: put1, act, end: placeEnd, placeObj, removeOwn, spawn: monSpawn, clear: monClear, monMake, targets, punch, ray, ground, get gOn() { return ST.ramps.length > 0; }, proxies: () => allMon().map(m => m.px), net: onNet, send: netSend, UI, render };
+  window.__ins = { ST, PL, M: M_, MON, FN, BR, PK, TABS, listOf, defOf, buildOf, sizeOf, packLoad, setDim, SEATS, place: placeStart, put: put1, act, end: placeEnd, placeObj, removeOwn, spawn: monSpawn, clear: monClear, monMake, targets, punch, ray, ground, get gOn() { return ST.ramps.length > 0; }, proxies: () => allMon().map(m => m.px), net: onNet, send: netSend, UI, render, thumb, thumbLoad, thumbSt: () => TH.st, monAdd: (id, x, y, z) => { const m = M_.list.length < MAXM && monMake(id, x, y, z, 'me'); if (m) { M_.list.push(m); M_.sendT = 0; } return m; } };
 }
 })();
