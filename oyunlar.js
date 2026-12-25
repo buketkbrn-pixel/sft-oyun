@@ -327,7 +327,7 @@
       const ab = document.getElementById('pAbout');
       if (ab && !document.getElementById('pGames')) {
         ab.insertAdjacentHTML('afterend', '<button id="pGames" type="button">🎮 ' + tr('Mini oyunlar') + '</button>');
-        const b = document.getElementById('pGames'); b.style.cssText = 'position:absolute;left:50%;top:calc(50% + 56px);transform:translate(-50%,-50%);justify-content:center;background:#2e7d32;color:#fff;border-radius:30px;padding:12px 22px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap;z-index:3;border:0;font-weight:700';
+        const b = document.getElementById('pGames');
         b.addEventListener('click', e => { e.stopPropagation(); openMenu(); });
       }
     } catch (e) {}

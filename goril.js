@@ -17,7 +17,7 @@ const MODELS_POSE = ['models/pose_landmarker_lite.task', 'https://cdn.jsdelivr.n
 const MODELS = ['models/hand_landmarker.task', 'https://cdn.jsdelivr.net/gh/buketkbrn-pixel/sft-oyun@main/models/hand_landmarker.task', 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'];
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const SW = V3(), SW0 = V3();   // uzayan kol için geçici vektörler
-const GR = { ts: (() => { try { const v = +localStorage.getItem('sftGorTurn'); return v >= 0 && v < 3 && localStorage.getItem('sftGorTurn') != null ? v : 1; } catch (e) { return 1; } })(), on: false, fp: true, H: V3(), V: V3(), prev: V3(), last: V3(), area: null, ph: 0, jump: 0, jumpHit: false, spPrev: false, mb: [false, false], ly: 0, lp: 0, ground: false, prevEq: null, tapT: 0, M: null, tried: false, vh: [], wasC: false, camJump: false };
+const GR = { fv: V3(), wn: V3(), ts: (() => { try { const v = +localStorage.getItem('sftGorTurn'); return v >= 0 && v < 3 && localStorage.getItem('sftGorTurn') != null ? v : 1; } catch (e) { return 1; } })(), on: false, fp: true, H: V3(), V: V3(), prev: V3(), last: V3(), area: null, ph: 0, jump: 0, jumpHit: false, spPrev: false, mb: [false, false], ly: 0, lp: 0, ground: false, prevEq: null, tapT: 0, M: null, tried: false, vh: [], wasC: false, camJump: false };
 const F = V3(), Rt = V3(), UP = V3(0, 1, 0), TMP = V3(), TMP2 = V3(), TMP3 = V3(), CORR = V3(), CNEW = V3(), PEN = V3(), SP = V3();
 const hands = [-1, 1].map(side => ({ side, loc: V3(side * .4, -1.1, .85), tgt: V3(), pos: V3(), n: V3(0, 1, 0), c: false, man: V3(), cam: V3(side * .4, -1.1, .85), camRaw: V3(), camT: 0 }));
 function basis() { const y = G.yaw; F.set(-Math.sin(y), 0, -Math.cos(y)); Rt.set(Math.cos(y), 0, -Math.sin(y)); }
@@ -72,11 +72,32 @@ function wallAhead() {   // önünde (bakış yönünde) duvar var mı: 1,4 m i�
   return 0;
 }
 
+/* ---------- 🦍 Gorilla Tag yürüyüşü: sıradaki el öne uzanır → yere şaplak atıp tutunur → gövdeyi geri çekişle fırlatır → havada süzülürken öteki el uzanır ---------- */
+const GA = { i: 0, pull: false, v: 0, w: 0, s: 0, y: -1.2, t: 0 };
+function gait(dt, dx, dz, run) {
+  const L = run ? .95 : .7, a = hands[GA.i], b = hands[1 - GA.i], put = (h, s, y) => h.loc.set(h.side * .34 + dx * s, y, .12 + dz * s), vT = run ? 7.2 : 4; GA.t += dt;
+  if (!GA.pull && a.c && a.n.y > .5) {   // ✋ değdi: gövdenin o anki hızıyla çekmeye başlar (durup sarsılmaz)
+    const X = a.pos.x - GR.H.x, Z = a.pos.z - GR.H.z, lx = X * Rt.x + Z * Rt.z, lz = X * F.x + Z * F.z; GA.pull = true; GA.t = 0; GA.s = (lx - a.side * .34) * dx + (lz - .12) * dz; GA.y = a.pos.y - GR.H.y; GA.v = CL((GR.fv.x * Rt.x + GR.fv.z * Rt.z) * dx + (GR.fv.x * F.x + GR.fv.z * F.z) * dz, 1.2, vT * 1.05); GA.w = CL(GR.fv.y, -1.5, 0);
+  }
+  if (GA.pull) {
+    GA.v = Math.min(vT, GA.v + (run ? 34 : 17) * dt); GA.w += ((run ? 2 : 1.2) - GA.w) * Math.min(1, dt * 10); GA.s -= GA.v * dt; GA.y = CL(GA.y - GA.w * dt, -1.62, -.72); put(a, GA.s, GA.y);
+    const k = CL(1 - (GA.s + L * .85) / (L * 1.85), 0, 1); put(b, -L * .8 + L * 1.7 * k, -.62 + .28 * Math.sin(k * Math.PI));   // öteki el havadan öne savrulur
+    if (GA.s < -L * .85 || !a.c && GA.t > .05) { a.c = false; GA.pull = false; GA.i = 1 - GA.i; GA.t = 0; }
+  } else { put(a, L, GR.V.y > .6 && GA.t < .22 ? -.75 : -1.3 - Math.min(.3, Math.max(0, GA.t - .5))); const k = Math.min(1, GA.t / .3); put(b, -L * .85 + L * 1.1 * k, -1 + .5 * Math.sin(k * Math.PI)); }   // havada: öndeki el yeri bekler
+}
+/* ✋ parmakla / fareyle el: aşağı kaydır = yere bas ve geri çek (ileri fırlarsın) · yukarı kaydır = el havadan öne uzanır */
+const PAD = [0, 1].map(() => ({ on: false, p: 0, q: 0, v: 0, d: 1 }));
+function padLoc(h, P, dt) {
+  const v = (P.p - (P.l == null ? P.p : P.l)) / Math.max(dt, 1e-3); P.l = P.p; P.v = P.v * .5 + v * .5; if (P.v > .5) P.d = 1; else if (P.v < -.5) P.d = -1; const t = (P.p + 1) / 2;
+  h.loc.set(h.side * .38 + P.q * .7, P.d > 0 ? -1.22 - .34 * CL((t - .55) / .45, 0, 1) + .5 * CL((.18 - t) / .18, 0, 1) : -.6 + .75 * CL((.3 - t) / .3, 0, 1), 1.4 - 2.05 * t);
+}
+
 /* ---------- ⚙️ fizik ---------- */
 function step(dt) {
   const H = GR.H, V = GR.V; GR.prev.copy(H);
   const anyC = hands.some(h => h.c);
-  if (!anyC) { V.y -= 13 * dt; V.multiplyScalar(Math.exp(-.15 * dt)); }
+  const camM = hands.some(h => h.camT > 0);   // 📷 kamerayla oynarken eski ayarlar · değilse Gorilla Tag: yerçekimi 9,8, havada fren yok
+  if (!anyC) { V.y -= (camM ? 13 : 9.8) * dt; if (camM) V.multiplyScalar(Math.exp(-.15 * dt)); }
   if (V.y < -30) V.y = -30;
   H.addScaledVector(V, dt);
   CORR.set(0, 0, 0); CNEW.set(0, 0, 0); let nc = 0, nn = 0;
@@ -123,16 +144,17 @@ function step(dt) {
   }
   if (nc || nn) {   // tutunurken hız elin itişinden
     TMP.copy(H).sub(GR.prev).divideScalar(Math.max(dt, 1e-3)); if (TMP.length() > 14) TMP.setLength(14); if (GR.jump > 0 && TMP.y > 2.5) TMP.y = 2.5; if (GR.mt > 0 && TMP.y > 4.5) TMP.y = 4.5;   // kenara çıkarken fırlamasın
-    if (nc) { GR.vh.push(TMP.clone()); if (GR.vh.length > 6) GR.vh.shift(); }
+    if (!GR.wasC) GR.fv.copy(V); if (nc) { GR.vh.push(TMP.clone()); if (GR.vh.length > 6) GR.vh.shift(); if (!camM) V.set(0, 0, 0); }   // tutunurken serbest hız yok: hızı el verir
   } else {
     if (GR.wasC && GR.vh.length) {   // 🦍 iki el de kalktı: son itişlerin ortalamasıyla fırla (Gorilla Tag gibi)
-      TMP.set(0, 0, 0); for (const v of GR.vh) TMP.add(v); TMP.multiplyScalar(1.22 / GR.vh.length); if (TMP.length() > 10.5) TMP.setLength(10.5);
+      TMP.set(0, 0, 0); for (const v of GR.vh) TMP.add(v); TMP.multiplyScalar((camM ? 1.22 : 1.1) / GR.vh.length); { const mx = camM ? 10.5 : 9; if (TMP.length() > mx) TMP.setLength(mx); }
       const wh = hands.find(h => h.n.y < .6 && !h.fast); if (wh) { const o = TMP.dot(wh.n); if (o > 0) TMP.addScaledVector(wh.n, -o * .9); }   // duvardan yavaşça bırakınca fırlamazsın
       if (TMP.lengthSq() > V.lengthSq()) V.copy(TMP); GR.vh.length = 0;
     }
     if (GR.ground) { V.x *= Math.exp(-7 * dt); V.z *= Math.exp(-7 * dt); if (V.y < 0) V.y = 0; }
   }
-  GR.wasC = nc > 0; GR.mt = (GR.mt || 0) - dt; GR.t = (GR.t || 0) + dt;
+  for (const h of hands) if (h.c && Math.abs(h.n.y) < .5) { GR.wn.copy(h.n); GR.wT = GR.t || 0; }
+  GR.wasC = nc + nn > 0; GR.mt = (GR.mt || 0) - dt; GR.t = (GR.t || 0) + dt;
   // alan sınırı
   const A = G.AREAS && G.AREAS[G.curKey];
   if (A && A.r) { const dx = H.x - A.cx, dz = H.z - A.cz, d = Math.hypot(dx, dz); if (d > A.r) { H.x = A.cx + dx / d * A.r; H.z = A.cz + dz / d * A.r; } }
@@ -349,24 +371,27 @@ function tick(dt) {
     if (J && J.id !== null) { ix = CL(ix + J.x, -1, 1); iz = CL(iz - J.y, -1, 1); }
     const mv = Math.min(1, Math.hypot(ix, iz)), dl = mv > .01 ? 1 / Math.hypot(ix, iz) : 0, dx = ix * dl, dz = iz * dl, run = !!(K.ShiftLeft || K.ShiftRight) || (J && J.id !== null && Math.hypot(J.x, J.y) > .92);   // joystick sonuna kadar: koş
     GR.ph += dt * (run ? 2.9 : 2.1) * mv;
-    const sp = !!K.Space; if (sp && !GR.spPrev && GR.jump <= 0) { GR.jump = .17; GR.jumpHit = false; }
+    const sp = !!K.Space; if (sp && !GR.spPrev && GR.jump <= 0) { if ((GR.t || 0) - (GR.wT ?? -9) < .4) { GR.V.copy(GR.wn).multiplyScalar(4.8).setY(6); for (const h of hands) { h.c = false; h.pos.addScaledVector(GR.wn, .3); } GR.wasC = false; GR.vh.length = 0; GR.nw = .35; try { G.play('jump'); } catch (e) {} } else { GR.jump = .17; GR.jumpHit = false; } }   // 🧱 duvarda zıpla: duvardan sek
+    GR.nw = Math.max(0, (GR.nw || 0) - dt);
     GR.spPrev = sp;
-    if (GR.jump > 0) { GR.jump -= dt; if (GR.jump <= 0 && GR.jumpHit) { GR.V.y = Math.max(GR.V.y, 0) * .3 + 6.8; GR.V.addScaledVector(F, dz * 2.6).addScaledVector(Rt, dx * 2.6); for (const h of hands) h.c = false; try { G.play('jump'); } catch (e) {} } }
+    if (GR.jump > 0) { GR.jump -= dt; if (GR.jump <= 0 && GR.jumpHit) { GR.V.y = Math.max(GR.V.y, 0) * .3 + 6.2; GR.V.addScaledVector(F, dz * 2.6).addScaledVector(Rt, dx * 2.6); for (const h of hands) h.c = false; try { G.play('jump'); } catch (e) {} } }
     // 🖱️ fare tuşu basılıyken o el fareyle oynar (bakış dönmez)
-    if (GR.mb[0] || GR.mb[1]) { const dY = G.yaw - GR.ly, dP = G.pitch - GR.lp; G.yaw = GR.ly; G.pitch = GR.lp; basis(); hands.forEach((h, i) => { if (!GR.mb[i]) return; h.man.x = CL(h.man.x - dY * 1.7, -1, 1); h.man.y = CL(h.man.y - dP * 1.9, -.9, 1.2); h.man.z = CL(h.man.y * .45, -.4, .5); }); }
+    if (GR.mb[0] || GR.mb[1]) { const dY = G.yaw - GR.ly, dP = G.pitch - GR.lp; G.yaw = GR.ly; G.pitch = GR.lp; basis(); hands.forEach((h, i) => { if (!GR.mb[i]) return; const P = PAD[i]; P.q = CL(P.q - dY * 1.6, -1, 1); P.p = CL(P.p + dP * 2.6, -1, 1); }); }
     camStep(dt);
     CAM.ts = (CAM.ts || 0) + ((CAM.on ? CAM.turn : 0) - (CAM.ts || 0)) * Math.min(1, dt * 12); if (CAM.on && Math.abs(CAM.ts) > .01) { G.yaw += CAM.ts * dt; basis(); }   // 📷 başını eğerek dön (yumuşak)
     if (GR.camJump) { GR.camJump = false; if (hands.some(h => h.c) || GR.ground) { GR.V.y = Math.max(GR.V.y, 0) * .3 + 6.8 * Math.sqrt(CL(1 + ((+GR.camJump || 7) - 7) * .6, 1, 10)); GR.V.addScaledVector(F, 2.4); for (const h of hands) h.c = false; GR.vh.length = 0; try { G.play('jump'); } catch (e) {} } }
-    if (mv > .1 && !hands.some(h => h.c) && !GR.ground) { GR.V.addScaledVector(F, dz * 2.2 * dt).addScaledVector(Rt, dx * 2.2 * dt); }   // havada hafif yön
-    const wallD = dz > .7 ? wallAhead() : 0;
+    if (mv > .1 && !hands.some(h => h.c) && !GR.ground) { GR.V.addScaledVector(F, dz * .8 * dt).addScaledVector(Rt, dx * .8 * dt); }   // havada çok hafif yön
+    const wallD = dz > .7 && !GR.nw ? wallAhead() : 0;
+    const padOn = i => GR.mb[i] || PAD[i].on, useG = mv > .1 && !wallD && GR.jump <= 0 && !padOn(0) && !padOn(1) && !hands.some(h => h.camT > 0); for (const h of hands) (h.l1 || (h.l1 = V3())).copy(h.loc); if (useG) gait(dt, dx, dz, run); else { GA.pull = false; GA.t = 0; }
     hands.forEach((h, i) => {
       if (!GR.mb[i]) h.man.multiplyScalar(Math.exp(-6 * dt));
       if (h.camT > 0) { h.camT -= dt; h.elbT = (h.elbT || 0) - dt; h.cam.lerp(h.camRaw, 1 - Math.exp(-28 * dt)); h.loc.copy(h.cam); }
-      else autoLoc(h, i, mv, dx, dz, run, wallD, h.loc);
-      h.auto = !(h.camT > 0) && !GR.mb[i];   // el kendiliğinden mi yürüyor (klavye / joystick): o zaman yere vurma zıplatmaz
+      else if (padOn(i)) padLoc(h, PAD[i], dt);
+      else if (!useG) autoLoc(h, i, mv, dx, dz, run, wallD, h.loc);
+      h.auto = !(h.camT > 0);   // el kendiliğinden mi yürüyor (klavye / joystick): o zaman yere vurma zıplatmaz
       h.loc.add(h.man);
     });
-    const n = dt > 1 / 50 ? 2 : 1; for (let k = 0; k < n; k++) step(dt / n);
+    const n = dt > 1 / 50 ? 2 : 1; for (const h of hands) (h.l2 || (h.l2 = V3())).copy(h.loc); for (let k = 0; k < n; k++) { if (n > 1) for (const h of hands) h.loc.lerpVectors(h.l1, h.l2, (k + 1) / n); step(dt / n); }
   }
   P.set(GR.H.x, GR.H.y - HEAD_H, GR.H.z); GR.last.copy(P); G.vel.set(0, 0, 0); G.vy = 0; G.onGround = true; G.facing = G.yaw + Math.PI;
   GR.M.g.visible = true; pose(); camSet(); ui();
@@ -384,18 +409,26 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #gorPrev{position:fixed;left:14px;top:96px;width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:6;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35);background:#000}
 #gorPrev video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#gorPrev canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 #gorPrev small{position:absolute;left:0;right:0;bottom:0;font:600 9px system-ui;color:#fff;background:rgba(0,0,0,.45);text-align:center;padding:2px}
+#gorPads{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}#gorPads.on{display:block}#gorPads div{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));width:min(40vw,190px);height:min(52vh,230px);border-radius:26px;border:2px dashed rgba(255,255,255,.5);background:rgba(16,20,32,.28);pointer-events:auto;touch-action:none;color:#fff;font:700 11px system-ui,sans-serif;text-align:center}#gorPads div:first-child{left:calc(12px + env(safe-area-inset-left))}#gorPads div:last-child{right:calc(12px + env(safe-area-inset-right))}#gorPads i{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-style:normal;font-size:46px;pointer-events:none}#gorPads span{position:absolute;left:0;right:0;bottom:8px;opacity:.8;pointer-events:none}
+body.gorPad #joyBase{display:none!important}body.gorPad #tbJump{left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%)}
 body.touch #gorHud{top:calc(100px + env(safe-area-inset-top))}body.touch #gorPrev{top:calc(140px + env(safe-area-inset-top))}
 body.gor #touchUI .tb:not(#tbJump),body.gor #webBar,body.gor #btnInv,body.gor #mode,body.gor #crosshair{display:none !important}
 </style>`);
-document.body.insertAdjacentHTML('beforeend', `<div id="gorHud"><span class="pill">🦍 ${adT('Goril')}</span><button id="gorCam" type="button">📷 ${adT('Kamerayla oyna')}</button><button id="gorTurn" type="button"></button><span class="pill" id="gorSt" style="display:none"></span></div>
-<div id="gorPrev"><video id="gorVid" playsinline muted autoplay></video><canvas id="gorCv" width="176" height="132"></canvas><small>${adT('görüntü cihazında kalır')}</small></div>`);
+document.body.insertAdjacentHTML('beforeend', `<div id="gorHud"><span class="pill">🦍 ${adT('Goril')}</span><button id="gorCam" type="button">📷 ${adT('Kamerayla oyna')}</button> <button id="gorEl" type="button"></button><button id="gorTurn" type="button"></button><span class="pill" id="gorSt" style="display:none"></span></div>
+<div id="gorPads"><div data-h="0"><i>🤚</i><span>${adT('aşağı kaydır: çek')}</span></div><div data-h="1"><i>✋</i><span>${adT('aşağı kaydır: çek')}</span></div></div><div id="gorPrev"><video id="gorVid" playsinline muted autoplay></video><canvas id="gorCv" width="176" height="132"></canvas><small>${adT('görüntü cihazında kalır')}</small></div>`);
 for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorCam').addEventListener(ev, e => e.stopPropagation(), { passive: true });
 $('gorCam').addEventListener('click', e => { e.stopPropagation(); camStart(); });
 for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorTurn').addEventListener(ev, e => e.stopPropagation(), { passive: true });
 $('gorTurn').addEventListener('click', e => { e.stopPropagation(); GR.ts = (GR.ts + 1) % TURNS.length; try { localStorage.setItem('sftGorTurn', GR.ts); } catch (x) {} ui(); G.showMsg('🔄 ' + adT('Başla dönüş') + ': ' + (G.LANG === 'en' ? TURNS[GR.ts][2] : TURNS[GR.ts][1]), 1.4); });
+GR.pads = (() => { try { return localStorage.getItem('sftGorEl') === '1'; } catch (e) { return false; } })();
+for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorEl').addEventListener(ev, e => e.stopPropagation(), { passive: true });
+$('gorEl').addEventListener('click', e => { e.stopPropagation(); GR.pads = !GR.pads; try { localStorage.setItem('sftGorEl', GR.pads ? '1' : '0'); } catch (x) {} ui(); if (GR.pads) G.showMsg('✋ ' + adT('Her parmak bir el: aşağı kaydır → yere bas, geri çek, fırla · iki elle birden: zıplayıp uç · ortadan sürükle: bak'), 5); });
+for (const d of $('gorPads').children) { const i = +d.dataset.h, P = PAD[i], im = d.querySelector('i'), mv = e => { const r = d.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; P.q = CL(x * 2 - 1, -1, 1) * .8; P.p = CL(y * 2 - 1, -1, 1); im.style.left = CL(x, 0, 1) * 100 + '%'; im.style.top = CL(y, 0, 1) * 100 + '%'; };
+  d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (P.on) return; P.on = true; P.id = e.pointerId; P.l = null; P.d = 1; try { d.setPointerCapture(e.pointerId); } catch (x) {} mv(e); }); d.addEventListener('pointermove', e => { if (P.on && e.pointerId === P.id) mv(e); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(ev, e => { if (e.pointerId !== P.id) return; P.on = false; P.id = null; im.style.left = '50%'; im.style.top = '34%'; }); }
 function setSt(t) { const e = $('gorSt'); if (!e) return; e.textContent = t; e.style.display = t ? '' : 'none'; }
 function ui() {
   const s = GR.on && !G.paused && !G.photoMode && G.started; $('gorHud').style.display = s ? 'flex' : 'none'; $('gorPrev').style.display = s && CAM.on ? 'block' : 'none';
+  const pd = s && GR.pads && G.touchMode && !G.dead && !(G.ADM && G.ADM.open); if ($('gorPads').classList.contains('on') !== !!pd) { $('gorPads').classList.toggle('on', !!pd); document.body.classList.toggle('gorPad', !!pd); if (!pd) for (const P of PAD) P.on = false; } const eb = $('gorEl'); if (eb) { eb.style.display = G.touchMode ? '' : 'none'; const x = GR.pads ? '🕹️ ' + adT('Joystick') : '✋ ' + adT('Ellerimle'); if (eb.textContent !== x) eb.textContent = x; }
   const tb = $('gorTurn'); if (tb) { tb.style.display = CAM.on ? '' : 'none'; tb.textContent = '🔄 ' + (G.LANG === 'en' ? TURNS[GR.ts][2] : TURNS[GR.ts][1]); }
   const b = $('gorCam'); if (b) { b.classList.toggle('on', CAM.on); b.textContent = CAM.on ? '📷 ' + adT('Kamerayı kapat') : '📷 ' + adT('Kamerayla oyna'); }
   const f = $('btnFp'); if (f && GR.on) f.textContent = GR.fp ? '🎥 3' : '👁️ 1';
@@ -405,13 +438,13 @@ try { const pk = document.querySelector('.charPick'); if (pk && !pk.querySelecto
 
 /* ---------- 🔛 aç / kapa ---------- */
 function set(on, quiet) {
-  on = !!on; if (on === GR.on) return; GR.on = on; G.GOR_ON = on; document.body.classList.toggle('gor', on);
+  on = !!on; if (on === GR.on) return; GR.on = on; G.GOR_ON = on; document.body.classList.toggle('gor', on); if (!on) document.body.classList.remove('gorPad');
   if (on) {
     if (!GR.M) GR.M = build(); if (!GR.M.g.parent) G.scene.add(GR.M.g);
     try { if (G.INV.eq !== 'fist') { GR.prevEq = G.INV.eq; G.equip('fist'); } } catch (e) {}
     GR.fp = true; try { G.FPT.on = true; } catch (e) {} G.pitch = .38; resync();
     try { localStorage.setItem('copAdamKarakter', 'goril'); } catch (e) {}
-    if (!quiet) G.showMsg('🦍 ' + adT('Goril! Ellerinle yürü: W A S D / joystick → eller yere vurup çeker · Boşluk: iki elle zıpla · fare tuşu basılı: o el fareyle · 📷 kamerayla oyna: ellerini salla'), 6);
+    if (!quiet) G.showMsg('🦍 ' + adT('Goril! Kollarınla ilerle: W A S D / joystick → el yere vurur, çeker, fırlarsın · fare tuşunu basılı tutup aşağı çek (telefonda ✋ Ellerimle): kendi elinle it · Boşluk: iki elle zıpla · duvarda zıpla: duvardan sek'), 6);
   } else {
     camStop(); if (GR.M && GR.M.g.parent) GR.M.g.parent.remove(GR.M.g); G.charHolder.visible = true;
     try { G.FPT.on = false; if (G.dist < 4) G.dist = 6; } catch (e) {}
@@ -421,8 +454,8 @@ function set(on, quiet) {
   ui();
 }
 function key(code) { if (code === 'KeyC') camStart(); return true; }   // goril modunda çöp adamın yetenek tuşları kapalı · C: kamera
-function mouse(btn, down) { const i = btn === 0 ? 0 : btn === 2 ? 1 : -1; if (i < 0) return; GR.mb[i] = !!down; GR.ly = G.yaw; GR.lp = G.pitch; }
+function mouse(btn, down) { const i = btn === 0 ? 0 : btn === 2 ? 1 : -1; if (i < 0) return; GR.mb[i] = !!down; if (down) { PAD[i].p = -.35; PAD[i].q = 0; PAD[i].l = null; PAD[i].d = 1; } GR.ly = G.yaw; GR.lp = G.pitch; }
 function fpToggle() { GR.fp = !GR.fp; try { G.FPT.on = GR.fp; } catch (e) {} ui(); G.showMsg(GR.fp ? '👁️ ' + adT('1. şahıs') : '🎥 ' + adT('3. şahıs'), 1); return true; }
 
-window.__gor = { tick, set, on: () => GR.on, key, mouse, fpToggle, camStart, camStop, GR, hands, solidPush, CAM, poseApply };
+window.__gor = { tick, set, GA, PAD, on: () => GR.on, key, mouse, fpToggle, camStart, camStop, GR, hands, solidPush, CAM, poseApply };
 })(window.__sftG);
