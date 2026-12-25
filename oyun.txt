@@ -422,7 +422,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.57</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.58</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -549,7 +549,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.57</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.58</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9316,6 +9316,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
   if (e.repeat) return;
+  if ((e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') && !e.ctrlKey && !e.metaKey && !e.altKey && !GV.on && !(window.__meka && __meka.VR && __meka.VR.m >= 2) && !(window.__cos && __cos.swOn()) && !(e.target.closest && e.target.closest('input,textarea,select'))) { mobToggle(); return; }   // 📱 0: mobil mod (VR modlarında 0 bileği çevirir, kozmik kılıçta kılıçları kapatır)
   if ((e.key === "'" || e.key === '+' || e.key === '-') && window.__cos && __cos.handsOn() && started && !paused && !photoMode && !INV.open && !ADM.open) { __cos.handsKey(e.key); return; }   // ✋ ' koru · + / − el boyu
   if (e.key === '.' && giant && window.__cos && started && !paused && !photoMode && !INV.open && !ADM.open && __cos.aptTry()) return;   // 🏢 dev: binanın içine el sok
   if ((e.key === '.' || e.code === 'NumpadDecimal') && window.__cos && __cos.swOn() && started && !paused && !photoMode && !INV.open && !ADM.open) { __cos.mergeKey(); return; }   // 🗡️ nokta: kılıçlar birleşip dev kılıç olur
@@ -9385,7 +9386,7 @@ addEventListener('mouseup', e => { dragging = false; if (window.__meka) try { __
 document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
 addEventListener('mousemove', e => {
   mouseX = e.clientX; mouseIn = true;
-  const look = photoMode ? (dragging || isLocked()) : !paused && (isLocked() || dragging || (lockFailed && started && !anyPanelOpen()));
+  const look = photoMode ? (dragging || isLocked()) : !paused && (isLocked() || dragging || (lockFailed && !mobPC && started && !anyPanelOpen()));
   if (look) {
     const bk = 1 - .8 * binoK;
     yaw -= e.movementX * .005 * CAMS.rot * bk;
@@ -9688,8 +9689,24 @@ function setRunToggle(on) { runToggle = on; runIdleT = 0; const b = document.get
 const camTouches = new Map();
 let pinchD = 0;
 const joyBase = $('joyBase'), joyKnob = $('joyKnob');
+/* 📱 0 tuşu: bilgisayarda mobil mod aç / kapat. Mobil modda fare parmak yerine geçer (joystick, kamera, düğmeler). */
+let mobPC = false, pcTxt = null;
+const MOB_TXT = ['ovText', 'ovSub', 'btnInv', 'gHelp', 'boost'];
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) addEventListener(ev, e => { if (mobPC && e.pointerType === 'mouse') Object.defineProperty(e, 'pointerType', { value: 'touch' }); }, true);
+function mobToggle() {
+  clearInputs();
+  if (touchMode) {
+    touchMode = mobPC = false; document.body.classList.remove('touch', 'robosplit', 'supersplit'); touchUIState = '';
+    joy.id = null; joy.x = joy.y = 0; showJoy(false); camTouches.clear(); setRunToggle(false);
+    MOB_TXT.forEach((id, i) => { $(id).innerHTML = pcTxt[i]; });
+    if (lockFailed) canvas.style.cursor = 'none'; else if (started && !paused && !photoMode && !anyPanelOpen()) tryLock();
+  } else { mobPC = true; enableTouch(); canvas.style.cursor = ''; if (isLocked()) document.exitPointerLock(); }
+  if (started) showMsg(adT(touchMode ? '📱 Mobil mod · 0: bilgisayar modu' : '🖥️ Bilgisayar modu · 0: mobil mod'), 2);
+}
+Object.assign(L_EN, { '📱 Mobil mod · 0: bilgisayar modu': '📱 Mobile mode · 0: PC mode', '🖥️ Bilgisayar modu · 0: mobil mod': '🖥️ PC mode · 0: mobile mode' });
 function enableTouch() {
   if (touchMode) return;
+  pcTxt = MOB_TXT.map(id => $(id).innerHTML);
   touchMode = true; document.body.classList.add('touch');
   $('ovText').textContent = started ? 'Devam etmek için dokun' : 'Başlamak için dokun';
   $('ovSub').textContent = 'Sol taraf: yürü · 🏃 Koş: aç / kapat · Kırmızı ve 🕊️ düğmeleri: basılı tutup kaydırarak nişan al · Sağ taraf: kamera · 🎒 Envanter';
@@ -11451,7 +11468,7 @@ function update(dt) {
   runAdapt(dt, dir, moving && running && !flying && !slide && !HERO.on, pos);   // hızlı ve uyarlanabilir koşu
 
   // Fare kilidi yoksa: imleç ekran kenarındayken kamera dönmeye devam eder
-  if (lockFailed && started && mouseIn && !anyPanelOpen()) {
+  if (lockFailed && !mobPC && started && mouseIn && !anyPanelOpen()) {
     if (mouseX < 30) yaw += 2.2 * dt; else if (mouseX > innerWidth - 30) yaw -= 2.2 * dt;
   }
 
