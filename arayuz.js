@@ -52,7 +52,7 @@ body.a15 #pause button{border-radius:999px!important;background:var(--m3-sc3)!im
 body.a15 #pause button:active{border-radius:16px!important}
 body.a15 #pause #pResume{background:var(--m3-pri)!important;color:var(--m3-onpri)!important}
 body.a15 #pause h2{font:400 24px var(--m3-font)!important}
-body.a15 #btnPause,body.a15 #btnInv,body.a15 #btnFull,body.a15 #btnFp,body.a15 #btnAdmin{border-radius:16px!important;background:color-mix(in srgb,var(--m3-sc2) 82%,transparent)!important;color:var(--m3-on)!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.28)!important}
+body.a15 #btnPause,body.a15 #btnInv,body.a15 #btnCar,body.a15 #btnFull,body.a15 #btnFp,body.a15 #btnAdmin{border-radius:16px!important;background:color-mix(in srgb,var(--m3-sc2) 82%,transparent)!important;color:var(--m3-on)!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.28)!important}
 body.a15 ::-webkit-scrollbar{width:6px;height:6px}body.a15 ::-webkit-scrollbar-thumb{background:var(--m3-outv);border-radius:3px}body.a15 ::-webkit-scrollbar-track{background:transparent}
 body.a15 .m3in{animation:m3in .34s cubic-bezier(.05,.7,.1,1) both}
 @keyframes m3in{from{opacity:0;scale:.92}to{opacity:1;scale:1}}

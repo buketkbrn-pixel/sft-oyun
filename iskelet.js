@@ -92,6 +92,7 @@ function post(r, dt, o) {
   const pos = (ob, ax, v) => { S.sp.push([ob, ax, ob.position[ax]]); ob.position[ax] = v; };
   const blendTo = (ob, ax, v, w) => { if (w > .001) rot(ob, ax, ob.rotation[ax] + (v - ob.rotation[ax]) * w); };
   const { hips, torso, neck, armL, armR, legL, legR } = r, L = G.SKEL, A = ST.anim, Pz = ST.pose;
+  r.still = ST.idle !== 'normal' || ST.style !== 'normal';   // seçilmiş bekleme hareketi varken kendiliğinden esnemez
   const special = !!(o.sit || o.gsit || o.sliding || o.down || o.fly || o.airborne || o.slamT != null || o.stompT != null || o.reach > .01);
   const moving = !special && o.speed > .2, idleNow = !special && !moving;
   S.mv += ((moving ? 1 : 0) - S.mv) * Math.min(1, dt * 8); const mv = special ? 0 : S.mv, iw = special ? 0 : 1 - S.mv;

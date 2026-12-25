@@ -144,6 +144,7 @@
   body.touch #btnFull{display:inline-block}
   body.touch #topBtns{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
   body.touch #topBtns button{padding:8px 11px;font-size:14px}
+  @media (max-width:389px){body.touch #topBtns{gap:5px}body.touch #topBtns button{padding:8px 8px;font-size:12.5px}}
   body.touch .panel{top:calc(56px + env(safe-area-inset-top))}
   body.touch #mode,body.touch #boost,body.touch #giant{right:auto;bottom:auto;left:calc(10px + env(safe-area-inset-left));font-size:12px;padding:6px 10px}
   body.touch #mode{top:calc(10px + env(safe-area-inset-top))}
@@ -422,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.60</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.61</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -549,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.60</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.61</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -688,9 +689,9 @@ window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranı
   <span style="opacity:.7">Hepsi: ⚙️ Ayarlar → 🎮 Kontroller</span>
 </div>
 <div id="clock">🕒 10:00 ☀️</div>
-<div id="topBtns"><button id="btnFull">⛶</button><button id="btnPause">⏸ Menü</button><button id="btnFp" title="1. şahıs (` / F4) · tekerlek: yakınlaş" aria-label="1. şahıs">👁️ 1</button><button id="btnInv">🎒 Envanter</button><button id="btnAdmin">🛠️ Admin</button></div>
+<div id="topBtns"><button id="btnFull">⛶</button><button id="btnPause">⏸ Menü</button><button id="btnFp" title="1. şahıs (` / F4) · tekerlek: yakınlaş" aria-label="1. şahıs">👁️ 1</button><button id="btnInv">🎒 Envanter</button><button id="btnCar" title="P">🚘 Araçlar</button><button id="btnAdmin">🛠️ Admin</button></div>
 <div id="inv"><div class="ibox">
-  <div class="ihead"><b>🎒 Envanter</b><span class="ikey">I</span><button id="invClose" aria-label="Kapat">✕</button></div>
+  <div class="ihead"><b id="invT">🎒 Envanter</b><span class="ikey" id="invK">I</span><button id="invClose" aria-label="Kapat">✕</button></div>
   <div class="igrid" id="invGrid"></div>
   <div class="ihint">Seçtiğin eşya sağ eline geçer. Kullanmak için <b>sol tık</b> (telefonda büyük kırmızı düğme). <b>Z</b>: boş el · <b>X</b>: son silah · <b>I</b>: envanter</div>
 </div></div>
@@ -1050,7 +1051,7 @@ const SFX_DEFS = [
   ['talk', 'Konuşma sesi', 'Sohbet'], ['laugh', 'Gülme', 'Sohbet'], ['breath', 'Nefes alıp verme (konuşurken)', 'Sohbet'], ['scream', 'Çığlık (şehirde dev olunca)', 'Dev'], ['creak', 'Bina inlemesi / devrilme', 'Dev'], ['crack', 'Beton çatlaması', 'Dev'], ['glass', 'Cam kırılması', 'Dev'],
   ['luna', 'Lunapark müziği', 'Lunapark'], ['ding', 'Güç ölçer zili', 'Lunapark'],
   ['meerkat', 'Mirket cıvıltısı', 'Çöl'], ['desertWind', 'Çöl rüzgârı', 'Çöl'], ['penguin', 'Penguen sesleri', 'Buzullar'], ['seal', 'Fok sesleri', 'Buzullar'], ['iceWind', 'Kutup rüzgârı', 'Buzullar'], ['planeEng', 'Uçak motoru', 'Buzullar'],
-  ['introMus', 'Giriş müziği (sadece açılışta)', 'Müzik'], ['epic', 'Savaş müziği (canavar arenası / battle royale)', 'Müzik'], ['dressMus', 'Kıyafet odası müziği', 'Müzik'], ['dungeonMus', 'Zindan müziği', 'Müzik'], ['birdsAmb', 'Köyde sürekli kuş cıvıltısı', 'Müzik'],
+  ['sftMus', 'SFT müziği (haritaya göre)', 'Müzik'], ['introMus', 'Giriş müziği (sadece açılışta)', 'Müzik'], ['epic', 'Savaş müziği (canavar arenası / battle royale)', 'Müzik'], ['dressMus', 'Kıyafet odası müziği', 'Müzik'], ['dungeonMus', 'Zindan müziği', 'Müzik'], ['birdsAmb', 'Köyde sürekli kuş cıvıltısı', 'Müzik'],
   ['pour', 'Çay koyma', 'Ev'], ['sip', 'Çay yudumlama', 'Ev'], ['sizzle', 'Yemek pişirme', 'Ev'], ['eat', 'Yemek yeme', 'Ev'], ['sweep', 'Süpürme', 'Ev'], ['doorbell', 'Kapı zili / telefon', 'Ev'], ['sleep', 'Uyku / sabah', 'Ev'],
   ['robostep', 'Robot kol adımları', 'Robotik çanta'], ['robohit', 'Robot kol vuruşu', 'Robotik çanta'], ['laser', 'Lazer', 'Robotik çanta'], ['zap', 'Lazer başlangıcı', 'Robotik çanta'], ['roboarm', 'Kolların açılıp kapanması', 'Robotik çanta'],
   ['throw', 'Fırlatma', 'Eşyalar'], ['boom', 'Patlama', 'Eşyalar'], ['magic', 'Sihir', 'Eşyalar'], ['guitar', 'Gitar', 'Eşyalar'], ['skate', 'Kaykay', 'Eşyalar'],
@@ -3659,7 +3660,7 @@ function createStickman(bodyColor, headColor = 0xf4f4f4) {
     return { hip, kn };
   };
   const R0 = { stick, hips, torso, neck, look, head, armL: makeArm(1), armR: makeArm(-1), legL: makeLeg(1), legR: makeLeg(-1),
-           phase: 0, idleT: Math.random() * 10, breathW: 0, punch: null, recoil: 0, kickT: 0, bodyMat: mat, headMat };
+           eyes: head.children.slice(0, 2), phase: 0, idleT: Math.random() * 10, breathW: 0, punch: null, recoil: 0, kickT: 0, bodyMat: mat, headMat };
   STK.push(R0); return R0;   // 🚀 RTX: 3D model giydirilebilsin
 }
 
@@ -3691,6 +3692,47 @@ function animateStick(r, dt, o) {   // 🦴 karakter stüdyosu kancası: kemik b
   animateStick0(r, dt, o);
   if (r.post) r.post(r, dt, o);
 }
+// kalçadan yere: en uzağa inen ayağın yüksekliği (ayaklar hep yere basar, gövde kendiliğinden inip kalkar)
+const legDrop = r => { const f = L => .47 * (Math.cos(L.hip.rotation.x) + Math.cos(L.hip.rotation.x + L.kn.rotation.x)); return Math.max(f(r.legL), f(r.legR)) + .06; };
+const rotTo = (j, ax, v, w) => { j.rotation[ax] += (v - j.rotation[ax]) * w; };
+const newLife = () => ({ t: 0, ph: Math.random() * 6, ex: 0, bl: 2, wk: 0, ws: 1, wsT: 3, w: 0, lt: 2, on: false, ly: 0, lp: 0, y: 0, p: 0, g: null, gT: 4 });
+const GEST = { stretch: 3.8, yawn: 3.2, neck: 3, shrug: 2.4 };
+function lifePose(r, dt, o, idle) {   // 🫁 nefes, ağırlık değiştirme, bakınma, esneme, göz kırpma
+  const F = r.life, L = THREE.MathUtils.lerp, ss = THREE.MathUtils.smoothstep, { hips, torso, neck, armL, armR, legL, legR } = r;
+  F.ex = THREE.MathUtils.clamp(F.ex + dt * (o.running && o.speed > 3 ? .1 : -.07), 0, 1);   // koşunca nefes nefese kalır
+  F.ph += dt * L(1.4, 4.6, F.ex); const b = .5 + .5 * Math.sin(F.ph + .45 * Math.sin(F.ph)), G = F.g, gq = G ? G.t / GEST[G.k] : 0;
+  F.bl -= dt; if (F.bl < 0 && F.bl + dt >= 0) F.wk = idle && Math.random() < (r === playerRig && lookMode === 'face' ? .5 : .12) ? 1 + (Math.random() * 2 | 0) : 0;   // 😉 arada tek gözle (yüzüne bakınca daha sık)
+  if (F.bl < -(F.wk ? .36 : .11)) F.bl = Math.random() < .16 ? .16 : 1.5 + Math.random() * 4;
+  const shut = F.bl < 0, doze = G && (G.k === 'yawn' || G.k === 'stretch') && gq > .15 && gq < .8;
+  r.eyes.forEach((e, i) => { e.scale.y = doze || shut && (!F.wk || F.wk === i + 1) ? .14 : 1; });
+  if (r === playerRig) BL.torso.scale.set(BODY.torsoW * (1 + .035 * b), SKEL.torso, BODY.torsoD * (1 + L(.09, .2, F.ex) * b));   // göğüs şişer, iner
+  if (shut && F.wk && idle) rotTo(neck, 'z', F.wk === 1 ? -.16 : .16, .5);
+  if (!idle) { F.t = 0; F.g = null; F.on = false; F.lt = 1.6; F.y = F.p = F.w = 0; return; }
+  F.t += dt; const bw = r.breathW, busy = r.armsOn || r.punch || r.still || o.sq > .05;
+  armL.sh.position.y = armR.sh.position.y = .54 + bw * b * L(.02, .045, F.ex);
+  torso.rotation.x += bw * (.2 * F.ex - .035 * b); neck.rotation.x -= bw * (.16 * F.ex - .03 * b);
+  if ((F.wsT -= dt) < 0) { F.wsT = 4 + Math.random() * 6; F.ws = F.ws > 0 ? -1 : 1; } F.w = L(F.w, F.ws, 1 - Math.exp(-1.5 * dt));   // ağırlığını bir bacağa verir
+  const w = F.w * bw, hx = .035 * w, hz = -.03 * w, fr = w > 0 ? legR : legL, a = Math.abs(w); hips.position.x = hx; hips.rotation.z = hz; torso.rotation.z = -hz * 2.2; neck.rotation.z += hz;
+  for (const q of [legL, legR]) q.hip.rotation.z -= hz + hx; fr.kn.rotation.x += .3 * a; fr.hip.rotation.x -= .15 * a; fr.hip.rotation.z += (fr === legL ? .05 : -.05) * a;
+  if ((F.lt -= dt) < 0) { F.on = !F.on; const s = Math.random() < .5 ? -1 : 1; F.ly = F.on ? s * (.35 + Math.random() * .6) : 0; F.lp = F.on ? Math.random() * .3 - .14 : 0; F.lt = F.on ? 1 + Math.random() * 1.6 : 2.5 + Math.random() * 4.5; }   // 👀 sağa sola bakınır
+  const kl = 1 - Math.exp(-5 * dt), hd = r.look.rotation.y; F.y = L(F.y, F.ly, kl); F.p = L(F.p, F.lp, kl); const ny = THREE.MathUtils.clamp(F.y + hd, -1.15, 1.15) - hd;
+  neck.rotation.y += ny * .75; torso.rotation.y += ny * .2; neck.rotation.x += F.p;
+  if (busy || o.arms) { F.g = null; return; }
+  if (!G) { if (F.t > 5 && (F.gT -= dt) < 0) { const K = Object.keys(GEST); F.g = { k: K[Math.random() * K.length | 0], t: 0 }; F.gT = 7 + Math.random() * 11; } return; }
+  G.t += dt; if (gq >= 1) { F.g = null; return; }
+  const e = ss(gq, 0, .22) * (1 - ss(gq, .76, 1)), A = [[armL, 1], [armR, -1]], sw = Math.sin(gq * Math.PI * 4);
+  if (G.k === 'stretch') { for (const [q, s] of A) { rotTo(q.sh, 'x', -.12, e); rotTo(q.sh, 'z', s * 2.98, e); rotTo(q.el, 'x', -.22, e); } torso.rotation.x -= .15 * e; neck.rotation.x -= .34 * e; torso.rotation.z += .24 * sw * e; hips.rotation.z -= .05 * sw * e; }   // 🙆 gerinir, iki yana esner
+  else if (G.k === 'yawn') { rotTo(armR.sh, 'x', -1.2, e); rotTo(armR.sh, 'z', .38, e); rotTo(armR.el, 'x', -2.28, e); rotTo(armL.sh, 'z', .34, e); neck.rotation.x -= .36 * e; torso.rotation.x -= .1 * e; for (const [q] of A) q.sh.position.y += .025 * e; }   // 🥱 elini ağzına götürür
+  else if (G.k === 'neck') { const c = gq * Math.PI * 4; neck.rotation.z += .36 * Math.sin(c) * e; neck.rotation.x += (.12 + .22 * Math.cos(c)) * e; rotTo(armR.sh, 'z', -.3, e * .5); }   // boynunu çevirir
+  else for (const [q, s] of A) { q.sh.position.y += .05 * Math.max(0, sw) * e; q.sh.rotation.x += .35 * Math.cos(gq * Math.PI * 4) * e; rotTo(q.el, 'x', -.5, e); q.sh.rotation.z += s * .12 * e; }   // omuz silker, gevşer
+}
+function heroPose(r, t) {   // 🦸 kahraman inişi: bir diz ve yumruk yerde, öbür kol geride; baş önce eğik, sonra kalkar
+  const ss = THREE.MathUtils.smoothstep, w = Math.min(1, t / .06) * (1 - ss(t, .95, 1.45)), up = ss(t, .38, .72), j = Math.sin(t * 60) * .03 * Math.max(0, 1 - t * 5), S = (q, x, y, z) => { rotTo(q, 'x', x, w); rotTo(q, 'y', y, w); rotTo(q, 'z', z, w); };
+  S(r.hips, 0, -.25, 0); S(r.torso, 1.1 + j - .12 * up, -.1, .1); S(r.neck, .35 - 1.15 * up, .3 * up, 0);
+  S(r.legL.hip, -1.55, 0, .28); S(r.legL.kn, 1.65, 0, 0); S(r.legR.hip, .3, 0, -.12); S(r.legR.kn, 1.85, 0, 0);
+  S(r.armR.sh, -1.16 + .1 * up, 0, .1); S(r.armR.el, -.04, 0, 0); S(r.armL.sh, 1.05, 0, .95 + j); S(r.armL.el, -.3, 0, 0);
+  r.hips.position.y += (.54 - r.hips.position.y) * w; r.hips.position.x *= 1 - w;
+}
 function animateStick0(r, dt, o) {
   if (r.rtx && r.rtx(dt, o)) return;   // 🚀 RTX: 3D model kendi animasyonunu oynatır
   const { hips, torso, neck, armL, armR, legL, legR } = r;
@@ -3704,9 +3746,13 @@ function animateStick0(r, dt, o) {
   const idle = !o.sliding && !o.down && !o.airborne && !o.fly && o.speed <= 0.2;
   r.breathW = THREE.MathUtils.lerp(r.breathW, idle ? 1 : 0, 1 - Math.exp(-4 * dt));
   armL.sh.position.y = armR.sh.position.y = .54 + r.breathW * (Math.sin(r.idleT * 2) * .5 + .5) * .035;
-  // Bacakları yana açma (sadece havada süzülürken)
-  const legZ = o.fly === 'hover' ? .22 : 0;
-  setJ(legL.hip, 'z', legZ, k); setJ(legR.hip, 'z', -legZ, k);
+  const ground = !o.sliding && !o.down && !o.airborne && !o.fly && !o.sit && !o.gsit && !o.crouch, loco = ground && o.speed > .2, L = THREE.MathUtils.lerp;
+  r.locoK = L(r.locoK || 0, loco ? 1 : 0, 1 - Math.exp(-6 * dt));
+  if (o.airborne && !o.fly) r.airV = o.vy; else if (r.airV != null) { r.landW = THREE.MathUtils.clamp((-r.airV - 2) / 13, 0, 1); r.airV = null; } r.landW = (r.landW || 0) * Math.exp(-7 * dt);   // yere inince dizler yaylanır
+  if (!loco) {
+    const legZ = o.fly === 'hover' ? .22 : 0;   // Bacakları yana açma (sadece havada süzülürken)
+    setJ(legL.hip, 'z', legZ, k); setJ(legR.hip, 'z', -legZ, k); setJ(hips, 'z', 0, k); setJ(torso, 'z', 0, k); setJ(neck, 'z', 0, k); hips.position.x = L(hips.position.x, 0, k);
+  }
 
   if (o.sit) {
     // Sandalyede oturma: kalça oturak hizasında, uyluklar yatay, eller kucakta
@@ -3770,8 +3816,14 @@ function animateStick0(r, dt, o) {
     hips.position.y = THREE.MathUtils.lerp(hips.position.y, 1.0, ks);
     return;
   }
-  setJ(neck, 'x', o.fly === 'super' ? -.9 : 0, k); setJ(torso, 'y', 0, k);
-  if (o.fly === 'super') {
+  if (!loco) { setJ(neck, 'x', o.fly === 'super' ? -.9 : o.fly === 'dive' ? -.7 : 0, k); setJ(torso, 'y', 0, k); }
+  let gy = 0;   // yerdeyken kalça yüksekliği
+  if (o.fly === 'dive') {   // 🦅 dalış: baş aşağı, kollar geride, bacaklar bitişik ve titrer
+    const kf = 1 - Math.exp(-9 * dt), w = Math.sin(r.idleT * 26) * .05;
+    for (const [q, s] of [[armL, 1], [armR, -1]]) { setJ(q.sh, 'x', .42 + w * s, kf); setJ(q.sh, 'z', s * .3, kf); setJ(q.el, 'x', -.06, kf); }
+    setJ(legL.hip, 'x', .06 + w, kf); setJ(legR.hip, 'x', .06 - w, kf); setJ(legL.kn, 'x', .16, kf); setJ(legR.kn, 'x', .06, kf);
+    setJ(torso, 'x', -.06, kf); setJ(hips, 'y', 0, kf); hips.position.y = L(hips.position.y, 1, kf);
+  } else if (o.fly === 'super') {
     // Süpermen: gövde yatay (karakterin tamamı eğilir), sağ yumruk önde, sol kol yanda, bacaklar geride
     const kf = 1 - Math.exp(-10 * dt), w = Math.sin(r.idleT * 6) * .04;
     setJ(armR.sh, 'x', -3.0, kf); setJ(armR.sh, 'z', .05, kf); setJ(armR.el, 'x', 0, kf);
@@ -3790,40 +3842,35 @@ function animateStick0(r, dt, o) {
     setJ(legL.kn, 'x', .2, kf); setJ(legR.kn, 'x', .2, kf);
     setJ(torso, 'x', 0, kf); setJ(hips, 'y', 0, kf);
     hips.position.y = THREE.MathUtils.lerp(hips.position.y, 1.0 + b * .03, kf);
-  } else if (o.airborne) {
-    const up = o.vy > 0;
-    setJ(legL.hip, 'x', -0.9, k); setJ(legL.kn, 'x', 1.4, k);
-    setJ(legR.hip, 'x', 0.35, k); setJ(legR.kn, 'x', 0.6, k);
-    setJ(armL.sh, 'x', up ? -0.6 : 0.2, k); setJ(armR.sh, 'x', up ? -0.6 : 0.2, k);
-    setJ(armL.sh, 'z', 1.1, k); setJ(armR.sh, 'z', -1.1, k);
-    setJ(armL.el, 'x', -0.5, k); setJ(armR.el, 'x', -0.5, k);
-    setJ(torso, 'x', 0.1, k); setJ(hips, 'y', 0, k);
-    hips.position.y = THREE.MathUtils.lerp(hips.position.y, 1.0, k);
-  } else if (o.speed > 0.2) {
-    const running = o.running;
-    r.phase += dt * o.speed * (running ? 1.7 : 2.4);
-    const amp = running ? 1.0 : 0.6;
-    const s = Math.sin(r.phase), c = Math.cos(r.phase);
-    setJ(legL.hip, 'x', -s * amp, k); setJ(legR.hip, 'x', s * amp, k);
-    setJ(legL.kn, 'x', Math.max(0, c) * amp * 1.5 + .1, k);
-    setJ(legR.kn, 'x', Math.max(0, -c) * amp * 1.5 + .1, k);
-    setJ(armL.sh, 'x', s * amp * .9, k); setJ(armR.sh, 'x', -s * amp * .9, k);
-    setJ(armL.sh, 'z', .12, k); setJ(armR.sh, 'z', -.12, k);
-    setJ(armL.el, 'x', running ? -1.4 : -.35, k); setJ(armR.el, 'x', running ? -1.4 : -.35, k);
-    setJ(torso, 'x', running ? .28 : .06, k);
-    setJ(hips, 'y', s * .12, k);
-    setJ(neck, 'y', 0, k);
-    hips.position.y = THREE.MathUtils.lerp(hips.position.y, 1.0 + Math.abs(c) * (running ? .09 : .045) - (running ? .05 : 0), kp);
+  } else if (o.airborne) {   // ⤒ havada: gerilerek kalkar, tepede toplanır, inerken bacaklarını yere uzatır
+    const v = THREE.MathUtils.clamp((o.vy || 0) / 6.5, -1.6, 1.4), up = THREE.MathUtils.clamp(v * 1.3 - .25, 0, 1), dn = THREE.MathUtils.clamp(-v * .9 - .2, 0, 1), md = 1 - up - dn, ka = 1 - Math.exp(-20 * dt), fl = Math.sin(r.idleT * 11) * .14 * dn;
+    setJ(legL.hip, 'x', -.55 * up - 1.05 * md - .5 * dn + fl * .5, ka); setJ(legL.kn, 'x', .5 * up + 1.45 * md + .55 * dn, ka);
+    setJ(legR.hip, 'x', .38 * up + .1 * md - .12 * dn - fl * .5, ka); setJ(legR.kn, 'x', .3 * up + 1.05 * md + .4 * dn, ka);
+    for (const [q, s] of [[armL, 1], [armR, -1]]) { setJ(q.sh, 'x', -2.75 * up - .9 * md - .2 * dn + fl * s, ka); setJ(q.sh, 'z', s * (.55 * up + 1.15 * md + 1.7 * dn + fl), ka); setJ(q.el, 'x', -.5 * up - .7 * md - .45 * dn, ka); }
+    setJ(torso, 'x', -.1 * up + .16 * md + .1 * dn, ka); setJ(hips, 'y', 0, ka);
+    hips.position.y = L(hips.position.y, 1.0, ka);
+  } else if (loco) {   // 🏃 yürüyüş / koşu: kalça, diz, kol, omuz, leğen ve baş birbirine bağlı; ağırlık her adımda basan ayağın üstüne geçer
+    const sp = o.speed, w = r.runW = L(r.runW || 0, o.running ? 1 : 0, 1 - Math.exp(-6 * dt)), aw = Math.min(1.12, .35 + sp * .2), ar = THREE.MathUtils.clamp(sp / 8, .75, 1.2), kk = 1 - Math.exp(-(12 + 30 * r.locoK) * dt), pz = x => x > 0 ? x : 0;
+    r.phase += dt * L(1.34 * sp / Math.sin(.05 + .5 * aw), 3.4 + sp * 1.2, w);   // adım sıklığı adım boyuna göre: ayak yerde kaymaz
+    const p = r.phase, s = Math.sin(p), c = Math.cos(p), hy = -s * L(.09, .16, w), ty = s * L(.19, .36, w), hz = -c * L(.05, .065, w), tz = c * L(.085, .13, w), hx = -c * L(.026, .034, w), tx = L(.05, .17 + .06 * ar, w) + Math.cos(2 * p) * L(.012, .04, w);
+    for (const [q, d] of [[legL, 1], [legR, -1]]) {   // d: sağ bacak yarım tur geride
+      const S = s * d, sw = pz(Math.cos(p + L(.35, .45, w)) * d) ** 1.15, st = pz(-Math.cos(p + L(1.07, .35, w)) * d);
+      setJ(q.hip, 'x', L(-.05 - .5 * aw * S, -.2 - .75 * ar * S - .12 * c * d, w), kk); setJ(q.kn, 'x', L(.06 + .95 * aw * sw + .14 * aw * st ** 3, .25 + 1.6 * ar * sw + .6 * st * st, w), kk); setJ(q.hip, 'z', -hz - hx, kk);
+    }
+    for (const [q, d] of [[armL, 1], [armR, -1]]) { const S = s * d; setJ(q.sh, 'x', L(.5 * aw * S, .8 * ar * S + .1, w), kk); setJ(q.sh, 'z', d * L(.11, .2 - .2 * pz(-S), w), kk); setJ(q.el, 'x', L(-.2 - .38 * aw * pz(-S), -1.5 + .4 * S, w), kk); }
+    setJ(hips, 'y', hy, kk); setJ(torso, 'y', ty, kk); setJ(hips, 'z', hz, kk); setJ(torso, 'z', tz, kk); setJ(torso, 'x', tx, kk); setJ(neck, 'x', -tx * .75, kk); setJ(neck, 'y', -(hy + ty) * .8, kk); setJ(neck, 'z', -(hz + tz) * .7, kk);
+    hips.position.x = L(hips.position.x, hx, kk); gy = L(.39 + .6 * legDrop(r), Math.max(.93 - .05 * Math.cos(2 * p), legDrop(r) - .02), w);
   } else {
     const b = Math.sin(r.idleT * 2);
-    setJ(legL.hip, 'x', 0, k); setJ(legR.hip, 'x', 0, k);
-    setJ(legL.kn, 'x', .05, k); setJ(legR.kn, 'x', .05, k);
-    setJ(armL.sh, 'x', 0, k); setJ(armR.sh, 'x', 0, k);
-    setJ(armL.sh, 'z', .12 + b * .03, k); setJ(armR.sh, 'z', -.12 - b * .03, k);
-    setJ(armL.el, 'x', -.15, k); setJ(armR.el, 'x', -.15, k);
-    setJ(torso, 'x', b * .02, k); setJ(hips, 'y', 0, k);
-    setJ(neck, 'y', 0, k);
-    hips.position.y = THREE.MathUtils.lerp(hips.position.y, 1.0 + b * .008, k);
+    setJ(legL.hip, 'x', 0, k); setJ(legR.hip, 'x', 0, k); setJ(legL.kn, 'x', .05, k); setJ(legR.kn, 'x', .05, k);
+    setJ(armL.sh, 'x', 0, k); setJ(armR.sh, 'x', 0, k); setJ(armL.sh, 'z', .12 + b * .03, k); setJ(armR.sh, 'z', -.12 - b * .03, k); setJ(armL.el, 'x', -.15, k); setJ(armR.el, 'x', -.15, k);
+    setJ(torso, 'x', b * .02, k); setJ(hips, 'y', 0, k); setJ(neck, 'y', 0, k); gy = legDrop(r);
+  }
+  if (r.life) lifePose(r, dt, o, ground && !loco);
+  if (ground) {   // zıplamadan önce gerilme, inişte yaylanma: dizler bükülür, ayaklar yerde kalır
+    const q = Math.max(o.sq || 0, r.landW), jump = (o.sq || 0) >= r.landW;
+    if (q > .01) { for (const g of [legL, legR]) { g.hip.rotation.x -= .95 * q; g.kn.rotation.x += 1.75 * q; } torso.rotation.x += .45 * q; neck.rotation.x -= .3 * q; for (const [g, s] of [[armL, 1], [armR, -1]]) { g.sh.rotation.x += (jump ? .85 : -.1) * q; g.sh.rotation.z += s * (jump ? .1 : .5) * q; g.el.rotation.x -= .35 * q; } gy = legDrop(r); }
+    hips.position.y = L(hips.position.y, gy, 1 - Math.exp(-(loco ? 45 : 28) * dt));
   }
 
   // Topa vuruş (çocuklar): sağ bacak öne savrulur
@@ -3891,6 +3938,7 @@ function animateStick0(r, dt, o) {
     hips.position.y = THREE.MathUtils.lerp(hips.position.y, 1.0 - .45 * q, kr);
   }
   if (o.arms) applyArms(r, o.arms, dt, armBase);
+  if (o.hero > 0) heroPose(r, o.hero);
 }
 
 // Oyuncu
@@ -7592,6 +7640,7 @@ const BJ = (() => {   // eklem küreleri: normalde uzuv uçlarıyla aynı boyda 
 })();
 const EYE_MAT = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .35 });
 for (const c of playerRig.head.children) if (c.isMesh && c.geometry.type === 'SphereGeometry') c.material = EYE_MAT;
+playerRig.life = newLife();
 function applyEyes() {
   EYE_MAT.color.set(EYE.col);
   EYE_MAT.emissive.set(EYE.col); EYE_MAT.emissiveIntensity = EYE.glow * 2.2;
@@ -9252,6 +9301,7 @@ function keyAction(code) {
   if (giant && gpKey(code)) return;
   if (giant && !flyingNow && giantKey(code)) return;
   if (code === 'KeyJ' && inCity && !giant && !RIDE.on) { const n = cyTalkNear(2.8); if (n) { cyTalkOpen(n); return; } }
+  if (code === 'KeyP' && INV.eq !== 'robo' && !inRoyale) { openInv(true); return; }   // 🚘 araçlar (robotik kollarda P: ultra)
   if (vehKey(code)) return;   // araba / ejderha sürerken
   if (inRoyale && brKey(code)) return;
   if (INV.eq === 'wand' && !inRoyale && wandKey(code)) return;   // 🪄 K nişan · R büyü · X boyları sıfırla
@@ -9317,6 +9367,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
   if (e.repeat) return;
   if ((e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') && !e.ctrlKey && !e.metaKey && !e.altKey && !GV.on && !(window.__meka && __meka.VR && __meka.VR.m >= 2) && !(window.__cos && __cos.swOn()) && !(e.target.closest && e.target.closest('input,textarea,select'))) { mobToggle(); return; }   // 📱 0: mobil mod (VR modlarında 0 bileği çevirir, kozmik kılıçta kılıçları kapatır)
+  if (e.key === ',' && e.code !== 'NumpadDecimal' && !e.ctrlKey && started && !paused && !photoMode && !ADM.open && !(e.target.closest && e.target.closest('input,textarea,select'))) { charReset(); return; }   // 🔄 virgül: karakteri sıfırla
   if ((e.key === "'" || e.key === '+' || e.key === '-') && window.__cos && __cos.handsOn() && started && !paused && !photoMode && !INV.open && !ADM.open) { __cos.handsKey(e.key); return; }   // ✋ ' koru · + / − el boyu
   if (e.key === '.' && giant && window.__cos && started && !paused && !photoMode && !INV.open && !ADM.open && __cos.aptTry()) return;   // 🏢 dev: binanın içine el sok
   if ((e.key === '.' || e.code === 'NumpadDecimal') && window.__cos && __cos.swOn() && started && !paused && !photoMode && !INV.open && !ADM.open) { __cos.mergeKey(); return; }   // 🗡️ nokta: kılıçlar birleşip dev kılıç olur
@@ -9324,7 +9375,7 @@ addEventListener('keydown', e => {
   if (e.key === "'" && !HR.on && !giant && started && !paused && !photoMode && !INV.open && !ADM.open) { if (!vehKey('Quote')) roboTitan(); return; }   // kesme işareti: Titan
   if (e.code === 'Tab') { tabPressed(); return; }
   if (photoMode) { if (e.code === 'Enter' || e.code === 'KeyP') takePhoto(); return; }
-  if (INV.open) { if (e.code === 'KeyI' || e.code === 'Escape') closeInv(); return; }
+  if (INV.open) { if (e.code === 'KeyI' || e.code === 'Escape' || (e.code === 'KeyP' && INV.car)) closeInv(); return; }
   if (paused) { if (e.code === 'KeyF') toggleFullscreen(); return; }
   if (e.code === 'Backquote' || e.code === 'F4') { e.preventDefault(); fpToggle(); return; }   // 👁️ 1. şahıs aç / kapa
   if (RACE_LOCK) { if (window.__mac && __mac.key && __mac.key(e.code)) return; if (window.__meka && __meka.on()) __meka.key(e.code); else if (window.__race) __race.key(e.code); return; }   // 🏎️ yarışta tuşlar arabaya · 🤖 mekada tuşlar mekaya
@@ -9691,7 +9742,7 @@ let pinchD = 0;
 const joyBase = $('joyBase'), joyKnob = $('joyKnob');
 /* 📱 0 tuşu: bilgisayarda mobil mod aç / kapat. Mobil modda fare parmak yerine geçer (joystick, kamera, düğmeler). */
 let mobPC = false, pcTxt = null;
-const MOB_TXT = ['ovText', 'ovSub', 'btnInv', 'gHelp', 'boost'];
+const MOB_TXT = ['ovText', 'ovSub', 'btnInv', 'btnCar', 'gHelp', 'boost'];
 for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) addEventListener(ev, e => { if (mobPC && e.pointerType === 'mouse') Object.defineProperty(e, 'pointerType', { value: 'touch' }); }, true);
 function mobToggle() {
   clearInputs();
@@ -9703,14 +9754,14 @@ function mobToggle() {
   } else { mobPC = true; enableTouch(); canvas.style.cursor = ''; if (isLocked()) document.exitPointerLock(); }
   if (started) showMsg(adT(touchMode ? '📱 Mobil mod · 0: bilgisayar modu' : '🖥️ Bilgisayar modu · 0: mobil mod'), 2);
 }
-Object.assign(L_EN, { '📱 Mobil mod · 0: bilgisayar modu': '📱 Mobile mode · 0: PC mode', '🖥️ Bilgisayar modu · 0: mobil mod': '🖥️ PC mode · 0: mobile mode' });
+Object.assign(L_EN, { '🚘 Araçlar': '🚘 Vehicles', '🔄 Karakter sıfırlandı': '🔄 Character reset', '🔥 FALCON YUMRUK!': '🔥 FALCON PUNCH!', 'SFT müziği (haritaya göre)': 'SFT music (by map)', '📱 Mobil mod · 0: bilgisayar modu': '📱 Mobile mode · 0: PC mode', '🖥️ Bilgisayar modu · 0: mobil mod': '🖥️ PC mode · 0: mobile mode' });
 function enableTouch() {
   if (touchMode) return;
   pcTxt = MOB_TXT.map(id => $(id).innerHTML);
   touchMode = true; document.body.classList.add('touch');
   $('ovText').textContent = started ? 'Devam etmek için dokun' : 'Başlamak için dokun';
   $('ovSub').textContent = 'Sol taraf: yürü · 🏃 Koş: aç / kapat · Kırmızı ve 🕊️ düğmeleri: basılı tutup kaydırarak nişan al · Sağ taraf: kamera · 🎒 Envanter';
-  $('btnInv').textContent = '🎒';
+  $('btnInv').textContent = '🎒'; $('btnCar').textContent = '🚘';
   $('gHelp').innerHTML = '💥 elle ez · 🦶 tepin · 👣 yürürken ez · ✋ uzan, al / bırak (ağaç da) · elindeyken 💥 fırlat · 👆 yere otur · 🛌 sırtüstü uzan';
   $('boost').textContent = '⚡ Hızlanma — 🏃 çok hızlı · 🛑 kapat';
 }
@@ -9901,9 +9952,11 @@ function makeItemThumbs() {
 }
 function renderInv() {
   if (!INV.thumbs) makeItemThumbs();
-  $('invGrid').innerHTML = (window.__arac ? __arac.invHtml() : '') + ITEMS.map(it => `<button class="icard${it.id === INV.eq ? ' on' : ''}" data-it="${it.id}"><span class="ith">${INV.thumbs[it.id] ? `<img src="${INV.thumbs[it.id]}" alt="">` : it.icon}</span><b>${it.icon} ${it.name}</b><small>${it.desc}</small></button>`).join('');
+  const car = INV.car && window.__arac; $('invT').textContent = adT(car ? '🚘 Araçlar' : '🎒 Envanter'); $('invK').textContent = car ? 'P' : 'I'; document.querySelector('#inv .ihint').style.display = car ? 'none' : '';
+  $('invGrid').innerHTML = car ? __arac.invHtml() : ITEMS.map(it => `<button class="icard${it.id === INV.eq ? ' on' : ''}" data-it="${it.id}"><span class="ith">${INV.thumbs[it.id] ? `<img src="${INV.thumbs[it.id]}" alt="">` : it.icon}</span><b>${it.icon} ${it.name}</b><small>${it.desc}</small></button>`).join('');
 }
-function openInv() {
+function openInv(car) {
+  INV.car = car === true;
   if (!started || photoMode || DRESS.open || TET.open || CINE) return;
   panel.style.display = settingsEl.style.display = 'none'; pauseEl.style.display = 'none'; overlay.style.display = 'none';
   renderInv(); invEl.style.display = 'flex'; INV.open = true; paused = true; clearInputs(); useUp();
@@ -9918,6 +9971,7 @@ invEl.addEventListener('click', e => {
 });
 invEl.addEventListener('mousedown', e => e.stopPropagation());
 $('btnInv').addEventListener('click', e => { e.stopPropagation(); if (INV.open) closeInv(); else openInv(); });
+$('btnCar').addEventListener('click', e => { e.stopPropagation(); if (INV.open) closeInv(); else openInv(true); });
 $('pInv').addEventListener('click', () => { pauseEl.style.display = 'none'; openInv(); });
 $('pAdmin').addEventListener('click', () => { play('ui'); pauseEl.style.display = 'none'; paused = false; panelFromPause = false; clearInputs(); clock.getDelta(); admToggle(true); });   // durdurma menüsünden admin paneli (telefonda da)
 $('btnFull').addEventListener('click', e => { e.stopPropagation(); toggleFullscreen(); });
@@ -10487,8 +10541,60 @@ const auraV = new THREE.Vector3(), trailO = new THREE.Vector3();
 let speedFov = 0;
 const flyDir = new THREE.Vector3();
 let flyTilt = 0, wasFlying = false;
-let slide = null, slideCooldown = 0, dustAcc = 0, camLow = 0, fkick = null; let crouching = false; const JCH = { on: false, t: 0, k: 0 }, JBV = new THREE.Vector3();   // JCH: şarjlı zıplama   // 🦶 fkick: havada kay (Q) = ileri uçan tekme
+let slide = null, slideCooldown = 0, dustAcc = 0, camLow = 0, fkick = null; let crouching = false; const JCH = { on: false, t: 0, k: 0, sq: 0, cy: 0, bf: 0, was: false, pt: null, pk: 0 }, JBV = new THREE.Vector3();   // JCH: şarjlı zıplama   // 🦶 fkick: havada kay (Q) = ileri uçan tekme
 let punch = null, punchSide = -1, shake = 0, elapsed = 0;
+/* 🦅 dalış (uzun düşüş) + 🦸 kahraman inişi · 🔥 falcon yumruk (yumruğa basılı tut) · 🔄 , tuşu: karakteri baştan kur */
+const DLS = { on: false, v: false, t: 0 }, HL = { t: 0 }, FP = { ch: 0, cd: 0, p: new THREE.Vector3() }, CRK = { m: null, t: 0 };
+function diveTick(dt, pos, g, can) {   // her kare, dikey hareketten önce
+  const h = pos.y - g; DLS.t = onGround || flyingNow ? 0 : DLS.t + dt;
+  const ok = can && !onGround && !flyingNow && !giant && !HERO.on && !RIDE.on && !slide && !fkick && !CLIMB.on && !GOR_ON && !RACE_LOCK && !inRoyale && !inAtl && !inSpace && !WEB.mode && !WEB.att && !WEB.fling && !CINE && !(ADM.hover || ADM.ncfly || ADM.featherFall || ADM.zeroG || ADM.gravFlip || ADM.moon) && !(INV.eq === 'balloon' && !BAL.free) && !(INV.eq === 'umbrella' && INV.umb) && g > -10;
+  if (!ok) { DLS.on = DLS.v = false; return; }
+  if (!DLS.on && !DLS.v && vy < -14 && h > 13 && DLS.t > .45) { DLS.on = DLS.v = true; punch = null; play('swing', { heavy: true }); play('boost', { gain: .5 }); }
+  if (DLS.on && h < Math.max(4, -vy * .24)) DLS.on = false;   // yere yaklaşınca doğrulur
+  if (DLS.on && dt > 0) { const F = admFxInit(); for (let i = 0; i < 2; i++) admEmit(F.sp, pos.x + (Math.random() - .5) * 2.6, pos.y + 1 - Math.random() * 2.5, pos.z + (Math.random() - .5) * 2.6, 0, -vy * .35, 0, .9, 1, 1.2, .35, 0, 1); }
+}
+function heroImpact(pos) {   // 🦸 yere çakılış: toz halkası, sarsıntı, çatlak
+  HL.t = .001; DLS.on = DLS.v = false; vel.set(0, 0, 0); shake = Math.max(shake, .6); play('slam', { gain: .9 }); play('land', { k: 1 }); play('boom', { gain: .45 });
+  for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2, s = 6 + Math.random() * 5; spawnDust(pos.x + Math.cos(a) * .6, pos.y, pos.z + Math.sin(a) * .6, .25, .9 + Math.random(), Math.cos(a) * s, Math.sin(a) * s, groundDust()); }
+  shock.position.set(pos.x, pos.y + .06, pos.z); shockT = .55; shockR = 5;
+  if (!CRK.m) { const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = cv.height = 256; const gr = c.createRadialGradient(128, 128, 4, 128, 128, 60); gr.addColorStop(0, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, 256, 256); c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineCap = 'round';
+    const br = (x, y, a, l, w) => { while (l > 0 && w > .4) { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); a += (Math.random() - .5) * .8; x += Math.cos(a) * 9; y += Math.sin(a) * 9; c.lineTo(x, y); c.stroke(); l -= 9; w *= .9; if (Math.random() < .22) br(x, y, a + (Math.random() < .5 ? -.8 : .8), l * .55, w * .7); } }; for (let i = 0; i < 11; i++) br(128, 128, i / 11 * 6.283 + Math.random() * .3, 70 + Math.random() * 45, 5.5);
+    CRK.m = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); CRK.m.renderOrder = 2; scene.add(CRK.m); }
+  const G2 = (x, z) => groundAt(pos.x + x, pos.z + z, pos.y + .5), nx = (G2(-1, 0) - G2(1, 0)) / 2, nz = (G2(0, -1) - G2(0, 1)) / 2;
+  CRK.m.position.set(pos.x, pos.y + .1, pos.z); CRK.m.quaternion.setFromUnitVectors(CRK.up || (CRK.up = new THREE.Vector3(0, 1, 0)), tmp.set(nx, 1, nz).normalize()); CRK.m.visible = true; CRK.t = 5;
+}
+function falconGo(k, dir) {   // 🔥 dolan yumruk fırlar: ileri atılır, önündekilere ağır vurur
+  FP.ch = 0; FP.cd = .5; punch = { t: 0, side: -1, hit: true, dir: dir.clone(), fp: k, n: 0, seen: new Set() }; shake = Math.max(shake, .2 + .25 * k); play('boost', { gain: .8 }); play('punch'); play('fwlaunch', { gain: .5 + .4 * k });
+  if (k > .95) showMsg(adT('🔥 FALCON YUMRUK!'), 1);
+}
+function falconHit(p) {
+  const P = player.position, S = Math.max(1, giantS), k = p.fp, d0 = p.dir, seen = p.seen, inR = (q, r) => { const x = q.x - P.x, z = q.z - P.z, d = Math.hypot(x, z); return d < (2.4 + 1.6 * k) * S + r && (d < .7 || (x * d0.x + z * d0.z) / d > .3); };
+  const fx = q => { shake = Math.max(shake, .45); play('hit', { at: q, gap: .05 }); play('slam', { at: q, gap: .1 }); const F = admFxInit(); for (let i = 0; i < 26; i++) admEmit(F.sp, q.x, q.y + 1.1, q.z, d0.x * 6 + (Math.random() - .5) * 11, Math.random() * 8, d0.z * 6 + (Math.random() - .5) * 11, 3, 1.1 + Math.random(), .25, .5, 9, 1.5); };
+  for (const t of cosTargets()) if (!seen.has(t.id) && inR(t.p, t.r) && P.y + 2.6 * S > t.p.y - .5 && P.y < t.p.y + t.h + 1) { seen.add(t.id); t.hit(45 + 105 * k, d0, 14 + 20 * k); fx(t.p); }
+  if (!inArena) for (const n of npcs) if (npcSolid(n) && n.holder.visible && !seen.has(n) && inR(n.holder.position, .4) && Math.abs(n.holder.position.y - P.y) < 1.8 * S) { seen.add(n); hitNPC(n, d0); n.vel.multiplyScalar(1.5 + 1.6 * k); n.vy = 5 + 4 * k; fx(n.holder.position); }
+  if (inMaker && window.__mk && !p.n) __mk.punch(d0);
+  if (MP.on && MP.set.pvp) for (const id in MP.players) { const q = MP.players[id]; if (id === MP.me.id || seen.has(id) || !q.av || !q.av.holder.visible || !inR(q.av.holder.position, .4)) continue; seen.add(id); mpSend({ t: 'hit', to: id, d: Math.round(16 + 26 * k), x: r2(d0.x), z: r2(d0.z) }); fx(q.av.holder.position); }
+}
+function falconFx(k, n) { HAND.getWorldPosition(FP.p); const F = admFxInit(); for (let i = 0; i < n; i++) admEmit(F.sp, FP.p.x + (Math.random() - .5) * .16, FP.p.y + (Math.random() - .5) * .16, FP.p.z + (Math.random() - .5) * .16, (Math.random() - .5) * 1.6, 1 + Math.random() * 2 * k, (Math.random() - .5) * 1.6, 2.6, .5 + Math.random() * .9, .12, .22 + .2 * k, -2, 1.5); }
+function falconPose(r) {   // gerilme: sağ omuz geride, sol kol önde · vuruş: bütün gövde yumruğun arkasında
+  const p = punch && punch.fp ? punch : null, c = p ? 1 : Math.min(1, FP.ch * 2.2); if (c < .02) return; const w = p ? 1 - THREE.MathUtils.smoothstep(p.t, .3, .5) : THREE.MathUtils.smoothstep(c, 0, 1), h = p ? Math.min(1, p.t / .06) : 0, m = (a, b) => a + (b - a) * h, j = p ? 0 : Math.sin(elapsed * 55) * .03 * FP.ch;
+  rotTo(r.torso, 'y', m(-1.0 + j, .75), w); rotTo(r.torso, 'x', m(.16, .42), w); rotTo(r.neck, 'y', m(.8, -.55), w); rotTo(r.hips, 'y', m(-.35, .25), w);
+  rotTo(r.armR.sh, 'x', m(.85 + j, -1.95), w); rotTo(r.armR.sh, 'z', m(-.35, .12), w); rotTo(r.armR.el, 'x', m(-2.05, -.02), w); rotTo(r.armL.sh, 'x', m(-1.25, .75), w); rotTo(r.armL.sh, 'z', m(-.25, .4), w); rotTo(r.armL.el, 'x', m(-.75, -1.3), w);
+  if (onGround || p) { rotTo(r.legL.hip, 'x', m(-.75, -1.05), w); rotTo(r.legL.kn, 'x', m(.95, 1.0), w); rotTo(r.legR.hip, 'x', m(.45, .75), w); rotTo(r.legR.kn, 'x', m(.5, .2), w); r.hips.position.y += (legDrop(r) - r.hips.position.y) * w; }
+}
+function charReset() {   // 🔄 karakterin bütün durumu ve görünümü baştan kurulur; elindeki eşya gider, canı aynı kalır
+  if (!started || dead || teleporting || CINE || FLY.on || RACE_LOCK || (window.__kontrol && __kontrol.on) || (window.__ed && __ed.ED.on)) return; const T = f => { try { f(); } catch (e) { sftErr(e); } }, r = playerRig, P = player.position, gor = window.__gor && __gor.on();
+  T(() => { if (POSS.n) possEnd(true); }); T(() => { if (PRIDE.n) prideEnd(true); }); T(() => { if (DWARF.on) dwarfSet(false, true); }); T(() => { if (HR.on) hrToggle(false); }); T(() => { if (RIDE.on) rideExit(); }); T(() => { if (gor) __gor.set(false, true); }); T(() => { if (window.__cos && __cos.on()) __cos.deactivate(); }); T(() => { if (BRK.on) brkSet(false); }); T(() => webEnd(false)); T(() => lockEnd()); T(() => { if (carried) dropCarried(false); }); T(() => { if (ROBO.open) toggleRobo(); ROBO.ultra = ROBO.volt = ROBO.titan = false; });
+  T(() => { if (gSit) standUp(); }); giantReq = false; giant = !!(window.__dsim && __dsim.lockG && __dsim.lockG()); sitting = slide = punch = swing = fkick = slam = stomp = grabAct = null; reachK = lieK = flyTilt = 0; boostMode = false; CLIMB.on = false; DLS.on = DLS.v = false; HL.t = FP.ch = 0; JCH.on = false; JCH.t = JCH.k = JCH.sq = 0; JCH.pt = null; slideCooldown = 0; COMP.cheerMe = COMP.sadMe = 0; CHAT.laughMe = 0; T(() => setRunToggle(false)); clearInputs();
+  if (HERO.on) HERO.prevEq = null; T(() => equip('fist')); INV.lastGun = 'pistol'; T(() => { INV.skate = false; }); vel.set(0, 0, 0); vy = 0;
+  giantS = giant ? giantS : BODYSZ.v; charHolder.scale.setScalar(giantS); charHolder.position.set(0, 0, 0); charHolder.rotation.set(0, facing, 0); charHolder.visible = true;
+  if (r._sk) r._sk.sv.length = r._sk.sp.length = 0; for (const j of mpJ(r)) { j.rotation.set(0, 0, 0); j.scale.set(1, 1, 1); for (const a of 'xyz') delete pose[j.uuid + a]; }
+  r.hips.position.set(0, 1, 0); r.torso.position.set(0, 0, 0); for (const a of [r.armL.sh, r.armR.sh]) a.position.set(a.position.x, .54, 0); r.locoK = r.runW = r.landW = 0; r.airV = null; r.life = newLife();
+  T(applyBodyShape); T(applyOutfit); T(applyEyes); T(() => { if (HERO.on) setHero(true, true, HERO.kind); else { heroVisual(true); ANIME.vis = null; animeVisual(); } }); T(() => { SIGMA.idle = 0; }); T(() => { if (gor) __gor.set(true, true); });
+  if (FPT.on) { FPT.on = false; T(fpBtnSync); } dist = 6; pitch = .35; shake = 0;
+  if (!isFinite(P.x + P.y + P.z)) { P.set(curArea.cx, 5, curArea.cz); } P.y = Math.max(P.y, groundAt(P.x, P.z, P.y + 1.5)); onGround = false; touchUIState = '';
+  play('magic'); for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; spawnDust(P.x + Math.cos(a) * .7, P.y + .1, P.z + Math.sin(a) * .7, .2, 2, 0, 0, 0xbfe6ff); } showMsg(adT('🔄 Karakter sıfırlandı'), 1.4);
+}
 let fieldMode = false, shielding = false, shieldAmt = 0, shieldFlash = 0, gunBlend = 0, fireCooldown = 0, hitMarkT = 0, portalFxT = 0;
 let HPMAX = 100; const CHEAT = { spd: 1, jmp: 1, pow: 1, grav: 1 };   // 🎛️ admin hile barları
 const CHEAT_DEF = [['hp', '❤️', 'Can', 'Health', 100, 1000, 50, 100], ['spd', '🏃', 'Hız', 'Speed', .5, 5, .1, 1], ['jmp', '🦘', 'Zıplama', 'Jump', .5, 6, .1, 1], ['pow', '💪', 'Güç (hasar)', 'Power (damage)', 1, 20, .5, 1], ['grav', '🌍', 'Yerçekimi', 'Gravity', .1, 3, .05, 1]];
@@ -11050,7 +11156,7 @@ function doStomp() {
   const n = squashAt(fx, fz, .55 * giantS); try { shatterAt(footB, .6 * giantS, new THREE.Vector3(Math.random() - .5, 0, Math.random() - .5), 1.4); } catch (e) {}
   shake = Math.max(shake, Math.min(1.2, .5 + giantS * .03)); play('stomp');
   if (BOSS.on) bossBlast(fx, player.position.y, fz, R + 1, 110 + giantS * 5);   // 👹
-  shock.position.set(fx, .06, fz); shockT = .55; shock.userData.R = R;
+  shock.position.set(fx, .06, fz); shockT = .55; shockR = R;
   for (let i = 0; i < 46; i++) { const a = Math.random() * Math.PI * 2, r = Math.random() * R * .5; spawnDust(fx + Math.cos(a) * r, 0, fz + Math.sin(a) * r, .4 * giantS / 5, 2.2, Math.cos(a) * 6, Math.sin(a) * 6, groundDust()); }
   if (!inArena && !inHouse && !inMall) for (const c of npcs) {   // ezilmeyip yakında olanlar sarsıntıyla devrilir
     if (c.state === 'held' || c.state === 'thrown' || SQ.has(c.holder)) continue;
@@ -11389,7 +11495,7 @@ function update(dt) {
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   if (CINE) updateCine(dt);
   updateParkour(dt);
-  const ctl = canAct && !CINE && !DRESS.open && !grabAct && !stomp && !TET.open && !HOME.act && !HOME.sleep && !RACE_LOCK && !GOR_ON;
+  const ctl = canAct && !CINE && !DRESS.open && !grabAct && !stomp && !TET.open && !HOME.act && !HOME.sleep && !RACE_LOCK && !GOR_ON && !(HL.t > 0 && HL.t < .42);
   let ix = ctl ? (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) : 0;
   let iz = ctl ? (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) : 0;
   if (ADM.autoRun && ctl && !ix && !iz) iz = 1;   // admin: otomatik yürü
@@ -11520,9 +11626,13 @@ function update(dt) {
   if (useHeld) {
     useHeldT += dt;
     const k = curItem().kind;
-    if ((k === 'melee' || k === 'swing' || (k === 'robo' && !ROBO.open)) && !giant && useHeldT > .3 && (!punch || punch.t > .3) && !swing) punchReq = true;
+    if ((k === 'swing' || (k === 'robo' && !ROBO.open)) && !giant && useHeldT > .3 && (!punch || punch.t > .3) && !swing) punchReq = true;
     if ((k === 'throw' || k === 'cast' || k === 'play' || k === 'pop' || k === 'rocket' || k === 'shout' || (k === 'robo' && ROBO.open)) && useHeldT > .3) actReq = true;
   }
+  FP.cd -= dt;   // 🔥 yumruğa basılı tut: falcon yumruk dolar, bırakınca ya da dolunca fırlar
+  if (useHeld && useHeldT > .24 && curItem().kind === 'melee' && canAct && !giant && !HERO.on && !slide && !fkick && !shielding && !sitting && !RIDE.on && !carried && !CLIMB.on && !(inAtl && window.__atl && __atl.swimOn()) && !(punch && punch.fp) && FP.cd <= 0) {
+    if (!FP.ch) play('fwlaunch', { gain: .35 }); FP.ch = Math.min(1, FP.ch + dt / .85); punch = null; falconFx(FP.ch, 1 + (FP.ch * 3 | 0)); shake = Math.max(shake, .05 * FP.ch); if (FP.ch >= 1) falconGo(1, fwd);
+  } else if (FP.ch) { if (FP.ch > .28 && canAct && !(punch && punch.fp)) falconGo(FP.ch, fwd); else FP.ch = 0; }
   actCd -= dt;
   if (actReq) {   // el bombası, değnek, gitar, elma, robot kol vuruşu
     actReq = false;
@@ -11567,6 +11677,8 @@ function update(dt) {
     if (Math.random() < .6) spawnDust(pos.x - fkick.dir.x * .4, pos.y + .7, pos.z - fkick.dir.z * .4, .25, .8, -fkick.dir.x * 2, -fkick.dir.z * 2, 0xffffff);
     if (fkick.t > .32 || (onGround && fkick.t > .08)) { fkick = null; slideCooldown = .15; }
   }
+  else if (punch && punch.fp && punch.t < .25) { const sp = (15 + 15 * punch.fp) * Math.max(1, Math.sqrt(giantS)) * (1 - punch.t * 1.6); vel.set(punch.dir.x * sp, 0, punch.dir.z * sp); if (vy < -1) vy = -1; }   // 🔥 falcon atılışı
+  else if (DLS.on) vel.lerp(tmp.set(dir.x * (moving ? 13 : 0), 0, dir.z * (moving ? 13 : 0)), 1 - Math.exp(-1.7 * dt));   // 🦅 dalarken süzülerek yön verir
   else if (slide) {
     slide.t += dt;
     const cosK = window.__cos && __cos.on();   // 🔮 kozmik kayma: daha uzun ve hızlı
@@ -11598,7 +11710,7 @@ function update(dt) {
   } else {
     const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 2.2) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1) * (giant ? 1 : FXS.spd));   // ❄️ buz yolunda daha hızlı · 🧩 eşyalar (enerji içeceği, kızak…)
     if (PIT.jumpT > 0) PIT.jumpT -= dt;   // çukura atlayışta havada yön korunur
-    else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) vel.lerp(target, 1 - Math.exp(-(onGround ? 10 * FXS.grip : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt));
+    else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) { if (FP.ch > .05 && onGround) target.multiplyScalar(.35); vel.lerp(target, 1 - Math.exp(-(onGround ? 10 * FXS.grip : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt)); }
   }
   pos.x += vel.x * dt; pos.z += vel.z * dt;
   if (sitting) { pos.x = sitting.x; pos.z = sitting.z; vel.set(0, 0, 0); }          // sandalyede oturuyor
@@ -11614,10 +11726,16 @@ function update(dt) {
   // Dikey hareket: zıplama, uçuş, yerçekimi, kaya tepesine konma
   if (HERO.on) heroVertical(dt, pos, canAct);
   const admSp = !!keys.Space && !ADM.spPrev, admG = onGround; ADM.spPrev = !!keys.Space;
-  const jOK = canAct && onGround && !slide && !shielding && !flying && !giant && !RIDE.on && !HERO.on && !RACE_LOCK && !GOR_ON && !inAtl;   // ⤒ zıpla: dokun = normal, basılı tut = şarj (bar dolar, en fazla 5 kat yükseklik)
-  if (jOK && keys.Space) { JCH.on = true; JCH.t += dt; JCH.k = Math.min(1, Math.max(0, (JCH.t - .2) / 2.4)); if (JCH.k > 0) { vel.x *= .3; vel.z *= .3; if (Math.random() < JCH.k * .4) spawnDust(pos.x, pos.y, pos.z, .25, .3, 0, 0, 0xffffff); } }
-  else if (JCH.on && !(jOK && keys.Space)) { const jm = Math.sqrt(1 + 3.75 * JCH.k), wasK = JCH.k; JCH.on = false; JCH.t = 0; JCH.k = 0; if (jOK) { vy = jm * (ROBO.active ? (ROBO.titan ? 21 : ROBO.volt ? 18 : ROBO.ultra ? 15 : 10.5) : 7.2) * (ADM.jump3 ? 3.5 : ADM.jump ? 2.1 : 1) * CHEAT.jmp * (giantS >= 1 ? Math.sqrt(giantS) : Math.pow(giantS, .3)) * (inSpace ? 2.1 : 1) * (INV.eq === 'web' ? 1.45 : 1); onGround = false; play('jump'); if (INV.eq === 'web' && Math.hypot(vel.x, vel.z) > 6) { vel.x *= 1.12; vel.z *= 1.12; } }   // 🌌 uzayda daha yüksek ve hızlı zıplama · 🕸️ ağ atıcıyla hızlı ve yüksek zıplama
-    if (wasK > .15) { play('boing', { gain: .6 + wasK * .4 }); for (let i = 0; i < 10 + wasK * 25; i++) spawnDust(pos.x, pos.y, pos.z, .4 + wasK, .6 + wasK, 0, 0, 0xffffff); } }
+  JCH.cy = onGround ? .1 : Math.max(0, JCH.cy - dt); JCH.bf = keys.Space && !JCH.was ? .15 : Math.max(0, JCH.bf - dt); JCH.was = !!keys.Space;   // kenardan yeni düştüysen ya da inmeden az önce bastıysan da zıplar
+  const jOK = canAct && (onGround || (JCH.cy > 0 && vy <= 0)) && !slide && !shielding && !flying && !giant && !RIDE.on && !HERO.on && !RACE_LOCK && !GOR_ON && !inAtl && !(HL.t > 0 && HL.t < .35);   // ⤒ zıpla: dokun = normal, basılı tut = şarj (bar dolar, en fazla 5 kat yükseklik)
+  if (jOK && keys.Space && JCH.pt == null) { JCH.on = true; JCH.t += dt; JCH.k = Math.min(1, Math.max(0, (JCH.t - .2) / 2.4)); if (JCH.k > 0) { vel.x *= .3; vel.z *= .3; if (Math.random() < JCH.k * .4) spawnDust(pos.x, pos.y, pos.z, .25, .3, 0, 0, 0xffffff); } }
+  else if (JCH.on || (jOK && onGround && JCH.bf > 0 && !keys.Space && JCH.pt == null)) { JCH.pt = Math.max(0, .1 - JCH.t); JCH.pk = JCH.k; JCH.on = false; JCH.t = JCH.k = JCH.bf = 0; }   // önce hızlıca gerilir
+  if (JCH.pt != null && (JCH.pt -= dt) <= 0) {
+    const wasK = JCH.pk, jm = Math.sqrt(1 + 3.75 * wasK); JCH.pt = null;
+    if (jOK) { vy = jm * (ROBO.active ? (ROBO.titan ? 21 : ROBO.volt ? 18 : ROBO.ultra ? 15 : 10.5) : 7.2) * (ADM.jump3 ? 3.5 : ADM.jump ? 2.1 : 1) * CHEAT.jmp * (giantS >= 1 ? Math.sqrt(giantS) : Math.pow(giantS, .3)) * (inSpace ? 2.1 : 1) * (INV.eq === 'web' ? 1.45 : 1); onGround = false; JCH.cy = 0; HL.t = 0; play('jump'); if (INV.eq === 'web' && Math.hypot(vel.x, vel.z) > 6) { vel.x *= 1.12; vel.z *= 1.12; } for (let i = 0; i < 6; i++) spawnDust(pos.x, pos.y, pos.z, .3, .4, -vel.x * .1, -vel.z * .1, groundDust());
+      if (wasK > .15) { play('boing', { gain: .6 + wasK * .4 }); for (let i = 0; i < 10 + wasK * 25; i++) spawnDust(pos.x, pos.y, pos.z, .4 + wasK, .6 + wasK, 0, 0, 0xffffff); } }
+  }
+  JCH.sq = THREE.MathUtils.lerp(JCH.sq, JCH.on || JCH.pt != null ? .6 + .32 * JCH.k + (JCH.k > 0 ? Math.sin(performance.now() / 45) * .02 * JCH.k : 0) : 0, 1 - Math.exp(-34 * dt));
   { const jb = $('jumpBar'); if (JCH.k > 0) { jb.classList.add('on'); const v = JBV.set(pos.x, pos.y + 2.35 * Math.max(1, giantS), pos.z).project(camera); let x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; if (v.z > 1 || fpBlend > .6) { x = innerWidth / 2; y = innerHeight * .64; } jb.style.transform = `translate(${(x - 40) | 0}px,${(y - 26) | 0}px)`; $('jumpBarF').style.width = (JCH.k * 100).toFixed(1) + '%'; $('jumpBarT').textContent = '⤒ ' + (1 + 4 * JCH.k).toFixed(1) + '×'; } else if (jb.classList.contains('on')) jb.classList.remove('on'); }   // ⤒ şarj barı karakterin üstünde
   if (ADM.airJump && admSp && !admG && canAct && !flying && !giant && !HERO.on && !CLIMB.on && !RIDE.on) { vy = 7.2 * (ADM.jump ? 1.6 : 1); play('jump'); for (let i = 0; i < 10; i++) spawnDust(pos.x, pos.y, pos.z, .35, .5, 0, 0, 0xffffff); }   // admin: havada tekrar zıpla
   let g = giant && !inCity ? terrH(pos.x, pos.z) : groundAt(pos.x, pos.z, pos.y);
@@ -11630,6 +11748,7 @@ function update(dt) {
     else if (pr < PIT.R - .28 && PIT.k > .8) g = -60;
     else if (pr < PIT.OUT - .2 && pos.y > PIT.y - .05) g = Math.max(g, PIT.y + (pr < PIT.R ? (PIT.k > .8 ? .2 : .12) : .2));
   }
+  diveTick(dt, pos, g, canAct);
   if (WEB.mode && webVert(dt, pos)) { /* 🕸️ duvar, tavan, ağda asılı, çekilme, sapan */ }
   else if (CLIMB.on) { pos.y += (ADM.fastClimb ? 10 : giant ? 2.4 * giantS : inCity ? 6 : 3) * dt; vy = 0; onGround = false; }
   else if (inAtl && window.__atl && __atl.swimOn()) { pos.y += vy * dt; onGround = false; const tp = __atl.top(); if (pos.y > tp) { pos.y = tp; vy = Math.min(vy, 0); } }   // 🌊 su altında süzül
@@ -11645,7 +11764,7 @@ function update(dt) {
       const light = INV.eq === 'balloon' && !BAL.free && !giant, umb = INV.eq === 'umbrella' && INV.umb && !giant;
       if (ADM.hover) vy = keys.Space ? 4.5 : keys.KeyC ? -4.5 : vy * Math.exp(-6 * dt);   // admin: havada süzül
       if (ADM.ncfly) vy = ncFlyVy();   // 👻 noclip: baktığın yöne uç (Boşluk yukarı, C aşağı)
-      vy = Math.max(vy - (HERO.on ? heroGrav() : light ? 8.5 : umb && vy < 0 ? 4 : 20) * (ADM.hover || ADM.ncfly ? 0 : ADM.gravFlip ? -.35 : ADM.zeroG ? .05 : ADM.moon ? .28 : ADM.heavyG ? 2.2 : 1) * CHEAT.grav * (inSpace ? 1.35 : 1) * dt, inRoyale && BR.drop === 'fall' ? -40 : -32);
+      vy = Math.max(vy - (HERO.on ? heroGrav() : light ? 8.5 : umb && vy < 0 ? 4 : DLS.v ? 42 : giant || inSpace ? 20 : Math.abs(vy) < 1.8 ? 13 : vy < 0 ? 23 : 20) * (ADM.hover || ADM.ncfly ? 0 : ADM.gravFlip ? -.35 : ADM.zeroG ? .05 : ADM.moon ? .28 : ADM.heavyG ? 2.2 : 1) * CHEAT.grav * (inSpace ? 1.35 : 1) * dt, inRoyale && BR.drop === 'fall' ? -40 : DLS.v ? -62 : -32);
       if (inRoyale && BR.drop === 'glide') vy = THREE.MathUtils.lerp(vy, -5.5, 1 - Math.exp(-3 * dt));
       if (umb && vy < -2) vy = THREE.MathUtils.lerp(vy, -2, 1 - Math.exp(-7 * dt));   // şemsiye: yavaşça süzül
       pos.y += vy * dt;
@@ -11654,8 +11773,8 @@ function update(dt) {
   if (pos.y <= g) {
     if (!onGround && vy < -4 && !flying && !inAtl) play('land', { k: vy < -12 ? 1 : .45, gap: .15 });
     if (!onGround && vy < -12) { for (let i = 0; i < 20; i++) spawnDust(pos.x, g, pos.z, 1, 1.4, 0, 0, groundDust()); shake = Math.max(shake, .2); }
-    const admImp = onGround ? 0 : vy;
-    pos.y = g; vy = 0; onGround = true;
+    const admImp = onGround ? 0 : vy; pos.y = g; if (DLS.v && !onGround && !flying) heroImpact(pos);
+    vy = 0; onGround = true;
     if (!flying && !HERO.on && admImp < -3 && ADM.bounce) { vy = -admImp * .72; onGround = false; pos.y = g + .02; }   // admin: lastik top
     else if (!flying && !HERO.on && admImp < -1 && ADM.bunny && moving) { vy = 7.2; onGround = false; pos.y = g + .02; play('jump', { gap: .1 }); }   // admin: tavşan zıplaması
   }
@@ -11670,7 +11789,7 @@ function update(dt) {
   const wandAim = INV.eq === 'wand' && WAND.aim && !giant && !HERO.on && !RACE_LOCK;   // 🪄 nişan kamerası (K)
   if (sitting) facing += wrapAng(sitting.face - facing) * (1 - Math.exp(-15 * dt));
   else if (!dead) {
-    if ((aiming || wandAim || shielding || HR.on || fpBlend > .5 || FXS.aim || binoOn || ROBO.laser || ROBO.aimT > 0 || (INV.eq === 'water' && mouseHeld && !giant) || (INV.eq === 'torch' && INV.torch && !giant)) && !slide) facing += wrapAng(yaw + Math.PI - facing) * (1 - Math.exp(-25 * dt));
+    if ((aiming || wandAim || shielding || HR.on || fpBlend > .5 || FXS.aim || binoOn || FP.ch > .05 || ROBO.laser || ROBO.aimT > 0 || (INV.eq === 'water' && mouseHeld && !giant) || (INV.eq === 'torch' && INV.torch && !giant)) && !slide) facing += wrapAng(yaw + Math.PI - facing) * (1 - Math.exp(-25 * dt));
     else if (punch || swing) { const pd = (punch || swing).dir; facing += wrapAng(Math.atan2(pd.x, pd.z) - facing) * (1 - Math.exp(-25 * dt)); }
     else if (speed > .3 && !slam) facing += wrapAng(Math.atan2(vel.x, vel.z) - facing) * (1 - Math.exp(-12 * dt));
   }
@@ -11679,9 +11798,11 @@ function update(dt) {
   // Süpermen eğimi: ilerlerken gövde uçuş yönüne yatar (kalça etrafında döner)
   const flyMode = flying ? (moving && !gunMode && !HR.on ? 'super' : 'hover') : null;
   let tiltT = 0;
-  if (flyMode === 'super') tiltT = THREE.MathUtils.clamp(Math.PI / 2 - Math.atan2(vy, Math.hypot(vel.x, vel.z)), .3, 2.6);
+  if (DLS.on) tiltT = THREE.MathUtils.clamp(Math.PI / 2 - Math.atan2(vy, Math.hypot(vel.x, vel.z)), 1.6, 2.85);
+  else if (flyMode === 'super') tiltT = THREE.MathUtils.clamp(Math.PI / 2 - Math.atan2(vy, Math.hypot(vel.x, vel.z)), .3, 2.6);
   else if (inAtl && window.__atl && __atl.swimOn()) tiltT = __atl.tilt();   // 🌊 yüzerken gövde yatar
-  flyTilt = dead ? 0 : THREE.MathUtils.lerp(flyTilt, tiltT, 1 - Math.exp(-6 * dt));
+  flyTilt = dead ? 0 : THREE.MathUtils.lerp(flyTilt, tiltT, 1 - Math.exp(-(DLS.v && !DLS.on ? 16 : 6) * dt)); if (HL.t > 0) { flyTilt = 0; HL.t += dt * (moving && HL.t > .42 ? 3 : 1); if (HL.t > 1.45 || !onGround) HL.t = 0; }
+  if (CRK.t > 0 && (CRK.m.material.opacity = Math.min(.8, (CRK.t -= dt) * .5), CRK.t <= 0)) CRK.m.visible = false;
   if (!dead) {
     charHolder.rotation.x = flyTilt;
     charHolder.position.set(-Math.sin(facing) * Math.sin(flyTilt), 1 - Math.cos(flyTilt), -Math.cos(facing) * Math.sin(flyTilt));
@@ -11702,8 +11823,8 @@ function update(dt) {
   }
   if (punch) {
     punch.t += dt;
-    if (!punch.hit && punch.t >= .1) { punch.hit = true; doPunchHit(punch.dir); }
-    if (punch.t >= PUNCH_TIME) punch = null;
+    if (punch.fp) { falconFx(1, 7); if (punch.n < 4 && punch.t > .05 + punch.n * .065) { falconHit(punch); punch.n++; } if (punch.t > .5 || dead) punch = null; }
+    else { if (!punch.hit && punch.t >= .1) { punch.hit = true; doPunchHit(punch.dir); } if (punch.t >= PUNCH_TIME) punch = null; }
   }
   playerRig.punch = punch;
 
@@ -11735,11 +11856,11 @@ function update(dt) {
     const roboHang = ROBO.lift > .3, skating = INV.skate && INV.eq === 'skate' && !giant;
     if (window.__mac && __mac.ctl()) { try { __mac.pose(playerRig, dt); } catch (e) { sftErr(e); } } else   // 🌟 hikâye sahnesi karakteri oynatır
     if (window.__dsim && __dsim.ctl()) { try { __dsim.pose(playerRig, dt); } catch (e) { sftErr(e); } } else   // 🦶 dev hikâyesi sahnesi
-    (MP.lo = [running && !roboHang && !skating ? 1 : 0, !onGround && !roboHang ? 1 : 0, sitting ? 1 : 0, gSit && gSit.mode === 'sit' && lieK < .3 ? 1 : 0, carried ? 1 : 0, dead || lieK > .3 ? 1 : 0, slide ? 1 : 0, (inRoyale && BR.drop === 'fall' ? 'super' : roboHang && !flyMode ? 'hover' : flyMode) || 0, skating ? 1 : 0,
-      shielding || fieldMode || aiming || wandAim || carried || slam || stomp || reachK || fkick || punch || swing || DRESS.poseT > 0 || (inHome && HOME.arms) || (sitting && inHouse) || COMP.cheerMe > 0 || COMP.sadMe > 0 || CHAT.laughMe > 0 || (INV.eq && INV.eq !== 'fist') ? 1 : 0], MP.loF = FRAME),   // 👥 çok oyunculu: karşı tarafta yürüme animasyonu bu bilgilerle orada üretilir
+    (MP.lo = [running && !roboHang && !skating ? 1 : 0, !onGround && !roboHang ? 1 : 0, sitting ? 1 : 0, gSit && gSit.mode === 'sit' && lieK < .3 ? 1 : 0, carried ? 1 : 0, dead || lieK > .3 ? 1 : 0, slide ? 1 : 0, (inRoyale && BR.drop === 'fall' ? 'super' : roboHang && !flyMode ? 'hover' : DLS.on ? 'dive' : flyMode) || 0, skating ? 1 : 0,
+      shielding || fieldMode || aiming || wandAim || carried || slam || stomp || reachK || fkick || punch || FP.ch > 0 || swing || DRESS.poseT > 0 || (inHome && HOME.arms) || (sitting && inHouse) || COMP.cheerMe > 0 || COMP.sadMe > 0 || CHAT.laughMe > 0 || (INV.eq && INV.eq !== 'fist') ? 1 : 0, r2(HL.t), r2(JCH.sq)], MP.loF = FRAME),   // 👥 çok oyunculu: karşı tarafta yürüme animasyonu bu bilgilerle orada üretilir
     crouching = (keys.KeyQ || window.__sftCrouchTouch) && onGround && !slide && !sitting && !giant && !dead && !flyMode && !roboHang && !carried && !gSit && (speed / giantS) < 5;
     animateStick(playerRig, dt, { speed: roboHang || skating ? 0 : speed / giantS, running: running && !roboHang && !skating, airborne: !onGround && !roboHang, vy, sliding: !!slide, crouch: crouching, down: dead || lieK > .3,
-      shield: shielding, field: fieldMode, gun: aiming || wandAim, rifle: INV.eq === 'rifle', aimPitch: THREE.MathUtils.clamp(pitch * .8 - .05, -1, 1), fly: inRoyale && BR.drop === 'fall' ? 'super' : roboHang && !flyMode ? 'hover' : flyMode,
+      shield: shielding, field: fieldMode, gun: aiming || wandAim, rifle: INV.eq === 'rifle', aimPitch: THREE.MathUtils.clamp(pitch * .8 - .05, -1, 1), fly: inRoyale && BR.drop === 'fall' ? 'super' : roboHang && !flyMode ? 'hover' : DLS.on ? 'dive' : flyMode, sq: JCH.sq, hero: HL.t,
       slamT: slam ? slam.t : null, carry: !!carried, sit: !!sitting, gsit: !!gSit && gSit.mode === 'sit' && lieK < .3, stompT: stomp ? stomp.t : null, reach: reachK, arms: DRESS.poseT > 0 ? DRESS.pose : inHome && HOME.arms ? HOME.arms : sitting && inHouse ? (CHAT.laughMe > 0 ? laughArms(elapsed) : TEA.drinkArms)
                                                   : COMP.cheerMe > 0 ? CHEER_ARMS : COMP.sadMe > 0 ? SAD_ARMS : CHAT.laughMe > 0 && COMP.active ? laughArms(elapsed)
                                                   : !shielding && !slide && !sitting && !gSit && !carried && !dead && !giant && !reachK ? itemArms(THREE.MathUtils.clamp(pitch * .8 - .05, -1, 1)) : null });
@@ -11747,8 +11868,7 @@ function update(dt) {
   if (!charRig && fkick && playerRig) { const r = playerRig, k = Math.min(1, fkick.t / .07) * (1 - Math.max(0, (fkick.t - .24) / .08) * .6), A = fkick.l ? r.legL : r.legR, B = fkick.l ? r.legR : r.legL, sA = fkick.l ? r.armR : r.armL, sB = fkick.l ? r.armL : r.armR, q = fkick.l ? -1 : 1;   // 🦶 uçan tekme pozu (sırayla sağ / sol bacak)
     A.hip.rotation.x = -1.5 * k; A.kn.rotation.x = .04; B.hip.rotation.x = .45 * k; B.kn.rotation.x = 1.75 * k; r.torso.rotation.x = -.38 * k; r.torso.rotation.y = q * .25 * k;
     sA.sh.rotation.set(-.5, 0, q * 1.25 * k); sB.sh.rotation.set(.55, 0, -q * 1.1 * k); sA.el.rotation.x = -.6; sB.el.rotation.x = -.4; }
-  if (!charRig && JCH.k > 0 && playerRig) { const r = playerRig, k = JCH.k, w = Math.sin(performance.now() / 45) * .015 * k;   // ⤒ şarjlı zıplama: çömelir, titrer
-    r.hips.position.y -= .32 * k; for (const L of [r.legL, r.legR]) { L.hip.rotation.x = -.95 * k; L.kn.rotation.x = 1.85 * k; } r.torso.rotation.x = .38 * k + w; r.armL.sh.rotation.set(.5 * k, 0, .35 * k); r.armR.sh.rotation.set(.5 * k, 0, -.35 * k); r.armL.el.rotation.x = r.armR.el.rotation.x = -.5 * k; }
+  if (!charRig && (FP.ch > 0 || (punch && punch.fp))) falconPose(playerRig);   // 🔥
   if (!charRig) sigmaPost(dt);   // 🗿 Sigma katmanı (kasılmış yürüyüş, sinematik poz)
   if (!charRig && inAtl && window.__atl) try { __atl.pose(playerRig, dt); } catch (e) {}   // 🌊 yüzme pozu (pervane bacaklar)
   if (!charRig && window.__cos) try { __cos.pose(playerRig, dt); } catch (e) {}   // 🔮 kozmik el kol hareketleri
@@ -11968,7 +12088,7 @@ function update(dt) {
   // Kamera: normalde etrafında döner; silah modunda omuz üstü (sağdan) kilitli nişan kamerası; devken uzaklaşır
   gunBlend = THREE.MathUtils.lerp(gunBlend, (aiming || (INV.eq === 'wand' && WAND.aim && !giant && !HERO.on && !RACE_LOCK) || ROBO.aimT > 0 || (INV.eq === 'water' && mouseHeld && !giant) || (window.__cos && __cos.lasing())) && !dead ? 1 : 0, 1 - Math.exp(-10 * dt));
   camLow = THREE.MathUtils.lerp(camLow, slide ? 1 : crouching ? .6 : 0, 1 - Math.exp(-8 * dt));
-  camBase.lerp(tmp.copy(pos).add(new THREE.Vector3(0, ((HERO.on ? 1.02 : 1.5) - .55 * camLow + .25 * gunBlend) * giantS * (gSit ? (gSit.mode === 'lie' ? .32 : .55) : 1) * (1 - .3 * reachK) * (HOME.sleep ? .5 : 1) * (FB.on || V4.on ? .62 : 1) + ROBO.lift, 0)), 1 - Math.exp(-12 * dt));
+  camBase.lerp(tmp.copy(pos).add(new THREE.Vector3(0, ((HERO.on ? 1.02 : 1.5) - .55 * camLow + .25 * gunBlend) * giantS * (gSit ? (gSit.mode === 'lie' ? .32 : .55) : 1) * (1 - .3 * reachK) * (HOME.sleep ? .5 : 1) * (FB.on || V4.on ? .62 : 1) + ROBO.lift, 0)), 1 - Math.exp(-(DLS.v ? 32 : 12) * dt));
   camTarget.copy(camBase).addScaledVector(right, .95 * gunBlend);
   webCamTune(dt);   // 🕸️ duvarda / tavanda / kenarda: bakış noktası gövdeye, kamera duvarın dışında
   { const nr = giantS < .6 ? Math.min(.02, Math.max(2e-6, giantS * .03)) : giantS > 40 ? Math.round(giantS * .0625 * 4) / 4 : giantS > 1.5 ? Math.min(2.5, Math.round(giantS * 1.4) / 20) : .1; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }   // minikken kamera yakına gelir · devken yakın düzlem büyür (zeminler titremez)
@@ -12345,13 +12465,14 @@ function updateSky() {
 }
 
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uVig: { value: .26 }, uSat: { value: 1.08 }, uCon: { value: 1.05 }, uWarm: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uVig: { value: .26 }, uSat: { value: 1.08 }, uCon: { value: 1.05 }, uWarm: { value: 0 }, uVib: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uVig, uSat, uCon, uWarm; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uVig, uSat, uCon, uWarm, uVib; varying vec2 vUv;
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      c = mix(vec3(l), c, uSat);                                   // canlı renkler
+      float ch = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+      c = mix(vec3(l), c, uSat + uVib * (1.0 - ch) * (1.0 - 0.5 * smoothstep(0.7, 1.0, l)));   // canlı renkler: soluk olanlar daha çok, zaten doygun ve çok parlak olanlar daha az
       c = (c - 0.5) * uCon + 0.5;                                  // hafif kontrast
       c *= vec3(1.0 + uWarm * 0.05, 1.0, 1.0 - uWarm * 0.05);       // sıcak / soğuk ton
       vec2 q = vUv - 0.5; c *= 1.0 - uVig * smoothstep(0.25, 0.85, dot(q, q) * 2.2);   // kenar karartma
@@ -12460,7 +12581,8 @@ function updateGfx() {
   }
   try { if (window.__gercek) __gercek.update(); } catch (e) {}
   G.uVig.value = photoMode ? .32 : .24;
-  G.uSat.value = hub ? 1.1 - (WX.k * (WX.cur === 'clear' ? 0 : .12)) : 1.04;
+  const vv = GFX.q === 'high' || GFX.q === 'ultra' ? 1 : 0; G.uVib.value = .3 * vv;   // 🎨 Yüksek ve üstü: ölçülü doygunluk + canlılık
+  G.uSat.value = .05 * vv + (hub ? 1.1 - (WX.k * (WX.cur === 'clear' ? 0 : .12)) : 1.04);
   G.uWarm.value = hub ? (1 - N) * .5 + Math.max(0, 1 - Math.abs(DAY.t - 18) / 1.6) * .6 - N * .4 : 0;
 }
 gfxBuild();
@@ -13976,7 +14098,7 @@ const legExt = (a, b) => .47 * Math.cos(a) + .525 * Math.cos(a + b);   // kalça
 function animeAnimate(dt) {
   const A = ANIME, r = playerRig, o = r.lastO;
   if (!A.vis || !o) { for (const k in AH) delete AH[k]; A.hy = null; return; }
-  const special = o.sit || o.gsit || o.sliding || o.down || o.fly || o.stompT != null || CLIMB.on || r.kickT > 0;
+  const special = o.sit || o.gsit || o.sliding || o.down || o.fly || o.stompT != null || CLIMB.on || r.kickT > 0 || o.hero || FP.ch > 0 || (punch && punch.fp);
   const { hips, torso, neck, armL, armR, legL, legR } = r, k = 1 - Math.exp(-13 * dt), kz = 1 - Math.exp(-8 * dt);
   if (special) {   // özel duruşlarda çöp adam hareketi geçerli; yana eğilmeleri sıfırla
     for (const k2 in AH) delete AH[k2];
@@ -14367,7 +14489,7 @@ function heroLand(pos) {
       H.pound.ph = 'impact'; H.pound.t = 0; H.squash = .3;
       play('slam'); shake = Math.max(shake, .35);
       for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2; spawnDust(pos.x + Math.cos(a) * .5, pos.y, pos.z + Math.sin(a) * .5, .2, 1, Math.cos(a) * 7, Math.sin(a) * 7, groundDust()); }
-      shock.position.set(pos.x, pos.y + .06, pos.z); shockT = .55; shock.userData.R = 3.6;
+      shock.position.set(pos.x, pos.y + .06, pos.z); shockT = .55; shockR = 3.6;
       heroHit(3.4, 45, new Set(), true);
     } else H.squash = .16;
     H.long = null;
@@ -14773,7 +14895,7 @@ function webConstrain(dt, pos) {
 function updateWebFx(dt) {
   webStormFx(dt);
   const eq = INV.eq === 'web', m = WEB.mode, show = eq && (WEB.att || m === 'zip' || m === 'hang' || m === 'sling' || !!WEB.pull);
-  setLoop('fly', flyingNow ? (boostMode ? .55 : .3) : (WEB.att || WEB.fling || m === 'zip') ? Math.min(.5, (Math.hypot(vel.x, vel.z) + Math.abs(vy)) / 50) : 0);
+  setLoop('fly', DLS.v ? .6 : flyingNow ? (boostMode ? .55 : .3) : (WEB.att || WEB.fling || m === 'zip') ? Math.min(.5, (Math.hypot(vel.x, vel.z) + Math.abs(vy)) / 50) : 0);
   WEB.shoot = Math.min(1, WEB.shoot + dt / .09);
   webLine2.visible = webLine3.visible = false; if (!(eq && m === 'hang')) webWrap.visible = false;
   if (!show) { webLine.visible = false; webSplat.visible = false; return; }
@@ -16462,7 +16584,7 @@ function updateRoyale(dt) {
   body.touch #brHot{right:auto;left:50%;transform:translateX(-50%);top:48px;bottom:auto}body.touch #brHot div{width:44px;height:44px;font-size:20px}
   body.touch #brBars{left:12px;bottom:auto;top:100px;width:160px}body.touch #brInfo{bottom:auto;top:100px;right:auto;left:180px;text-align:left}
   body.touch #brMap{width:110px;height:110px;top:96px}body.touch #brFeed{top:212px;width:170px}body.touch #brTop{top:8px;font-size:12px}
-  body.royale #clock, body.royale #btnInv, body.royale #mode, body.royale #tbGiant, body.royale #tbShield, body.royale #tbFly, body.royale #tbSlide, body.royale #tbArms{display:none!important}
+  body.royale #clock, body.royale #btnInv, body.royale #btnCar, body.royale #mode, body.royale #tbGiant, body.royale #tbShield, body.royale #tbFly, body.royale #tbSlide, body.royale #tbArms{display:none!important}
   #brRes{display:none;position:fixed;inset:0;z-index:40;background:rgba(5,8,16,.62);align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:#fff;pointer-events:auto}
   #brRes .box{background:rgba(20,26,40,.92);border:2px solid rgba(255,255,255,.2);border-radius:18px;padding:26px 34px;text-align:center}
   #brRes h2{margin:0 0 6px;font-size:40px}#brRes p{margin:4px 0 16px;opacity:.85}
@@ -23401,7 +23523,7 @@ body.hrmode #hrDot,body.hrmode #hrTip{display:block}
 #hrSize{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));display:none;align-items:center;gap:6px;z-index:8;padding:4px 6px;background:rgba(0,0,0,.42);border:2px solid rgba(0,0,0,.7);border-radius:6px;font:700 14px system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 body.hrmode #hrSize{display:flex}#hrSize button{width:34px;height:34px;border-radius:4px;border:2px solid #4a4a4a;background:rgba(139,139,139,.55);color:#fff;font:800 20px/1 system-ui;cursor:pointer;padding:0}
 body.touch #hrSize{left:calc(10px + env(safe-area-inset-left));bottom:auto;top:calc(150px + env(safe-area-inset-top))}
-body.hrmode #touchUI .tb:not(.hbtn),body.hrmode #roboModes,body.hrmode #mode,body.hrmode #btnInv{display:none!important}
+body.hrmode #touchUI .tb:not(.hbtn),body.hrmode #roboModes,body.hrmode #mode,body.hrmode #btnInv,body.hrmode #btnCar{display:none!important}
 #touchUI .hbtn{display:none}body.hrmode #touchUI .hbtn{display:flex}body.hrmode #touchUI .hbtn.hide{display:none!important}
 #hbAct{width:84px;height:84px;font-size:38px;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));background:rgba(60,130,235,.62)}
 #hbDown{width:56px;height:56px;right:calc(30px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -28836,7 +28958,7 @@ function mpState() {
 function mpAvatar(p) {
   const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; const body = new THREE.Group(); holder.add(body); const rig = createStickman(p.color);
   body.add(rig.stick); try { humanize(rig, { shirt: p.color, pants: 0x263238, bald: true }); } catch (e) {}   // arkadaşın gerçek görünümü gelene kadar: rastgele saç yok
-  scene.add(holder); const av = { holder, body, rig, lab: null, bub: null, bubT: 0, emo: null, emoT: 0 }; p.av = av; p.holder = holder; p.facing = 0; mpAvLabel(p); return av;
+  scene.add(holder); rig.life = newLife(); const av = { holder, body, rig, lab: null, bub: null, bubT: 0, emo: null, emoT: 0 }; p.av = av; p.holder = holder; p.facing = 0; mpAvLabel(p); return av;
 }
 function mpTxtSprite(txt, bg, w = 512, fs = 34) {
   const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = w; cv.height = 80; c.font = `bold ${fs}px system-ui,sans-serif`; const tw = Math.min(w - 10, c.measureText(txt).width + 34);
@@ -28903,7 +29025,7 @@ function mpNetPose(p, av, st, dt) {   // tahmin edilen konum ve yerel yürüme a
   H.rotation.y += wrapAng(st.ry - H.rotation.y) * Math.min(1, dt * 12); p.simAir = air; p.simVy = svy;
   const lo = st.lo; if (!lo || st.vr || (av.snap && !(av.jn && av.jn.length === 12))) return false;
   const spd = Math.hypot(N.vx, N.vz) * fade / sc, fl = lo[7];
-  animateStick(av.rig, dt, { speed: lo[8] ? 0 : spd, running: !!lo[0], airborne: air && !fl, vy: svy, sit: !!lo[2], gsit: !!lo[3], carry: !!lo[4], down: !!lo[5], sliding: !!lo[6], fly: fl || undefined });
+  animateStick(av.rig, dt, { speed: lo[8] ? 0 : spd, running: !!lo[0], airborne: air && !fl, vy: svy, sit: !!lo[2], gsit: !!lo[3], carry: !!lo[4], down: !!lo[5], sliding: !!lo[6], fly: fl || undefined, hero: lo[10] || 0, sq: lo[11] || 0 });
   const J = mpJ(av.rig), j = st.j, k = Math.min(1, dt * 12);
   if (j && j.length > 3) { const n = Math.min(J.length, (j.length - 1) / 3 | 0), from = lo[9] ? 1 : 2, to = lo[9] ? 8 : 4;   // baş her zaman, kollar gerekirse karşıdan gelir
     for (let i = from; i < Math.min(n, to); i++) { const o = J[i]; o.rotation.x += (j[1 + i * 3] - o.rotation.x) * k; o.rotation.y += (j[2 + i * 3] - o.rotation.y) * k; o.rotation.z += (j[3 + i * 3] - o.rotation.z) * k; } }
@@ -29075,7 +29197,7 @@ function mpCollide() {
 }
 const noclipOn = () => !!(ADM.noclip || ADM.ghost || ADM.ncfly);
 function mpPvp() {
-  if (!MP.set.pvp) { MP.lastPunch = punch; return; } const started = punch && !MP.lastPunch; MP.lastPunch = punch; if (!started && !(slam && !MP.slamSeen)) { if (!slam) MP.slamSeen = false; return; }
+  if (!MP.set.pvp || (punch && punch.fp)) { MP.lastPunch = punch; return; } const started = punch && !MP.lastPunch; MP.lastPunch = punch; if (!started && !(slam && !MP.slamSeen)) { if (!slam) MP.slamSeen = false; return; }
   const P = player.position, S = giantS, fx = Math.sin(facing), fz = Math.cos(facing), big = !!slam; if (slam) MP.slamSeen = true;
   for (const id in MP.players) { const p = MP.players[id]; if (id === MP.me.id || !p.av || !p.av.holder.visible) continue; const H = p.av.holder.position, dx = H.x - P.x, dz = H.z - P.z, d = Math.hypot(dx, dz);
     if (big ? d < 4 * S : d < 1.7 * S && (dx * fx + dz * fz) / (d || 1) > .4) mpSend({ t: 'hit', to: id, d: big ? 30 : 14 * (ADM.superPunch ? 4 : 1), x: r2(dx / (d || 1)), z: r2(dz / (d || 1)) }); }
@@ -33692,6 +33814,7 @@ d('sftIdent', () => sftIdent);
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
   d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('garEnter', () => garEnter); d('admEmit', () => admEmit); d('admFxInit', () => admFxInit); d('ANK', () => ANK); d('CINE', () => CINE); d('DRONE', () => DRONE); d('VEH', () => VEH); d('hitNPC', () => hitNPC); d('npcSolid', () => npcSolid); d('admOutdoor', () => admOutdoor); d('groundDust', () => groundDust); d('curItem', () => curItem); d('closeInv', () => closeInv); d('renderInv', () => renderInv);   // 🚘 araclar.js
+  d('DLS', () => DLS); d('SPK', () => SPK); d('DRESS', () => DRESS); d('HL', () => HL); d('FP', () => FP); d('JCH', () => JCH); d('charReset', () => charReset); d('BOSS', () => BOSS); d('punch', () => punch, v => { punch = v; });
   d('teleport', () => teleport); d('cityDied', () => cityDied); d('deathRevive', () => deathRevive); d('deadT', () => deadT); d('inRoyale', () => inRoyale); d('inCity', () => inCity); d('OUTFIT', () => OUTFIT); d('applyOutfit', () => applyOutfit); d('BODY', () => BODY); d('pickChar', () => pickChar); d('mpxMyChar', () => mpxMyChar); d('mpCtlStart', () => mpCtlStart); d('mpCtlStop', () => mpCtlStop); d('possStart', () => possStart); d('possEnd', () => possEnd); d('POSS', () => POSS); d('npcHumanOf', () => npcHuman); d('mpAdm', () => mpAdm); d('mpAdmCmd', () => mpAdmCmd); d('mpAdmOpen', () => mpAdmOpen); d('mpApPress', () => mpApPress); d('mpApUI', () => mpApUI); d('mpCheat', () => mpCheat); d('CHEAT', () => CHEAT); d('CHEAT_DEF', () => CHEAT_DEF); d('cheatSet', () => cheatSet); d('admSet', () => admSet); d('admPress', () => admPress); d('admWx', () => admWx); d('admTime', () => admTime); d('mpxBolt', () => mpxBolt); d('mpFx', () => mpFx); d('mpxRun', () => mpxRun); d('MPX_CHARS', () => MPX_CHARS); d('setHeadHidden', () => setHeadHidden); d('pauseEl', () => pauseEl); d('mpEsc', () => mpEsc); d('dropCarried', () => dropCarried); d('VRMA', () => VRMA); d('CAMB', () => CAMB);   // 🎮 kontrol.js · 💀 olum.js
   d('LANG', () => LANG);
   return G; })();
@@ -33726,6 +33849,7 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'), ms = document.getElementById('sftInsaatSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'insaat.js'; s.onerror = () => console.warn('🏗️ insaat.js yüklenemedi'); document.head.appendChild(s); }   // 🏗️ inşaat menüsü
 { const s = document.createElement('script'), ms = document.getElementById('sftOlumSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'olum.js'; s.onerror = () => console.warn('💀 olum.js yüklenemedi'); document.head.appendChild(s); }   // 💀 ölüm ekranı
 { const s = document.createElement('script'), ms = document.getElementById('sftAracSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'araclar.js'; s.onerror = () => console.warn('🚘 araclar.js yüklenemedi'); document.head.appendChild(s); }   // 🚘 envanterdeki araçlar
+{ const s = document.createElement('script'); s.src = 'muzik.js'; s.onerror = () => console.warn('🎵 muzik.js yüklenemedi'); document.head.appendChild(s); }   // 🎵 SFT müziği
 { const s = document.createElement('script'), ms = document.getElementById('sftKontrolSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kontrol.js'; s.onerror = () => console.warn('🎮 kontrol.js yüklenemedi'); document.head.appendChild(s); }   // 🎮 kontrol modu
 { const s = document.createElement('script'), ms = document.getElementById('sftHaritaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'haritalar.js'; s.onerror = () => console.warn('🗺️ haritalar.js yüklenemedi'); document.head.appendChild(s); }
 
