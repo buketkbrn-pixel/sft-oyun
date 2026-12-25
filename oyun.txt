@@ -422,7 +422,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.56</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.57</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -549,7 +549,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.56</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.57</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9327,6 +9327,7 @@ addEventListener('keydown', e => {
   if (paused) { if (e.code === 'KeyF') toggleFullscreen(); return; }
   if (e.code === 'Backquote' || e.code === 'F4') { e.preventDefault(); fpToggle(); return; }   // 👁️ 1. şahıs aç / kapa
   if (RACE_LOCK) { if (window.__mac && __mac.key && __mac.key(e.code)) return; if (window.__meka && __meka.on()) __meka.key(e.code); else if (window.__race) __race.key(e.code); return; }   // 🏎️ yarışta tuşlar arabaya · 🤖 mekada tuşlar mekaya
+  if (e.code === 'KeyV' && RIDE.on && started && !dead && !teleporting) { rideExit(); return; }   // 🚗 araçtayken V her zaman indirir (goril, dev, eşya tuşları karışmaz)
   { const fi = !giant && fxCur(); if (fi && fi.key) { let r = false; try { r = fi.key(e.code, FXA); } catch (er) { sftErr(er); } if (r) return; } }   // 🦾 eşyanın kendi tuşu (ör. R: mod)
   keyAction(e.code);
 });
@@ -11913,7 +11914,7 @@ function update(dt) {
     else if (!inArena && !flying && PIT.k > .6 && pos.y > PIT.y - .1 && Math.hypot(pos.x - PIT.x, pos.z - PIT.z) < 4.8) { promptText = 'V — Çukura atla (giyinme odası)'; vAction = pitJump; }
     else if (!inArena && !flying) { for (const d of DOORS) if (Math.hypot(pos.x - d.x, pos.z - d.z) < 1.6) { promptText = 'V — Eve gir'; vAction = () => enterHouse(d); break; } }
   }
-  if (canAct && !promptText && !CINE && !dead && !inHome) {   // V: banka / yere otur, kalk (devken altında kalanlar ezilir)
+  if (canAct && !RIDE.on && !promptText && !CINE && !dead && !inHome) {   // V: banka / yere otur, kalk (devken altında kalanlar ezilir)
     const bn = !giant && !sitting && !gSit && onGround && !flying && !inHouse ? nearBench() : null;
     if (gSit) { promptText = gSit.mode === 'lie' ? 'V — Kalk' : 'V — Kalk  ·  L — Uzan'; vAction = standUp; }
     else if (sitting && !inHouse) { promptText = 'V — Kalk'; vAction = () => { sitting = null; }; }
@@ -29351,9 +29352,9 @@ addEventListener('keydown', e => {
   if (MP.ctlTgt) { if (e.code === 'Escape') { mpCtlStop(); mpNote(adT('🎮 Kontrol bırakıldı'), 2); } else if (!e.repeat) mpTo(MP.ctlTgt, { t: 'in', k: e.code, d: 1 }); if (e.code !== 'Tab' && e.code !== 'KeyM') { e.preventDefault(); e.stopImmediatePropagation(); } return; }
   if (MP.ctlBy || MP.locked) { if (e.code === 'Tab' && !MP.plock) return; e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (MP.plock && (e.code === 'Tab' || e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); e.stopImmediatePropagation(); mpNote('⏸️ ' + adT('Durdurma menün kilitli'), 1.4); return; }
-  if (!MP.on) { if (e.code === 'KeyV' && MP.near && !paused) { e.stopImmediatePropagation(); mpAct(); } return; }
+  if (!MP.on) { if (e.code === 'KeyV' && MP.near && !RIDE.on && !paused) { e.stopImmediatePropagation(); mpAct(); } return; }
   if (MP.heldBy && e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); mpFree(); return; }
-  if (e.code === 'KeyV' && MP.near && !paused) { e.stopImmediatePropagation(); mpAct(); return; }
+  if (e.code === 'KeyV' && MP.near && !RIDE.on && !paused) { e.stopImmediatePropagation(); mpAct(); return; }
   if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); mpMicDown(); return; }
   if (e.code === 'Enter' && !paused && !photoMode) { e.preventDefault(); e.stopImmediatePropagation(); $('mpChat').classList.add('on'); if (isLocked()) document.exitPointerLock(); setTimeout(() => $('mpChatIn').focus(), 30); return; }
 }, true);

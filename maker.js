@@ -1436,7 +1436,7 @@ addEventListener('keydown', e => {
   const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
   if (mkDlgOpen()) { if (e.code === 'Escape') { mkDlgClose(); mkRelock(); e.preventDefault(); e.stopImmediatePropagation(); } return; }
   if (G.paused || G.photoMode) return;
-  if (!MK.edit) { if (e.code === 'KeyV' && MK.near) { mkDoNear(); e.preventDefault(); e.stopImmediatePropagation(); } return; }
+  if (!MK.edit) { if (e.code === 'KeyV' && MK.near && !G.RIDE.on) { mkDoNear(); e.preventDefault(); e.stopImmediatePropagation(); } return; }
   let used = true;
   switch (e.code) {
     case 'Enter': case 'NumpadEnter': mkAction('place'); break;
