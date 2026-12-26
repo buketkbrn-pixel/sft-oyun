@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.65</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.66</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.65</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.66</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -3936,7 +3936,7 @@ function animateStick0(r, dt, o) {
   } else if (loco) {   // 🏃 yürüyüş / koşu: bacaklar adım atar, gövde düz durur
     const sp = o.speed, w = r.runW = L(r.runW || 0, o.running ? 1 : 0, 1 - Math.exp(-6 * dt)), aw = Math.min(1.12, .35 + sp * .2), ar = THREE.MathUtils.clamp(sp / 8, .75, 1.2), kk = 1 - Math.exp(-(12 + 30 * r.locoK) * dt), pz = x => x > 0 ? x : 0;
     r.phase += dt * L(1.34 * sp / Math.sin(.05 + .5 * aw), 3.4 + sp * 1.2, w);   // adım sıklığı adım boyuna göre: ayak yerde kaymaz
-    const p = r.phase, s = Math.sin(p), c = Math.cos(p), hy = -s * .04, ty = s * .06, tx = L(.02, .07, w);   // gövde dik ve düz, yana sallanma yok
+    const p = r.phase, s = Math.sin(p), c = Math.cos(p), hy = -s * .04, ty = s * .06, tx = L(.03, .2, w);   // koşarken hafif öne eğik, yana sallanma yok
     for (const [q, d] of [[legL, 1], [legR, -1]]) {   // d: sağ bacak yarım tur geride
       const S = s * d, sw = pz(Math.cos(p + L(.35, .45, w)) * d) ** 1.15, st = pz(-Math.cos(p + L(1.07, .35, w)) * d);
       setJ(q.hip, 'x', L(-.05 - .5 * aw * S, -.2 - .75 * ar * S - .12 * c * d, w), kk); setJ(q.kn, 'x', L(.06 + .95 * aw * sw + .14 * aw * st ** 3, .25 + 1.6 * ar * sw + .6 * st * st, w), kk); setJ(q.hip, 'z', 0, kk);
@@ -33942,7 +33942,7 @@ d('sftIdent', () => sftIdent);
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
   d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('garEnter', () => garEnter); d('admEmit', () => admEmit); d('admFxInit', () => admFxInit); d('ANK', () => ANK); d('CINE', () => CINE); d('DRONE', () => DRONE); d('VEH', () => VEH); d('hitNPC', () => hitNPC); d('npcSolid', () => npcSolid); d('admOutdoor', () => admOutdoor); d('groundDust', () => groundDust); d('curItem', () => curItem); d('closeInv', () => closeInv); d('renderInv', () => renderInv);   // 🚘 araclar.js
-  d('gSit', () => gSit); d('RGD', () => RGD); d('slowSt', () => slowSt); d('WIDE', () => WIDE); d('DLS', () => DLS); d('SPK', () => SPK); d('DRESS', () => DRESS); d('HL', () => HL); d('FP', () => FP); d('JCH', () => JCH); d('charReset', () => charReset); d('BOSS', () => BOSS); d('punch', () => punch, v => { punch = v; });
+  d('gSit', () => gSit); d('RGD', () => RGD); d('slowSt', () => slowSt); d('polyPush', () => polyPush); d('WIDE', () => WIDE); d('DLS', () => DLS); d('SPK', () => SPK); d('DRESS', () => DRESS); d('HL', () => HL); d('FP', () => FP); d('JCH', () => JCH); d('charReset', () => charReset); d('BOSS', () => BOSS); d('punch', () => punch, v => { punch = v; });
   d('teleport', () => teleport); d('cityDied', () => cityDied); d('deathRevive', () => deathRevive); d('deadT', () => deadT); d('inRoyale', () => inRoyale); d('inCity', () => inCity); d('OUTFIT', () => OUTFIT); d('applyOutfit', () => applyOutfit); d('BODY', () => BODY); d('pickChar', () => pickChar); d('mpxMyChar', () => mpxMyChar); d('mpCtlStart', () => mpCtlStart); d('mpCtlStop', () => mpCtlStop); d('possStart', () => possStart); d('possEnd', () => possEnd); d('POSS', () => POSS); d('npcHumanOf', () => npcHuman); d('mpAdm', () => mpAdm); d('mpAdmCmd', () => mpAdmCmd); d('mpAdmOpen', () => mpAdmOpen); d('mpApPress', () => mpApPress); d('mpApUI', () => mpApUI); d('mpCheat', () => mpCheat); d('CHEAT', () => CHEAT); d('CHEAT_DEF', () => CHEAT_DEF); d('cheatSet', () => cheatSet); d('admSet', () => admSet); d('admPress', () => admPress); d('admWx', () => admWx); d('admTime', () => admTime); d('mpxBolt', () => mpxBolt); d('mpFx', () => mpFx); d('mpxRun', () => mpxRun); d('MPX_CHARS', () => MPX_CHARS); d('setHeadHidden', () => setHeadHidden); d('pauseEl', () => pauseEl); d('mpEsc', () => mpEsc); d('dropCarried', () => dropCarried); d('VRMA', () => VRMA); d('CAMB', () => CAMB);   // 🎮 kontrol.js · 💀 olum.js
   d('LANG', () => LANG);
   return G; })();
