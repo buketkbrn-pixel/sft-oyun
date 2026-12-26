@@ -2284,7 +2284,7 @@
       if (fi === 'manevra') { for (const el of [r.armL.el, r.armR.el]) { const w = mvSword(); w.position.set(0, -.36, -.04); w.rotation.set(PI / 2, 0, 0); el.add(w); R.held.push(w); } return; }
       if (fi === 'kolatar') { R.ku = []; for (const s of [-1, 1]) { const u = kUnit(s < 0 ? KCOL.L : KCOL.R, s), el = (s > 0 ? r.armR : r.armL).el; u.position.set(0, -.27, .02); u.rotation.set(PI / 2, 0, 0); u.scale.setScalar(.85); el.add(u); R.held.push(u); R.ku.push(u); } return; }
       const it = ITEMS.find(o => o.id === fi) || (G.fx.items || []).find(o => o.id === fi); if (!it || !it.model) return; if (it.noRemHeld || it.noHeld) return; const c = it.model.clone(true); c.traverse(o => { if (o.userData && o.userData.thumbOnly) o.visible = false; });
-      const h = new T.Group(); h.position.set(0, -.33, -.05); h.rotation.set(PI / 2, 0, 0); h.add(c); r.armR.el.add(h); R.held.push(h);
+      const h = new T.Group(); h.userData.held = 1; h.position.set(0, -.33, -.05); h.rotation.set(PI / 2, 0, 0); h.add(c); r.armR.el.add(h); R.held.push(h);
     }
     function remKol(R, st, dt, here) {
       const on = here && R.fi === 'kolatar' && R.ku; if (!R.kh) { R.kh = [kHand(KCOL.L, -1), kHand(KCOL.R, 1)]; R.kc = [kCable(), kCable()]; R.kp = [V3(), V3()]; for (const h of R.kh) { h.g.scale.setScalar(1.25); h.g.visible = false; A.scene.add(h.g); } for (const c of R.kc) A.scene.add(c); R.trs = []; }

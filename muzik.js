@@ -6,7 +6,7 @@
 const G = window.__sftG; if (!G || window.__muzik) return;
 const LVL = .415, M = { cur: null, want: null, list: null, i: 0, wait: 0, a: null, chk: 0, act: 0, radio: null };
 // harita → parçalar (sırayla çalar; ilki o haritanın asıl parçası)
-const MAP = { hub: ['koy', 'parti', 'ic'], h_ciftlik: ['koy', 'kanyon'], yasam: ['koy', 'sehir'], maker: ['ic', 'koy'], house: ['ic'], home: ['ic', 'koy'], mall: ['ic', 'sehir'], school: ['ic'], uni: ['ic'], paint: ['ic', 'gizem'], gallery: ['ic', 'gizem'], desk: ['ic'],
+const MAP = { hub: ['koy', 'parti', 'ic'], h_ciftlik: ['koy', 'kanyon'], h_pist: ['yol', 'aksiyon', 'parti', 'sehir'], yasam: ['koy', 'sehir'], maker: ['ic', 'koy'], house: ['ic'], home: ['ic', 'koy'], mall: ['ic', 'sehir'], school: ['ic'], uni: ['ic'], paint: ['ic', 'gizem'], gallery: ['ic', 'gizem'], desk: ['ic'],
   city: ['sehir', 'yol', 'parti', 'ic'], surkent: ['sehir', 'yol', 'ic'], ankara: ['sehir', 'yol', 'kanyon'], miami: ['parti', 'sehir', 'tropik'], h_ada: ['tropik'], parkour: ['tropik', 'aksiyon'], blok: ['tropik', 'uzay'],
   desert: ['issiz', 'kanyon'], h_kanyon: ['kanyon', 'yol', 'issiz'], space: ['uzay'], h_ay: ['uzay', 'issiz'], ice: ['kis', 'issiz'], h_dag: ['kis', 'issiz'], h_yilbasi: ['kis'],
   h_orman: ['gizem'], h_magara: ['gizem', 'issiz'], h_antik: ['gizem', 'issiz'], atlantis: ['gizem', 'uzay'], quest: ['gizem', 'kanyon'], h_japon: ['japon'], h_volkan: ['tehlike', 'aksiyon'], race: ['aksiyon', 'yol', 'sehir'],

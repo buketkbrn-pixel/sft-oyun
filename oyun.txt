@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.68</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.69</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.68</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.69</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -3589,7 +3589,7 @@ function detailInsects() {   // arı ve çekirge modelleri (ilk gerektiğinde ku
 }
 const DET_M = new THREE.Matrix4(), DET_Q = new THREE.Quaternion(), DET_E = new THREE.Euler(0, 0, 0, 'YXZ'), DET_P = new THREE.Vector3(), DET_S = new THREE.Vector3(1, 1, 1);
 function updateDetail(dt, hub) {
-  const D = DETAIL, P = player.position, show = hub && giantS < 1.6;
+  const D = DETAIL, P = player.position, show = hub && giantS < 1.6 && curKey !== 'h_pist';
   D.flowers.visible = show && D.fg.instanceCount > 0; D.pebbles.visible = false;   // 🚫 çakıl taşı yok
   D.tufts.visible = show && !!D.tReady && D.tg.instanceCount > 0 && !ADM.grassOff;
   const nb = show && !DAY.night ? D.nb : 0, nh = show ? D.nh : 0;
@@ -4190,7 +4190,7 @@ const FXA = {
   get hp() { return hp; }, set hp(v) { hp = Math.max(0, Math.min(HPMAX, v)); }, get HPMAX() { return HPMAX; },
   get shake() { return shake; }, set shake(v) { shake = v; }, get time() { return elapsed; },
   get curKey() { return curKey; }, get curArea() { return curArea; }, get touch() { return touchMode; },
-  get canAct() { return !dead && !teleporting && !FLY.on && !giant && !DRESS.open && !TET.open && !photoMode && !sitting && !HR.on && !HERO.on; },
+  get canAct() { return !dead && !teleporting && !FLY.on && !giant && !DRESS.open && !TET.open && !photoMode && (!sitting || RIDE.on === 'gar') && !HR.on && !HERO.on; },
   get mp() { return MP.on; }, get night() { return DAY.N > .5; }, get eq() { return INV.eq; },
   aimDir(o) { camera.getWorldDirection(o); return o; },
   fwd(o) { return o.set(Math.sin(facing), 0, Math.cos(facing)); },
@@ -9515,12 +9515,12 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__mac && __mac.ui()) || (window.__dsim && __dsim.ui()) || (window.__rp && __rp.ui()) || (window.__bots && __bots.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__pist && __pist.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__mac && __mac.ui()) || (window.__dsim && __dsim.ui()) || (window.__rp && __rp.ui()) || (window.__bots && __bots.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
 overlay.addEventListener('click', e => { if (!started && !e.target.closest('#mmPlay')) return; started = true; overlay.classList.add('st'); paused = false; overlay.style.display = 'none'; if (!touchMode) tryLock(); });
-canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__bots && __bots.ui()) && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !(window.__meka && __meka.ui()) && !(window.__rp && __rp.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
+canvas.addEventListener('click', () => { if (started && !paused && !touchMode && !isLocked() && !lockFailed && !(window.__bots && __bots.ui()) && !(window.__yasam && __yasam.ui && __yasam.ui()) && !(window.__yk && __yk.ui()) && !(window.__meka && __meka.ui()) && !(window.__pist && __pist.ui()) && !(window.__rp && __rp.ui()) && !DRESS.open && !TET.open && !ADM.open && !FB.on && !CITY.menu && !CITY.talk && !(typeof PAINT !== 'undefined' && PAINT.draw) && !(typeof MIA2 !== 'undefined' && MIA2.phone) && !(typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) && !(window.__mk && __mk.uiOpen())) tryLock(); });
 let dragging = false;
 canvas.addEventListener('mousedown', e => {
   dragging = true;
@@ -11656,9 +11656,9 @@ function update(dt) {
   {
     const gf = Math.max(0, giantS - 1);
     const fk = (curArea === AREAS.hub ? DYN.fogK || 1 : curArea === AREAS.blank ? 4 : 1) * (ADM.nofog ? 3 : 1); scene.fog.near = (curArea.fog[0] + gf * 32) * fk; scene.fog.far = (curArea.fog[1] + gf * 60) * fk;
-    const vk = !curArea.box && typeof VW !== 'undefined' && VW ? VW.m / 400 : 1;   // 👁️ Ayarlar → Görüş mesafesi (iç mekânlarda değişmez)
+    const vk = !curArea.box && typeof VW !== 'undefined' && VW ? VW.m / 400 : 1, ck = curArea.vk || 1;   // 🏁 ck: Araç Parkı uzağı da gösterir   // 👁️ Ayarlar → Görüş mesafesi (iç mekânlarda değişmez)
     scene.fog.near *= vk; scene.fog.far *= vk;
-    const cf = giantS < .13 ? Math.max(3, Math.min(400, 3000 * giantS)) * fk : (400 + gf * 85) * fk * vk;
+    const cf = giantS < .13 ? Math.max(3, Math.min(400, 3000 * giantS)) * fk : (400 + gf * 85) * fk * vk * ck;
     if (giantS >= .13 && scene.fog.far > cf * .97) { scene.fog.far = cf * .97; scene.fog.near = Math.min(scene.fog.near, cf * .55); }   // sis görüşün sonundan önce biter: kesik kenar olmaz
     if (Math.abs(camera.far - cf) > Math.min(1, cf * .01)) { camera.far = cf; camera.updateProjectionMatrix(); }   // 🐜 minikken yakın düzlem de küçülür, görüş kısalır (titreşmez)
     if (giantS < .13) { scene.fog.far = Math.min(scene.fog.far, cf * .95); scene.fog.near = Math.min(scene.fog.near, cf * .3); }
@@ -12115,7 +12115,7 @@ function update(dt) {
     updateHoods(ADM.npcStop ? 0 : wdt, hubNow); updateAmbience(wdt, hubNow); updateAdventurer(wdt, hubNow); updateLife(wdt, hubNow); updateLuna(wdt, hubNow); updateRoyale(dt); updateFlight(dt); updateIce(wdt); updateDesert(wdt); questUpdate(wdt); cityUpdate(wdt); updateDetail(wdt, hubNow);
     for (const g of SIGNS) g.visible = hubNow && Math.abs(g.position.x - pos.x) + Math.abs(g.position.z - pos.z) < 140;
   }
-  grass.visible = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace && curKey !== 'yasam' && curKey !== 'blok';   // 🏘️ Hayat Kasabası: yollar çimen altında kalmasın
+  grass.visible = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace && curKey !== 'yasam' && curKey !== 'blok' && curKey !== 'h_pist';   // 🏘️ Hayat Kasabası, 🏁 Araç Parkı: yollar çimen altında kalmasın
   grassMat.uniforms.uWalk.value = onGround && !flying ? 1 : 0;
   {   // çimen alanı kameranın baktığı yöne kaydırılır: arkada boşa çimen çizilmez, önde daha uzağa kadar çimen olur
     const U = grassMat.uniforms, fx = -Math.sin(yaw), fz = -Math.cos(yaw), sh = GRASS_S * .19;
@@ -12209,10 +12209,10 @@ function update(dt) {
   try { npcRidePre(dt); } catch (e) { sftErr(e); }   // 🫴 NPC'nin avucunda / omzunda / başında
   heroAnimate(dt); updateWebFx(dt); superLegs(dt);
   // Kamera: normalde etrafında döner; silah modunda omuz üstü (sağdan) kilitli nişan kamerası; devken uzaklaşır
-  gunBlend = THREE.MathUtils.lerp(gunBlend, (aiming || (INV.eq === 'wand' && WAND.aim && !giant && !HERO.on && !RACE_LOCK) || ROBO.aimT > 0 || (INV.eq === 'water' && mouseHeld && !giant) || (window.__cos && __cos.lasing())) && !dead ? 1 : 0, 1 - Math.exp(-10 * dt));
+  const gar = RIDE.on === 'gar'; gunBlend = THREE.MathUtils.lerp(gunBlend, !gar && (aiming || (INV.eq === 'wand' && WAND.aim && !giant && !HERO.on && !RACE_LOCK) || ROBO.aimT > 0 || (INV.eq === 'water' && mouseHeld && !giant) || (window.__cos && __cos.lasing())) && !dead ? 1 : 0, 1 - Math.exp(-10 * dt));
   camLow = THREE.MathUtils.lerp(camLow, slide ? 1 : crouching ? .6 : 0, 1 - Math.exp(-8 * dt));
   camBase.lerp(tmp.copy(pos).add(new THREE.Vector3(0, ((HERO.on ? 1.02 : 1.5) - .55 * camLow + .25 * gunBlend) * giantS * (playerRig.rag ? .32 : playerRig.fu > 0 ? 1 - .15 * Math.min(3, playerRig.fu) - .115 * Math.max(0, playerRig.fu - 3) : 1) * (1 - .3 * reachK) * (HOME.sleep ? .5 : 1) * (FB.on || V4.on ? .62 : 1) + ROBO.lift, 0)), 1 - Math.exp(-(DLS.v ? 32 : 12) * dt));
-  camTarget.copy(camBase).addScaledVector(right, .95 * gunBlend);
+  camTarget.copy(camBase).addScaledVector(right, .95 * gunBlend); if (gar && window.__arac) camTarget.y += .9 * __arac.wepK();
   webCamTune(dt);   // 🕸️ duvarda / tavanda / kenarda: bakış noktası gövdeye, kamera duvarın dışında
   { const nr = giantS < .6 ? Math.min(.02, Math.max(2e-6, giantS * .03)) : giantS > 40 ? Math.round(giantS * .0625 * 4) / 4 : giantS > 1.5 ? Math.min(2.5, Math.round(giantS * 1.4) / 20) : .1; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }   // minikken kamera yakına gelir · devken yakın düzlem büyür (zeminler titremez)
   let camD = THREE.MathUtils.lerp(dist, 3.6, gunBlend) * (giantS >= 1 ? 1 + (giantS - 1) * .75 : giantS >= .1 ? Math.pow(giantS, .8) : 1.585 * giantS) + ROBO.k * (INV.eq === 'robo' ? 1.6 : 0) + (window.__cos ? __cos.camK(dt) : 0);   // ⚔️ dev kılıç: kamera geri
@@ -21076,7 +21076,7 @@ function nvUpdateAll(dt) {
     if (k === 'sft') sftTick(V, D, dt); else if (D.t === 'G') nvGround(V, D, dt); else if (D.t === 'A') nvAir(V, D, dt); else nvTrex(V, D, dt);
   }
   if (window.__arac) try { __arac.update(dt); } catch (e) { sftErr(e); }
-  if (nvIs(RIDE.on)) { punchReq = false; actReq = false; }
+  if (RIDE.on === 'gar' && window.__arac) { try { __arac.wepTick(dt, punchReq); } catch (e) { sftErr(e); } punchReq = false; } else if (nvIs(RIDE.on)) { punchReq = false; actReq = false; }   // 🔫 araçta silah kullanılır
   nvProjUpdate(dt); try { sftBtns(); } catch (e) {}
 }
 
@@ -33940,7 +33940,7 @@ d('sftIdent', () => sftIdent);
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
-  d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('garEnter', () => garEnter); d('admEmit', () => admEmit); d('admFxInit', () => admFxInit); d('ANK', () => ANK); d('CINE', () => CINE); d('DRONE', () => DRONE); d('VEH', () => VEH); d('hitNPC', () => hitNPC); d('npcSolid', () => npcSolid); d('admOutdoor', () => admOutdoor); d('groundDust', () => groundDust); d('curItem', () => curItem); d('closeInv', () => closeInv); d('renderInv', () => renderInv);   // 🚘 araclar.js
+  d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('garEnter', () => garEnter); d('admEmit', () => admEmit); d('admFxInit', () => admFxInit); d('ANK', () => ANK); d('CINE', () => CINE); d('DRONE', () => DRONE); d('VEH', () => VEH); d('hitNPC', () => hitNPC); d('npcSolid', () => npcSolid); d('admOutdoor', () => admOutdoor); d('groundDust', () => groundDust); d('curItem', () => curItem); d('closeInv', () => closeInv); d('openInv', () => openInv); d('useDown', () => useDown); d('useUp', () => useUp); d('useHeld', () => useHeld || mouseHeld); d('doMeleeHit', () => doMeleeHit); d('renderInv', () => renderInv);   // 🚘 araclar.js
   d('gSit', () => gSit); d('nvShoot', () => nvShoot); d('RGD', () => RGD); d('slowSt', () => slowSt); d('polyPush', () => polyPush); d('WIDE', () => WIDE); d('DLS', () => DLS); d('SPK', () => SPK); d('DRESS', () => DRESS); d('HL', () => HL); d('FP', () => FP); d('JCH', () => JCH); d('charReset', () => charReset); d('BOSS', () => BOSS); d('punch', () => punch, v => { punch = v; });
   d('teleport', () => teleport); d('cityDied', () => cityDied); d('deathRevive', () => deathRevive); d('deadT', () => deadT); d('inRoyale', () => inRoyale); d('inCity', () => inCity); d('OUTFIT', () => OUTFIT); d('applyOutfit', () => applyOutfit); d('BODY', () => BODY); d('pickChar', () => pickChar); d('mpxMyChar', () => mpxMyChar); d('mpCtlStart', () => mpCtlStart); d('mpCtlStop', () => mpCtlStop); d('possStart', () => possStart); d('possEnd', () => possEnd); d('POSS', () => POSS); d('npcHumanOf', () => npcHuman); d('mpAdm', () => mpAdm); d('mpAdmCmd', () => mpAdmCmd); d('mpAdmOpen', () => mpAdmOpen); d('mpApPress', () => mpApPress); d('mpApUI', () => mpApUI); d('mpCheat', () => mpCheat); d('CHEAT', () => CHEAT); d('CHEAT_DEF', () => CHEAT_DEF); d('cheatSet', () => cheatSet); d('admSet', () => admSet); d('admPress', () => admPress); d('admWx', () => admWx); d('admTime', () => admTime); d('mpxBolt', () => mpxBolt); d('mpFx', () => mpFx); d('mpxRun', () => mpxRun); d('MPX_CHARS', () => MPX_CHARS); d('setHeadHidden', () => setHeadHidden); d('pauseEl', () => pauseEl); d('mpEsc', () => mpEsc); d('dropCarried', () => dropCarried); d('VRMA', () => VRMA); d('CAMB', () => CAMB);   // 🎮 kontrol.js · 💀 olum.js
   d('LANG', () => LANG);
@@ -33979,6 +33979,7 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'); s.src = 'muzik.js'; s.onerror = () => console.warn('🎵 muzik.js yüklenemedi'); document.head.appendChild(s); }   // 🎵 SFT müziği
 { const s = document.createElement('script'), ms = document.getElementById('sftKontrolSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kontrol.js'; s.onerror = () => console.warn('🎮 kontrol.js yüklenemedi'); document.head.appendChild(s); }   // 🎮 kontrol modu
 { const s = document.createElement('script'), ms = document.getElementById('sftHaritaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'haritalar.js'; s.onerror = () => console.warn('🗺️ haritalar.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'); s.src = 'pist.js'; s.onerror = () => console.warn('🏁 pist.js yüklenemedi'); document.head.appendChild(s); }   // 🏁 Araç Parkı
 
 const sftLoop = dtF => {
   try {   // bir alt sistem hata verse bile oyun donmasın: hata ekranda gösterilir, çizim sürer

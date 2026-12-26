@@ -1023,7 +1023,7 @@ function init(G) {
         if ((M.jT -= dt) <= 0) { M.jT = 34; const k = Math.max(0, 1 - Math.hypot(lx - TREE[0], lz - TREE[1]) / 120) * .035; if (k > .004) { const N = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 }; let s = 0; for (const q of 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'.split(' ')) { const f = N[q[0]], b = parseFloat(q.slice(1)) * .29; try { H.beep(f, f, .55, 'sine', k, s); H.beep(f * 3, f * 3, .28, 'sine', k * .25, s); } catch (e) {} s += b; } } } } });
   }
 
-  window.__haritalar = { MAPS, hAt, build, enter, leave };
+  window.__haritalar = { MAPS, hAt, build, enter, leave, kit: { defMap, part, mergeP, vcMat, rng, fbm, ridged, vn, sst, lerp, clamp, V3, detail, canvasTex, terrain, hAt, cellForest, cellTufts, cellScatter, water, rockGeo, leaves: M => M.leaves } };   // kit: pist.js kullanır
   console.log('🗺️ haritalar.js: ' + MAPS.length + ' yeni harita');
 }
 })();
