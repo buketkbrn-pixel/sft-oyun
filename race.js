@@ -434,6 +434,7 @@ function tick(dt) {
   const me = RC.me;
   if (me) {
     const I = racing && !me.fin ? input() : { thr: me.fin ? .4 : 0, st: 0, drift: false, nitro: false };
+    I.st = G.slowSt(me, I.st, dt);
     if (racing && !me.fin) {
       if (edge(I, 'item')) { if (me.item && me.item !== '…') useItem(me); else if (me.roll <= 0 && !me.item) G.play('ui', { gain: .2 }); }
       if (edge(I, 'spec')) { if (me.spc >= 100) useSpecial(me); else G.showMsg('✨ ' + adT('Özel güç dolmadı') + ` (${Math.floor(me.spc)}%)`, .8); }

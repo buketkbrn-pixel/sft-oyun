@@ -80,6 +80,7 @@ function flyTick(dt, ctrl) {
   const K = PL.keys, m = PL.mv; let pi = 0, yi = 0, ti = 0;
   if (ctrl) { pi = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0) + m.p; yi = (K.KeyA || K.ArrowLeft ? 1 : 0) - (K.KeyD || K.ArrowRight ? 1 : 0) + m.y; ti = (K.ShiftLeft || K.ShiftRight ? 1 : 0) - (K.ControlLeft || K.ControlRight || K.KeyQ ? 1 : 0) + m.t; }
   else if (PL.st === 'drift') { pi = -.25; }
+  yi = G.slowSt(PL, yi, dt);
   const gy = groundY(PL.p), onG = PL.p.y - gy < .4; PL.thr = Math.max(0, Math.min(1, PL.thr + ti * dt * .6)); const tv = onG ? PL.thr * 60 : 22 + PL.thr * 68;
   PL.v += Math.max(-12, Math.min(9, (tv - PL.v) * .6)) * dt; if (onG && !pi) PL.v *= Math.exp(-(PL.thr < .05 ? 1.2 : .05) * dt);
   const lift = Math.min(1, Math.max(0, (PL.v - 24) / 16)); PL.yaw += yi * dt * (onG ? .9 : 1.1) * (onG ? Math.min(1, PL.v / 6) : 1); PL.roll += ((onG ? 0 : -yi * .7) - PL.roll) * Math.min(1, dt * 3);

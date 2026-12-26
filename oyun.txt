@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.64</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.65</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.64</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.65</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -3721,7 +3721,7 @@ function floorTick(r, dt, m, o) {   // m: 0 ayakta · 1 otur · 2 uzan
   const tgt = m === 1 ? 3 : m === 2 ? 5 : 0; let u = r.fu || 0; if (!tgt && u <= 0) return;
   const up = tgt < u - 1e-4, dn = tgt > u + 1e-4, ss = THREE.MathUtils.smoothstep; if (up || dn) r.fd = u <= 0 ? 0 : THREE.MathUtils.lerp(r.fd || 0, up ? 1 : 0, 1 - Math.exp(-12 * dt));
   if (r.cap) { r.capT += dt; if (r.capT > .55) r.cap = null; }
-  if ((up || dn) && !(r.cap && r.capT < .34)) { const left = Math.abs(tgt - u), s = Math.min(4, (up ? Math.ceil(u) - 1 : u) | 0), v = (o.fast ? 7 : o.hurry && up ? 1.8 : 1) * Math.min(1, .3 + left * 2) / (up ? FLT.up : FLT.dn)[s], u0 = u; u = up ? Math.max(tgt, u - v * dt) : Math.min(tgt, u + v * dt);
+  if ((up || dn) && !(r.cap && r.capT < (r.fq ? .14 : .34))) { const left = Math.abs(tgt - u), s = Math.min(4, (up ? Math.ceil(u) - 1 : u) | 0), v = (o.fast ? 7 : up && r.fq ? 2.8 : o.hurry && up ? 1.8 : 1) * Math.min(1, .3 + left * 2) / (up ? FLT.up : FLT.dn)[s], u0 = u; u = up ? Math.max(tgt, u - v * dt) : Math.min(tgt, u + v * dt);
     if (o.snd) for (const [k, g] of [[2, .35], [3, .8], [4, .4], [5, .8]]) if ((u0 - k) * (u - k) <= 0 && u0 !== u && (dn || k === 2)) play('step', { gain: g }); }
   r.fu = u; if (u <= 0) { r.cap = null; flReset(r); for (const j of flJ(r)) for (const x of ['x', 'y', 'z']) delete pose[j.uuid + x]; return; }
   const J = flJ(r), w = ss(u, 0, .45), hx = r.hips.position.x, hy = r.hips.position.y; if (w < 1) J.forEach((j, i) => FL0[i].copy(j.quaternion));
@@ -3735,13 +3735,14 @@ function floorTick(r, dt, m, o) {   // m: 0 ayakta · 1 otur · 2 uzan
   r.stick.rotation.x = -Math.atan2(gy(0, .5) - gy(0, -1), 1.5) * w; r.stick.rotation.z = Math.atan2(gy(.4, -.4) - gy(-.4, -.4), .8) * w; r.flD = true;
 }
 /* ---------- 🤸 ragdoll: 12 noktalı ip-çubuk iskelet (kalça, omuzlar, baş, dirsek, el, diz, ayak); yere, duvara çarpar, sürtünür ---------- */
-const RGH = 1 / 90, RGR = [.08, .07, .07, .17, .05, .05, .05, .05, .06, .06, .06, .06], RGK = [.9, 2.3, 2.3, 2.9, 1.8, 2.6, 1.9, 2.4, .7, -.5, .4, -.6];
+const fkV = a => ({ x: Math.sin(a) * 12, y: 4.5, z: Math.cos(a) * 12, k: -1.7 }), RGH = 1 / 90, RGR = [.08, .07, .07, .17, .05, .05, .05, .05, .06, .06, .06, .06], RGK = [.9, 2.3, 2.3, 2.9, 1.8, 2.6, 1.9, 2.4, .7, -.5, .4, -.6];
 const RGMIN = [[0, 3, .7], [1, 8, .5], [2, 10, .55], [0, 9, .5], [0, 11, .42], [8, 10, .13], [9, 11, .13], [5, 0, .15], [7, 0, .15], [5, 3, .2], [7, 3, .2]];
-function ragStart(r, v, S) {
+function ragStart(r, v, S) {   // v.k: uçan tekmeden savrulma (ayaklar önde sırtüstü döner, yerde kayar)
+  const k = v.k || 1;
   r.stick.rotation.x = r.stick.rotation.z = 0; r.stick.updateWorldMatrix(true, true); const W = (j, x, y, z) => j.localToWorld(new THREE.Vector3(x, y, z)), A = r.armL, B = r.armR, C = r.legL, D = r.legR, ua = -A.el.position.y, ul = -C.kn.position.y;
   const p = [W(r.hips, 0, 0, 0), W(r.torso, .1, .54, 0), W(r.torso, -.1, .54, 0), W(r.look, 0, .26, 0), W(A.el, 0, 0, 0), W(A.el, 0, -.32, 0), W(B.el, 0, 0, 0), W(B.el, 0, -.32, 0), W(C.kn, 0, 0, 0), W(C.kn, 0, -.47, 0), W(D.kn, 0, 0, 0), W(D.kn, 0, -.47, 0)];
   const s = Math.hypot(v.x, v.z), a = Math.random() * 6.283, dx = s > .6 ? v.x / s : Math.sin(a), dz = s > .6 ? v.z / s : Math.cos(a), t = Math.hypot(.54, .1);
-  r.rag = { S, p, q: p.map((c, i) => c.clone().addScaledVector(new THREE.Vector3(v.x + dx * RGK[i] * S, v.y, v.z + dz * RGK[i] * S), -RGH)), c: p.map(() => false), acc: 0, still: 0, imp: 0, L: [[0, 1, t], [0, 2, t], [1, 2, .2], [3, 1, .316], [3, 2, .316], [1, 4, ua], [4, 5, .32], [2, 6, ua], [6, 7, .32], [0, 8, ul], [8, 9, .47], [0, 10, ul], [10, 11, .47]] };
+  r.rag = { S, p, q: p.map((c, i) => c.clone().addScaledVector(new THREE.Vector3(v.x + dx * RGK[i] * S * k, v.y, v.z + dz * RGK[i] * S * k), -RGH)), c: p.map(() => false), acc: 0, still: 0, imp: 0, fr: v.k ? .94 : .8, L: [[0, 1, t], [0, 2, t], [1, 2, .2], [3, 1, .316], [3, 2, .316], [1, 4, ua], [4, 5, .32], [2, 6, ua], [6, 7, .32], [0, 8, ul], [8, 9, .47], [0, 10, ul], [10, 11, .47]] };
 }
 function ragStep(r, dt, root) {   // root: karşı taraftaki oyuncunun ağdan gelen yeri
   const R = r.rag, { p, q, c, S, L } = R, mv = FLV[6], d = FLV[7]; let best = 0; R.imp = 0;
@@ -3751,7 +3752,7 @@ function ragStep(r, dt, root) {   // root: karşı taraftaki oyuncunun ağdan ge
   const pull = (i, j, l, k) => { d.subVectors(p[j], p[i]); const m = d.length() || 1e-5; d.multiplyScalar((m - l) / m * k); p[i].add(d); p[j].sub(d); };
   while (R.acc >= RGH) {
     R.acc -= RGH;
-    for (let i = 0; i < 12; i++) { const a = p[i], b = q[i]; d.subVectors(a, b).multiplyScalar(.995); if (c[i]) { d.x *= .8; d.z *= .8; } best = Math.max(best, Math.hypot(d.x, d.z)); b.copy(a); a.add(d); a.y -= 22 * S * RGH * RGH; c[i] = false; }
+    for (let i = 0; i < 12; i++) { const a = p[i], b = q[i]; d.subVectors(a, b).multiplyScalar(.995); if (c[i]) { d.x *= R.fr; d.z *= R.fr; } best = Math.max(best, Math.hypot(d.x, d.z)); b.copy(a); a.add(d); a.y -= 22 * S * RGH * RGH; c[i] = false; }
     const f = FLV[8].subVectors(p[1], p[2]).cross(d.addVectors(p[1], p[2]).multiplyScalar(.5).sub(p[0])).normalize();   // gövdenin önü
     for (const [a, k, b, g] of [[0, 8, 9, 1], [0, 10, 11, 1], [1, 4, 5, -1], [2, 6, 7, -1]]) { d.addVectors(p[a], p[b]).multiplyScalar(.5).sub(p[k]); const h = -d.dot(f) * g; if (h < .03 * S) p[k].addScaledVector(f, (.03 * S - h) * .25 * g); }   // diz öne, dirsek arkaya bükülür
     for (let n = 0; n < 8; n++) {
@@ -9428,6 +9429,22 @@ function keyRelease(code) {
   keys[code] = false;
   if ((code === 'ShiftLeft' || code === 'ShiftRight') && !keys.ShiftLeft && !keys.ShiftRight) shiftBlock = false;
 }
+// 🔭 tam ekranda F basılı + fare (ya da tekerlek): görüş açısı. Kısa basınca F eski işini yapar
+const WIDE = { v: 0, dn: 0, mv: 0, used: false, mq: matchMedia('(display-mode: fullscreen)'), fs: () => !!(document.fullscreenElement || document.webkitFullscreenElement || WIDE.mq.matches), add: () => WIDE.fs() ? WIDE.v : 0 };
+try { WIDE.v = +localStorage.getItem('sftGenisAci') || 0; } catch (e) {}
+const wideSet = d => { WIDE.used = true; WIDE.v = THREE.MathUtils.clamp(WIDE.v + d, -20, 45); showMsg(`🔭 ${adT('Görüş açısı')} ${Math.round(60 + WIDE.v)}°`, 1, true); };
+const wideKey = t => { const k = new KeyboardEvent(t, { code: 'KeyF', key: 'f', bubbles: true }); k.sftF = true; document.body.dispatchEvent(k); };
+addEventListener('keydown', e => {
+  if (e.code !== 'KeyF' || e.sftF || e.ctrlKey || e.metaKey || !started || paused || photoMode || touchMode || !WIDE.fs() || (e.target.closest && e.target.closest('input,textarea'))) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (!WIDE.dn) { WIDE.dn = performance.now(); WIDE.mv = 0; WIDE.used = false; }
+}, true);
+addEventListener('keyup', e => {
+  if (e.code !== 'KeyF' || e.sftF || !WIDE.dn) return; e.stopImmediatePropagation(); const t = performance.now() - WIDE.dn; WIDE.dn = 0;
+  if (WIDE.used) { try { localStorage.setItem('sftGenisAci', WIDE.v.toFixed(1)); } catch (er) {} } else if (t < 450) { wideKey('keydown'); setTimeout(() => wideKey('keyup'), 90); }
+}, true);
+addEventListener('mousemove', e => { if (!WIDE.dn) return; WIDE.mv += Math.abs(e.movementX); if (!WIDE.used && (WIDE.mv < 14 || performance.now() - WIDE.dn < 160)) return; e.stopImmediatePropagation(); wideSet(e.movementX * .07); }, true);
+addEventListener('wheel', e => { if (WIDE.dn) { e.stopImmediatePropagation(); wideSet(e.deltaY * .03); } }, { capture: true, passive: true });
+addEventListener('blur', () => { WIDE.dn = 0; });
 function toggleFullscreen() {
   try {
     const d = document, el = d.documentElement;
@@ -10663,7 +10680,7 @@ function falconPose(r) {   // gerilme: sağ omuz geride, sol kol önde · vuruş
 function charReset() {   // 🔄 karakterin bütün durumu ve görünümü baştan kurulur; elindeki eşya gider, canı aynı kalır
   if (!started || dead || teleporting || CINE || FLY.on || RACE_LOCK || (window.__kontrol && __kontrol.on) || (window.__ed && __ed.ED.on)) return; const T = f => { try { f(); } catch (e) { sftErr(e); } }, r = playerRig, P = player.position, gor = window.__gor && __gor.on();
   T(() => { if (POSS.n) possEnd(true); }); T(() => { if (PRIDE.n) prideEnd(true); }); T(() => { if (DWARF.on) dwarfSet(false, true); }); T(() => { if (HR.on) hrToggle(false); }); T(() => { if (RIDE.on) rideExit(); }); T(() => { if (gor) __gor.set(false, true); }); T(() => { if (window.__cos && __cos.on()) __cos.deactivate(); }); T(() => { if (BRK.on) brkSet(false); }); T(() => webEnd(false)); T(() => lockEnd()); T(() => { if (carried) dropCarried(false); }); T(() => { if (ROBO.open) toggleRobo(); ROBO.ultra = ROBO.volt = ROBO.titan = false; });
-  T(() => { if (gSit) standUp(); playerRig.rag = playerRig.cap = null; playerRig.fu = 0; flReset(playerRig); }); giantReq = false; giant = !!(window.__dsim && __dsim.lockG && __dsim.lockG()); sitting = slide = punch = swing = fkick = slam = stomp = grabAct = null; reachK = lieK = flyTilt = 0; boostMode = false; CLIMB.on = false; DLS.on = DLS.v = false; HL.t = FP.ch = 0; JCH.on = false; JCH.t = JCH.k = JCH.sq = 0; JCH.pt = null; slideCooldown = 0; COMP.cheerMe = COMP.sadMe = 0; CHAT.laughMe = 0; T(() => setRunToggle(false)); clearInputs();
+  T(flOff); giantReq = false; giant = !!(window.__dsim && __dsim.lockG && __dsim.lockG()); sitting = slide = punch = swing = fkick = slam = stomp = grabAct = null; reachK = lieK = flyTilt = 0; boostMode = false; CLIMB.on = false; DLS.on = DLS.v = false; HL.t = FP.ch = 0; JCH.on = false; JCH.t = JCH.k = JCH.sq = 0; JCH.pt = null; slideCooldown = 0; COMP.cheerMe = COMP.sadMe = 0; CHAT.laughMe = 0; T(() => setRunToggle(false)); clearInputs();
   if (HERO.on) HERO.prevEq = null; T(() => equip('fist')); INV.lastGun = 'pistol'; T(() => { INV.skate = false; }); vel.set(0, 0, 0); vy = 0;
   giantS = giant ? giantS : BODYSZ.v; charHolder.scale.setScalar(giantS); charHolder.position.set(0, 0, 0); charHolder.rotation.set(0, facing, 0); charHolder.visible = true;
   if (r._sk) r._sk.sv.length = r._sk.sp.length = 0; for (const j of mpJ(r)) { j.rotation.set(0, 0, 0); j.scale.set(1, 1, 1); for (const a of 'xyz') delete pose[j.uuid + a]; }
@@ -10683,9 +10700,9 @@ const stepFoot = new THREE.Vector3();
 let sitting = null, scoreHTML = '';
 const flyers = [];
 
-function showMsg(text, dur = 1.6) {
+function showMsg(text, dur = 1.6, quiet = false) {
   text = adT(text);
-  play('msg', { gap: .5, gain: .6 });
+  if (!quiet) play('msg', { gap: .5, gain: .6 });
   const el = $('msg'); el.textContent = text; el.style.display = 'block';
   clearTimeout(showMsg.t); showMsg.t = setTimeout(() => { el.style.display = 'none'; }, dur * 1000);
 }
@@ -11264,9 +11281,11 @@ function standUp() {
   if (playerRig.rag) { RGD.lock = true; ragStand(); }
   gSit = null; releaseSquash('sit');
 }
-const floorMode = () => gSit ? gSit.mode === 'sit' ? 1 : gSit.mode === 'lie' ? 2 : 3 : 0;
-function ragGo() {   // 🤸 kendini bırakır
-  if (gSit) releaseSquash('sit'); const P = player.position; ragStart(playerRig, { x: vel.x, y: onGround ? 0 : vy, z: vel.z }, giantS); gSit = { x: P.x, z: P.z, face: facing, t: 0, squashed: true, mode: 'rag' }; sitting = slide = punch = null; vel.set(0, 0, 0); vy = 0;
+const flOff = () => { if (gSit) standUp(); playerRig.rag = playerRig.cap = null; playerRig.fu = 0; flReset(playerRig); };   // yerden anında kalkar
+const floorMode = () => gSit ? gSit.mode === 'sit' ? 1 : gSit.mode === 'lie' ? 2 : gSit.fk ? 4 : 3 : 0;
+const ragOk = () => !CINE && !DRESS.open && !RIDE.on && !HERO.on && !sitting && !flyingNow && !RACE_LOCK && !GOR_ON && !CLIMB.on && !WEB.mode && !inAtl && !grabAct && !stomp;
+function ragGo(v) {   // 🤸 kendini bırakır · v: savrulma hızı (uçan tekme), sonunda kendisi kalkar
+  if (gSit) releaseSquash('sit'); const P = player.position; ragStart(playerRig, v || { x: vel.x, y: onGround ? 0 : vy, z: vel.z }, giantS); gSit = { x: P.x, z: P.z, face: facing, t: 0, squashed: true, mode: 'rag', fk: !!v, fg: 0 }; playerRig.fq = !!v; sitting = slide = punch = null; vel.set(0, 0, 0); vy = 0;
 }
 function ragStand() {   // ayaklar neredeyse oraya dönük kalkar
   const p = playerRig.rag.p, S = giantS, P = player.position, dx = p[0].x - (p[1].x + p[2].x) / 2, dz = p[0].z - (p[1].z + p[2].z) / 2; if (Math.hypot(dx, dz) > .05 * S) facing = Math.atan2(dx, dz);
@@ -11274,10 +11293,11 @@ function ragStand() {   // ayaklar neredeyse oraya dönük kalkar
 }
 function floorLocal(dt) {
   const r = playerRig, m = dead || HERO.on ? 0 : floorMode();
-  if (m === 3 && r.rag) {
+  if (m > 2 && r.rag) {
     const P = player.position, R = r.rag, a = R.p[0]; if (R.lx != null) { const x = P.x - R.lx, z = P.z - R.lz; if (x || z) { for (let i = 0; i < 12; i++) { R.p[i].x += x; R.q[i].x += x; R.p[i].z += z; R.q[i].z += z; } R.still = 0; } }   // oyunun itmesi (duvar, bölge sınırı)
-    ragStep(r, dt); const g = groundAt(a.x, a.z, a.y + .5 * giantS), low = a.y - g < .45 * giantS; P.x = R.lx = gSit.x = a.x; P.z = R.lz = gSit.z = a.z; P.y = low ? g : a.y - .1 * giantS; onGround = low; vy = 0; ragPose(r);
+    ragStep(r, dt); const g = groundAt(a.x, a.z, a.y + .5 * giantS), low = a.y - g < .45 * giantS; P.x = R.lx = gSit.x = a.x; P.z = R.lz = gSit.z = a.z; P.y = low ? g : Math.max(g + .05, a.y - giantS); onGround = low; vy = 0; ragPose(r);
     if (R.imp > 3 * giantS) play('land', { k: Math.min(1, R.imp / 14), gap: .16, gain: .7 });
+    if (gSit.fk && ((low && (gSit.fg += dt) > (RGD.mv ? .3 : .6)) || gSit.t > 5)) standUp();
     return;
   }
   if (r.rag) ragEnd(r);
@@ -11607,7 +11627,7 @@ function update(dt) {
   if (gSit && ((RGD.mv && gSit.mode !== 'rag') || !canAct)) standUp();         // yerden kalkar (ezilenler düzelir)
   if (lieReq) { lieReq = false; if (canAct && !CINE && !DRESS.open) { if (gSit && gSit.mode !== 'sit') toggleLie(); else RGD.tap = true; } }
   if (!keys.KeyL) { if (RGD.tap && canAct) toggleLie(); RGD.tap = false; RGD.h = 0; RGD.lock = false; }   // dokun: uzan
-  else if (canAct && !RGD.lock && !CINE && !DRESS.open && !RIDE.on && !HERO.on && !sitting && !flyingNow && !RACE_LOCK && !GOR_ON && !CLIMB.on && !WEB.mode && !inAtl && !grabAct && !stomp && (RGD.h += dt) > .28) { RGD.lock = true; RGD.tap = false; ragGo(); }   // 🤸 L basılı: bırakır kendini
+  else if (canAct && !RGD.lock && ragOk() && (RGD.h += dt) > .28) { RGD.lock = true; RGD.tap = false; ragGo(); }   // 🤸 L basılı: bırakır kendini
   stillT = keyMoving || joyMag > .15 || !onGround ? 0 : stillT + dt;
   const dir = tmp.set(0, 0, 0).addScaledVector(fwd, iz).addScaledVector(right, ix);
   if (CINE) cineMoveDir(dir);
@@ -11714,12 +11734,12 @@ function update(dt) {
     slideReq = false;
     if (canAct && webRollTry(moving, dir)) {}
     else if (canAct && onGround && !slide && !shielding && !giant && !sitting && slideCooldown <= 0) {
-      const sd = moving ? dir.clone() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
+      if (gSit) flOff(); const sd = moving ? dir.clone() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
       slide = { t: 0, dir: sd }; punch = null; play('slide');
       for (let i = 0; i < 16; i++) spawnDust(pos.x, pos.y, pos.z, .7, 1.4);
     }
     else if (canAct && !onGround && !slide && (!fkick || fkick.t > .16) && !shielding && !giant && !sitting && !HERO.on && !(HR.on && flying)) {   // 🦶 havada kay: kısa uçan tekme, havadayken istediğin kadar art arda
-      const sd = moving ? dir.clone().setY(0).normalize() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
+      if (gSit) flOff(); const sd = moving ? dir.clone().setY(0).normalize() : new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
       const lg = fkick ? !fkick.l : false; fkick = { t: 0, dir: sd, hitT: .04, l: lg }; punch = null; vy = Math.max(vy, 1.2); play('swing', { heavy: true }); play('kick', { gain: .8 });
       for (let i = 0; i < 10; i++) spawnDust(pos.x, pos.y + .6, pos.z, .4, 1.2, -sd.x * 3, -sd.z * 3, 0xffffff);
     }
@@ -11772,12 +11792,12 @@ function update(dt) {
 
   webPre(dt, moving, dir, running);   // 🕸️ ağ atıcı: takla zıplaması, duvara yapışma, seri atış
   if (HR.on && flying) hrFly(dt, moving, ix, iz, right);   // 🖐️ el ragdoll: hep süzülür
-  else if (fkick) {   // 🦶 uçan tekme: ileri atılır, önündekilere vurur, yere değince ya da 0,6 sn sonra biter
-    fkick.t += dt; const sp = 15 * (1 - Math.min(1, fkick.t / .32) * .5);
+  else if (fkick) {   // 🦶 uçan tekme: ileri atılır, önündekilere vurur, sonra o hızla savrulur (havada yeniden kay: yeni tekme)
+    fkick.t += dt; const sp = 17 * (1 - Math.min(1, fkick.t / .32) * .3);
     vel.set(fkick.dir.x * sp, 0, fkick.dir.z * sp); if (vy < -3) vy = -3;
     fkick.hitT -= dt; if (fkick.hitT <= 0) { fkick.hitT = .1; try { doPunchHit(fkick.dir); } catch (e) { sftErr(e); } try { if (window.__sehir && inCity) __sehir.punch(fkick.dir); } catch (e) {} }
     if (Math.random() < .6) spawnDust(pos.x - fkick.dir.x * .4, pos.y + .7, pos.z - fkick.dir.z * .4, .25, .8, -fkick.dir.x * 2, -fkick.dir.z * 2, 0xffffff);
-    if (fkick.t > .32 || (onGround && fkick.t > .08)) { fkick = null; slideCooldown = .15; }
+    if (fkick.t > .32 || (onGround && fkick.t > .08)) { const d = fkick.dir; fkick = null; slideCooldown = .15; if (ragOk() && pos.y - groundAt(pos.x, pos.z, pos.y + .5) < 7) ragGo(fkV(Math.atan2(d.x, d.z))); }
   }
   else if (punch && punch.fp && punch.t < .25) { const sp = (15 + 15 * punch.fp) * Math.max(1, Math.sqrt(giantS)) * (1 - punch.t * 1.6); vel.set(punch.dir.x * sp, 0, punch.dir.z * sp); if (vy < -1) vy = -1; }   // 🔥 falcon atılışı
   else if (DLS.on) vel.lerp(tmp.set(dir.x * (moving ? 13 : 0), 0, dir.z * (moving ? 13 : 0)), 1 - Math.exp(-1.7 * dt));   // 🦅 dalarken süzülerek yön verir
@@ -12247,7 +12267,7 @@ function update(dt) {
   // Birinci şahıs: iyice yakınlaşınca kamera kafanın yerine geçer (kafa gizlenir, gövde-kol-bacak görünür)
   fpBlend = THREE.MathUtils.lerp(fpBlend, (dist < FP_DIST || binoOn) && !dead && !DRESS.open && !HERO.on ? 1 : 0, 1 - Math.exp(-12 * dt));
   if (fpBlend < .5) pitch = Math.max(pitch, -.55);
-  setHeadHidden(fpBlend > .6);
+  setHeadHidden(fpBlend > .6); { const r = playerRig, h = !!(fpBlend > .6 && r.fq && (r.rag || r.fu > 0)); if (h !== !!r.hb) { r.hb = h; if (h) r.hv = r.stick.visible; r.stick.visible = !h && r.hv; } }   // 1. şahısta savrulurken gövde ekranı kapatmasın
   const fpLook = tmp.copy(camTarget);
   if (fpBlend > .002) {
     const eye = eyePos(lookTmp2), ld = lookDirOf(rightTmp);
@@ -12270,13 +12290,13 @@ function update(dt) {
     speedFov = THREE.MathUtils.lerp(speedFov, THREE.MathUtils.clamp((Math.hypot(vel.x, vy, vel.z) - (sw ? 7 : 16)) / (sw ? 22 : 45), 0, 1) * (sw ? 13 : 16), 1 - Math.exp(-4 * dt)); }
   SPRINT.fov = THREE.MathUtils.lerp(SPRINT.fov, SPRINT.burst > 0 ? 7 : 0, 1 - Math.exp(-5 * dt));
   SFTFOVs = THREE.MathUtils.lerp(SFTFOVs, RIDE.on === 'sft' ? SFTFOV : 0, 1 - Math.exp(-4 * dt));
-  const fov = THREE.MathUtils.lerp(THREE.MathUtils.lerp(THREE.MathUtils.lerp(60, 52, gunBlend), GV3.on ? 98 : 72, fpBlend) + speedFov + SPRINT.fov + SFTFOVs, 12, binoK);
+  const fov = THREE.MathUtils.lerp(THREE.MathUtils.lerp(THREE.MathUtils.lerp(60, 52, gunBlend), GV3.on ? 98 : 72, fpBlend) + speedFov + SPRINT.fov + SFTFOVs + WIDE.add(), 12, binoK);
   const fovB = inRoyale ? THREE.MathUtils.lerp(fov, 26, BR.zoomK) : fov;
   if (FPT.on && dist >= FP_DIST) { FPT.on = false; FPT.z = 1; }   // başka yoldan çıkıldıysa
   let fovA = fovB + (ADM.fov ? 24 : ADM.narrow ? -24 : 0);   // admin: geniş / dar açı
   if (FPT.on && fpBlend > .5 && FPT.z > 1) fovA /= FPT.z;   // 👁️ 1. şahıs yakınlaştırma
   try { if (window.__meka) fovA = __meka.fovK(fovA); } catch (e) {}
-  if (Math.abs(camera.fov - fovA) > .01) { camera.fov = fovA; camera.updateProjectionMatrix(); }
+  fovA = Math.min(fovA, 125); if (Math.abs(camera.fov - fovA) > .01) { camera.fov = fovA; camera.updateProjectionMatrix(); }
 
   if (!charRig && !dead && !playerRig.rag) { updateHeadLook(dt); sigmaLook(); }
   updateBubbles();
@@ -19100,6 +19120,9 @@ function vehEngine(on) {
   } catch (e) {}
 }
 function vehRoad(px, pz, r) { const g = curArea === AREAS.hub ? groundAt(px, pz, r) : groundAt(px, pz, r); return g; }
+function slowSt(V, st, dt) {   // 🛞 bilgisayarda direksiyon şak diye değil yavaş yavaş döner (bütün araçlar, bütün modlar)
+  const c = V.kst || 0, m = dt * (st * c < 0 || Math.abs(st) < Math.abs(c) ? 2.6 : 1.4); return V.kst = touchMode ? st : c + THREE.MathUtils.clamp(st - c, -m, m);
+}
 function carUpdate(C, dt) {
   const drive = RIDE.on === 'car', P = C.pos;
   if (C.key !== curKey) { C.g.visible = false; if (drive) rideExit(); return; }
@@ -19111,6 +19134,7 @@ function carUpdate(C, dt) {
     if (window.__arac) st = THREE.MathUtils.clamp(st + __arac.st(), -1, 1);   // 🛞 ekrandaki direksiyon
     hb = !!keys.Space || !!(window.__arac && __arac.hb()); boost = !!(keys.KeyE || keys.ShiftLeft || keys.ShiftRight || runToggle);
   }
+  st = slowSt(C, st, dt);
   const max = boost ? 42 : 26, dr = drive && !!window.__arac && __arac.slide(C, { st, thr, hb, nit: boost }, dt, { max: 26, slip: 1 }, C.air);   // 💨 drift / ultra drift
   if (!dr) {
   if (thr > 0) C.sp += (C.sp < 0 ? 24 : boost ? 17 : 10) * thr * dt;
@@ -19168,7 +19192,7 @@ function dragonUpdate(D, dt) {
   if (ride) {
     thr = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? .5 : 0); turn = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
     if (joy.id !== null) { thr = THREE.MathUtils.clamp(thr - joy.y * 1.4, -.5, 1); turn = THREE.MathUtils.clamp(turn - joy.x * 1.2, -1, 1); }
-    up = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0); fire = mouseHeld || !!keys.KeyE; boost = !!(keys.ShiftLeft || keys.ShiftRight || runToggle);
+    turn = slowSt(D, turn, dt); up = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0); fire = mouseHeld || !!keys.KeyE; boost = !!(keys.ShiftLeft || keys.ShiftRight || runToggle);
     if (turn) yaw += turn * dt * 1.7;
     let dh = (yaw + Math.PI) - D.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); D.h += dh * Math.min(1, dt * (thr > 0 ? 2.2 : 1.2)); D.bank = THREE.MathUtils.lerp(D.bank, THREE.MathUtils.clamp(-dh * 1.2, -.7, .7), Math.min(1, dt * 3));
   } else D.bank *= 1 - Math.min(1, dt * 2);
@@ -20777,13 +20801,13 @@ function nvPaint() {
   return n ? '' : adT('🚘 Önce bir yeni araç çağır');
 }
 // ---- girdi (klavye + dokunmatik joystick)
-function nvInput(drive) {
+function nvInput(drive, V, dt) {
   const I = { thr: 0, st: 0, boost: false, act: false, up: 0, jump: false };
-  if (!drive || !canActNV()) return I;
+  if (!drive || !canActNV()) { V.kst = 0; return I; }
   I.thr = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   I.st = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   if (joy && joy.id !== null && joy.id !== undefined) { I.thr = THREE.MathUtils.clamp(I.thr - joy.y * 1.4, -1, 1); I.st = THREE.MathUtils.clamp(I.st - joy.x * 1.4, -1, 1); }
-  if (window.__arac) I.st = THREE.MathUtils.clamp(I.st + __arac.st(), -1, 1);   // 🛞 ekrandaki direksiyon
+  if (window.__arac) I.st = THREE.MathUtils.clamp(I.st + __arac.st(), -1, 1); I.st = slowSt(V, I.st, dt);   // 🛞 ekrandaki direksiyon
   I.boost = !!(keys.ShiftLeft || keys.ShiftRight || runToggle); I.act = !!(keys.KeyE || useHeld || mouseHeld);
   I.up = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft || keys.KeyQ ? 1 : 0); I.jump = !!keys.Space;
   return I;
@@ -20800,7 +20824,7 @@ function nvAimDir(out) { camera.getWorldDirection(out); return out; }
 
 // ---- yer araçları
 function nvGround(V, D, dt) {
-  const drive = RIDE.on === V.kind, P = V.pos, I = nvInput(drive), tk = ADM.vx_turbo ? 1.9 : 1;
+  const drive = RIDE.on === V.kind, P = V.pos, I = nvInput(drive, V, dt), tk = ADM.vx_turbo ? 1.9 : 1;
   const nitro = V.kind === 'moto' && I.act, boost = I.boost || nitro;
   const max = D.max * (boost ? D.bk : 1) * tk, acc = D.acc * tk * (boost ? 1.4 : 1);
   const dr = drive && D.wb && !!window.__arac && __arac.slide(V, { st: I.st, thr: I.thr, hb: __arac.hb(), nit: boost }, dt, D, V.air);   // 💨 el freni: drift / ultra drift
@@ -20861,7 +20885,7 @@ function nvGround(V, D, dt) {
 }
 // ---- hava araçları
 function nvAir(V, D, dt) {
-  const drive = RIDE.on === V.kind, P = V.pos, I = nvInput(drive), tk = ADM.vx_turbo ? 1.9 : 1;
+  const drive = RIDE.on === V.kind, P = V.pos, I = nvInput(drive, V, dt), tk = ADM.vx_turbo ? 1.9 : 1;
   let up = I.up; if (I.thr < 0) up = Math.min(up, I.thr);
   if (drive && I.st) yaw += I.st * dt * 1.6;
   const max = D.max * (I.boost ? D.bk : 1) * tk, tgt = I.thr > 0 ? max * I.thr : 0;
@@ -20976,7 +21000,7 @@ function nvTrexBite(V) {
   V.cd2 = 1.15; V.biteT = .0001; V.bitHit = false; play('swing', { heavy: true });
 }
 function nvTrex(V, D, dt) {
-  const drive = RIDE.on === 'trex', P = V.pos, I = nvInput(drive), tk = ADM.vx_turbo ? 1.8 : 1;
+  const drive = RIDE.on === 'trex', P = V.pos, I = nvInput(drive, V, dt), tk = ADM.vx_turbo ? 1.8 : 1;
   V.cd -= dt; V.cd2 -= dt;
   let want = 0;
   if (V.mode === 'arrive') {
@@ -29129,7 +29153,7 @@ function mpNetPose(p, av, st, dt) {   // tahmin edilen konum ve yerel yürüme a
   const lo = st.lo; if (!lo || st.vr || (av.snap && !(av.jn && av.jn.length === 12))) return false;
   const spd = Math.hypot(N.vx, N.vz) * fade / sc, fl = lo[7];
   animateStick(av.rig, dt, { speed: lo[8] ? 0 : spd, running: !!lo[0], airborne: air && !fl, vy: svy, sit: !!lo[2], gsit: !!lo[3] && !lo[12], carry: !!lo[4], down: !!lo[5] && !lo[12], sliding: !!lo[6], fly: fl || undefined, hero: lo[10] || 0, sq: lo[11] || 0 });
-  { const r = av.rig, m = lo[12] || 0; if (m === 3) { if (!r.rag) ragStart(r, { x: N.vx, y: svy, z: N.vz }, sc); ragStep(r, dt, H.position); ragPose(r); } else { if (r.rag) ragEnd(r); floorTick(r, dt, m, { S: sc }); } }
+  { const r = av.rig, m = lo[12] || 0; if (m > 2) { r.fq = m === 4; if (!r.rag) ragStart(r, m === 4 ? fkV(H.rotation.y) : { x: N.vx, y: svy, z: N.vz }, sc); ragStep(r, dt, H.position); ragPose(r); } else { if (r.rag) ragEnd(r); floorTick(r, dt, m, { S: sc }); } }
   const J = mpJ(av.rig), j = st.j, k = Math.min(1, dt * 12);
   if (j && j.length > 3 && !(av.rig.fu > 0) && !av.rig.rag) { const n = Math.min(J.length, (j.length - 1) / 3 | 0), from = lo[9] ? 1 : 2, to = lo[9] ? 8 : 4;   // baş her zaman, kollar gerekirse karşıdan gelir
     for (let i = from; i < Math.min(n, to); i++) { const o = J[i]; o.rotation.x += (j[1 + i * 3] - o.rotation.x) * k; o.rotation.y += (j[2 + i * 3] - o.rotation.y) * k; o.rotation.z += (j[3 + i * 3] - o.rotation.z) * k; } }
@@ -33918,7 +33942,7 @@ d('sftIdent', () => sftIdent);
   d('openSettings', () => () => { openPause(); $('pCustom').click(); }); d('closeSettings', () => () => { settingsEl.style.display = 'none'; resumeGame(); });
   d('vrmAvatarMake', () => vrmAvatarMake); d('vrmAvatarPose', () => mpVrmPose);
   d('admToggle', () => admToggle); d('admRender', () => admRender); d('ROBO', () => ROBO); d('HERO', () => HERO); d('BRK', () => BRK); d('cyMenuOpen', () => cyMenuOpen); d('clearInputs', () => clearInputs); d('fpToggle', () => fpToggle); d('WEB', () => WEB); d('webCeilAt', () => webCeilAt); d('FPT', () => FPT); d('inView', () => inView); d('focusSkip', () => focusSkip); d('FOCUS', () => FOCUS); d('SKY', () => SKY); d('TERR', () => TERR); d('detailMask', () => detailMask); d('NAT_U', () => NAT_U); d('SUN', () => SUN); d('FL', () => FL); d('SUN_DIR', () => SUN_DIR); d('sunRays', () => sunRays); d('sunHalo', () => sunHalo); d('sun', () => sun); d('sunSprite', () => sunSprite); d('DYN', () => DYN); d('grassGeo', () => grassGeo); d('GRASS_N', () => GRASS_N); d('IS_COARSE', () => IS_COARSE); d('curArea', () => curArea); d('terrH', () => terrH); d('SUNGLOW', () => SUNGLOW); d('setGfx', () => setGfx); d('garEnter', () => garEnter); d('admEmit', () => admEmit); d('admFxInit', () => admFxInit); d('ANK', () => ANK); d('CINE', () => CINE); d('DRONE', () => DRONE); d('VEH', () => VEH); d('hitNPC', () => hitNPC); d('npcSolid', () => npcSolid); d('admOutdoor', () => admOutdoor); d('groundDust', () => groundDust); d('curItem', () => curItem); d('closeInv', () => closeInv); d('renderInv', () => renderInv);   // 🚘 araclar.js
-  d('gSit', () => gSit); d('RGD', () => RGD); d('DLS', () => DLS); d('SPK', () => SPK); d('DRESS', () => DRESS); d('HL', () => HL); d('FP', () => FP); d('JCH', () => JCH); d('charReset', () => charReset); d('BOSS', () => BOSS); d('punch', () => punch, v => { punch = v; });
+  d('gSit', () => gSit); d('RGD', () => RGD); d('slowSt', () => slowSt); d('WIDE', () => WIDE); d('DLS', () => DLS); d('SPK', () => SPK); d('DRESS', () => DRESS); d('HL', () => HL); d('FP', () => FP); d('JCH', () => JCH); d('charReset', () => charReset); d('BOSS', () => BOSS); d('punch', () => punch, v => { punch = v; });
   d('teleport', () => teleport); d('cityDied', () => cityDied); d('deathRevive', () => deathRevive); d('deadT', () => deadT); d('inRoyale', () => inRoyale); d('inCity', () => inCity); d('OUTFIT', () => OUTFIT); d('applyOutfit', () => applyOutfit); d('BODY', () => BODY); d('pickChar', () => pickChar); d('mpxMyChar', () => mpxMyChar); d('mpCtlStart', () => mpCtlStart); d('mpCtlStop', () => mpCtlStop); d('possStart', () => possStart); d('possEnd', () => possEnd); d('POSS', () => POSS); d('npcHumanOf', () => npcHuman); d('mpAdm', () => mpAdm); d('mpAdmCmd', () => mpAdmCmd); d('mpAdmOpen', () => mpAdmOpen); d('mpApPress', () => mpApPress); d('mpApUI', () => mpApUI); d('mpCheat', () => mpCheat); d('CHEAT', () => CHEAT); d('CHEAT_DEF', () => CHEAT_DEF); d('cheatSet', () => cheatSet); d('admSet', () => admSet); d('admPress', () => admPress); d('admWx', () => admWx); d('admTime', () => admTime); d('mpxBolt', () => mpxBolt); d('mpFx', () => mpFx); d('mpxRun', () => mpxRun); d('MPX_CHARS', () => MPX_CHARS); d('setHeadHidden', () => setHeadHidden); d('pauseEl', () => pauseEl); d('mpEsc', () => mpEsc); d('dropCarried', () => dropCarried); d('VRMA', () => VRMA); d('CAMB', () => CAMB);   // 🎮 kontrol.js · 💀 olum.js
   d('LANG', () => LANG);
   return G; })();

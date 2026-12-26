@@ -217,7 +217,7 @@ function pose() {
 }
 function camSet() {
   const cam = G.camera, y = G.yaw, p = G.pitch;
-  if (GR.fp) { const fv = FOV / Math.max(1, (G.FPT && G.FPT.z) || 1); if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix(); } }   // geniş görüş · tekerlek / iki parmak: yakınlaş
+  if (GR.fp) { const fv = Math.min(125, FOV + G.WIDE.add()) / Math.max(1, (G.FPT && G.FPT.z) || 1); if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix(); } }   // geniş görüş · tekerlek / iki parmak: yakınlaş
   if (GR.fp) { cam.position.copy(GR.H).addScaledVector(F, .05); cam.position.y += .03; TMP.set(-Math.sin(y) * Math.cos(p), -Math.sin(p), -Math.cos(y) * Math.cos(p)).add(cam.position); cam.lookAt(TMP); return; }
   const d = 3.6; TMP2.copy(GR.H); TMP2.y += .2;
   cam.position.set(TMP2.x + Math.sin(y) * Math.cos(p) * d, TMP2.y + Math.sin(p) * d + .35, TMP2.z + Math.cos(y) * Math.cos(p) * d);
