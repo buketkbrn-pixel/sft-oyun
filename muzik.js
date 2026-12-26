@@ -4,19 +4,19 @@
 (() => {
 'use strict';
 const G = window.__sftG; if (!G || window.__muzik) return;
-const LVL = .415, M = { cur: null, want: null, list: null, i: 0, wait: 0, a: null, chk: 0, act: 0 };
+const LVL = .415, M = { cur: null, want: null, list: null, i: 0, wait: 0, a: null, chk: 0, act: 0, radio: null };
 // harita → parçalar (sırayla çalar; ilki o haritanın asıl parçası)
-const MAP = { hub: ['koy', 'ic'], h_ciftlik: ['koy', 'kanyon'], yasam: ['koy', 'sehir'], maker: ['ic', 'koy'], house: ['ic'], home: ['ic', 'koy'], mall: ['ic', 'sehir'], school: ['ic'], uni: ['ic'], paint: ['ic', 'gizem'], gallery: ['ic', 'gizem'], desk: ['ic'],
-  city: ['sehir', 'ic'], surkent: ['sehir', 'ic'], ankara: ['sehir', 'kanyon'], miami: ['sehir', 'tropik'], h_ada: ['tropik'], parkour: ['tropik', 'aksiyon'], blok: ['tropik', 'uzay'],
-  desert: ['issiz', 'kanyon'], h_kanyon: ['kanyon', 'issiz'], space: ['uzay'], h_ay: ['uzay', 'issiz'], ice: ['kis', 'issiz'], h_dag: ['kis', 'issiz'], h_yilbasi: ['kis'],
-  h_orman: ['gizem'], h_magara: ['gizem', 'issiz'], h_antik: ['gizem', 'issiz'], atlantis: ['gizem', 'uzay'], quest: ['gizem', 'kanyon'], h_japon: ['japon'], h_volkan: ['tehlike', 'aksiyon'], race: ['aksiyon', 'sehir'],
+const MAP = { hub: ['koy', 'parti', 'ic'], h_ciftlik: ['koy', 'kanyon'], yasam: ['koy', 'sehir'], maker: ['ic', 'koy'], house: ['ic'], home: ['ic', 'koy'], mall: ['ic', 'sehir'], school: ['ic'], uni: ['ic'], paint: ['ic', 'gizem'], gallery: ['ic', 'gizem'], desk: ['ic'],
+  city: ['sehir', 'yol', 'parti', 'ic'], surkent: ['sehir', 'yol', 'ic'], ankara: ['sehir', 'yol', 'kanyon'], miami: ['parti', 'sehir', 'tropik'], h_ada: ['tropik'], parkour: ['tropik', 'aksiyon'], blok: ['tropik', 'uzay'],
+  desert: ['issiz', 'kanyon'], h_kanyon: ['kanyon', 'yol', 'issiz'], space: ['uzay'], h_ay: ['uzay', 'issiz'], ice: ['kis', 'issiz'], h_dag: ['kis', 'issiz'], h_yilbasi: ['kis'],
+  h_orman: ['gizem'], h_magara: ['gizem', 'issiz'], h_antik: ['gizem', 'issiz'], atlantis: ['gizem', 'uzay'], quest: ['gizem', 'kanyon'], h_japon: ['japon'], h_volkan: ['tehlike', 'aksiyon'], race: ['aksiyon', 'yol', 'sehir'],
   arena: null, royale: null, dungeon: null, blank: null };   // bunların kendi müziği var (boş arazi sessiz)
-const NIGHT = ['gizem', 'issiz'], FIGHT = ['aksiyon', 'tehlike'], CHASE = ['tehlike', 'aksiyon'];
+const NIGHT = ['gece', 'gizem', 'issiz'], TAG = ['goril'], SHIFT = ['donusum'], FIGHT = ['aksiyon', 'tehlike'], CHASE = ['tehlike', 'aksiyon'];
 const T = (f, d) => { try { return f(); } catch (e) { return d; } };
 function pick() {   // şu an hangi liste çalmalı
-  if (!G.started || G.DRESS && G.DRESS.open || G.ADM.m_every) return null; const k = G.curKey;
+  if (!G.started || G.DRESS && G.DRESS.open || G.ADM.m_every) return null; const k = G.curKey; if (M.radio) return [M.radio]; if (window.__ebe) return TAG;   // 🦍 goril ebelemece
   if (T(() => __meka.on() || G.BOSS.on && G.inCity && G.BOSS.state !== 'sleep' && G.BOSS.state !== 'dead' && Math.hypot(G.player.position.x - G.BOSS.x, G.player.position.z - G.BOSS.z) < 160, false)) M.act = 8;
-  if (T(() => __polis.W.stars >= 2 && G.inCity, false)) return CHASE; if (M.act > 0) return FIGHT;
+  if (T(() => __polis.W.stars >= 2 && G.inCity, false)) return CHASE; if (M.act > 0) return FIGHT; if (T(() => __arac.tf(), false)) return SHIFT;   // dönüşgen sürülürken kendi parçası
   if (k === 'hub' && G.DAY.N > .6) return NIGHT; return k in MAP ? MAP[k] : MAP.hub;
 }
 function el(id) {   // <audio> → kazanç düğmesi → oyunun ana sesi (iPhone'da da kısık kalsın)
@@ -32,9 +32,10 @@ function tick() {
   if (M.a && M.a.end) { drop(M.a, .1); M.a = null; M.i++; M.wait = 7 + Math.random() * 9; }   // parçalar arasında kısa sessizlik
   if (!M.a) { if (v > 0 && (M.wait -= dt) <= 0) start(L[M.i % L.length]); return; }
   let spk = 0; for (const k of ['speaker', 'luna', 'epic', 'dressMus', 'dungeonMus', 'sftIntroMus']) { const q = G.AU.loops[k]; if (q && q.lv > .03) spk = Math.max(spk, k === 'luna' ? Math.min(1, q.lv * 2.5) : 1); } if (T(() => G.SPK.placed && G.SPK.el && !G.SPK.el.paused, false)) spk = 1;
-  const lv = LVL * v * (1 - .92 * spk) * (G.paused ? .55 : 1); if (Math.abs(lv - (M.a.lv ?? -1)) > .003) { M.a.lv = lv; M.a.g.gain.setTargetAtTime(lv, c.currentTime, M.a.on ? .4 : 1.1); M.a.on = true; }   // hoparlör, lunapark… çalarken geri çekilir
+  const lv = LVL * (M.radio ? 1.4 : 1) * v * (1 - .92 * spk) * (G.paused ? .55 : 1); if (Math.abs(lv - (M.a.lv ?? -1)) > .003) { M.a.lv = lv; M.a.g.gain.setTargetAtTime(lv, c.currentTime, M.a.on ? .4 : 1.1); M.a.on = true; }   // hoparlör, lunapark… çalarken geri çekilir
 }
 setInterval(() => { try { tick(); } catch (e) { console.warn('müzik', e); } }, 250);
 document.addEventListener('visibilitychange', () => { if (M.a) document.hidden ? M.a.a.pause() : M.a.a.play().catch(() => {}); });
-window.__muzik = { M, MAP };
+function radio(id) { M.radio = id; M.chk = 9; if (id && M.a && M.cur !== id) { drop(M.a, .6); M.a = null; M.cur = null; } if (id) M.wait = .3; }   // 📻 araç radyosu: hemen o parça
+window.__muzik = { M, MAP, radio };
 })();

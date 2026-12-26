@@ -10,24 +10,25 @@
 const T = G.THREE, $ = id => document.getElementById(id), adT = s => G.adT(s), CL = (v, a, b) => Math.max(a, Math.min(b, v)), PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, ez = k => k * k * (3 - 2 * k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), fall = (r, dt) => 1 - Math.exp(-r * dt);
 const HEAD_H = 1.08, ARM = 1.78, HR = .1, UA = .86, FA = .92, FOV = 88;   // 💪 kamerayla / parmakla oynarken kollar uzun
 const LA = 1.36;   // klavyeyle oynarken bir yere basan kolun en çok uzayacağı boy
-const GAIN = 2, REST = [.4, -1.1, .85], STRETCH = 6;   // 🤸 kolu dümdüz öne uzatınca kol 6 m'ye kadar uzar ve değdiği yeri tutar
-   // 📷 kameradaki kol hareketi oyuna 2 katı yansır (dinlenme yerinin çevresinde büyütülür)
+const GAIN = 3, REST = [.4, -1.1, .85], STRETCH = 6;   // 🤸 kolu dümdüz öne uzatınca kol 6 m'ye kadar uzar ve değdiği yeri tutar
+   // 📷 kameradaki kol hareketi oyuna 3 katı yansır (dinlenme yerinin çevresinde büyütülür)
 const TURNS = [[1, 'Normal', 'Normal'], [2, 'Hızlı', 'Fast'], [3.2, 'Çok hızlı', 'Very fast']];   // 🔄 başla dönüş hızı (HUD tuşu)
 const MPV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS_POSE = ['models/pose_landmarker_lite.task', 'https://cdn.jsdelivr.net/gh/buketkbrn-pixel/sft-oyun@main/models/pose_landmarker_lite.task', 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'];
 const MODELS = ['models/hand_landmarker.task', 'https://cdn.jsdelivr.net/gh/buketkbrn-pixel/sft-oyun@main/models/hand_landmarker.task', 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'];
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const SW = V3(), SW0 = V3();   // uzayan kol için geçici vektörler
-const GR = { ts: (() => { try { const v = +localStorage.getItem('sftGorTurn'); return v >= 0 && v < 3 && localStorage.getItem('sftGorTurn') != null ? v : 1; } catch (e) { return 1; } })(), on: false, fp: true, H: V3(), V: V3(), prev: V3(), last: V3(), wn: V3(), area: null, R: V3(), h0: V3(), by: 0, hy: 0, man: false, acc: 0, t: 0, f: 0, spPrev: false, ground: false, prevEq: null, tapT: 0, M: null, tried: false, vh: [], wasC: false, camJump: false };
+const GR = { ts: (() => { try { const v = +localStorage.getItem('sftGorTurn'); return v >= 0 && v < 3 && localStorage.getItem('sftGorTurn') != null ? v : 1; } catch (e) { return 1; } })(), on: false, fp: true, H: V3(), V: V3(), prev: V3(), last: V3(), wn: V3(), area: null, R: V3(), h0: V3(), by: 0, hy: 0, man: false, acc: 0, t: 0, f: 0, spd: 1, tint: null, spPrev: false, ground: false, prevEq: null, tapT: 0, M: null, tried: false, vh: [], wasC: false, camJump: false };
 const F = V3(), Rt = V3(), UP = V3(0, 1, 0), TMP = V3(), TMP2 = V3(), TMP3 = V3(), CORR = V3(), CNEW = V3(), PEN = V3(), SP = V3();
-const hands = [-1, 1].map(side => ({ side, loc: V3(side * .4, -1.1, .85), tgt: V3(), pos: V3(), n: V3(0, 1, 0), c: false, cam: V3(side * .4, -1.1, .85), camRaw: V3(), camT: 0, rel: V3(side * .4, -1.1, .4), fr: V3(), k: 1, sta: false, gr: 0, an: V3(), sq: 0 }));
+const mkHands = () => [-1, 1].map(side => ({ side, loc: V3(side * .4, -1.1, .85), tgt: V3(), pos: V3(), n: V3(0, 1, 0), c: false, cam: V3(side * .4, -1.1, .85), camRaw: V3(), camT: 0, rel: V3(side * .4, -1.1, .4), fr: V3(), k: 1, sta: false, gr: 0, an: V3(), sq: 0 }));
+let hands = mkHands(), BOT = false, CY = 0, CP = 0;   // BOT: şu an bir bot goril hesaplanıyor · CY, CP: bakış yönü
 function basis(y) { F.set(-Math.sin(y), 0, -Math.cos(y)); Rt.set(Math.cos(y), 0, -Math.sin(y)); }
 const toWorld = (loc, out) => out.copy(GR.H).addScaledVector(Rt, loc.x).addScaledVector(UP, loc.y).addScaledVector(F, loc.z);
 const shoulder = (h, out, H = GR.H) => out.copy(H).addScaledVector(Rt, h.side * .22).addScaledVector(UP, -.3);
-const snd = (id, o) => { try { G.play(id, o); } catch (e) {} }, buzz = ms => { if (G.touchMode) try { navigator.vibrate(ms); } catch (e) {} };
+const snd = (id, o) => { try { if (BOT) { if (GR.H.distanceTo(G.player.position) > 26) return; o = { ...o, at: GR.H, range: 26 }; } G.play(id, o); } catch (e) {} }, buzz = ms => { if (G.touchMode && !BOT) try { navigator.vibrate(ms); } catch (e) {} };
 
 /* ---------- 🧱 katılar: küre (p, r) bir yerin içindeyse dışarı itme ---------- */
-let NB = [], NBt = 0; const NBc = V3(1e9, 0, 0);
+let NB = [], NBt = 0, NBc = V3(1e9, 0, 0);
 function nearby(dt) {   // yalnızca yakındaki engeller (her kare binlerce engeli taramamak için)
   NBt -= dt; const H = GR.H; if (NBt > 0 && Math.abs(H.x - NBc.x) < 2.5 && Math.abs(H.z - NBc.z) < 2.5) return;
   NBt = .35; NBc.copy(H); NB = [];
@@ -62,10 +63,11 @@ function cast(p, d, L, r = .06, noG = true) {   // p'den d yönünde ilk yüzey:
 
 /* ---------- ⌨️ klavye / joystick / fare: gövde fiziği ----------
    st: g yerde · a havada · w duvarda · m: kenardan yukarı çekiş */
-const L = { st: 'g', n: V3(), gy: 0, gv: 0, ph: 0, jb: 0, co: 0, lock: 0, wt: 0, run: 0, land: 0, held: false, m: null, sp: 0 };
+const mkL = () => ({ st: 'g', n: V3(), gy: 0, gv: 0, ph: 0, jb: 0, co: 0, lock: 0, wt: 0, run: 0, land: 0, held: false, m: null, sp: 0 });
+let L = mkL();
 const WISH = V3(), CF = V3(), WT = V3(), LOOK = V3(), Q1 = V3(), Q2 = V3(), Q3 = V3();
-const HT = 1.14, WALK = 4.6, RUN = 9.2, JUMP = 7.8;
-const busy = h => h.gr === 1 || h.gr === 2, lookDir = out => { const y = G.yaw, p = G.pitch; return out.set(-Math.sin(y) * Math.cos(p), -Math.sin(p), -Math.cos(y) * Math.cos(p)); };
+const HT = 1.14, WALK = 6, RUN = 13, JUMP = 8.8;
+const busy = h => h.gr === 1 || h.gr === 2, lookDir = out => { const y = CY, p = CP; return out.set(-Math.sin(y) * Math.cos(p), -Math.sin(p), -Math.cos(y) * Math.cos(p)); };
 function ledge(d, x, z, lo) {   // (x, z)'de üstüne çıkılacak bir yer var mı
   const H = GR.H, y = G.groundAt(x, z, H.y + .7); if (!(y > lo && y < H.y + 1.06)) return false;
   for (const [px, py, pz] of [[x, y + 1.05, z], [H.x, y + 1.05, H.z], [H.x, (H.y + y + 1.05) / 2, H.z]]) if (solidPush(Q2.set(px, py, pz), .2, PEN, true)) return false;   // yol açık mı (tavanın içinden geçmesin)
@@ -90,36 +92,36 @@ function sub(dt, I) {
   L.gy = G.groundAt(H.x, H.z, H.y - 1.2); let h = H.y - L.gy; const lgv = L.gp == null ? 0 : CL((L.gy - L.gp) / dt, -9, 9); L.gp = L.gy; L.gv += (lgv - L.gv) * Math.min(1, dt * 18); if (Math.abs(lgv) >= 9) L.gv = 0;
   // ✋ tutunan el gövdeyi kendine çeker
   if (hang) for (const q of hands) if (q.gr === 2) {
-    const S = shoulder(q, Q1), D = Q2.copy(q.an).sub(S), flat = q.n.y > .6; if (flat) { D.y = Math.max(0, D.y); } const d = D.length() || 1e-4; D.divideScalar(d); q.len = Math.max(flat ? .1 : .6, q.len - 15 * dt); if (!flat && D.y > .2) L.st = 'a';
-    if (d > q.len) { const vr = V.dot(D); V.addScaledVector(D, CL((d - q.len) * 95 - vr * 5, 0, 115) * dt); } if (!flat && d < .9) V.multiplyScalar(Math.exp(-6 * dt));
-    q.gt += dt; if (flat && (d < .5 || q.gt > .3 && Q3.copy(q.an).sub(H).setY(0).dot(Q2.copy(V).setY(0)) < 0)) { q.gr = 3; lift(q); V.y = Math.max(V.y, 3.4); L.st = 'a'; L.co = .12; }   // yerdeki tutuşun üstünden geçtin: hoplayıp fırla
+    const S = shoulder(q, Q1), D = Q2.copy(q.an).sub(S), flat = q.n.y > .6; if (flat) { D.y = Math.max(0, D.y); } const d = D.length() || 1e-4; D.divideScalar(d); q.len = Math.max(flat ? .1 : .6, q.len - 24 * dt); if (!flat && D.y > .2) L.st = 'a';
+    if (d > q.len) { const vr = V.dot(D); V.addScaledVector(D, CL((d - q.len) * 95 - vr * 4, 0, 170) * dt); } if (!flat && d < .9) V.multiplyScalar(Math.exp(-6 * dt));
+    q.gt += dt; if (flat && (d < .5 || q.gt > .3 && Q3.copy(q.an).sub(H).setY(0).dot(Q2.copy(V).setY(0)) < 0)) { q.gr = 3; lift(q); V.y = Math.max(V.y, 3.8); L.st = 'a'; L.co = .12; }   // yerdeki tutuşun üstünden geçtin: hoplayıp fırla
   }
   if (L.st === 'w' && hang) L.st = 'a';
   if (L.st === 'w') {
-    const n = L.n, into = -CF.dot(n), T1 = WT.set(n.z, 0, -n.x), mu = into > -.2 ? -WISH.dot(n) * (G.pitch > 1 ? -1 : 1) : 0, ms = WISH.dot(T1), up = mu + (Math.abs(into) < .75 ? -Math.sin(G.pitch) * I.z * .8 : 0);
+    const n = L.n, into = -CF.dot(n), T1 = WT.set(n.z, 0, -n.x), mu = into > -.2 ? -WISH.dot(n) * (CP > 1 ? -1 : 1) : 0, ms = WISH.dot(T1), up = mu + (Math.abs(into) < .75 ? -Math.sin(CP) * I.z * .8 : 0);
     Q1.copy(H); Q1.y -= .35; let s = cast(Q1, Q2.copy(n).negate(), 1.2);
-    if (L.jb > 0) { V.copy(n).multiplyScalar(5.4).addScaledVector(T1, ms * 3); if (into < .2) V.addScaledVector(CF, 3); L.lock = .3; L.pushG = false; jump(CF, 6.9, 0); H.addScaledVector(n, .1); }
+    if (L.jb > 0) { V.copy(n).multiplyScalar(6.6).addScaledVector(T1, ms * 3); if (into < .2) V.addScaledVector(CF, 3); L.lock = .3; L.pushG = false; jump(CF, 7.8, 0); H.addScaledVector(n, .1); }
     else if (into < .3 && WISH.dot(n) > .5) { V.copy(WISH).multiplyScalar(4.5).setY(2.5); L.lock = .3; L.st = 'a'; }   // uzağa bakıp yürü: bırakır
     else if (s < 0) { if (ledge(Q2.clone(), H.x - n.x * .95, H.z - n.z * .95, H.y - 1.3)) return; L.st = 'a'; if (up > .2) V.y = Math.max(V.y, 3); }
     else {
-      n.lerp(Q3.copy(HN).setY(0).normalize(), fall(16, dt)).normalize(); const sp = mix(4.8, 7, L.run) * (1 + .22 * Math.cos(L.ph * 4 * PI)), k = Math.max(1, Math.hypot(ms, up));
+      n.lerp(Q3.copy(HN).setY(0).normalize(), fall(16, dt)).normalize(); const sp = mix(6.6, 10.5, L.run) * GR.spd * (1 + .22 * Math.cos(L.ph * 4 * PI)), k = Math.max(1, Math.hypot(ms, up));
       Q1.copy(T1).multiplyScalar(ms / k * sp).addScaledVector(UP, up / k * sp).addScaledVector(n, (.5 - s) * 11); V.lerp(Q1, fall(13, dt));
       if (up > .2) { Q1.copy(H); Q1.y += .12; if (cast(Q1, Q2.copy(n).negate(), 1.2) < 0 && ledge(Q2.clone(), H.x - n.x * .95, H.z - n.z * .95, H.y - 1.3)) return; }
       if (h < HT && up <= 0 && V.y <= .1) { L.st = 'g'; }
     }
   } else if (L.st === 'g') {
-    L.co = .13; const sp = mix(WALK, RUN, L.run) * (1 + .09 * Math.cos(L.ph * 4 * PI)), cur = Math.hypot(V.x, V.z), wl = Math.hypot(WISH.x, WISH.z), tx = WISH.x * sp, tz = WISH.z * sp, dx = tx - V.x, dz = tz - V.z, dd = Math.hypot(dx, dz);
-    const ac = (pull ? 3 : wl < .05 ? 30 : cur > sp * 1.08 && V.x * WISH.x + V.z * WISH.z > 0 ? 9 : 44) * dt; if (dd > 1e-4) { const k = Math.min(1, ac / dd); V.x += dx * k; V.z += dz * k; }   // hızlı geldiysen hızını hemen kaybetmezsin
+    L.co = .13; const sp = mix(WALK, RUN, L.run) * GR.spd * (1 + .09 * Math.cos(L.ph * 4 * PI)), cur = Math.hypot(V.x, V.z), wl = Math.hypot(WISH.x, WISH.z), tx = WISH.x * sp, tz = WISH.z * sp, dx = tx - V.x, dz = tz - V.z, dd = Math.hypot(dx, dz);
+    const ac = (pull ? 3 : wl < .05 ? 30 : cur > sp * 1.08 && V.x * WISH.x + V.z * WISH.z > 0 ? 8 : 62) * dt; if (dd > 1e-4) { const k = Math.min(1, ac / dd); V.x += dx * k; V.z += dz * k; }   // hızlı geldiysen hızını hemen kaybetmezsin
     const run = Math.min(1, cur / RUN), ht = HT - .12 * run + run * .1 * Math.abs(Math.sin(L.ph * 2 * PI)) + (wl < .05 && cur < .3 ? Math.sin(G.elapsed * 1.9) * .012 : 0); V.y += ((L.gy + ht - H.y) * 210 - (V.y - L.gv) * 25) * dt;
     if (L.jb > 0) { L.pushG = true; V.y = 0; jump(WISH, JUMP, 1.3); } else if (h > HT + .45) L.st = 'a';
   } else {
-    const g = V.y > 0 ? (I.jump || !L.held ? 14 : 21) : 18; V.y = Math.max(-34, V.y - g * (hang ? .55 : 1) * dt); const cur = Math.hypot(V.x, V.z), lim = Math.max(cur, 5.5);
-    V.x += WISH.x * 17 * dt; V.z += WISH.z * 17 * dt; const c2 = Math.hypot(V.x, V.z); if (c2 > lim) { V.x *= lim / c2; V.z *= lim / c2; }
+    const g = V.y > 0 ? (I.jump || !L.held ? 14 : 21) : 18; V.y = Math.max(-34, V.y - g * (hang ? .55 : 1) * dt); const cur = Math.hypot(V.x, V.z), lim = Math.max(cur, 7);
+    V.x += WISH.x * 24 * dt; V.z += WISH.z * 24 * dt; const c2 = Math.hypot(V.x, V.z); if (c2 > lim) { V.x *= lim / c2; V.z *= lim / c2; }
     if (L.jb > 0 && L.co > 0) { L.pushG = true; jump(WISH, JUMP, 1.3); }
-    else if (L.jb > 0 && L.lock <= 0) { Q1.copy(H); Q1.y -= .35; if (solidPush(Q1, .75, PEN, true) && Math.abs(PEN.y) < .02) { const n = Q3.copy(PEN).normalize(); V.multiplyScalar(.5).addScaledVector(n, 5.4); L.lock = .2; L.pushG = false; jump(WISH, 6.9, 1.5); } }   // duvarın yanında havada zıpla: sek
+    else if (L.jb > 0 && L.lock <= 0) { Q1.copy(H); Q1.y -= .35; if (solidPush(Q1, .75, PEN, true) && Math.abs(PEN.y) < .02) { const n = Q3.copy(PEN).normalize(); V.multiplyScalar(.5).addScaledVector(n, 5.4); L.lock = .2; L.pushG = false; jump(WISH, 7.8, 2.2); } }   // duvarın yanında havada zıpla: sek
     if (h <= HT && V.y <= 0 && L.st === 'a') land();
   }
-  if (V.lengthSq() > 256 && hang) V.setLength(16);
+  if (V.lengthSq() > 576 && hang) V.setLength(24);
   H.addScaledVector(V, dt); if (H.y < L.gy + .5) { H.y = L.gy + .5; if (V.y < 0) V.y = 0; } body(H, V);
 }
 function land() {
@@ -128,10 +130,10 @@ function land() {
 }
 function loco(dt, I) {
   const H = GR.H, V = GR.V; WISH.copy(F).multiplyScalar(I.z).addScaledVector(Rt, I.x); CF.copy(F); lookDir(LOOK);
-  if (GR.fp) GR.by = G.yaw; else { const t = hands.some(busy) ? G.yaw : L.st === 'w' ? Math.atan2(L.n.x, L.n.z) : Math.hypot(V.x, V.z) > .7 ? Math.atan2(-V.x, -V.z) : GR.by; GR.by += wrap(t - GR.by) * fall(11, dt); } basis(GR.by);   // 3. şahısta gövde gittiği yöne döner
-  if (G.vy > 3) { V.y = Math.max(V.y, G.vy); L.st = 'a'; L.held = false; } if (G.vel.x * G.vel.x + G.vel.z * G.vel.z > 4) V.add(TMP.copy(G.vel).setY(0));   // trambolin, patlama: oyunun verdiği hız
+  if (GR.fp) GR.by = CY; else { const t = hands.some(busy) ? CY : L.st === 'w' ? Math.atan2(L.n.x, L.n.z) : Math.hypot(V.x, V.z) > .7 ? Math.atan2(-V.x, -V.z) : GR.by; GR.by += wrap(t - GR.by) * fall(11, dt); } basis(GR.by);   // 3. şahısta gövde gittiği yöne döner
+  if (!BOT && G.vy > 3) { V.y = Math.max(V.y, G.vy); L.st = 'a'; L.held = false; } if (!BOT && G.vel.x * G.vel.x + G.vel.z * G.vel.z > 4) V.add(TMP.copy(G.vel).setY(0));   // trambolin, patlama: oyunun verdiği hız
   L.jb = I.hit ? .14 : L.jb - dt; L.co -= dt; L.lock -= dt; L.run += ((I.run ? 1 : 0) - L.run) * fall(7, dt); L.land *= Math.exp(-6 * dt);
-  if (L.jb > 0 && hands.some(h => h.gr === 2)) { for (const h of hands) h.gr = 0; V.multiplyScalar(.6).addScaledVector(LOOK, 5); L.pushG = false; L.lock = .25; jump(LOOK, Math.max(5, 5 + LOOK.y * 4), 0); }   // asılıyken zıpla: baktığın yöne fırla
+  if (L.jb > 0 && hands.some(h => h.gr === 2)) { for (const h of hands) h.gr = 0; V.multiplyScalar(.6).addScaledVector(LOOK, 8); L.pushG = false; L.lock = .25; jump(LOOK, Math.max(5, 5 + LOOK.y * 4), 0); }   // asılıyken zıpla: baktığın yöne fırla
   for (const h of hands) grabTick(h, dt);
   const ox = H.x, oz = H.z, wl = Math.hypot(WISH.x, WISH.z);
   if (L.m) {   // 🧗 kenardan yukarı çekiş
@@ -149,12 +151,12 @@ function loco(dt, I) {
 }
 
 /* ---------- 🤚 baktığın yere tutunma: gr 0 boş · 1 uzanıyor · 2 tuttu · 3 bıraktı (tuş hâlâ basılı) ---------- */
-const REACH = 3.3;
+const REACH = 6;   // tutunan el bu kadar uzağa uzar
 function aim() {   // ekranın ortasındaki yer: HIT / HN
   const c = GR.fp ? GR.R : G.camera.position; TMP3.copy(LOOK); Q1.copy(c).addScaledVector(TMP3, Math.max(.25, Q2.copy(GR.H).sub(c).dot(TMP3))); return cast(Q1, TMP3, REACH, .07, false) >= 0;
 }
 function grabTick(h, dt) {
-  if (!h.hold) { if (h.gr) { if (h.gr === 2) { GR.V.addScaledVector(LOOK, 1.8); L.co = .1; L.held = false; h.fr.copy(h.pos).sub(GR.H); } h.gr = 0; h.sta = h.c = false; h.k = 0; h.fr.copy(h.pos).sub(GR.H); } return; }
+  if (!h.hold) { if (h.gr) { if (h.gr === 2) { GR.V.addScaledVector(LOOK, 3.2); L.co = .1; L.held = false; h.fr.copy(h.pos).sub(GR.H); } h.gr = 0; h.sta = h.c = false; h.k = 0; h.fr.copy(h.pos).sub(GR.H); } return; }
   if (h.gr === 0) { h.gr = 1; h.gt = 0; h.sta = h.c = false; h.fr.copy(h.pos).sub(GR.H); h.ok = aim(); if (h.ok) { h.an.copy(HIT); h.n.copy(HN); } }
   if (h.gr === 1) {
     h.gt += dt; const S = shoulder(h, Q1), k = Math.min(1, h.gt / .09); if (!h.ok) { Q2.copy(S).addScaledVector(LOOK, 1.5); if (k >= 1 && solidPush(Q2, .16, PEN)) { h.ok = true; h.an.copy(Q2).add(PEN); h.n.copy(PEN).normalize(); } } else Q2.copy(h.an);
@@ -192,7 +194,7 @@ function arms(dt) {
       h.fr.lerp(TR, fall(up ? 9 : 11, dt)); h.pos.copy(H).add(h.fr); h.k = 0;
     }); return;
   }
-  const go = hs > .8, S = mix(2.3, 4.6, CL((hs - 3.5) / 5.5, 0, 1)), D = Math.min(.55, 1.12 / S), run = CL((hs - 4) / 5, 0, 1); if (go) { if (!L.go) L.ph = Math.round(L.ph * 2) / 2; L.ph += hs * dt / S; GD.set(V.x / hs, 0, V.z / hs); } L.go = go; const fw = GR.fp ? .46 : 0;   // 1. şahısta eller önde: görürsün
+  const go = hs > .8, S = mix(2.4, 5.6, CL((hs - 4) / 8, 0, 1)), D = Math.min(.55, 1.2 / S), run = CL((hs - 5) / 7, 0, 1); if (go) { if (!L.go) L.ph = Math.round(L.ph * 2) / 2; L.ph += hs * dt / S; GD.set(V.x / hs, 0, V.z / hs); } L.go = go; const fw = GR.fp ? .46 : 0;   // 1. şahısta eller önde: görürsün
   hands.forEach((h, i) => {
     if (busy(h)) return; const o = hands[1 - i], u = (L.ph + i * .5) % 1;
     if (go) TR.copy(GD).multiplyScalar(D * S / 2 + .06).addScaledVector(F, fw).addScaledVector(Rt, h.side * mix(.4, .32, run)); else TR.copy(Rt).multiplyScalar(h.side * .42).addScaledVector(F, .42 + fw);
@@ -263,11 +265,11 @@ function step(dt) {
     if (solidPush(TMP2, .38, PEN)) { H.add(PEN); const n = TMP.copy(PEN).normalize(), vn = V.dot(n); if (vn < 0) V.addScaledVector(n, -vn); if (PEN.y > 0) GR.ground = true; }
   }
   if (nc || nn) {   // tutunurken hız elin itişinden
-    TMP.copy(H).sub(GR.prev).divideScalar(Math.max(dt, 1e-3)); if (TMP.length() > 14) TMP.setLength(14); if (GR.mt > 0 && TMP.y > 4.5) TMP.y = 4.5;   // kenara çıkarken fırlamasın
+    TMP.copy(H).sub(GR.prev).divideScalar(Math.max(dt, 1e-3)); if (TMP.length() > 22) TMP.setLength(22); if (GR.mt > 0 && TMP.y > 4.5) TMP.y = 4.5;   // kenara çıkarken fırlamasın
     if (nc) { GR.vh.push(TMP.clone()); if (GR.vh.length > 6) GR.vh.shift(); if (!camM) V.set(0, 0, 0); }   // tutunurken serbest hız yok: hızı el verir
   } else {
     if (GR.wasC && GR.vh.length) {   // 🦍 iki el de kalktı: son itişlerin ortalamasıyla fırla (Gorilla Tag gibi)
-      TMP.set(0, 0, 0); for (const v of GR.vh) TMP.add(v); TMP.multiplyScalar((camM ? 1.22 : 1.1) / GR.vh.length); { const mx = camM ? 10.5 : 9; if (TMP.length() > mx) TMP.setLength(mx); }
+      TMP.set(0, 0, 0); for (const v of GR.vh) TMP.add(v); TMP.multiplyScalar((camM ? 1.5 : 1.35) / GR.vh.length); { const mx = 16; if (TMP.length() > mx) TMP.setLength(mx); }
       const wh = hands.find(h => h.n.y < .6 && !h.fast); if (wh) { const o = TMP.dot(wh.n); if (o > 0) TMP.addScaledVector(wh.n, -o * .9); }   // duvardan yavaşça bırakınca fırlamazsın
       if (TMP.lengthSq() > V.lengthSq()) V.copy(TMP); GR.vh.length = 0;
     }
@@ -336,7 +338,7 @@ function ik(s, p, a, b, pole, out) {   // iki kemikli uzuv: dirsek noktası
 function seg(m, a, b, w) { TMP.copy(b).sub(a); const l = TMP.length() || 1e-3; m.position.copy(a); m.quaternion.setFromUnitVectors(UP, TMP.divideScalar(l)); m.scale.set(w, l, w); }
 const orient = (y, z, q) => { BY.copy(y); BZ.copy(z).negate(); BZ.addScaledVector(BY, -BZ.dot(BY)); if (BZ.lengthSq() < 1e-5) BZ.copy(F).negate().addScaledVector(BY, F.dot(BY)); BZ.normalize(); BX.crossVectors(BY, BZ); return q.setFromRotationMatrix(MB.makeBasis(BX, BY, BZ)); };   // y: elin üstü, z: parmakların yönü
 function pose(M, S, dt) {   // S: { H, by, hy, hp, V, fp, st, man, hands } — F ve Rt gövdeye göre ayarlı
-  const H = S.H, V = S.V, wall = S.st === 'w', sp = Math.hypot(V.x, V.z), run = CL((sp - 3) / 6, 0, 1), vf = V.x * F.x + V.z * F.z, vr = V.x * Rt.x + V.z * Rt.z;
+  const H = S.H, V = S.V, wall = S.st === 'w', sp = Math.hypot(V.x, V.z), run = CL((sp - 4) / 8, 0, 1), vf = V.x * F.x + V.z * F.z, vr = V.x * Rt.x + V.z * Rt.z;
   M.head.position.copy(H); M.head.rotation.set(CL(-S.hp * .75, -.9, .9), S.hy, -CL(vr * .018, -.16, .16), 'YXZ'); M.head.visible = M.torso.visible = !S.fp; M.bl -= dt; if (M.bl < -.11) M.bl = 1.5 + Math.random() * 4; M.eyes.scale.y = M.bl < 0 ? .1 : 1;
   // gövde: hıza göre yatar, kalça arkadan savrulur
   if (wall) TMP2.copy(UP).multiplyScalar(-.84).addScaledVector(F, -.06); else if (S.st === 'a') TMP2.copy(UP).multiplyScalar(-.72 + CL(-V.y * .02, -.1, .2)).addScaledVector(F, -.3 - CL(vf * .02, -.1, .16)); else TMP2.copy(UP).multiplyScalar(-.74 + .16 * run).addScaledVector(F, -.34 - .14 * run);
@@ -357,10 +359,11 @@ function pose(M, S, dt) {   // S: { H, by, hy, hp, V, fp, st, man, hands } — F
 /* ---------- 🎥 kamera: 1. şahısta adım sarsıntısı süzülür, 3. şahısta duvara girmez ---------- */
 const CM = { y: 0, roll: 0, fk: 0, f: V3(), d: 4, t: 0 };
 function camSet(dt) {
+  CY = G.yaw; CP = G.pitch;
   const cam = G.camera, y = G.yaw, p = G.pitch, H = GR.R, V = GR.V, sp = V.length();
   if (Math.abs(CM.y - H.y) > 1.5) CM.y = H.y; CM.y += (H.y - CM.y) * fall(!GR.man && L.st === 'g' ? 13 : 32, dt); CM.y = CL(CM.y, H.y - .2, H.y + .2);
   if (GR.fp) {
-    CM.fk += (CL((sp - 7) / 8, 0, 1) * 10 - CM.fk) * fall(5, dt); CM.roll += (CL(-(V.x * Math.cos(y) - V.z * Math.sin(y)) * .0045, -.035, .035) - CM.roll) * fall(8, dt);
+    CM.fk += (CL((sp - 9) / 11, 0, 1) * 13 - CM.fk) * fall(5, dt); CM.roll += (CL(-(V.x * Math.cos(y) - V.z * Math.sin(y)) * .0045, -.035, .035) - CM.roll) * fall(8, dt);
     const fv = Math.min(125, FOV + CM.fk + G.WIDE.add()) / Math.max(1, (G.FPT && G.FPT.z) || 1); if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix(); }   // geniş görüş · tekerlek / iki parmak: yakınlaş
     cam.position.set(H.x - Math.sin(y) * .05, CM.y + .03 - L.land * .16, H.z - Math.cos(y) * .05); lookDir(TMP).add(cam.position); cam.lookAt(TMP); cam.rotateZ(CM.roll); return;
   }
@@ -376,7 +379,7 @@ function camSet(dt) {
       başını sağa / sola eğ → dön · iki kolunu birden hızla aşağı vur → zıpla
    2) beden görünmezse (çok yakınsan) el izleme (MediaPipe Hands) · 3) ikisi de yüklenemezse hareket algılama */
 const CAM = { on: false, mode: '', pose: null, lm: null, last: 0, stream: null, prevG: null, loading: false, hLoading: false, sc: null, sx: null, miss: 0, turn: 0, slam: 0, wy: [null, null], wv: [0, 0], sk: null, V: null, fs: null };
-function camPut(h, lx, ly, lz, t) {   // görüntüden gelen el yeri → oyuna 2 katı (dinlenme yerinden uzaklık ikiye katlanır)
+function camPut(h, lx, ly, lz, t) {   // görüntüden gelen el yeri → oyuna 3 katı
   const x = CL(h.side * REST[0] + (lx - h.side * REST[0]) * GAIN, -1.75, 1.75), y = CL(REST[1] + (ly - REST[1]) * GAIN, -2.4, 1.7), z = CL(REST[2] + (lz - REST[2]) * GAIN, .02, 1.8);
   h.camRaw.set(x, y, z); if (h.camT <= 0) h.cam.copy(h.camRaw); h.camT = t;
 }
@@ -508,9 +511,9 @@ function tick(dt) {
   }
   const P = G.player.position;
   if (P.distanceTo(GR.last) > 2.5 || GR.area !== G.curKey) resync();   // ışınlandın / bölge değişti
-  G.charHolder.visible = false; if (GR.f % 30 === 0) { const c = bodyCol(); if (c !== GR.col) paint(GR.M, GR.col = c); }
+  G.charHolder.visible = false; if (GR.f % 10 === 0) { const c = GR.tint || bodyCol(); if (c !== GR.col) paint(GR.M, GR.col = c); }
   if (G.photoMode) { GR.M.g.visible = GR.M.head.visible = GR.M.torso.visible = true; return; }
-  basis(G.yaw);
+  CY = G.yaw; CP = G.pitch; basis(CY);
   if (dt > 0 && !G.dead) {
     nearby(dt); GR.tapT -= dt; const K = G.keys, J = G.joy, joy = J && J.id !== null, sp = !!K.Space;
     let x = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0), z = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0); if (joy) { x += J.x; z -= J.y; } const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; }
@@ -525,7 +528,7 @@ function tick(dt) {
 }
 function resync() {
   const P = G.player.position; GR.area = G.curKey; GR.H.set(P.x, Math.max(P.y, G.groundAt(P.x, P.z, P.y + 2)) + HEAD_H, P.z); GR.V.set(0, 0, 0); GR.last.copy(P); GR.R.copy(GR.H); GR.h0.copy(GR.H); GR.vh.length = 0; GR.slamV = 0; NBt = 0; nearby(0);
-  L.st = 'a'; L.m = L.gp = null; L.held = false; basis(G.yaw); for (const h of hands) { h.c = h.sta = false; h.gr = 0; h.k = 0; toWorld(h.loc.set(h.side * .4, -1.0, .5), h.pos); h.fr.copy(h.pos).sub(GR.H); h.ly0 = h.l0 = h.l1 = null; h.lv = h.ls = 0; h.auto = true; }
+  L.st = 'a'; L.m = L.gp = null; L.held = false; CY = G.yaw; CP = G.pitch; basis(CY); for (const h of hands) { h.c = h.sta = false; h.gr = 0; h.k = 0; toWorld(h.loc.set(h.side * .4, -1.0, .5), h.pos); h.fr.copy(h.pos).sub(GR.H); h.ly0 = h.l0 = h.l1 = null; h.lv = h.ls = 0; h.auto = true; }
 }
 
 /* ---------- 🖥️ ekran ---------- */
@@ -546,7 +549,7 @@ body.gor #touchUI .tb:not(#tbJump),body.gor #webBar,body.gor #btnInv,body.gor #b
 body.gorT .gorG{display:block}#gorG1{right:calc(18px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}#gorG0{right:calc(112px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom))}body.gorT #tbJump{width:76px;height:76px;right:calc(18px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
 </style>`);
 document.body.insertAdjacentHTML('beforeend', `<div id="gorDot"></div><button class="gorG" id="gorG0" type="button">🤚<small>${adT('Sol el')}</small></button><button class="gorG" id="gorG1" type="button">✋<small>${adT('Sağ el')}</small></button><div id="gorHud"><span class="pill">🦍 ${adT('Goril')}</span><button id="gorCam" type="button">📷 ${adT('Kamerayla oyna')}</button> <button id="gorEl" type="button"></button><button id="gorTurn" type="button"></button><span class="pill" id="gorSt" style="display:none"></span></div>
-<div id="gorPads"><div data-h="0"><i>🤚</i><span>${adT('aşağı kaydır: çek')}</span></div><div data-h="1"><i>✋</i><span>${adT('aşağı kaydır: çek')}</span></div></div><div id="gorPrev"><video id="gorVid" playsinline muted autoplay></video><canvas id="gorCv" width="176" height="132"></canvas><small>${adT('görüntü cihazında kalır')}</small></div>`);
+<div id="gorPads"><div data-h="0"><i>🤚</i><span>${adT('azıcık aşağı kaydır: çek')}</span></div><div data-h="1"><i>✋</i><span>${adT('azıcık aşağı kaydır: çek')}</span></div></div><div id="gorPrev"><video id="gorVid" playsinline muted autoplay></video><canvas id="gorCv" width="176" height="132"></canvas><small>${adT('görüntü cihazında kalır')}</small></div>`);
 for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorCam').addEventListener(ev, e => e.stopPropagation(), { passive: true });
 $('gorCam').addEventListener('click', e => { e.stopPropagation(); camStart(); });
 for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorTurn').addEventListener(ev, e => e.stopPropagation(), { passive: true });
@@ -554,8 +557,9 @@ $('gorTurn').addEventListener('click', e => { e.stopPropagation(); GR.ts = (GR.t
 GR.pads = (() => { try { return localStorage.getItem('sftGorEl') === '1'; } catch (e) { return false; } })();
 for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('gorEl').addEventListener(ev, e => e.stopPropagation(), { passive: true });
 $('gorEl').addEventListener('click', e => { e.stopPropagation(); GR.pads = !GR.pads; try { localStorage.setItem('sftGorEl', GR.pads ? '1' : '0'); } catch (x) {} ui(); if (GR.pads) G.showMsg('✋ ' + adT('Her parmak bir el: aşağı kaydır → yere bas, geri çek, fırla · iki elle birden: zıplayıp uç · ortadan sürükle: bak'), 5); });
-for (const d of $('gorPads').children) { const i = +d.dataset.h, P = PAD[i], im = d.querySelector('i'), mv = e => { const r = d.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; P.q = CL(x * 2 - 1, -1, 1) * .8; P.p = CL(y * 2 - 1, -1, 1); im.style.left = CL(x, 0, 1) * 100 + '%'; im.style.top = CL(y, 0, 1) * 100 + '%'; };
-  d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (P.on) return; P.on = true; P.id = e.pointerId; P.l = null; P.d = 1; try { d.setPointerCapture(e.pointerId); } catch (x) {} mv(e); }); d.addEventListener('pointermove', e => { if (P.on && e.pointerId === P.id) mv(e); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(ev, e => { if (e.pointerId !== P.id) return; P.on = false; P.id = null; im.style.left = '50%'; im.style.top = '34%'; }); }
+for (const d of $('gorPads').children) { const i = +d.dataset.h, P = PAD[i], im = d.querySelector('i'), mv = (e, dn) => { const r = d.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (dn) { P.p = -.55; P.q = 0; } else { P.q = CL(P.q + (x - P.x) * 3.4, -.9, .9); P.p = CL(P.p + (y - P.y) * 6.4, -1, 1); } P.x = x; P.y = y;   // 🤏 parmak az oynar, kol çok oynar
+      im.style.left = CL(x, 0, 1) * 100 + '%'; im.style.top = CL(y, 0, 1) * 100 + '%'; };
+  d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (P.on) return; P.on = true; P.id = e.pointerId; P.l = null; P.d = 1; try { d.setPointerCapture(e.pointerId); } catch (x) {} mv(e, true); }); d.addEventListener('pointermove', e => { if (P.on && e.pointerId === P.id) mv(e); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(ev, e => { if (e.pointerId !== P.id) return; P.on = false; P.id = null; im.style.left = '50%'; im.style.top = '34%'; }); }
 for (const i of [0, 1]) { const b = $('gorG' + i), go = on => { hands[i].hold = on; b.classList.toggle('dn', on); }; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (x) {} go(true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => go(false)); for (const ev of ['touchstart', 'mousedown', 'click']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); }
 addEventListener('blur', () => { for (const h of hands) h.hold = false; });
 function setSt(t) { const e = $('gorSt'); if (!e) return; e.textContent = t; e.style.display = t ? '' : 'none'; }
@@ -572,6 +576,7 @@ function ui() {
 try { const pk = document.querySelector('.charPick'); if (pk && !pk.querySelector('[data-char="goril"]')) pk.insertAdjacentHTML('beforeend', `<button data-char="goril"><span class="ci">🦍</span><b>${adT('Goril')}</b><small>${adT('Kollarla yürü, tırman, zıpla · 📷 kamerayla oyna')}</small></button>`); } catch (e) {}
 
 /* ---------- 🌐 çok oyunculu: arkadaşlar gorili ve ellerinin bastığı yeri görür ---------- */
+const EBE = '#ff5a1f';   // 🔥 ebelemecede ebenin rengi
 const r2 = x => Math.round(x * 100) / 100, REM = [], ST = ['g', 'a', 'w'];
 function netOut(m) {
   if (!GR.on) return; const P = G.player.position, a = m.gl = [r2(GR.by), r2(GR.hy), r2(G.pitch), GR.man ? 1 : Math.max(0, ST.indexOf(L.st)), GR.col, r2(GR.R.x - P.x), r2(GR.R.y - P.y), r2(GR.R.z - P.z), GR.man ? 1 : 0];
@@ -580,20 +585,36 @@ function netOut(m) {
 function netIn(p, av, st, dt, here) {
   const a = st.gl; let M = p.gor;
   if (!Array.isArray(a) || a.length < 23) { if (M) { G.scene.remove(M.g); p.gor = null; av.body.visible = true; } return; }
-  if (!M) { M = p.gor = build(a[4]); G.scene.add(M.g); M.p = p; REM.push(M); M.S = { H: V3(), V: V3(), by: a[0], hy: a[1], hp: 0, fp: false, hands: [-1, 1].map(side => ({ side, pos: V3(), n: V3(0, 1, 0), c: false, gr: 0, new: true })) }; }
+  if (!M) { M = p.gor = build(a[4]); G.scene.add(M.g); M.p = p; M.col = null; REM.push(M); M.S = { H: V3(), V: V3(), by: a[0], hy: a[1], hp: 0, fp: false, hands: [-1, 1].map(side => ({ side, pos: V3(), n: V3(0, 1, 0), c: false, gr: 0, new: true })) }; }
   M.g.visible = here; if (!here) return; av.body.visible = false; const S = M.S, H = av.holder.position, v = st.v || [0, 0, 0], k = fall(14, dt);
   S.by += wrap(a[0] - S.by) * k; S.hy += wrap(a[1] - S.hy) * k; S.hp += (a[2] - S.hp) * k; S.st = ST[a[3]]; S.man = !!a[8]; S.H.set(H.x + a[5], H.y + a[6], H.z + a[7]); S.V.set(v[0], v[1], v[2]); basis(S.by);
   S.hands.forEach((h, i) => { const o = 9 + i * 7; TMP.set(st.p[0] + a[o], st.p[1] + a[o + 1], st.p[2] + a[o + 2]); if (h.new || h.pos.distanceTo(TMP) > 4) h.pos.copy(TMP); h.new = false; h.pos.lerp(TMP, fall(20, dt)); h.n.set(a[o + 3], a[o + 4], a[o + 5]).normalize(); const c = a[o + 6]; if (c && !h.c) h.sq = 1; h.c = c > 0; h.gr = c === 2 ? 2 : 0; });
   if (M.col !== a[4]) { M.col = a[4]; paint(M, a[4]); } pose(M, S, dt);
 }
-const paint = (M, c) => { M.mats[0].color.set(c); M.mats[1].color.set(c).lerp(new T.Color(0x8a8f9c), .22); };
+const paint = (M, c) => { M.mats[0].color.set(c); M.mats[1].color.set(c).lerp(new T.Color(0x8a8f9c), .22); const e = c === EBE ? .55 : 0; for (const m of M.mats) { m.emissive.set(e ? 0xff3a00 : 0); m.emissiveIntensity = e; } };
 try { if (!G.VIEW) { const N = G.fx.api.net.hook; N.outs.push(netOut); N.avs.push(netIn); } } catch (e) {}
+
+/* ---------- 🤖 bot goriller: oyuncuyla aynı fizik (ebelemece için, oyunlar.js) ---------- */
+function mkBot(col, x, z) {
+  const b = { H: V3(x, G.groundAt(x, z, G.player.position.y + 6) + HT, z), V: V3(), R: V3(), by: 0, hy: 0, spd: 1, tapT: 0, L: mkL(), hands: mkHands(), NB: [], NBt: 0, NBc: V3(1e9, 0, 0), M: build(col), col, dt: 0, n: 0 };
+  b.R.copy(b.H); b.L.st = 'a'; for (const h of b.hands) { h.pos.copy(b.H).add(h.rel); h.fr.copy(h.rel); } G.scene.add(b.M.g); return b;
+}
+function botStep(b, dt, I) {   // I: { yaw, pitch, z, run, jump, hit }
+  b.dt += dt; if (++b.n % 2 && b.H.distanceTo(G.camera.position) > (G.IS_COARSE ? 14 : 40)) return; dt = Math.min(b.dt, .06); b.dt = 0;   // uzaktakiler yarı hızda hesaplanır
+  const o = { H: GR.H, V: GR.V, R: GR.R, by: GR.by, hy: GR.hy, spd: GR.spd, tapT: GR.tapT, fp: GR.fp }, l = L, hn = hands, nb = NB, nt = NBt, nc = NBc, cy = CY, cp = CP;
+  try {
+    BOT = true; Object.assign(GR, { H: b.H, V: b.V, R: b.R, by: b.by, spd: b.spd, tapT: b.tapT - dt, fp: false }); L = b.L; hands = b.hands; NB = b.NB; NBt = b.NBt; NBc = b.NBc; CY = I.yaw; CP = I.pitch || 0; basis(CY); nearby(dt);
+    loco(dt, { x: 0, z: I.z, run: I.run, jump: I.jump, hit: I.hit }); arms(dt); b.R.copy(b.H); b.by = GR.by; b.tapT = GR.tapT; b.NB = NB; b.NBt = NBt;
+    pose(b.M, { H: b.R, V: b.V, by: b.by, hy: b.by, hp: 0, fp: false, st: L.st, hands, man: false }, dt);
+  } finally { BOT = false; Object.assign(GR, o); L = l; hands = hn; NB = nb; NBt = nt; NBc = nc; CY = cy; CP = cp; basis(GR.by); }
+}
+function dropBot(b) { G.scene.remove(b.M.g); }
 
 /* ---------- 🔛 aç / kapa ---------- */
 function set(on, quiet) {
   on = !!on; if (on === GR.on) return; GR.on = on; G.GOR_ON = on; document.body.classList.toggle('gor', on); if (!on) document.body.classList.remove('gorPad', 'gorT');
   if (on) {
-    GR.col = bodyCol(); if (!GR.M) GR.M = build(GR.col); if (!GR.M.g.parent) G.scene.add(GR.M.g);
+    GR.col = GR.tint || bodyCol(); if (!GR.M) GR.M = build(GR.col); if (!GR.M.g.parent) G.scene.add(GR.M.g); paint(GR.M, GR.col);
     try { if (G.INV.eq !== 'fist') { GR.prevEq = G.INV.eq; G.equip('fist'); } } catch (e) {}
     GR.fp = true; try { G.FPT.on = true; } catch (e) {} G.pitch = .15; resync();
     try { localStorage.setItem('copAdamKarakter', 'goril'); } catch (e) {}
@@ -610,5 +631,5 @@ function key(code) { if (code === 'KeyC') camStart(); return true; }   // goril 
 function mouse(btn, down) { const i = btn === 0 ? 0 : btn === 2 ? 1 : -1; if (i >= 0) hands[i].hold = !!down; }   // sol / sağ tık: o el tutunur
 function fpToggle() { GR.fp = !GR.fp; try { G.FPT.on = GR.fp; if (!GR.fp && G.dist < 3) G.dist = 6; } catch (e) {} ui(); G.showMsg(GR.fp ? '👁️ ' + adT('1. şahıs') : '🎥 ' + adT('3. şahıs'), 1); return true; }
 
-window.__gor = { tick, set, PAD, on: () => GR.on, key, mouse, fpToggle, camStart, camStop, GR, L, hands, solidPush, CAM, poseApply };
+window.__gor = { tick, set, PAD, on: () => GR.on, key, mouse, fpToggle, camStart, camStop, GR, L, hands, solidPush, CAM, poseApply, mkBot, botStep, dropBot, paint, EBE };
 })(window.__sftG);

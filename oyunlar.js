@@ -3,6 +3,7 @@
    🚩 Bayrak kapmaca: 🔵 mavi takım (sen) ↔ 🔴 kırmızı takım. Karşı bayrağı kap, kendi üssüne getir. 3 sayı alan kazanır.
       Kendi yarında rakibe dokunursan üssüne geri döner; bayrak taşıyana dokunursan bayrak evine döner.
    🗼 Parkur kulesi: Kol Fırlatıcıyla halkalara tutunup sallanarak tırmanılan kule; kontrol noktaları, süre, rekor.
+   🦍 Goril ebelemece: herkes goril olur, biri ebe. Ebenin eli ya da gövdesi değen ebe olur, son kalan kazanır (2-3 kişide ebelik el değiştirir).
    Tek başınaysan botlar oynar; arkadaşların aynı bölgedeyse onlarla oynarsın (botsuz). */
 (() => {
   'use strict';
@@ -33,7 +34,9 @@
 #oyMenu .b{background:#152033;border:1px solid #2b4266;border-radius:18px;padding:16px;width:min(92vw,420px);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 #oyMenu h3{margin:0 0 10px;font-size:18px;text-align:center}#oyMenu button.g{display:block;width:100%;margin:8px 0;padding:12px 14px;border:0;border-radius:14px;background:#1f3456;color:#fff;font:700 15px system-ui,sans-serif;text-align:left}
 #oyMenu button.g small{display:block;font-weight:500;opacity:.8;margin-top:3px;font-size:12px}#oyMenu button.x{margin-top:6px;width:100%;padding:9px;border:0;border-radius:12px;background:#333c4d;color:#fff;font:700 14px system-ui}
-#oyMenu .r{font-size:12px;opacity:.75;text-align:center;margin-top:6px}`;
+#oyMenu .r{font-size:12px;opacity:.75;text-align:center;margin-top:6px}
+body.ebe:not(.touch) #gorHud{top:84px}@media (max-width:560px){body.ebe #oyHud{top:calc(188px + env(safe-area-inset-top))}}
+#oyMenu .b{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box}#oyMenu button.x{width:100%!important;height:auto!important;min-height:38px;border-radius:12px!important;font-size:14px!important}`;
     document.head.appendChild(st);
     const hud = document.createElement('div'); hud.id = 'oyHud'; hud.innerHTML = '<div class="s"></div><br><div class="t"></div>'; document.body.appendChild(hud);
     const spl = document.createElement('div'); spl.id = 'oySplat'; document.body.appendChild(spl);
@@ -137,7 +140,7 @@
     /* ======================= 🎮 OYUN DURUMU ======================= */
     let GAME = null;   // { g: 'paint' | 'ctf' | 'tower', ... }
     function endGame(text) {
-      const g = GAME; if (!g) return; GAME = null; hudOff(); dropBots(); for (const o of g.objs || []) A.scene.remove(o); for (const ob of g.obs || []) { const i = A.obstacles.indexOf(ob); if (i >= 0) A.obstacles.splice(i, 1); }
+      const g = GAME; if (!g) return; GAME = null; hudOff(); if (g.stop) g.stop(); dropBots(); for (const o of g.objs || []) A.scene.remove(o); for (const ob of g.obs || []) { const i = A.obstacles.indexOf(ob); if (i >= 0) A.obstacles.splice(i, 1); }
       if (text) { msg(text, 4); sfx('goal'); confetti(); }
     }
     function confetti() { const P = A.pos; for (let i = 0; i < 40; i++) burst(V3(P.x + rnd(-2, 2), P.y + 2.5, P.z + rnd(-2, 2)), pick([0xe63946, 0xffd166, 0x2f80ed, 0x3fa34d, 0x9b5de5]), 1); }
@@ -281,13 +284,72 @@
       for (const r of Tw.rings) r.rotation.z += dt * .8;
       if (!g.started && P.distanceTo(Tw.start) > 2.2 && Math.hypot(P.x - Tw.c.x, P.z - Tw.c.z) < 30) { g.started = true; g.t0 = A.time; msg('⏱ ' + tr('Süre başladı!'), 1.2); sfx('whistle'); }
       // platforma bas: kontrol noktası / bitiş
-      Tw.P.forEach((p, i) => { if (Math.hypot(P.x - p.x, P.z - p.z) < 2 && Math.abs(P.y - p.top) < .35) { if (p.cp && g.cp < i) { g.cp = i; g.cpPos = V3(p.x, p.top + .1, p.z); msg('✅ ' + tr('Kontrol noktası') + ' ' + (i / 4) + '/3', 1.6); sfx('ding'); } if (p.last && g.started) { const t = A.time - g.t0, rec = TREC(); let s = '🔔 ' + tr('Kule bitti!') + ' ⏱ ' + fmt(t); if (!rec || t < rec) { try { localStorage.setItem('sftKuleRekor', String(t)); } catch (e) {} s += ' · 🏆 ' + tr('YENİ REKOR!'); } else s += ' · ' + tr('rekor') + ' ' + fmt(rec); if (netOthers()) N.send({ k: 'okule', t: r2(t), n: myName() }); Tw.bell.rotation.z = .4; sfx('bell'); endGame(s); } } });
+      Tw.P.forEach((p, i) => { if (Math.hypot(P.x - p.x, P.z - p.z) < 2 && Math.abs(P.y - p.top) < .35) { if (p.cp && g.cp < i) { g.cp = i; g.cpPos = V3(p.x, p.top + .1, p.z); msg('✅ ' + tr('Kontrol noktası') + ' ' + (i / 4) + '/3', 1.6); sfx('ding'); } if (p.last && g.started) { const t = A.time - g.t0, rec = TREC(); let s = '🔔 ' + tr('Kule bitti!') + ' ⏱ ' + fmt(t); if (!rec || t < rec) { try { localStorage.setItem('sftKuleRekor', String(t)); } catch (e) {} s += ' · 🏆 ' + tr('YENİ REKOR!'); } else s += ' · ' + tr('rekor') + ' ' + fmt(rec); if (netOthers()) N.send({ k: 'okule', sn: r2(t), n: myName() }); Tw.bell.rotation.z = .4; sfx('bell'); endGame(s); } } });
       if (!GAME) return;
       // düştüysen kontrol noktasına dön
       if (g.started && ((A.onGround && P.y < (g.cp >= 0 ? g.cpPos.y - 3 : Tw.c.y + 2) && Math.hypot(P.x - Tw.c.x, P.z - Tw.c.z) < 40 && g.cp >= 0) || P.y < Tw.c.y - 5)) { A.pos.copy(g.cpPos); A.vel.set(0, 0, 0); A.vy = 0; msg('↩️ ' + tr('Kontrol noktasına döndün'), 1.2); }
       if (Math.hypot(P.x - Tw.c.x, P.z - Tw.c.z) > 60) { endGame('🗼 ' + tr('Kuleden uzaklaştın — oyun bitti')); return; }
       const best = TREC(); hudSet('🗼 ' + tr('Parkur kulesi') + ' · ⏱ ' + (g.started ? fmt(A.time - g.t0) : '0:00') + (best ? ' · 🏆 ' + fmt(best) : ''), A.eq !== 'kolatar' ? tr('Kol Fırlatıcıyı eline al') : tr('Sarı halkaya nişan al, basılı tut: sallan') + ' · ' + tr('kontrol') + ' ' + Math.max(0, g.cp / 4) + '/3');
     }
+
+    /* ---------- 🦍 GORİL EBELEMECE ---------- */
+    const TCOL = [0x2f80ed, 0x3fa34d, 0x9b5de5, 0x2ec4b6, 0xe83e8c], TR = 42, meId = () => N.me || 'me', wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const wallGeo = new T.CylinderGeometry(1, 1, 1, 72, 1, true), wallTex = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.75)'); x.fillStyle = g; x.fillRect(0, 0, 64, 128); x.clearRect(0, 0, 26, 128); const q = new T.CanvasTexture(c); q.wrapS = T.RepeatWrapping; q.repeat.x = 90; return q; };
+    function startTag(o) {   // o: arkadaşın başlattığı oyun
+      const R = window.__gor; if (!R) return; if (!o && !outdoors()) return; if (o && (GAME || G.dead || A.curArea.box)) return; endGame();
+      if (G.RIDE.on) G.rideExit(); const others = remotePlayers(), a = A.curArea, mp = !!o || others.length > 0, c = o ? V3(o.c[0], 0, o.c[1]) : A.pos.clone(); if (!o && !a.box) { const d = Math.hypot(c.x - a.cx, c.z - a.cz), L = (a.r || 200) - TR - 12; if (L > 0 && d > L) { c.x = a.cx + (c.x - a.cx) * L / d; c.z = a.cz + (c.z - a.cz) * L / d; } }
+      c.y = gnd(c.x, c.z, A.pos.y + 4); let was = R.on(), sv = null; try { sv = localStorage.getItem('copAdamKarakter'); } catch (e) {}
+      const g = GAME = { g: 'ebe', c, mp, host: !o, start: A.time + (o ? o.s : 6), end: A.time + (o ? o.s : 6) + 180, P: new Map(), objs: [], n: 0, tags: 0, sy: 0, cd: 9, stop() { if (mp && !g.done) N.send({ k: 'otout' }); window.__ebe = false; document.body.classList.remove('ebe'); for (const p of g.P.values()) if (p.b) { R.dropBot(p.b); A.scene.remove(p.tag); } R.GR.tint = null; R.GR.spd = 1; if (!was && R.on()) { R.set(false, true); } try { if (sv == null) localStorage.removeItem('copAdamKarakter'); else localStorage.setItem('copAdamKarakter', sv); } catch (e) {} } };
+      const add = (id, name, x) => { const p = Object.assign({ id, name, ebe: false, fr: 0, imm: 0, t: 0 }, x); g.P.set(id, p); return p; }; add(meId(), myName(), { me: true });
+      if (mp) for (const [id, r] of others) add(id, r.name); else for (let i = 0; i < 5; i++) { const s = ringSpot(c, rnd(12, 22), i / 5 * TAU + rnd(-.3, .3)), b = R.mkBot('#' + TCOL[i].toString(16).padStart(6, '0'), s.x, s.z); b.yaw = rnd(0, TAU); b.w = rnd(0, TAU); b.wt = 0; b.st = 0; b.lp = b.H.clone(); add('bot:' + BNAMES[i], BNAMES[i], { b, col: TCOL[i], tag: tagOf(BNAMES[i], TCOL[i]) }); }
+      g.pass = g.P.size < 4; const ids = [...g.P.keys()], e = o ? o.e : pick(ids);
+      if (Math.hypot(A.pos.x - c.x, A.pos.z - c.z) > TR - 6) { const s = ringSpot(c, rnd(8, 16), rnd(0, TAU)); A.pos.copy(s); A.vel.set(0, 0, 0); } if (!was) R.set(true, true);
+      const w = new T.Mesh(wallGeo, new T.MeshBasicMaterial({ map: wallTex(), color: 0xff8a3c, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false })); w.scale.set(TR, 9, TR); w.position.set(c.x, c.y + 3, c.z); w.renderOrder = 2; A.scene.add(w); g.objs.push(w); g.wall = w; window.__ebe = true; document.body.classList.add('ebe');
+      if (mp && !o) N.send({ k: 'otstart', a: A.curKey, c: [r2(c.x), r2(c.z)], e, s: 6 }); makeEbe(e, null, true);
+      const me = g.P.get(meId()); msg(me.ebe ? '🔥 ' + tr('Ebe sensin! 6 saniye bekle, sonra dokunduğunu ebele') : '🦍 ' + tr(g.pass ? 'Goril ebelemece! 🔥 ebeden kaç — en az ebe kalan kazanır' : 'Goril ebelemece! 🔥 ebeden kaç — son kalan kazanır'), 5); sfx('whistle');
+    }
+    function tagOf(n, col) { const s = nameTag(n, col); A.scene.add(s); return s; }
+    const tagPos = p => p.me ? window.__gor.GR.H : p.b ? p.b.H : p.p;
+    function makeEbe(id, by, first) {
+      const g = GAME, p = g.P.get(id), q = by && g.P.get(by), R = window.__gor; if (!p || p.ebe) return; p.ebe = true; p.fr = A.time + (first ? 0 : 1.9); g.last = p;
+      if (q && g.pass) { q.ebe = false; q.imm = A.time + 2.5; look(q); } look(p); if (first) return; if (q) q.n = (q.n || 0) + 1;
+      if (p.me) { splatScreen(0xff5a1f); msg('🔥 ' + tr('Ebelendin! Şimdi ebe sensin'), 2.2); sfx('boing'); } else { const X = tagPos(p); if (X) burst(V3(X.x, X.y, X.z), 0xff5a1f, 14); if (q && q.me) { msg('👋 ' + p.name + ' ' + tr('ebelendi!'), 1.4); sfx('punch', { gain: .5 }); sfx('ding', { gain: .5 }); } else msg('🔥 ' + p.name + ' ' + tr('ebe oldu'), 1.2); }
+      function look(p) { if (p.me) { R.GR.tint = p.ebe ? R.EBE : null; R.GR.spd = p.ebe ? 1.06 : 1; R.GR.f = Math.ceil(R.GR.f / 10) * 10 - 1; } else if (p.b) { R.paint(p.b.M, p.ebe ? R.EBE : p.b.col); A.scene.remove(p.tag); p.tag = tagOf((p.ebe ? '🔥 ' : '') + p.name, p.ebe ? 0xe8450c : p.col); } }
+    }
+    function tagBot(g, p, dt) {   // bot zekâsı: kaçan uzağa, ebe en yakına
+      const b = p.b, H = b.H, L = [...g.P.values()], wait = A.time < g.start && p.ebe, I = { yaw: b.yaw, pitch: 0, z: 0, run: false, jump: false, hit: false }; tv.set(0, 0, 0); let near = 1e9;
+      b.wt -= dt; if (b.wt <= 0) { b.wt = rnd(.8, 2.2); b.w += rnd(-1.4, 1.4); }
+      if (p.ebe) {
+        if (!wait && A.time > p.fr) { let best = null, bs = 1e9; for (const q of L) if (!q.ebe && !(q.imm > A.time)) { const X = tagPos(q); if (!X) continue; const d = X.distanceTo(H) * (q === p.tg ? .75 : 1); if (d < bs) { bs = d; best = q; } } p.tg = best;
+          if (best) { const X = tagPos(best), V = best.me ? window.__gor.GR.V : best.b ? best.b.V : null, d = Math.hypot(X.x - H.x, X.z - H.z), k = Math.min(.7, d / 15); tv.set(X.x + (V ? V.x * k : 0) - H.x, 0, X.z + (V ? V.z * k : 0) - H.z); near = d; if (d > 12) tv.applyAxisAngle(UPV, Math.sin(b.w) * .4); I.z = 1; I.run = true; const up = X.y - H.y; if (d < 4 && up > .8 || d < 2.6 && Math.random() < dt * 3) I.hit = I.jump = true; } }
+      } else {
+        for (const q of L) if (q.ebe) { const X = tagPos(q); if (!X) continue; const dx = H.x - X.x, dz = H.z - X.z, d = Math.hypot(dx, dz, H.y - X.y); near = Math.min(near, d); if (d < 30) { const w = 1 / Math.max(1, d) ** 1.6; tv.x += dx / Math.max(d, .5) * w; tv.z += dz / Math.max(d, .5) * w; } }
+        const s = tv.length(); if (s > 0) tv.multiplyScalar(1 / s); const wk = near < 9 ? .25 : near < 30 ? .5 : 1; tv.x += Math.sin(b.w) * wk; tv.z += Math.cos(b.w) * wk; I.z = near < 30 || b.w % 1 > .3 ? 1 : 0; I.run = near < 22; if (near < 5 && Math.random() < dt * 1.6) I.hit = I.jump = true;
+      }
+      const rx = H.x - g.c.x, rz = H.z - g.c.z, r = Math.hypot(rx, rz); if (r > TR - 14 && !p.ebe) { const k = clamp((r - TR + 14) / 11, 0, 1) * 2.2, o = (rx * tv.x + rz * tv.z) / r; if (o > 0) { tv.x -= rx / r * o * Math.min(1, k); tv.z -= rz / r * o * Math.min(1, k); } tv.x -= rx / r * k * .5; tv.z -= rz / r * k * .5; }   // sınıra gelince kenar boyunca kaçar
+      b.st += dt; if (b.st > 1.1) { if (I.z && b.lp.distanceTo(H) < 1.6) { b.fx = .9; b.fw = b.yaw + rnd(1.4, 4.9); } b.st = 0; b.lp.copy(H); } if (b.fx > 0) { b.fx -= dt; tv.set(-Math.sin(b.fw), 0, -Math.cos(b.fw)); I.z = 1; if (Math.random() < dt * 4) I.hit = I.jump = true; }   // takıldıysa başka yöne
+      if (I.hit) b.jt = .3; b.jt = (b.jt || 0) - dt; if (b.jt > 0) I.jump = true; if (tv.lengthSq() > .001) b.yaw += wrapA(Math.atan2(-tv.x, -tv.z) - b.yaw) * Math.min(1, dt * 9); I.yaw = b.yaw; if (!p.ebe && near < 16) { b.sl = (b.sl ?? rnd(2, 5)) - dt; if (b.sl < -.7) b.sl = rnd(2.5, 6); } b.spd = p.ebe ? .97 : b.sl < 0 ? .52 : .86; /* kaçan arada bir yavaşlar */ window.__gor.botStep(b, dt, I); bound(g, b.H, b.V);
+      p.tag.position.set(b.R.x, b.R.y + 1.25, b.R.z);
+    }
+    const UPV = V3(0, 1, 0);
+    function bound(g, H, V) { const x = H.x - g.c.x, z = H.z - g.c.z, r = Math.hypot(x, z); if (r <= TR) return false; H.x = g.c.x + x / r * TR; H.z = g.c.z + z / r * TR; const o = (V.x * x + V.z * z) / r; if (o > 0) { V.x -= x / r * o; V.z -= z / r * o; } return true; }
+    function touch(a, b) {   // a ebe: gövdesi ya da eli b'ye değdi mi
+      const A1 = tagPos(a), B = tagPos(b); if (!A1 || !B) return false; if (A1.distanceTo(B) < 1.45) return true; const h = a.me ? window.__gor.hands : a.b ? a.b.hands : null; if (h && A1.distanceTo(B) < 3.4) for (const q of h) { const dy = q.pos.y - B.y; if (Math.hypot(q.pos.x - B.x, q.pos.z - B.z) < .75 && dy > -1.4 && dy < .7) return true; } return false;
+    }
+    function tickTag(dt) {
+      const g = GAME, R = window.__gor, me = g.P.get(meId()), L = [...g.P.values()]; if (!R.on() || G.dead) { endGame('🦍 ' + tr('Ebelemeceden çıktın')); return; }
+      if (g.mp) { const O = new Map(remotePlayers()); for (const p of L) if (!p.me) { const r = O.get(p.id); if (r) { p.p = (p.p || V3()).set(r.pos.x, r.pos.y + 1.08, r.pos.z); p.out = 0; } else if ((p.out = (p.out || 0) + dt) > 4) { g.P.delete(p.id); } } if (g.P.size < 2) { endGame('🦍 ' + tr('Arkadaşın çıktı — oyun bitti')); return; } }
+      const go = A.time >= g.start; if (me.ebe) R.GR.spd = go ? 1.06 : .12; bound(g, R.GR.H, R.GR.V); for (const p of L) if (p.b) tagBot(g, p, dt); g.wall.material.map.offset.x = A.time * .02;
+      if (!go) { const c = Math.ceil(g.start - A.time); if (c !== g.cd) { g.cd = c; if (c <= 3) sfx('ding', { gain: .3 }); } hudSet('🦍 ' + tr('Başlıyor') + ': ' + c, me.ebe ? '🔥 ' + tr('Ebe sensin') : '🏃 ' + tr('Kaç!') + ' ' + tr('Ebe') + ': ' + L.filter(p => p.ebe).map(p => p.name)); return; }
+      if (g.cd) { g.cd = 0; sfx('whistle'); }
+      for (const e of L) { if (e.ebe) e.t += dt; if (!e.ebe || A.time < e.fr || g.mp && !e.me) continue; for (const v of L) { if (v.ebe || v.imm > A.time || !touch(e, v)) continue; if (g.mp) N.send({ k: 'ottag', e: e.id, v: v.id }); makeEbe(v.id, e.id); if (g.pass) break; } }
+      const run = L.filter(p => !p.ebe), eb = L.filter(p => p.ebe); if (g.mp && !eb.length && g.host) makeEbe(pick(L).id, null);
+      if (g.mp && g.host && A.time > g.sy) { g.sy = A.time + 2; N.send({ k: 'otst', e: L.filter(p => p.ebe).map(p => p.id), l: r2(g.end - A.time), w: L.map(p => [p.id, r2(p.t)]) }); }
+      if (!g.mp || g.host) { let w = null; if (!g.pass && run.length <= 1) w = run.length ? [run[0].id] : [g.last.id]; else if (A.time > g.end) w = g.pass ? [L.slice().sort((a, b) => a.t - b.t)[0].id] : run.map(p => p.id); if (w) { if (g.mp) N.send({ k: 'otend', w }); finish(w); return; } } else if (A.time > g.end + 4) { endGame(); return; }
+      let n = null, nd = 1e9; const H = R.GR.H; for (const p of me.ebe ? run : eb) { const X = !p.me && tagPos(p); if (!X) continue; const d = X.distanceTo(H); if (d < nd) { nd = d; n = p; } } let ar = ''; if (n) { const X = tagPos(n), a = wrapA(Math.atan2(-(X.x - H.x), -(X.z - H.z)) - G.yaw); ar = ['⬆️', '↖️', '⬅️', '↙️', '⬇️', '↘️', '➡️', '↗️'][(Math.round(a / (PI / 4)) + 8) % 8]; }
+      hudSet(g.pass ? `🔥 ${eb.map(p => p.me ? tr('Sen') : p.name)} · ⏱ ${fmt(g.end - A.time)}` : `🏃 ${run.length} · 🔥 ${eb.length} · ⏱ ${fmt(g.end - A.time)}`, n ? (me.ebe ? '🎯 ' + tr('Yakala') + ': ' : '⚠️ ' + tr('Ebe') + ': ') + n.name + ' ' + Math.round(nd) + ' m ' + ar : '');
+    }
+    function finish(w) { const g = GAME, me = g.P.get(meId()), win = w.includes(meId()), nm = w.map(id => id === meId() ? tr('Sen') : (g.P.get(id) || { name: '?' }).name).join(', '), n = me.n ? ' · ' + tr('ebelediğin') + ': ' + me.n : ''; g.done = true; endGame((win ? '🏆 ' + tr('Kazandın!') + ' 🎉' : '🏆 ' + tr('Kazanan') + ': ' + nm) + n); }
 
     /* ---------- 🔁 her kare ---------- */
     let lastKey = A.curKey;
@@ -296,7 +358,7 @@
       tickBalls(dt);
       for (let i = DEC.length - 1; i >= 0; i--) { const d = DEC[i]; d.t += dt; if (d.t > 60) { A.scene.remove(d.m); d.m.material.dispose(); DEC.splice(i, 1); } }
       if (!GAME) return;
-      try { if (GAME.g === 'paint') tickPaint(dt); else if (GAME.g === 'ctf') tickCTF(dt); else if (GAME.g === 'tower') tickTower(dt); } catch (e) { console.warn('oyun', e); }
+      try { if (GAME.g === 'paint') tickPaint(dt); else if (GAME.g === 'ctf') tickCTF(dt); else if (GAME.g === 'tower') tickTower(dt); else if (GAME.g === 'ebe') tickTag(dt); } catch (e) { console.warn('oyun', e); }
     });
 
     /* ---------- 🌐 ağ: başlama, boya topları, isabetler, kule süreleri ---------- */
@@ -306,7 +368,12 @@
       if (m.k === 'ostart' && m.a === A.curKey && m.g === 'paint') { if (!GAME) { startPaint(true); msg('🎨 ' + nameOf(m.f) + ' ' + tr('boya topu savaşı başlattı!'), 2.5); } }
       else if (m.k === 'opb' && m.a === A.curKey) shoot(V3(...m.p), V3(...m.v), m.c, 'r:' + m.f, true);
       else if (m.k === 'ohit') { if (m.v === N.me) onHit('me', m.s, m.c); else onScore(m.s, m.v); }
-      else if (m.k === 'okule') msg('🗼 ' + (m.n || nameOf(m.f)) + ' ' + tr('kuleyi bitirdi') + ': ' + fmt(m.t), 3);
+      else if (m.k === 'otstart') { if (m.a === A.curKey && !GAME) { startTag(m); if (GAME) setTimeout(() => msg('🦍 ' + nameOf(m.f) + ' ' + tr('goril ebelemece başlattı!') + (GAME && GAME.P && GAME.P.get(N.me).ebe ? ' 🔥 ' + tr('Ebe sensin') : ''), 3), 60); } }
+      else if (GAME && GAME.g === 'ebe' && m.k === 'ottag') makeEbe(m.v, m.e);
+      else if (GAME && GAME.g === 'ebe' && m.k === 'otst') { GAME.end = A.time + m.l; for (const [id, t] of m.w) { const p = GAME.P.get(id); if (p) p.t = t; } for (const p of GAME.P.values()) { const e = m.e.includes(p.id); if (e && !p.ebe) makeEbe(p.id, null); else if (!e && p.ebe && GAME.pass && A.time > p.fr) { p.ebe = false; if (p.me) { window.__gor.GR.tint = null; window.__gor.GR.spd = 1; } } } }
+      else if (GAME && GAME.g === 'ebe' && m.k === 'otend') finish(m.w);
+      else if (GAME && GAME.g === 'ebe' && m.k === 'otout') GAME.P.delete(m.f);
+      else if (m.k === 'okule') msg('🗼 ' + (m.n || nameOf(m.f)) + ' ' + tr('kuleyi bitirdi') + ': ' + fmt(m.sn), 3);
     };
 
     /* ---------- 📋 menü (Durdurma menüsü → 🎮 Mini oyunlar) ---------- */
@@ -315,13 +382,14 @@
       <button class="g" data-g="paint">🎨 ${tr('Boya topu savaşı')}<small>${tr('Herkes herkese, 2 dakika. Vurulan boyanır, kimse zarar görmez. En çok vuran kazanır.')}</small></button>
       <button class="g" data-g="ctf">🚩 ${tr('Bayrak kapmaca')}<small>${tr('Kırmızı bayrağı kap, mavi üssüne getir. Kendi yarında rakibe dokun: üssüne döner. 3 sayı kazanır.')}</small></button>
       <button class="g" data-g="tower">🗼 ${tr('Parkur kulesi')}<small>${tr('Kol Fırlatıcıyla halkalara tutun, sallanarak tırman. Kontrol noktaları, süre ve rekor.')}</small></button>
+      <button class="g" data-g="ebe">🦍 ${tr('Goril ebelemece')}<small>${tr('Herkes goril, biri ebe. Ebe dokununca sen de ebe olursun, son kalan kazanır. 3 dakika.')}</small></button>
       <div class="r"></div><button class="x" data-g="end">⏹ ${tr('Oyunu bitir')}</button><button class="x" data-g="x">✖ ${tr('Kapat')}</button></div>`;
     document.body.appendChild(menu);
     const openMenu = () => { const r = TREC(); menu.querySelector('.r').textContent = (r ? '🗼 ' + tr('Kule rekorun') + ': ' + fmt(r) + ' · ' : '') + (netOthers() ? '👥 ' + tr('Arkadaşların da oynar') : '🤖 ' + tr('Tek başınasın: botlar oynar')); menu.querySelector('[data-g="end"]').style.display = GAME ? 'block' : 'none'; menu.style.display = 'flex'; };
     menu.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-g]'); if (!b && e.target !== menu) return; const g = b ? b.dataset.g : 'x'; menu.style.display = 'none';
       if (g === 'x') return; if (g === 'end') { endGame(); msg('⏹ ' + tr('Oyun bitti'), 1.2); return; }
       try { if (G.paused) G.resumeGame(); } catch (e) {}
-      setTimeout(() => { if (g === 'paint') startPaint(); else if (g === 'ctf') startCTF(); else if (g === 'tower') startTower(); }, 200); });
+      setTimeout(() => { if (g === 'paint') startPaint(); else if (g === 'ctf') startCTF(); else if (g === 'tower') startTower(); else if (g === 'ebe') startTag(); }, 200); });
     for (const ev of ['pointerdown', 'mousedown', 'touchstart']) menu.addEventListener(ev, e => e.stopPropagation(), { passive: true });
     try {
       const ab = document.getElementById('pAbout');
@@ -331,7 +399,7 @@
         b.addEventListener('click', e => { e.stopPropagation(); openMenu(); });
       }
     } catch (e) {}
-    window.__sftOyun = { startPaint, startCTF, startTower, endGame, get GAME() { return GAME; }, BOTS, BALLS, get TOWER() { return TOWER; }, openMenu };
+    window.__sftOyun = { startPaint, startCTF, startTower, startTag, endGame, get GAME() { return GAME; }, BOTS, BALLS, get TOWER() { return TOWER; }, openMenu };
   }
   boot();
 })();
