@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.67</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.68</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.67</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.68</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -30663,7 +30663,7 @@ Object.assign(L_EN, { 'Kollarını hafif yana aç: vücut şeklin daha doğru ö
 try { scHairApply(); scLookUI(); if (SCN.look && SCN.look.pati) patiColors(SCN.look.pati); } catch (e) {}
 
 /* =====================================================================
-   ☁️ UÇAN ADALAR — köyün çok üstünde ağaçlı adalar, aralarında parkur; büyük BRK GAMES yazısı, karşısında Berat ♡ Zümra
+   ☁️ UÇAN ADALAR — köyün çok üstünde ağaçlı adalar, aralarında parkur; büyük BRK GAMES yazısı
    ve gerçek saati gösteren canlı saat kulesi. Köydeki ışık sütunundan (☁️ Uçan adalar) çıkılır; Işınla menüsünde de var.
    ===================================================================== */
 const ISL = { g: new THREE.Group(), obs: [], built: false, lift: null, fx: [], pads: [], clock: null, clockS: -1 };
@@ -30697,8 +30697,6 @@ function islBuild() {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, toneMapped: false })); };
   { const s = bigSign('BRK GAMES', '★ ★ ★', '#ffd166', '#ff70a6', 34, 11); s.position.set(-4, 7.5, 0); s.rotation.y = -Math.PI / 2; G0.brk.add(s); for (const z of [-15, 15]) G0.brk.add(mesh(new THREE.CylinderGeometry(.35, .35, 13, 10), M(0x2b2d42), -4.2, 6.5, z)); }
-  { const s = bigSign('Berat ♡ Zümra', '', '#ff4d8d', '#c77dff', 34, 9); s.position.set(4, 7, 0); s.rotation.y = Math.PI / 2; G0.love.add(s); for (const z of [-15, 15]) G0.love.add(mesh(new THREE.CylinderGeometry(.35, .35, 12, 10), M(0xffffff), 4.2, 6, z));
-    for (let i = 0; i < 14; i++) { const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: islHeartTex(), transparent: true, depthWrite: false })); hs.position.set(4 + (Math.random() - .5) * 2, 2 + Math.random() * 12, (Math.random() - .5) * 32); hs.scale.setScalar(1 + Math.random() * 1.4); hs.userData.ph = Math.random() * 6; G0.love.add(hs); ISL.fx.push({ heart: hs, y0: hs.position.y }); } }
   { const tw = new THREE.Group(); G0.main.add(tw); const st = M(0xe9d8a6, { roughness: .8 }), roof = M(0x9b2226, { roughness: .6 });
     tw.add(mesh(new THREE.BoxGeometry(5, 14, 5), st, 0, 7, 0)); const r = mesh(new THREE.ConeGeometry(4.2, 4, 4), roof, 0, 16, 0); r.rotation.y = Math.PI / 4; tw.add(r);
     tw.add(mesh(new THREE.BoxGeometry(1.6, 2.6, .2), M(0x5c4033), 0, 1.3, 2.55));
@@ -30726,7 +30724,7 @@ function islBuild() {
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, .4, 32), [side, new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .35, roughness: .5 }), side]); pad.position.set(bx, y + .2, bz); pad.receiveShadow = true; ISL.g.add(pad); ISL.padM = pad;
     ISL.lift0 = { x: bx, z: bz, y }; }
 }
-function islHeartTex() { if (ISL.ht) return ISL.ht; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.font = '52px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('💗', 32, 36); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return ISL.ht = t; }
+
 function islLabelTex(s) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = 'rgba(10,20,40,.7)'; g.beginPath(); g.roundRect(8, 16, 496, 96, 40); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 54px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(adT(s), 256, 66); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function islClockDraw(force) {   // 🕰️ gerçek saat (bu cihazın saati)
   const C = ISL.clock; if (!C) return; const d = new Date(), s = d.getSeconds(); if (!force && s === ISL.clockS) return; ISL.clockS = s;
@@ -30748,7 +30746,7 @@ function islTick(dt) {
   ISL.g.visible = hub; for (const o of ISL.obs) o.pass = !hub;
   if (!hub) { ISL.lift = null; return; }
   islClockDraw(); const t = elapsed, P = player.position;
-  for (const f of ISL.fx) { if (f.heart) f.heart.position.y = f.y0 + Math.sin(t * 1.5 + f.heart.userData.ph) * .6; else if (f.cloud) { f.cloud.position.x += dt * f.cloud.userData.v; if (f.cloud.position.x > 180) f.cloud.position.x = -180; } }
+  for (const f of ISL.fx) { if (f.cloud) { f.cloud.position.x += dt * f.cloud.userData.v; if (f.cloud.position.x > 180) f.cloud.position.x = -180; } }
   if (dt) for (const p of ISL.pads) if (Math.hypot(P.x - p.x, P.z - p.z) < 1.3 && Math.abs(P.y - p.y) < .7 && vy <= .5) { vy = 15.5; onGround = false; play('boing'); for (let i = 0; i < 6; i++) spawnDust(P.x, p.y, P.z, .6, 1, 0, 0, 0xc77dff); }
   const C = ISL.chest; if (C && !C.got && Math.hypot(P.x - C.x, P.z - C.z) < 1.8 && Math.abs(P.y - C.y) < 2) { C.got = true; play('magic'); progAdd(50, P); showMsg('🧰 ' + adT('Tepe adanın hazinesi! +50'), 2); C.lid.position.y = 1.2; C.lid.rotation.x = -.8; }
   const L0 = ISL.lift0; if (L0 && !ISL.lift && dt && Math.hypot(P.x - L0.x, P.z - L0.z) < 1.8 && P.y < L0.y + 2.5 && !giant && !RIDE.on) islGo();
