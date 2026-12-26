@@ -35,7 +35,7 @@ function floorH(x, z) {
 const region = (x, z) => { const a = Math.atan2(z, x), r = Math.hypot(x, z); if (r < 245) return 'city'; if (x < -300) return 'trench'; if (a > -.75 && a < .75) return 'reef'; if (a >= .75 && a < 2.4) return 'kelp'; if (a <= -.75 && a > -2.4) return 'wreck'; return 'trench'; };
 
 /* ---------- 🔊 su altı sesleri ---------- */
-function ac() { if (!AT.ac) { try { AT.ac = new (window.AudioContext || window.webkitAudioContext)(); AT.out = AT.ac.createGain(); AT.out.gain.value = .5; AT.out.connect(AT.ac.destination); } catch (e) { return null; } } if (AT.ac.state === 'suspended') AT.ac.resume().catch(() => {}); return AT.ac; }
+function ac() { if (!AT.ac) { try { AT.ac = new (window.AudioContext || window.webkitAudioContext)(); AT.out = AT.ac.createGain(); AT.out.gain.value = .36; AT.out.connect(AT.ac.destination); } catch (e) { return null; } } if (AT.ac.state === 'suspended') AT.ac.resume().catch(() => {}); return AT.ac; }
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, () => { if (AT.ac && AT.ac.state === 'suspended') AT.ac.resume().catch(() => {}); }, { passive: true });
 function nbuf() { if (AT.nb) return AT.nb; const c = ac(), b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } return AT.nb = b; }
 function snd(kind, vol = 1, pan = 0) {

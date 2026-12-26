@@ -21,7 +21,7 @@ const addMat = (c, o = .8) => new T.MeshBasicMaterial({ color: c, transparent: t
 const on = () => CO.on;
 
 /* ---------- 🔊 sesler ---------- */
-function ac() { if (!CO.ac) { try { CO.ac = new (window.AudioContext || window.webkitAudioContext)(); CO.out = CO.ac.createGain(); CO.out.gain.value = .5; CO.out.connect(CO.ac.destination); } catch (e) { return null; } } if (CO.ac.state === 'suspended') CO.ac.resume().catch(() => {}); return CO.ac; }
+function ac() { if (!CO.ac) { try { CO.ac = new (window.AudioContext || window.webkitAudioContext)(); CO.out = CO.ac.createGain(); CO.out.gain.value = .36; CO.out.connect(CO.ac.destination); } catch (e) { return null; } } if (CO.ac.state === 'suspended') CO.ac.resume().catch(() => {}); return CO.ac; }
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, () => { if (CO.ac && CO.ac.state === 'suspended') CO.ac.resume().catch(() => {}); }, { passive: true });
 function nbuf() { if (CO.nb) return CO.nb; const c = ac(), b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return CO.nb = b; }
 function snd(kind, vol = 1) {

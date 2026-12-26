@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 const G = window.__sftG; if (!G || window.__muzik) return;
-const LVL = .3, M = { cur: null, want: null, list: null, i: 0, wait: 0, a: null, chk: 0, act: 0 };
+const LVL = .415, M = { cur: null, want: null, list: null, i: 0, wait: 0, a: null, chk: 0, act: 0 };
 // harita → parçalar (sırayla çalar; ilki o haritanın asıl parçası)
 const MAP = { hub: ['koy', 'ic'], h_ciftlik: ['koy', 'kanyon'], yasam: ['koy', 'sehir'], maker: ['ic', 'koy'], house: ['ic'], home: ['ic', 'koy'], mall: ['ic', 'sehir'], school: ['ic'], uni: ['ic'], paint: ['ic', 'gizem'], gallery: ['ic', 'gizem'], desk: ['ic'],
   city: ['sehir', 'ic'], surkent: ['sehir', 'ic'], ankara: ['sehir', 'kanyon'], miami: ['sehir', 'tropik'], h_ada: ['tropik'], parkour: ['tropik', 'aksiyon'], blok: ['tropik', 'uzay'],

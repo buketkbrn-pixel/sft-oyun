@@ -17,7 +17,7 @@ const R = (a, b) => a + RND() * (b - a), RI = (a, b) => Math.floor(R(a, b + 1)),
 const RP = L => L[Math.floor(Math.random() * L.length)];
 
 /* ---------- 🔊 zindan sesleri (kendi ses motoru: zincir, gıcırtı, damla, kol, diken, ok, iskelet, kükreme, uğultu) ---------- */
-function ac() { if (!DG.ac) { try { DG.ac = new (window.AudioContext || window.webkitAudioContext)(); DG.out = DG.ac.createGain(); DG.out.gain.value = .55; DG.out.connect(DG.ac.destination); } catch (e) { return null; } } if (DG.ac.state === 'suspended') DG.ac.resume().catch(() => {}); return DG.ac; }
+function ac() { if (!DG.ac) { try { DG.ac = new (window.AudioContext || window.webkitAudioContext)(); DG.out = DG.ac.createGain(); DG.out.gain.value = .4; DG.out.connect(DG.ac.destination); } catch (e) { return null; } } if (DG.ac.state === 'suspended') DG.ac.resume().catch(() => {}); return DG.ac; }
 function noiseBuf() { if (DG.nb) return DG.nb; const c = ac(), b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return DG.nb = b; }
 function snd(kind, vol = 1, pan = 0) {
   const c = ac(); if (!c || c.state !== 'running') return; const t = c.currentTime;

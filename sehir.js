@@ -12,7 +12,7 @@ const say = (n, t, d) => { try { G.cySay(n, t, d); } catch (e) {} };
 
 /* ---------- 🔊 sesler ---------- */
 let AC = null, OUT = null, NB = null;
-function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = AC.createGain(); OUT.gain.value = .5; OUT.connect(AC.destination); } catch (e) { return null; } } if (AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = AC.createGain(); OUT.gain.value = .36; OUT.connect(AC.destination); } catch (e) { return null; } } if (AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
 function snd(kind, vol = 1, dist = 0) {
   const c = ac(); if (!c || c.state !== 'running') return; const v0 = vol * Math.max(.08, 1 - dist / 300), t = c.currentTime;
   const tone = (type, f0, f1, a, d, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + a); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + a + d); g.gain.setValueAtTime(0, t + a); g.gain.linearRampToValueAtTime(v * v0, t + a + .02); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); o.connect(g); g.connect(OUT); o.start(t + a); o.stop(t + a + d + .05); };

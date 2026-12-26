@@ -16,7 +16,7 @@ const tv = new T.Vector3(), tq = new T.Quaternion(), dmy = new T.Object3D();
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 
 /* ---------- 🔊 uzay sesleri: derin uğultu, dövüş, kayan yıldız ---------- */
-function ac() { if (!SP.ac) { try { SP.ac = new (window.AudioContext || window.webkitAudioContext)(); SP.out = SP.ac.createGain(); SP.out.gain.value = .5; SP.out.connect(SP.ac.destination); } catch (e) { return null; } } if (SP.ac.state === 'suspended') SP.ac.resume().catch(() => {}); return SP.ac; }
+function ac() { if (!SP.ac) { try { SP.ac = new (window.AudioContext || window.webkitAudioContext)(); SP.out = SP.ac.createGain(); SP.out.gain.value = .36; SP.out.connect(SP.ac.destination); } catch (e) { return null; } } if (SP.ac.state === 'suspended') SP.ac.resume().catch(() => {}); return SP.ac; }
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, () => { if (SP.ac && SP.ac.state === 'suspended') SP.ac.resume().catch(() => {}); }, { passive: true });
 function snd(kind, vol = 1) {
   const c = ac(); if (!c || c.state !== 'running' || !SP.on) return; const t = c.currentTime, g = c.createGain(); g.connect(SP.out);
