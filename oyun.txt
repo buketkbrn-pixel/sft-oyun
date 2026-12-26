@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.61</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.62</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.61</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.62</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -1213,7 +1213,7 @@ const SFX = {
 };
 function play(id, o = {}) {
   const ctx = AU.ctx; if (!ctx || ctx.state !== 'running' || !SFX[id] || inBlank) return;   // boş arazide hiç ses yok
-  const v = (AU.vol[id] ?? 1) * (o.gain ?? 1) * (o.at ? sfxAtt(o.at, o.range) : 1);
+  const v = (AU.vol[id] ?? 1) * (QUIET[id] ?? 1) * (o.gain ?? 1) * (o.at ? sfxAtt(o.at, o.range) : 1);
   if (v < .004) return;
   if (o.gap) { const now = ctx.currentTime; if (now - (AU.last[id] || 0) < o.gap) return; AU.last[id] = now; }
   try { SFX[id](sfxDest(v, o.at), ctx.currentTime + .005, o); } catch (e) {}
@@ -1477,7 +1477,9 @@ document.addEventListener('click', e => {
   const id = b.dataset.musdel; musElDrop(id); delete AU.userName[id]; musReset(id); musStore(id, null); musUI();
 });
 musUI(); musLoadAll();
+const QUIET = { wind: .35, desertWind: .35, iceWind: .35, ambDay: .35, fly: .3 };   // 🍃 rüzgâr ve uçuş sesi kısık
 function setLoop(id, level) {
+  level *= QUIET[id] ?? 1;
   if (MUSE[id] && musElLevel(id, level)) return;   // kendi şarkın (<audio>)
   if (!AU.ctx || AU.ctx.state !== 'running') return;
   let L = AU.loops[id];
@@ -3712,8 +3714,8 @@ function lifePose(r, dt, o, idle) {   // 🫁 nefes, ağırlık değiştirme, ba
   armL.sh.position.y = armR.sh.position.y = .54 + bw * b * L(.02, .045, F.ex);
   torso.rotation.x += bw * (.2 * F.ex - .035 * b); neck.rotation.x -= bw * (.16 * F.ex - .03 * b);
   if ((F.wsT -= dt) < 0) { F.wsT = 4 + Math.random() * 6; F.ws = F.ws > 0 ? -1 : 1; } F.w = L(F.w, F.ws, 1 - Math.exp(-1.5 * dt));   // ağırlığını bir bacağa verir
-  const w = F.w * bw, hx = .035 * w, hz = -.03 * w, fr = w > 0 ? legR : legL, a = Math.abs(w); hips.position.x = hx; hips.rotation.z = hz; torso.rotation.z = -hz * 2.2; neck.rotation.z += hz;
-  for (const q of [legL, legR]) q.hip.rotation.z -= hz + hx; fr.kn.rotation.x += .3 * a; fr.hip.rotation.x -= .15 * a; fr.hip.rotation.z += (fr === legL ? .05 : -.05) * a;
+  const w = F.w * bw, hx = .016 * w, hz = -.013 * w, fr = w > 0 ? legR : legL, a = Math.abs(w); hips.position.x = hx; hips.rotation.z = hz; torso.rotation.z = -hz * 2.2; neck.rotation.z += hz;
+  for (const q of [legL, legR]) q.hip.rotation.z -= hz + hx; fr.kn.rotation.x += .14 * a; fr.hip.rotation.x -= .07 * a; fr.hip.rotation.z += (fr === legL ? .05 : -.05) * a;
   if ((F.lt -= dt) < 0) { F.on = !F.on; const s = Math.random() < .5 ? -1 : 1; F.ly = F.on ? s * (.35 + Math.random() * .6) : 0; F.lp = F.on ? Math.random() * .3 - .14 : 0; F.lt = F.on ? 1 + Math.random() * 1.6 : 2.5 + Math.random() * 4.5; }   // 👀 sağa sola bakınır
   const kl = 1 - Math.exp(-5 * dt), hd = r.look.rotation.y; F.y = L(F.y, F.ly, kl); F.p = L(F.p, F.lp, kl); const ny = THREE.MathUtils.clamp(F.y + hd, -1.15, 1.15) - hd;
   neck.rotation.y += ny * .75; torso.rotation.y += ny * .2; neck.rotation.x += F.p;
@@ -3721,7 +3723,7 @@ function lifePose(r, dt, o, idle) {   // 🫁 nefes, ağırlık değiştirme, ba
   if (!G) { if (F.t > 5 && (F.gT -= dt) < 0) { const K = Object.keys(GEST); F.g = { k: K[Math.random() * K.length | 0], t: 0 }; F.gT = 7 + Math.random() * 11; } return; }
   G.t += dt; if (gq >= 1) { F.g = null; return; }
   const e = ss(gq, 0, .22) * (1 - ss(gq, .76, 1)), A = [[armL, 1], [armR, -1]], sw = Math.sin(gq * Math.PI * 4);
-  if (G.k === 'stretch') { for (const [q, s] of A) { rotTo(q.sh, 'x', -.12, e); rotTo(q.sh, 'z', s * 2.98, e); rotTo(q.el, 'x', -.22, e); } torso.rotation.x -= .15 * e; neck.rotation.x -= .34 * e; torso.rotation.z += .24 * sw * e; hips.rotation.z -= .05 * sw * e; }   // 🙆 gerinir, iki yana esner
+  if (G.k === 'stretch') { for (const [q, s] of A) { rotTo(q.sh, 'x', -.12, e); rotTo(q.sh, 'z', s * 2.98, e); rotTo(q.el, 'x', -.22, e); } torso.rotation.x -= .15 * e; neck.rotation.x -= .34 * e; torso.rotation.z += .1 * sw * e; }   // 🙆 gerinir, iki yana esner
   else if (G.k === 'yawn') { rotTo(armR.sh, 'x', -1.2, e); rotTo(armR.sh, 'z', .38, e); rotTo(armR.el, 'x', -2.28, e); rotTo(armL.sh, 'z', .34, e); neck.rotation.x -= .36 * e; torso.rotation.x -= .1 * e; for (const [q] of A) q.sh.position.y += .025 * e; }   // 🥱 elini ağzına götürür
   else if (G.k === 'neck') { const c = gq * Math.PI * 4; neck.rotation.z += .36 * Math.sin(c) * e; neck.rotation.x += (.12 + .22 * Math.cos(c)) * e; rotTo(armR.sh, 'z', -.3, e * .5); }   // boynunu çevirir
   else for (const [q, s] of A) { q.sh.position.y += .05 * Math.max(0, sw) * e; q.sh.rotation.x += .35 * Math.cos(gq * Math.PI * 4) * e; rotTo(q.el, 'x', -.5, e); q.sh.rotation.z += s * .12 * e; }   // omuz silker, gevşer
@@ -3849,17 +3851,17 @@ function animateStick0(r, dt, o) {
     for (const [q, s] of [[armL, 1], [armR, -1]]) { setJ(q.sh, 'x', -2.75 * up - .9 * md - .2 * dn + fl * s, ka); setJ(q.sh, 'z', s * (.55 * up + 1.15 * md + 1.7 * dn + fl), ka); setJ(q.el, 'x', -.5 * up - .7 * md - .45 * dn, ka); }
     setJ(torso, 'x', -.1 * up + .16 * md + .1 * dn, ka); setJ(hips, 'y', 0, ka);
     hips.position.y = L(hips.position.y, 1.0, ka);
-  } else if (loco) {   // 🏃 yürüyüş / koşu: kalça, diz, kol, omuz, leğen ve baş birbirine bağlı; ağırlık her adımda basan ayağın üstüne geçer
+  } else if (loco) {   // 🏃 yürüyüş / koşu: bacaklar adım atar, gövde düz durur
     const sp = o.speed, w = r.runW = L(r.runW || 0, o.running ? 1 : 0, 1 - Math.exp(-6 * dt)), aw = Math.min(1.12, .35 + sp * .2), ar = THREE.MathUtils.clamp(sp / 8, .75, 1.2), kk = 1 - Math.exp(-(12 + 30 * r.locoK) * dt), pz = x => x > 0 ? x : 0;
     r.phase += dt * L(1.34 * sp / Math.sin(.05 + .5 * aw), 3.4 + sp * 1.2, w);   // adım sıklığı adım boyuna göre: ayak yerde kaymaz
-    const p = r.phase, s = Math.sin(p), c = Math.cos(p), hy = -s * L(.09, .16, w), ty = s * L(.19, .36, w), hz = -c * L(.05, .065, w), tz = c * L(.085, .13, w), hx = -c * L(.026, .034, w), tx = L(.05, .17 + .06 * ar, w) + Math.cos(2 * p) * L(.012, .04, w);
+    const p = r.phase, s = Math.sin(p), c = Math.cos(p), hy = -s * .04, ty = s * .06, tx = L(.02, .07, w);   // gövde dik ve düz, yana sallanma yok
     for (const [q, d] of [[legL, 1], [legR, -1]]) {   // d: sağ bacak yarım tur geride
       const S = s * d, sw = pz(Math.cos(p + L(.35, .45, w)) * d) ** 1.15, st = pz(-Math.cos(p + L(1.07, .35, w)) * d);
-      setJ(q.hip, 'x', L(-.05 - .5 * aw * S, -.2 - .75 * ar * S - .12 * c * d, w), kk); setJ(q.kn, 'x', L(.06 + .95 * aw * sw + .14 * aw * st ** 3, .25 + 1.6 * ar * sw + .6 * st * st, w), kk); setJ(q.hip, 'z', -hz - hx, kk);
+      setJ(q.hip, 'x', L(-.05 - .5 * aw * S, -.2 - .75 * ar * S - .12 * c * d, w), kk); setJ(q.kn, 'x', L(.06 + .95 * aw * sw + .14 * aw * st ** 3, .25 + 1.6 * ar * sw + .6 * st * st, w), kk); setJ(q.hip, 'z', 0, kk);
     }
-    for (const [q, d] of [[armL, 1], [armR, -1]]) { const S = s * d; setJ(q.sh, 'x', L(.5 * aw * S, .8 * ar * S + .1, w), kk); setJ(q.sh, 'z', d * L(.11, .2 - .2 * pz(-S), w), kk); setJ(q.el, 'x', L(-.2 - .38 * aw * pz(-S), -1.5 + .4 * S, w), kk); }
-    setJ(hips, 'y', hy, kk); setJ(torso, 'y', ty, kk); setJ(hips, 'z', hz, kk); setJ(torso, 'z', tz, kk); setJ(torso, 'x', tx, kk); setJ(neck, 'x', -tx * .75, kk); setJ(neck, 'y', -(hy + ty) * .8, kk); setJ(neck, 'z', -(hz + tz) * .7, kk);
-    hips.position.x = L(hips.position.x, hx, kk); gy = L(.39 + .6 * legDrop(r), Math.max(.93 - .05 * Math.cos(2 * p), legDrop(r) - .02), w);
+    for (const [q, d] of [[armL, 1], [armR, -1]]) { const S = s * d; setJ(q.sh, 'x', L(.34 * aw * S, .62 * ar * S + .22, w), kk); setJ(q.sh, 'z', d * .07, kk); setJ(q.el, 'x', L(-.16 - .12 * pz(-S), -1.62 - .12 * S, w), kk); }
+    setJ(hips, 'y', hy, kk); setJ(torso, 'y', ty, kk); setJ(hips, 'z', 0, kk); setJ(torso, 'z', 0, kk); setJ(torso, 'x', tx, kk); setJ(neck, 'x', -tx * .75, kk); setJ(neck, 'y', -(hy + ty) * .8, kk); setJ(neck, 'z', 0, kk);
+    hips.position.x = L(hips.position.x, 0, kk); gy = L(.39 + .6 * legDrop(r), Math.max(.93 - .05 * Math.cos(2 * p), legDrop(r) - .02), w);
   } else {
     const b = Math.sin(r.idleT * 2);
     setJ(legL.hip, 'x', 0, k); setJ(legR.hip, 'x', 0, k); setJ(legL.kn, 'x', .05, k); setJ(legR.kn, 'x', .05, k);
