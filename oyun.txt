@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.70</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.71</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.70</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.71</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -6317,7 +6317,7 @@ function placeTeaProps(dt) {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const bubNpcEl = $('bubNpc'), bubMeEl = $('bubMe'), chatAnsEl = $('chatAns');
 const BUB = { npc: { text: '', t: 0 }, me: { text: '', t: 0 } };
-function npcSay(text, dur = 3, src = houseNpc) { play(/ha(ha)+|😂|🤣|😆/i.test(text) ? 'laugh' : 'talk', { gap: .2 }); BUB.npc.text = text; BUB.npc.t = dur; BUB.npc.src = src; bubNpcEl.textContent = text; if (window.__sesSay) __sesSay(text, { pitch: 1.15 }); }
+function npcSay(text, dur = 3, src = houseNpc) { play(/ha(ha)+|😂|🤣|😆/i.test(text) ? 'laugh' : 'talk', { gap: .2 }); BUB.npc.text = text; BUB.npc.t = dur; BUB.npc.src = src; bubNpcEl.textContent = text; if (window.__sesSay) __sesSay(text, { pitch: src === houseNpc || src === HGUEST || src === ADV ? .9 : 1.15, vid: src === houseNpc ? 0 : 1 }); }
 function meSay(text, dur = 1.6) { play(/ha(ha)+|😂|🤣|😆/i.test(text) ? 'laugh' : 'talk', { gap: .2, base: 230 }); BUB.me.text = text; BUB.me.t = dur; bubMeEl.textContent = text; }
 const scoreTxt = () => { const s = STADIUM_FIELD.score; return `${s[0]}-${s[1]}`; };
 const leaderTxt = () => { const s = STADIUM_FIELD.score; return s[0] > s[1] ? 'kırmızılar' : s[1] > s[0] ? 'maviler' : 'kırmızılar'; };
@@ -11831,9 +11831,9 @@ function update(dt) {
     } else vel.lerp(tmp.set(0, 0, 0), kf);
     vy = THREE.MathUtils.lerp(vy, vyT, kf);
   } else {
-    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct || playerRig.fu > .9 ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 2.2) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 5 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1) * (giant ? 1 : FXS.spd));   // ❄️ buz yolunda daha hızlı · 🧩 eşyalar (enerji içeceği, kızak…)
+    const target = HERO.on ? heroTarget(dir, analog) : dir.multiplyScalar(gSit || stomp || grabAct || playerRig.fu > .9 ? 0 : (giant ? (slam ? .4 * giantS : 1.9 * giantS) : shielding ? (fieldMode ? 3.2 : 2.2) : running ? RUN.speed * (1 + SPRINT_MUL * sprF) * (INV.eq === 'web' && !giant ? 1.5 : 1) : 3.6) * (running ? 1 : analog) * (INV.skate && INV.eq === 'skate' && !giant ? 1.9 : ROBO.active ? (ROBO.titan ? 4.3 : ROBO.volt ? 3.8 : ROBO.ultra ? 3.2 : 1.3) : 1) * (inRoyale && BR.drop ? (BR.drop === 'glide' ? 4.6 : 3.4) : 1) * (giant ? 1 : szK) * (ADM.speed5 ? 60 : ADM.speed ? 2.4 : 1) * (ADM.h6_skate ? 1.6 : 1) * CHEAT.spd * (ADM.ncfly && !onGround ? 2.4 : 1) * (ADM.slowWalk ? .4 : 1) * (ADM.boostT > 0 ? 3 : 1) * (INV.eq === 'ice' && onGround && !giant ? 1.35 : 1) * (giant ? 1 : FXS.spd));   // ❄️ buz yolunda daha hızlı · 🧩 eşyalar (enerji içeceği, kızak…)
     if (PIT.jumpT > 0) PIT.jumpT -= dt;   // çukura atlayışta havada yön korunur
-    else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) { if (FP.ch > .05 && onGround) target.multiplyScalar(.35); vel.lerp(target, 1 - Math.exp(-(onGround ? 10 * FXS.grip : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt)); }
+    else if (!(HERO.on && heroVel(dt, target)) && !webVel(dt, target)) { if (FP.ch > .05 && onGround) target.multiplyScalar(.35); vel.lerp(target, 1 - Math.exp(-(ADM.speed5 && !moving ? 30 : onGround ? 10 * FXS.grip : ADM.ncfly ? 7 : HERO.on ? 6.5 : 3) * dt)); }
   }
   pos.x += vel.x * dt; pos.z += vel.z * dt;
   if (sitting) { pos.x = sitting.x; pos.z = sitting.z; vel.set(0, 0, 0); }          // sandalyede oturuyor
@@ -11842,7 +11842,8 @@ function update(dt) {
   else if (giant) { collideHit = null; collideObstacles(pos, .24 * giantS, .84 * giantS); }   // dev küçük şeylerin üstünden geçer; büyüdükçe evlerin de
   else if (ADM.noclip || ADM.ncfly) collideHit = null;   // admin: duvarlardan geç
   else if (WEB.mode === 'ceil' || WEB.mode === 'hang' || WEB.mode === 'zip' || WEB.mode === 'hop' || WEB.mode === 'storm') collideHit = null;   // 🕸️ tavanda / ağda / çekilirken / takla sıçramasında / ağ fırtınasında
-  else { collideHit = null; if (curKey === 'blok' && window.__blk) __blk.pre(pos); collideObstacles(pos, FXS.colR || .35, FXS.colTop || 0); }   // 🐯 Kol Canavarı: boyuna göre çarpışma   // 🟦 blok salonları: kafa tavana çarpar
+  else { collideHit = null; if (curKey === 'blok' && window.__blk) __blk.pre(pos); const hn = ADM.speed5 ? Math.min(48, Math.ceil(Math.hypot(vel.x, vel.z) * dt / .5)) : 1; if (hn > 1) { pos.x -= vel.x * dt; pos.z -= vel.z * dt; for (let i = 1; i < hn; i++) { pos.x += vel.x * dt / hn; pos.z += vel.z * dt / hn; collideObstacles(pos, FXS.colR || .35, FXS.colTop || 0); } pos.x += vel.x * dt / hn; pos.z += vel.z * dt / hn; }   // 🚀 ışık hızında duvarın içinden geçmesin
+    collideObstacles(pos, FXS.colR || .35, FXS.colTop || 0); }   // 🐯 Kol Canavarı: boyuna göre çarpışma   // 🟦 blok salonları: kafa tavana çarpar
   if (inAtl && window.__atl && !noclipOn()) __atl.collide(pos);   // 🌊 Atlantis surları
   climbUpdate(dt, dir, moving, canAct && !(INV.eq === 'web' && webAllowed()) && !flying && !inAtl && (!giant || inCity) && !slide && !sitting && !HERO.on && !RIDE.on && !gSit && !CINE, pos);
 
@@ -17949,11 +17950,11 @@ const ADM_LIST = [
     A_('ncfly', '👻', 'Noclip: uç + duvardan geç', 'Noclip: fly + walls'), A_('god', '🛡️', 'Ölümsüzlük', 'God mode'), A_('ohk', '💀', 'Tek vuruşta öldür', 'One-hit kill'), A_('regen', '💚', 'Otomatik iyileşme', 'Auto heal'),
     A_('heal', '❤️', 'Canı doldur', 'Full health', () => { if (dead) return '💀'; hp = HPMAX; if (inRoyale) BR.sh = 100; return '❤️'; }),
     A_('superPunch', '👊', 'Süper yumruk (4×)', 'Super punch (4×)'), A_('noKnock', '🧱', 'Geri tepme yok', 'No knockback'),
-    A_('speed', '⚡', 'Süper hız', 'Super speed'), A_('speed5', '🚀', 'Işık hızı (5×)', 'Light speed (5×)'), A_('noclip', '👻', 'Duvardan geç', 'No clip'),
+    A_('speed', '⚡', 'Süper hız', 'Super speed'), A_('speed5', '🚀', 'Işık hızı (60×)', 'Light speed (60×)'), A_('noclip', '👻', 'Duvardan geç', 'No clip'),
     A_('airJump', '🪽', 'Havada zıpla', 'Air jump'), A_('hover', '🎈', 'Havada süzül (Boşluk / C)', 'Hover (Space / C)'), A_('autoRun', '🏃', 'Otomatik yürü', 'Auto walk'),
     A_('freeze', '⏸️', 'Zamanı dondur', 'Freeze time'), A_('killMon', '💥', 'Canavarları yok et', 'Kill all monsters', () => admKillMon()), A_('tp_look', '🎯', 'Baktığın yere ışınlan', 'Teleport where you look', () => admTpLook()),
     A_('brShield', '🔰', 'BR: sonsuz kalkan', 'BR: infinite shield'), A_('brAmmo', '♾️', 'BR: sonsuz mermi', 'BR: infinite ammo'), A_('brKill', '🏆', 'BR: herkesi yen', 'BR: defeat everyone', () => admBrKill()),
-    A_('noStorm', '🌀', 'BR: fırtına zarar vermez', 'BR: storm is harmless'), A_('pkFinish', '🏁', 'Parkur: bitişe ışınlan', 'Parkour: go to finish', () => admPkFinish()),
+    A_('noStorm', '🌀', 'BR: fırtına zarar vermez', 'BR: storm is harmless'), A_('pkFinish', '🏁', 'Parkur: bitişe ışınlan', 'Parkour: go to finish', () => admPkFinish()), A_('afk', '💤', 'AFK modu', 'AFK mode'),
   ]],
   ['👤 Oyuncu ve boy', '👤 Player and size', [
     A_('jump', '🦘', 'Süper zıplama', 'Super jump'), A_('jump3', '🛸', 'Roket zıplama', 'Rocket jump'), A_('moon', '🌙', 'Ay yerçekimi', 'Moon gravity'),
@@ -23455,7 +23456,7 @@ function hrShieldHit() { HR.shFlash = 1; play('shield', { gain: .6, gap: .15 });
 
 /* ---------- uçuş: hep havada süzülürsün ---------- */
 function hrFly(dt, moving, ix, iz, right) {
-  const fast = keys.KeyE || runToggle, sp = (fast ? 17 : 6.5) * CHEAT.spd * (ADM.speed5 ? 3 : ADM.speed ? 1.8 : 1) * Math.max(1, Math.sqrt(HR.size)), kf = 1 - Math.exp(-(fast ? 4 : 6) * dt);
+  const fast = keys.KeyE || runToggle, sp = (fast ? 17 : 6.5) * CHEAT.spd * (ADM.speed5 ? 36 : ADM.speed ? 1.8 : 1) * Math.max(1, Math.sqrt(HR.size)), kf = 1 - Math.exp(-(fast ? 4 : 6) * dt);
   let vyT = ((keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0)) * sp * .75;
   if (moving) {
     const fp = THREE.MathUtils.lerp((pitch - .3) * .9, pitch, fpBlend), d = HV[0].set(-Math.sin(yaw) * Math.cos(fp) * iz, -Math.sin(fp) * iz, -Math.cos(yaw) * Math.cos(fp) * iz).addScaledVector(right, ix);
@@ -33979,6 +33980,7 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'); s.src = 'muzik.js'; s.onerror = () => console.warn('🎵 muzik.js yüklenemedi'); document.head.appendChild(s); }   // 🎵 SFT müziği
 { const s = document.createElement('script'), ms = document.getElementById('sftKontrolSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'kontrol.js'; s.onerror = () => console.warn('🎮 kontrol.js yüklenemedi'); document.head.appendChild(s); }   // 🎮 kontrol modu
 { const s = document.createElement('script'), ms = document.getElementById('sftHaritaSrc'); s.src = ms ? URL.createObjectURL(new Blob([ms.textContent], { type: 'text/javascript' })) : 'haritalar.js'; s.onerror = () => console.warn('🗺️ haritalar.js yüklenemedi'); document.head.appendChild(s); }
+{ const s = document.createElement('script'); s.src = 'bekle.js'; s.onerror = () => console.warn('🧍 bekle.js yüklenemedi'); document.head.appendChild(s); }   // 🧍 uzun süre kıpırdamayınca
 { const s = document.createElement('script'); s.src = 'pist.js'; s.onerror = () => console.warn('🏁 pist.js yüklenemedi'); document.head.appendChild(s); }   // 🏁 Araç Parkı
 
 const sftLoop = dtF => {

@@ -15,9 +15,9 @@ const NIGHT = ['gece', 'gizem', 'issiz'], TAG = ['goril'], SHIFT = ['donusum'], 
 // arada bir bağırarak "SFT!" (audio/sft_ses*.mp3) · radyoda müzik ve ses tonu olduğu gibi kalır, doğal sesle söyler (sft_sesr*.mp3)
 const BPM = { koy: 92, sehir: 104, aksiyon: 150, issiz: 60, gizem: 96, tropik: 106, japon: 80, kis: 126, uzay: 84, tehlike: 116, kanyon: 112, ic: 134, goril: 126, yol: 120, donusum: 140, parti: 118, gece: 74 }, SES = {};
 function shout(v, own) {   // vuruşa denk gelir
-  const c = G.AU.ctx, L = M.radio ? ['sesr1', 'sesr2'] : ['ses1', 'ses2', 'ses3', 'ses4']; if (document.hidden) return; let i = Math.floor(Math.random() * L.length); if (i === M.sn) i = (i + 1) % L.length; const n = L[i], b = SES[n]; if (b === 0) return; M.sn = i;
-  if (!b) { SES[n] = 0; fetch(`audio/sft_${n}.mp3`).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(b => { SES[n] = b; M.sw = 0; M.sn = -1; }).catch(() => { delete SES[n]; M.sw = 20; }); return; }
-  const s = c.createBufferSource(), g = c.createGain(), k = own ? 0 : 120 / (BPM[M.cur] || 120), t = own ? 0 : k - M.a.a.currentTime % k; s.buffer = b; g.gain.value = v * (M.radio ? .5 : .62); s.connect(g); g.connect(G.AU.out); s.start(c.currentTime + t); s.onended = () => g.disconnect(); M.sw = 16 + Math.random() * 16; M.said = (M.said || 0) + 1;
+  const c = G.AU.ctx, L = M.radio ? ['sesr1', 'sesr2'] : ['ses1', 'ses2', 'ses3', 'ses4']; if (document.hidden) return; let i = Math.floor(Math.random() * L.length); if (i === M.sn) i = (i + 1) % L.length; if (L.includes(M.nx)) i = L.indexOf(M.nx); M.nx = null; const n = L[i], b = SES[n]; if (b === 0) return; M.sn = i;
+  if (!b) { SES[n] = 0; M.sw = 2; M.nx = n; fetch(`audio/sft_${n}.mp3`).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(b => { SES[n] = b; }).catch(() => { delete SES[n]; M.sw = 20; }); return; }
+  const s = c.createBufferSource(), g = c.createGain(), k = own ? 0 : 120 / (BPM[M.cur] || 120), t = own ? 0 : k - M.a.a.currentTime % k; s.buffer = b; g.gain.value = v * (M.radio ? .5 : .62); s.connect(g); g.connect(G.AU.out); s.start(c.currentTime + t); s.onended = () => g.disconnect(); M.sw = M.radio ? 80 + Math.random() * 60 : 16 + Math.random() * 16; M.said = (M.said || 0) + 1;
 }
 const T = (f, d) => { try { return f(); } catch (e) { return d; } };
 function pick() {   // şu an hangi liste çalmalı
@@ -43,6 +43,6 @@ function tick() {
 }
 setInterval(() => { try { tick(); } catch (e) { console.warn('müzik', e); } }, 250);
 document.addEventListener('visibilitychange', () => { if (M.a) document.hidden ? M.a.a.pause() : M.a.a.play().catch(() => {}); });
-function radio(id) { M.radio = id; M.chk = 9; if (id && M.a && M.cur !== id) { drop(M.a, .6); M.a = null; M.cur = null; } if (id) M.wait = .3; M.sw = 5; }   // 📻 araç radyosu: hemen o parça
+function radio(id) { M.radio = id; M.chk = 9; if (id && M.a && M.cur !== id) { drop(M.a, .6); M.a = null; M.cur = null; } if (id) M.wait = .3; M.sw = 25; }   // 📻 araç radyosu: hemen o parça
 window.__muzik = { M, MAP, radio };
 })();

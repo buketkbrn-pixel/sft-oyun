@@ -108,7 +108,7 @@ function init(G) {
     if (v.lab) v.lab.visible = !!on && !(v.bub && v.bub.visible);
   }
   // 🗣️ sesli "Başım üstüne abi!" (bir kez, bütün botlar adına)
-  function voice(txt) { try { const ss = window.speechSynthesis; if (!ss || (G.SND && G.SND.mute)) return; ss.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = EN() ? 'en-US' : 'tr-TR'; u.pitch = .7; u.rate = 1.05; const vs = ss.getVoices().filter(o => o.lang && o.lang.toLowerCase().startsWith(EN() ? 'en' : 'tr')); const male = vs.find(o => /male|erkek|tolga|cem|ahmet|david|daniel/i.test(o.name) && !/female/i.test(o.name)); if (male || vs[0]) u.voice = male || vs[0]; ss.speak(u); } catch (e) {} }
+  function voice(txt) { if (window.__sesSay && !(G.SND && G.SND.mute)) __sesSay(txt, { pitch: .8, pri: 1 }); }
   // ⚡ atış izi
   const TRC = []; const TRG = new T.CylinderGeometry(.03, .03, 1, 5, 1, true).translate(0, .5, 0).rotateX(PI / 2);
   function tracer(a, b, color) { let t = TRC.find(o => o.t <= 0); if (!t) { if (TRC.length >= 24) t = TRC[0]; else { t = { m: new T.Mesh(TRG, new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending })), t: 0 }; t.m.frustumCulled = false; G.scene.add(t.m); TRC.push(t); } }

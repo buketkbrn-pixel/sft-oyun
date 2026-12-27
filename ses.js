@@ -10,10 +10,10 @@ try { S.on = localStorage.getItem('sftSes') !== '0'; } catch (e) {}
 const hash = i => { let h = Math.imul((i | 0) + 1, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; return (h >>> 0) / 4294967296; };
 function voices() { if (!OK) return; const L = SS.getVoices() || []; S.v = L.find(v => /^tr/i.test(v.lang) && /google|yelda|tolga|emel|filiz/i.test(v.name)) || L.find(v => /^tr/i.test(v.lang)) || null; }
 if (OK) { voices(); try { SS.addEventListener('voiceschanged', voices); } catch (e) { SS.onvoiceschanged = voices; } }
-/* 🎙️ hazır Türkçe ses bankası: 6 doğal ses (3 kadın + 3 erkek, farklı yaşlarda) önceden seslendirildi — gömülü tarayıcılarda (Claude uygulaması gibi) da çalışır.
-   Sesler: "yazgı-tts-1" (erkamk, Apache-2.0) yerleşik sesleri. Konuşmadan önce nefes, kişiye özel ses tonu. Bankada olmayan cümlede cihazın kendi Türkçe sesi denenir. */
+/* 🎙️ hazır Türkçe ses bankası: 4 doğal ses (2 kadın + 2 erkek) önceden seslendirildi — gömülü tarayıcılarda (Claude uygulaması gibi) da çalışır.
+   Sesler: erkekler Piper "fahrettin" ve "fettah" (CC0; radyodaki sesler), kadınlar Supertonic 3 (OpenRAIL-M). Konuşmadan önce nefes, kişiye özel ses tonu. Bankada olmayan cümlede cihazın kendi Türkçe sesi denenir. */
 const norm = t => String(t).replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[.,!?…:;'"’‘“”()\-–—~*_#<>]/g, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr');
-const BANKS = ['f1', 'm1', 'f2', 'm2', 'f3', 'm3'];
+const BANKS = ['f1', 'm1', 'f2', 'm2', 'n1'];
 const BK = { idx: null, b: {}, loading: false, playing: null, until: 0, unl: false };
 function unlock(B) { if (B.unl) return; B.unl = true; const a = B.a; try { a.muted = true; const p = a.play(), done = () => { if (BK.playing !== B) a.pause(); a.muted = false; }; if (p && p.then) p.then(done, done); else done(); } catch (e) {} }
 function mkBank(k, url) { const a = new Audio(); a.preload = 'auto'; a.src = url; const B = { k, a, ok: false, err: false, stopAt: 0, unl: false, blob: 0 };
@@ -31,7 +31,7 @@ function bankLoad() {
 const gOf = o => o.g || ((o.pitch ?? 1) >= 1.6 ? 'k' : (o.pitch ?? 1) >= 1.12 ? 'f' : 'm');
 function bankPick(g, vid) { const L = (g === 'm' ? ['m1', 'm2', 'm3'] : g === 'k' ? ['f1', 'f2'] : ['f1', 'f2', 'f3']).filter(k => { const B = BK.b[k]; return B && !B.err && BK.idx[k]; }); return L.length ? BK.b[L[Math.abs(vid | 0) % L.length]] : null; }
 function bankPlay(text, o) {
-  if (!BK.idx) return false; const g = gOf(o), B = bankPick(g, o.vid); if (!B) return false; const seg = BK.idx[B.k][norm(text)]; if (!seg) return false;
+  if (!BK.idx) return false; const key = norm(text), N = BK.b.n1 && !BK.b.n1.err && BK.idx.n1 && BK.idx.n1[key] ? BK.b.n1 : null; let g = gOf(o); const B = N || bankPick(g, o.vid); if (!B) return false; const seg = BK.idx[B.k][key]; if (!seg) return false; if (N) g = seg[2] ? 'f' : 'm';   // n1: komşu, misafir, rehber ve mağazacıların kendi sesi
   if (BK.playing && !o.pri && performance.now() < BK.until) return true;   // biri konuşuyor: üst üste binmesin
   if (BK.playing && BK.playing !== B) BK.playing.a.pause();
   const a = B.a, kid = g === 'k', tx = String(text), emo = /!\s*$/.test(tx) ? 1.035 : /(…|\.\.\.)\s*$/.test(tx) ? .955 : 1;
@@ -51,6 +51,7 @@ setInterval(() => { const B = BK.playing; if (B && (B.a.currentTime >= B.stopAt 
 const clean = t => String(t || '').replace(/\p{Extended_Pictographic}|️|‍|[*_~#<>]/gu, '').replace(/\s+/g, ' ').trim();
 function speak(text, o = {}) {
   if (!S.on || G.paused || document.hidden) return; if (!BK.loading) bankLoad(); if (bankPlay(text, o)) return;
+  if (/^(\W*(a?ha+h?|a?he+h?|kah|hı+h|oh+))+\W*$/i.test(clean(text))) return;   // gülme: oyunun gülme sesi zaten çalar
   if (!OK) return; if (!S.v) { voices(); if (!S.v) return; }
   const t = clean(text); if (t.length < 2) return; if (SS.pending) return; const now = performance.now(); if (SS.speaking && !o.pri && now - S.last < 700) return;
   const u = new SpeechSynthesisUtterance(t); u.voice = S.v; u.lang = S.v.lang || 'tr-TR'; u.pitch = Math.max(0, Math.min(2, o.pitch ?? 1)); u.rate = Math.max(.5, Math.min(1.6, o.rate ?? 1.05)); u.volume = Math.max(0, Math.min(1, o.vol ?? 1)); S.last = now;
@@ -65,7 +66,7 @@ addEventListener('keydown', () => { if (!S.unlocked) { S.unlocked = true; voices
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (OK) SS.cancel(); hushAll(); } });
 let wasP = false; setInterval(() => { const p = !!G.paused; if (p && !wasP) { if (OK) SS.cancel(); hushAll(); } wasP = p; }, 400);
 // ⚙️ Ayarlar satırı
-try { const ref = document.getElementById('sGfx'), row = ref && ref.closest('.setRow'); if (row) { row.insertAdjacentHTML('afterend', `<label class="ck"><input type="checkbox" id="sSes"> 🗣️ ${adT('Türkçe sesli konuşma (insanlar konuşurken sesli okunur)')}</label>`); const cb = document.getElementById('sSes'); cb.checked = S.on; cb.insertAdjacentHTML('afterend', ` <button type="button" id="sSesTest" style="margin-left:6px">🔊 ${adT('Dene')}</button> <small style="opacity:.6;display:block;font-size:10px">${adT('Sesler')}: yazgı-tts-1 · Apache-2.0</small>`); document.getElementById('sSesTest').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const was = S.on; S.on = true; if (!BK.loading) bankLoad(); for (const k in BK.b) unlock(BK.b[k]); BK.tst = (BK.tst || 0) + 1; const ok = () => Object.values(BK.b).some(B => !B.err); setTimeout(() => { speak(adT('Merhaba! Artık konuşmaları duyabilirsin.'), { pri: 1, g: BK.tst % 2 ? 'f' : 'm' }); S.on = was || cb.checked; G.showMsg('🔊 ' + (ok() ? adT('Hazır Türkçe sesler çalıyor') : S.v ? adT('Cihazın Türkçe sesi kullanılıyor') : adT('Ses yüklenemedi')), 2.4); }, Object.keys(BK.b).length ? 0 : 900); });
+try { const ref = document.getElementById('sGfx'), row = ref && ref.closest('.setRow'); if (row) { row.insertAdjacentHTML('afterend', `<label class="ck"><input type="checkbox" id="sSes"> 🗣️ ${adT('Türkçe sesli konuşma (insanlar konuşurken sesli okunur)')}</label>`); const cb = document.getElementById('sSes'); cb.checked = S.on; cb.insertAdjacentHTML('afterend', ` <button type="button" id="sSesTest" style="margin-left:6px">🔊 ${adT('Dene')}</button> <small style="opacity:.6;display:block;font-size:10px">${adT('Sesler')}: Piper fahrettin, fettah (CC0) · Supertonic 3 (OpenRAIL-M)</small>`); document.getElementById('sSesTest').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const was = S.on; S.on = true; if (!BK.loading) bankLoad(); for (const k in BK.b) unlock(BK.b[k]); BK.tst = (BK.tst || 0) + 1; const ok = () => Object.values(BK.b).some(B => !B.err); setTimeout(() => { speak(adT('Merhaba! Artık konuşmaları duyabilirsin.'), { pri: 1, g: BK.tst % 2 ? 'f' : 'm' }); S.on = was || cb.checked; G.showMsg('🔊 ' + (ok() ? adT('Hazır Türkçe sesler çalıyor') : S.v ? adT('Cihazın Türkçe sesi kullanılıyor') : adT('Ses yüklenemedi')), 2.4); }, Object.keys(BK.b).length ? 0 : 900); });
     cb.addEventListener('change', () => { S.on = cb.checked; try { localStorage.setItem('sftSes', S.on ? '1' : '0'); } catch (e) {} if (S.on) { S.warned = false; speak(adT('Merhaba! Artık konuşmaları duyabilirsin.'), { pri: 1 }); } else if (OK) SS.cancel(); }); } } catch (e) {}
 window.__sesS = S; window.__sesBK = BK; setTimeout(bankLoad, 4000);
 })(window.__sftG);
