@@ -1,5 +1,5 @@
 /* 🎵 SFT müziği: her haritanın havasına göre kısık sesli müzik (audio/sft_*.mp3). Parçaların hepsi S.F.T. için bestelendi;
-   ortak ezgi "S-F-T" harflerinden gelir (Mi♭ – Fa – Si → Do), şeytani ses yerine göre fısıldar, kükrer ya da koro olur.
+   ortak ezgi "S-F-T" harflerinden gelir (Mi♭ – Fa – Si → Do). Arka plan müziğinde "SFT" diyen ses yok; yalnız araç radyosunda var.
    Enstrüman kayıtları: GeneralUser GS (S. Christian Collins, müzikte serbest). Ses seviyesi: Ayarlar → Sesler → SFT müziği. */
 (() => {
 'use strict';
@@ -12,12 +12,12 @@ const MAP = { hub: ['koy', 'parti', 'ic'], h_ciftlik: ['koy', 'kanyon'], h_pist:
   h_orman: ['gizem'], h_magara: ['gizem', 'issiz'], h_antik: ['gizem', 'issiz'], atlantis: ['gizem', 'uzay'], quest: ['gizem', 'kanyon'], h_japon: ['japon'], h_volkan: ['tehlike', 'aksiyon'], race: ['aksiyon', 'yol', 'sehir'],
   arena: null, royale: null, dungeon: null, blank: null };   // bunların kendi müziği var (boş arazi sessiz)
 const NIGHT = ['gece', 'gizem', 'issiz'], TAG = ['goril'], SHIFT = ['donusum'], FIGHT = ['aksiyon', 'tehlike'], CHASE = ['tehlike', 'aksiyon'];
-// arada bir bağırarak "SFT!" (audio/sft_ses*.mp3) · radyoda müzik ve ses tonu olduğu gibi kalır, doğal sesle söyler (sft_sesr*.mp3)
+// 📻 araç radyosu arada bir doğal sesle "SFT" der (sft_sesr*.mp3); arka plan müziği demez
 const BPM = { koy: 92, sehir: 104, aksiyon: 150, issiz: 60, gizem: 96, tropik: 106, japon: 80, kis: 126, uzay: 84, tehlike: 116, kanyon: 112, ic: 134, goril: 126, yol: 120, donusum: 140, parti: 118, gece: 74 }, SES = {};
-function shout(v, own) {   // vuruşa denk gelir
-  const c = G.AU.ctx, L = M.radio ? ['sesr1', 'sesr2'] : ['ses1', 'ses2', 'ses3', 'ses4']; if (document.hidden) return; let i = Math.floor(Math.random() * L.length); if (i === M.sn) i = (i + 1) % L.length; if (L.includes(M.nx)) i = L.indexOf(M.nx); M.nx = null; const n = L[i], b = SES[n]; if (b === 0) return; M.sn = i;
+function shout(v) {   // vuruşa denk gelir
+  const c = G.AU.ctx, L = ['sesr1', 'sesr2']; if (document.hidden) return; let i = Math.floor(Math.random() * L.length); if (i === M.sn) i = (i + 1) % L.length; if (L.includes(M.nx)) i = L.indexOf(M.nx); M.nx = null; const n = L[i], b = SES[n]; if (b === 0) return; M.sn = i;
   if (!b) { SES[n] = 0; M.sw = 2; M.nx = n; fetch(`audio/sft_${n}.mp3`).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(b => { SES[n] = b; }).catch(() => { delete SES[n]; M.sw = 20; }); return; }
-  const s = c.createBufferSource(), g = c.createGain(), k = own ? 0 : 120 / (BPM[M.cur] || 120), t = own ? 0 : k - M.a.a.currentTime % k; s.buffer = b; g.gain.value = v * (M.radio ? .5 : .62); s.connect(g); g.connect(G.AU.out); s.start(c.currentTime + t); s.onended = () => g.disconnect(); M.sw = M.radio ? 80 + Math.random() * 60 : 16 + Math.random() * 16; M.said = (M.said || 0) + 1;
+  const s = c.createBufferSource(), g = c.createGain(), k = 120 / (BPM[M.cur] || 120), t = k - M.a.a.currentTime % k; s.buffer = b; g.gain.value = v * .5; s.connect(g); g.connect(G.AU.out); s.start(c.currentTime + t); s.onended = () => g.disconnect(); M.sw = 80 + Math.random() * 60; M.said = (M.said || 0) + 1;
 }
 const T = (f, d) => { try { return f(); } catch (e) { return d; } };
 function pick() {   // şu an hangi liste çalmalı
@@ -35,11 +35,11 @@ function start(id) { const o = M.a = el(id); M.cur = id; o.a.play().then(() => {
 function tick() {
   const dt = .25, c = G.AU.ctx; if (!c || c.state !== 'running') return; M.act = Math.max(0, M.act - dt); const L = pick(), key = L && L.join();
   if (key !== M.want) { M.chk += dt; if (M.chk < 1.4 && M.a) return; M.chk = 0; M.want = key; M.list = L; M.i = 0; if (M.a && !(L && L.includes(M.cur))) { drop(M.a, 3); M.a = null; M.cur = null; M.wait = L ? 1.6 : 0; } } else M.chk = 0;   // harita değişince eskisi 3 sn'de söner
-  const v = (G.AU.vol.sftMus ?? 1) * (G.ADM.mute || G.ADM.m_pause ? 0 : 1); if (!L) { const o = ['epic', 'dressMus', 'dungeonMus'].some(k => { const q = G.AU.loops[k]; return q && q.lv > .03; }); if (o && v > 0 && !G.paused && (M.sw -= dt) <= 0) shout(v, true); return; }   // arena, zindan, kıyafet odası müziğinde de
+  const v = (G.AU.vol.sftMus ?? 1) * (G.ADM.mute || G.ADM.m_pause ? 0 : 1); if (!L) return;
   if (M.a && M.a.end) { drop(M.a, .1); M.a = null; M.i++; M.wait = 7 + Math.random() * 9; }   // parçalar arasında kısa sessizlik
   if (!M.a) { if (v > 0 && (M.wait -= dt) <= 0) start(L[M.i % L.length]); return; }
   let spk = 0; for (const k of ['speaker', 'luna', 'epic', 'dressMus', 'dungeonMus', 'sftIntroMus']) { const q = G.AU.loops[k]; if (q && q.lv > .03) spk = Math.max(spk, k === 'luna' ? Math.min(1, q.lv * 2.5) : 1); } if (T(() => G.SPK.placed && G.SPK.el && !G.SPK.el.paused, false)) spk = 1;
-  const lv = LVL * (M.radio ? 1.4 : 1) * v * (1 - .92 * spk) * (G.paused ? .55 : 1); if (Math.abs(lv - (M.a.lv ?? -1)) > .003) { M.a.lv = lv; M.a.g.gain.setTargetAtTime(lv, c.currentTime, M.a.on ? .4 : 1.1); M.a.on = true; } if (v > 0 && !G.paused && spk < .5 && M.a.ok && (M.sw -= dt) <= 0) shout(v);   // hoparlör, lunapark… çalarken geri çekilir
+  const lv = LVL * (M.radio ? 1.4 : 1) * v * (1 - .92 * spk) * (G.paused ? .55 : 1); if (Math.abs(lv - (M.a.lv ?? -1)) > .003) { M.a.lv = lv; M.a.g.gain.setTargetAtTime(lv, c.currentTime, M.a.on ? .4 : 1.1); M.a.on = true; } if (M.radio && v > 0 && !G.paused && spk < .5 && M.a.ok && (M.sw -= dt) <= 0) shout(v);   // hoparlör, lunapark… çalarken geri çekilir
 }
 setInterval(() => { try { tick(); } catch (e) { console.warn('müzik', e); } }, 250);
 document.addEventListener('visibilitychange', () => { if (M.a) document.hidden ? M.a.a.pause() : M.a.a.play().catch(() => {}); });
