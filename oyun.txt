@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.72</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.73</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.72</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.73</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9550,7 +9550,7 @@ addEventListener('wheel', e => {
   else if (!paused && window.__meka && __meka.wheel(e.deltaY * CAMS.zoom)) {}   // 🤖 mekada: dış kamera uzaklığı / kokpitte yakınlaştırma
   else if (!paused && !giant && (() => { const fi = fxCur(); if (!fi || !fi.wheel) return false; let r = true; try { r = fi.wheel(e.deltaY, FXA) !== false; } catch (er) { sftErr(er); } return r; })()) {}   // ⚔️ eşyanın tekerleği (ör. kılıç sallama)
   else if (!paused && FPT.on && fpBlend > .5) FPT.z = THREE.MathUtils.clamp(FPT.z * Math.exp(-e.deltaY * .0018 * CAMS.zoom), 1, 8);   // 👁️ 1. şahısta tekerlek = yakınlaştırma
-  else if (!paused && !GP.on && !GV.on) dist = THREE.MathUtils.clamp(dist + e.deltaY * .012 * CAMS.zoom, DIST_MIN, 35);
+  else if (!paused && !GP.on && !GV.on) dist = THREE.MathUtils.clamp(dist + e.deltaY * .012 * CAMS.zoom, DIST_MIN, RIDE.on === 'gar' && VEH.gar && VEH.gar.sg > 1.02 ? 120 : 35);
 }, { passive: true });
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -9900,7 +9900,7 @@ canvas.addEventListener('pointermove', e => {
     if (photoMode) { PH.fov = THREE.MathUtils.clamp(PH.fov - (d - pinchD) * .12 * CAMS.zoom, 20, 100); $('pFov').value = PH.fov; }
     else if (window.__meka && __meka.pinch(d - pinchD)) {}
     else if (FPT.on && fpBlend > .5) FPT.z = THREE.MathUtils.clamp(FPT.z * Math.exp((d - pinchD) * .006), 1, 8);
-    else dist = THREE.MathUtils.clamp(dist - (d - pinchD) * .05 * CAMS.zoom, DIST_MIN, 35);
+    else dist = THREE.MathUtils.clamp(dist - (d - pinchD) * .05 * CAMS.zoom, DIST_MIN, RIDE.on === 'gar' && VEH.gar && VEH.gar.sg > 1.02 ? 120 : 35);
     pinchD = d;
     return;
   }
@@ -12212,8 +12212,8 @@ function update(dt) {
   // Kamera: normalde etrafında döner; silah modunda omuz üstü (sağdan) kilitli nişan kamerası; devken uzaklaşır
   const gar = RIDE.on === 'gar'; gunBlend = THREE.MathUtils.lerp(gunBlend, !gar && (aiming || (INV.eq === 'wand' && WAND.aim && !giant && !HERO.on && !RACE_LOCK) || ROBO.aimT > 0 || (INV.eq === 'water' && mouseHeld && !giant) || (window.__cos && __cos.lasing())) && !dead ? 1 : 0, 1 - Math.exp(-10 * dt));
   camLow = THREE.MathUtils.lerp(camLow, slide ? 1 : crouching ? .6 : 0, 1 - Math.exp(-8 * dt));
-  camBase.lerp(tmp.copy(pos).add(new THREE.Vector3(0, ((HERO.on ? 1.02 : 1.5) - .55 * camLow + .25 * gunBlend) * giantS * (playerRig.rag ? .32 : playerRig.fu > 0 ? 1 - .15 * Math.min(3, playerRig.fu) - .115 * Math.max(0, playerRig.fu - 3) : 1) * (1 - .3 * reachK) * (HOME.sleep ? .5 : 1) * (FB.on || V4.on ? .62 : 1) + ROBO.lift, 0)), 1 - Math.exp(-(DLS.v ? 32 : 12) * dt));
-  camTarget.copy(camBase).addScaledVector(right, .95 * gunBlend); if (gar && window.__arac) camTarget.y += .9 * __arac.wepK();
+  camBase.lerp(tmp.copy(pos).add(new THREE.Vector3(0, ((HERO.on ? 1.02 : 1.5) - .55 * camLow + .25 * gunBlend) * giantS * (playerRig.rag ? .32 : playerRig.fu > 0 ? 1 - .15 * Math.min(3, playerRig.fu) - .115 * Math.max(0, playerRig.fu - 3) : 1) * (1 - .3 * reachK) * (HOME.sleep ? .5 : 1) * (FB.on || V4.on ? .62 : 1) + ROBO.lift, 0)), 1 - Math.exp(-(DLS.v ? 32 : 12 + Math.max(0, (gar && VEH.gar ? Math.abs(VEH.gar.sp) : Math.hypot(vel.x, vel.z)) - 40) * .4) * dt));   // çok hızlıyken kamera geride kalmasın
+  camTarget.copy(camBase).addScaledVector(right, .95 * gunBlend); if (gar && window.__arac) camTarget.y += .9 * __arac.wepK() + (VEH.gar && VEH.gar.yk || 0) * .8;
   webCamTune(dt);   // 🕸️ duvarda / tavanda / kenarda: bakış noktası gövdeye, kamera duvarın dışında
   { const nr = giantS < .6 ? Math.min(.02, Math.max(2e-6, giantS * .03)) : giantS > 40 ? Math.round(giantS * .0625 * 4) / 4 : giantS > 1.5 ? Math.min(2.5, Math.round(giantS * 1.4) / 20) : .1; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }   // minikken kamera yakına gelir · devken yakın düzlem büyür (zeminler titremez)
   let camD = THREE.MathUtils.lerp(dist, 3.6, gunBlend) * (giantS >= 1 ? 1 + (giantS - 1) * .75 : giantS >= .1 ? Math.pow(giantS, .8) : 1.585 * giantS) + ROBO.k * (INV.eq === 'robo' ? 1.6 : 0) + (window.__cos ? __cos.camK(dt) : 0);   // ⚔️ dev kılıç: kamera geri
@@ -33931,7 +33931,7 @@ function sftIdent(cb) {
 d('sftIdent', () => sftIdent);
   d('teleporting', () => teleporting, v => { teleporting = v; }); d('touchMode', () => touchMode, v => { touchMode = v; }); d('tryLock', () => tryLock); d('vel', () => vel);
   d('vy', () => vy, v => { vy = v; }); d('mergeGeometries', () => mergeGeometries);
-  d('INV', () => INV); d('AU', () => AU); d('buildDragon', () => buildDragon); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('setGiantSize', () => setGiantSize); d('icReg', () => icReg); d('icTwin', () => icTwin); d('mpOnMsg', () => mpOnMsg); d('mpNewPlayer', () => mpNewPlayer); d('mpState', () => mpState); d('giantTarget', () => giantTarget); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
+  d('OBG', () => OBG); d('obgEach', () => obgEach); d('INV', () => INV); d('AU', () => AU); d('buildDragon', () => buildDragon); d('equip', () => equip); d('HAND', () => HAND); d('roboRay', () => roboRay); d('laserHeld', () => laserHeld); d('shielding', () => shielding); d('slideObj', () => slide); d('boostMode', () => boostMode); d('flyingNow', () => flyingNow); d('groundAt', () => groundAt); d('CITY', () => CITY); d('renderer', () => renderer); d('slotHolders', () => slotHolders); d('npcHuman', () => npcHuman); d('qLabel', () => qLabel); d('cyPedAt', () => cyPedAt); d('cyNews', () => cyNews); d('cySay', () => cySay); d('cyBlast', () => cyBlast); d('progSpend', () => progSpend); d('bldNear', () => bldNear); d('GFX', () => GFX); d('gfxBuild', () => gfxBuild); d('ShaderPass', () => ShaderPass); d('makeAnimRig', () => makeAnimRig); d('SkeletonUtils', () => SkeletonUtils); d('gltfLoader', () => loader); d('SHF', () => SHF); d('STK', () => STK); d('cyCarMesh', () => cyCarMesh); d('cyCarPlace', () => cyCarPlace); d('cyHideOnRoof', () => cyHideOnRoof); d('cyBldMesh', () => cyBldMesh); d('cyPropsCache', () => cyPropsCache); d('cyBldAt', () => cyBldAt); d('giantReq', () => giantReq, v => { giantReq = v; }); d('setGiantSize', () => setGiantSize); d('icReg', () => icReg); d('icTwin', () => icTwin); d('mpOnMsg', () => mpOnMsg); d('mpNewPlayer', () => mpNewPlayer); d('mpState', () => mpState); d('giantTarget', () => giantTarget); d('aptTakeNpc', () => aptTakeNpc); d('giantS', () => giantS); d('npcs', () => npcs); d('handObjsIn', () => handObjsIn); d('handTakeObj', () => handTakeObj); d('handThrowObj', () => handThrowObj); d('handCrushObj', () => handCrushObj);   // ✋
   d('cosTargets', () => cosTargets); d('bossFig', () => bossFig); d('admBRBuild', () => admBRBuild); d('admBRClear', () => admBRClear); d('ICUL', () => ICUL); d('icN', () => icN); d('icOff', () => m => { const E = ICUL.map.get(m); if (E) icDrop(E); });
   d('ITEMS', () => ITEMS); d('ITEM_BUILD', () => ITEM_BUILD); d('BR_BMAT', () => BR_BMAT); d('mpTxtSprite', () => mpTxtSprite); d('mpName', () => mpName); d('admEmoTex', () => admEmoTex); d('admUnlocked', () => !!ADM_UNLOCK);   // 🤖 botlar.js
   d('FLOCK', () => FLOCK); d('lockStart', () => lockStart); d('lockList', () => lockList);   // 🎯   // 🔮
