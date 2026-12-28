@@ -259,7 +259,7 @@ void main() {
 function final(c) { const p = new G.ShaderPass(BoostShader), r0 = p.render.bind(p); p.render = function (rd, wb, rb, dt, mask) { this.uniforms.uRes.value.set(rb.width, rb.height); r0(rd, wb, rb, dt, mask); }; c.addPass(p); return p; }
 function build(c) {
   const ao = new G.ShaderPass(AOShader), r0 = ao.render.bind(ao);
-  ao.render = function (rd, wb, rb, dt, mask) { const u = this.uniforms, cam = G.camera; u.tDepth.value = rb.depthTexture; u.uProjInv.value.copy(cam.projectionMatrixInverse); u.uProj.value.copy(cam.projectionMatrix); u.uRes.value.set(rb.width, rb.height); u.uOn.value = rb.depthTexture ? 1 : 0; r0(rd, wb, rb, dt, mask); };
+  ao.render = function (rd, wb, rb, dt, mask) { const u = this.uniforms, cam = G.camera; u.tDepth.value = G.farDepth || rb.depthTexture; u.uProjInv.value.copy(cam.projectionMatrixInverse); u.uProj.value.copy(cam.projectionMatrix); u.uRes.value.set(rb.width, rb.height); u.uOn.value = rb.depthTexture ? 1 : 0; r0(rd, wb, rb, dt, mask); };
   // kopya hedef aynı derinlik dokusunu paylaşmasın (okurken yazma döngüsü ekranı karartır)
   const r2 = c.renderTarget2; if (r2 && c.renderTarget1.depthTexture) { const dt2 = new T.DepthTexture(r2.width, r2.height); dt2.type = T.UnsignedIntType; r2.depthTexture = dt2; }
   c.insertPass(ao, 1); RX.ao = ao;

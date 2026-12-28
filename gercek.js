@@ -73,7 +73,7 @@ void main() {
         const d2 = new T.DepthTexture(rt2.width, rt2.height); d2.type = T.UnsignedIntType; rt2.depthTexture = d2; }
       // sahnenin çizildiği hedefin derinliği (kareler arasında hedefler yer değiştirir)
       const rp = c.passes.find(p => p.scene && p.camera && !p.uniforms);
-      if (rp && !rp.__gercek) { const r0 = rp.render.bind(rp); rp.render = function (rd, wb, rb, ...a) { S.depth = rb && rb.depthTexture; return r0(rd, wb, rb, ...a); }; rp.__gercek = true; }
+      if (rp && !rp.__gercek) { const r0 = rp.render.bind(rp); rp.render = function (rd, wb, rb, ...a) { const r = r0(rd, wb, rb, ...a); S.depth = G.farDepth || rb && rb.depthTexture; return r; }; rp.__gercek = true; }
       const ao = window.__rtx && window.__rtx.RX && window.__rtx.RX.ao && c.passes.includes(window.__rtx.RX.ao) ? window.__rtx.RX.ao : null;
       let hz;
       if (ao) {   // 🚀 RTX: köşe gölgeleri zaten derinliği okuyor — pus aynı geçişte hesaplanır
@@ -286,7 +286,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
     try {
       const sel = document.getElementById('sGfx'), row = sel && sel.closest('div'), t = s => G.adT(s);
       if (row && !document.getElementById('sCanli')) {
-        row.insertAdjacentHTML('afterend', `<label class="ck"><input type="checkbox" id="sCanli"> 🎨 ${t('Canlı filtre (💎 Ultra / 🚀 RTX: fotoğraf gibi renk, pus, gerçekçi gökyüzü)')}</label>
+        row.insertAdjacentHTML('afterend', `<label class="ck"><input type="checkbox" id="sCanli"> 🎨 ${t('Canlı filtre (her grafik ayarında)')}</label>
           <label class="ck"><input type="checkbox" id="sOdak"> 🎯 ${t('Kasma önleyici: ekranda olmayan insanlar ve arabalar yavaşlar / durur')}</label>
           <div id="sftOpt" style="margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)">
             <div style="font-weight:800;margin:2px 0 6px">🌄 ${t('Gerçekçilik')}</div>

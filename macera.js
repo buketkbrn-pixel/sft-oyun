@@ -1034,7 +1034,7 @@ function finish() {
 }
 
 /* =========================================================================================
-   🌟 ışınlanma noktaları (köy + şehir), menü, başlat / devam / durdur
+   🌟 ışınlanma noktası (şehir; köyde Işınlanma Merkezi'nden), menü, başlat / devam / durdur
    ========================================================================================= */
 const CPN = ['Çöldeki Taş', 'Bozulma', 'Spor Ağacı', 'Çarpık Boyut', 'Devasalar Ötesi', 'Canavarın İçi'];
 const TP = { pts: [] };
@@ -1049,7 +1049,6 @@ function tpBuild(key, x, z) {
 }
 function tpTick(dt) {
   const k = G.curKey;
-  if (k === 'hub' && !TP.pts.some(p => p.key === 'hub')) tpBuild('hub', -7.5, 12.5);
   if (k === 'city' && G.CITY && G.CITY.lots && G.CITY.lots.plaza && !TP.pts.some(p => p.key === 'city')) { try { const A = G.AREAS.city, L = G.CITY.lots.plaza; tpBuild('city', A.cx + L.x + 6.5, A.cz + L.z + 17); } catch (e) {} }
   for (const p of TP.pts) { const on = p.key === k && !MC.on; p.g.visible = on; if (on && dt) { p.r1.rotation.x = PI / 2 + Math.sin(G.elapsed) * .2; p.r1.rotation.z += dt * 1.2; p.r2.rotation.x = PI / 2; p.r2.rotation.z -= dt * 1.8; p.st.rotation.y += dt * 2; p.st.position.y = 2.9 + Math.sin(G.elapsed * 2) * .15; if (Math.random() < dt * 8) emit(PS, p.x + rnd(-1, 1), p.g.position.y + .4, p.z + rnd(-1, 1), 0, rnd(1, 2.5), 0, 1.2, pick([0x7df9ff, 0xffd98a]), 0, .2); } }
 }
@@ -1077,7 +1076,7 @@ function runCP(cp) {
   else if (cp === 4) { place(0, 10); FRD.forEach(f => friendActor(f.id)); ch6(); }
   else { const b = BF(); place(b.x - DX(), b.z - DZ()); battleBase(); insideStart(); }
 }
-function abort(why) { if (!MC.on) return; cleanAll(); MC.on = false; muKill(); toast('🌟 ' + adT('Süper Macera duraklatıldı — ışınlanma noktasından devam edebilirsin'), 3.5); }
+function abort(why) { if (!MC.on) return; cleanAll(); MC.on = false; muKill(); toast('🌟 ' + adT('Süper Macera duraklatıldı — Işınlanma Merkezi’nden devam edebilirsin'), 3.5); }
 function holdTick() { const o = S.holdO; if (!o) return; if (S.holdA) handOf(S.holdA, o.position); else try { G.playerRig.armR.el.localToWorld(o.position.set(0, -.36, .05)); } catch (e) {} o.rotation.y += .05; }
 function envTick() {
   const cam0 = G.camera, f = G.scene.fog;

@@ -1,4 +1,4 @@
-/* 🌌 S.F.T · Uzay (space.js) — köy meydanındaki düğmeye basınca uzay bölümüne çıkılır.
+/* 🌌 S.F.T · Uzay (space.js) — Işınlanma Merkezi kapısından geçince uzay bölümüne çıkılır.
    Kozmik desenler, bulutsular, gezegenler, sarmal gökada, dönen geometrik ışık desenleri, kayan yıldızlar.
    Havada asılı dev kayaların üstünde yürü, tırman, yüksek ve hızlı zıpla; mikroplar ve kozmik yaratıklarla dövüş. Tek düğme: Çık.
    index.html bunu yükler; oyunun değişkenlerine window.__sftG (G) ile erişir. Tasarımlar bu oyuna özgüdür. */
@@ -209,7 +209,6 @@ function respawn() { const p = G.player.position; p.set(CX + R(-3, 3), SP.top0 +
 
 /* ---------- ⏱️ her kare ---------- */
 function tick(dt) {
-  btnTick(dt);
   if (!on()) { if (SP.on) leave(); return; }
   if (!SP.built) return; ui(); if (!dt) return;
   const t = G.elapsed, cam = G.camera.position, lc = tv.copy(cam).sub(SP.g.position), lcx = lc.x, lcy = lc.y, lcz = lc.z; U.uTime.value = t;
@@ -239,34 +238,6 @@ for (const ev of ['pointerdown', 'mousedown', 'touchstart']) $('spExit').addEven
 $('spExit').addEventListener('click', e => { e.stopPropagation(); goHome(); });
 function ui() { const s = on() && !G.paused && !G.photoMode; $('spHud').style.display = s ? 'flex' : 'none'; if (!s) return; $('spHp').style.width = Math.max(0, Math.min(100, G.hp / G.HPMAX * 100)) + '%'; $('spKills').textContent = `👾 ${SP.kills}`; }
 
-/* ---------- 🔴 köy meydanındaki uzay düğmesi ---------- */
-const BTN = { x: -13, z: 0, y: null, g: null };
-function btnBuild() {
-  const g = new T.Group(); BTN.g = g; G.scene.add(g); let y = 0;
-  try { const rc = new T.Raycaster(new T.Vector3(BTN.x, 200, BTN.z), new T.Vector3(0, -1, 0)); const h = G.ground && rc.intersectObject(G.ground, true)[0]; if (h) y = h.point.y; } catch (e) {} BTN.y = y; g.position.set(BTN.x, y, BTN.z);
-  const metal = new T.MeshStandardMaterial({ color: 0x2b2f45, metalness: .6, roughness: .4 }), trim = new T.MeshStandardMaterial({ color: 0x8b7cff, emissive: 0x4b3bbf, emissiveIntensity: .6, metalness: .3, roughness: .4 });
-  const base = new T.Mesh(new T.CylinderGeometry(1.4, 1.7, .35, 24), metal); base.position.y = .17; g.add(base);
-  const col = new T.Mesh(new T.CylinderGeometry(.42, .55, 1.1, 16), metal); col.position.y = .9; g.add(col);
-  const ring = new T.Mesh(new T.TorusGeometry(.62, .06, 8, 28), trim); ring.rotation.x = Math.PI / 2; ring.position.y = 1.47; g.add(ring);
-  const top = new T.Mesh(new T.CylinderGeometry(.68, .6, .18, 24), metal); top.position.y = 1.5; g.add(top);
-  BTN.dome = new T.Mesh(new T.SphereGeometry(.45, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0xff3b6b, emissive: 0xff1f5a, emissiveIntensity: .9, roughness: .25 })); BTN.dome.position.y = 1.58; g.add(BTN.dome);
-  BTN.glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('rgba(255,120,200,1)', 'rgba(160,120,255,.35)'), transparent: true, depthWrite: false, blending: T.AdditiveBlending })); BTN.glow.scale.set(2.6, 2.6, 1); BTN.glow.position.y = 1.75; g.add(BTN.glow);
-  const sc = canvasTex(512, 160, (c, W, H) => { const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#1b1046'); gr.addColorStop(1, '#3b1d6e'); c.fillStyle = gr; c.fillRect(0, 0, W, H); for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(255,255,255,${Math.random()})`; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } c.strokeStyle = '#b39dff'; c.lineWidth = 8; c.strokeRect(4, 4, W - 8, H - 8); c.fillStyle = '#fff'; c.font = 'bold 72px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🚀 UZAY', W / 2, H / 2 + 4); });
-  for (const s of [-1, 1]) { const p = new T.Mesh(new T.BoxGeometry(.14, 3, .14), metal); p.position.set(s * 1.3, 1.5, -.9); g.add(p); }
-  const sign = new T.Mesh(new T.PlaneGeometry(2.6, .8), new T.MeshBasicMaterial({ map: sc })); sign.position.set(0, 2.85, -.88); g.add(sign); const sign2 = sign.clone(); sign2.rotation.y = Math.PI; sign2.position.z = -.92; g.add(sign2); g.rotation.y = -Math.PI / 2;
-  G.obstacles.push({ x: BTN.x, z: BTN.z, r: .7, h: 1.6, top: 1.6, stand: false, pass: false });
-}
-function btnTick(dt) {
-  if (G.curKey !== 'hub') { if (BTN.g) BTN.g.visible = false; return; }
-  if (!BTN.g) { try { btnBuild(); } catch (e) { console.warn('uzay düğmesi', e); BTN.g = new T.Group(); } }
-  BTN.g.visible = true; BTN.pr = Math.max(0, (BTN.pr || 0) - dt);
-  if (BTN.dome) { const k = .8 + Math.sin(G.elapsed * 3) * .25; BTN.dome.material.emissiveIntensity = k; BTN.glow.material.opacity = .5 + Math.sin(G.elapsed * 3) * .2; BTN.dome.position.y = 1.58 - (BTN.pr > 0 ? .1 : 0); }
-}
-function prompt() {
-  if (G.curKey !== 'hub' || !BTN.g) return null; const p = G.player.position; if (Math.hypot(p.x - BTN.x, p.z - BTN.z) > 2.6) return null;
-  return [(G.touchMode ? '👆 ' : 'V — ') + '🚀 ' + adT('Düğmeye bas: uzaya git'), () => { BTN.pr = .4; G.play('ui'); setTimeout(open, 350); }];
-}
-
 /* ---------- 🗺️ giriş / çıkış ---------- */
 function area() {
   if (!on()) { leave(); return; }
@@ -277,7 +248,7 @@ function area() {
 }
 function leave() { if (SP.g.parent) G.scene.remove(SP.g); for (const o of SP.obs) { const i = G.obstacles.indexOf(o); if (i >= 0) G.obstacles.splice(i, 1); } for (const m of SP.mobs) SP.g.remove(m.g); SP.mobs = []; for (const s of SP.shots) SP.g.remove(s.m); SP.shots = []; SP.on = false; hum(false); ui(); }
 function open() { const busy = G.admBusy && G.admBusy(); if (busy) { G.showMsg(busy, 1.8); return; } G.teleportTo('space', CX, CZ, 0, '🌌 ' + adT('Uzaya çıktın!')); }
-function goHome() { G.teleportTo('hub', BTN.x + 2.6, BTN.z, Math.PI / 2, adT('🏡 Köye döndün')); }
+function goHome() { G.teleportTo('hub', G.ISIN.x, G.ISIN.z + 17, 0, adT('🏡 Köye döndün')); }
 
 /* ---------- 🛠️ admin ---------- */
 try {
@@ -289,5 +260,5 @@ try {
   if (G.ADM_LIST && G.ADM_F) { G.ADM_LIST.splice(1, 0, cat); for (const [id, ic, tr, en, fn] of cat[2]) G.ADM_F[id] = { id, ic, tr, en, fn }; }
 } catch (e) { console.warn('uzay admin', e); }
 
-window.__spc = { mobMesh, tick, area, open, prompt, attack, ray, targets, skyMat, ground, SP, BTN, groundHere };
+window.__spc = { mobMesh, tick, area, open, attack, ray, targets, skyMat, ground, SP, groundHere };
 })(window.__sftG);

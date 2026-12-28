@@ -485,16 +485,14 @@ const locP = () => { const p = G.player.position; return [p.x - A.cx, p.z - A.cz
 function knock(it) { if (it.down) return; it.down = true; it.t = 0; it.dir = Math.random() < .5 ? -1 : 1; snd('hit', { gain: .45 }); const P = OK.prin, D = OK.det;
   if (P && P.act === 'office' && (D ? D.look > 0 : true) && nearP(P, 9)) { bubble(P, pick(['HEY! O benim ' + it.ad.toLowerCase() + '!', 'Düzelt onu hemen!', 'İnanamıyorum!']), 2.6); if (D) { D.left += 10; say('😡 ' + adT('Müdür gördü! +10 sn'), 1.8); } else warn('Müdürün eşyasını devirdin'); }
   else { say(it.ic + ' ' + adT(it.ad) + adT(' devrildi! Müdür görmedi 🤭'), 1.8); rumor('Müdürün ' + it.ad.toLowerCase() + ' devrilmiş! 🤭'); } }
-/* ---------- 🧭 ışınlanma noktası (köy) + okuldan çıkış ---------- */
-const PAD = { hub: null, out: null };
+/* ---------- 🧭 okuldan çıkış ---------- */
+const PAD = { out: null };
 function padMk(label, col) { const g = new T.Group(), M2 = (c, o = {}) => new T.MeshBasicMaterial(Object.assign({ color: c, toneMapped: false }, o));
   const base = new T.Mesh(new T.CylinderGeometry(1.7, 1.9, .28, 28), new T.MeshStandardMaterial({ color: 0x3d4a5a, metalness: .4, roughness: .5 })); base.position.y = .14; g.add(base); const top = new T.Mesh(new T.CylinderGeometry(1.35, 1.35, .05, 28), M2(col)); top.position.y = .3; g.add(top);
   const r1 = new T.Mesh(new T.TorusGeometry(1.25, .06, 8, 40), M2(0xffd166)); r1.position.y = 1.4; g.add(r1); const bm = new T.Mesh(new T.CylinderGeometry(.9, .9, 14, 20, 1, true), M2(col, { transparent: true, opacity: .14, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })); bm.position.y = 7; g.add(bm);
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const x = cv.getContext('2d'); x.font = 'bold 54px system-ui'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = 'rgba(0,0,0,.75)'; x.strokeText(label, 256, 82); x.fillStyle = '#fff3c4'; x.fillText(label, 256, 82);
   const lb = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false })); lb.scale.set(4.4, 1.1, 1); lb.position.y = 3.6; g.add(lb); g.userData.r1 = r1; G.scene.add(g); return g; }
 function padTick(dt) {
-  if (G.curKey === 'hub' && !PAD.hub) { PAD.hub = padMk('🏫 OKUL', 0x6ad1ff); const y = (() => { try { return G.groundAt(7.5, 12.5, -1e9); } catch (e) { return 0; } })(); PAD.hub.position.set(7.5, isFinite(y) ? y : 0, 12.5); }
-  if (PAD.hub) { PAD.hub.visible = G.curKey === 'hub'; PAD.hub.userData.r1.rotation.x = PI / 2 + Math.sin(G.elapsed) * .2; PAD.hub.userData.r1.rotation.z += dt * 1.4; }
   if (OK.built && !PAD.out) { PAD.out = padMk('🏡 KÖYE DÖN', 0x9cff8a); PAD.out.position.copy(W(6, 46)); }
   if (PAD.out) { PAD.out.visible = inS(); PAD.out.userData.r1.rotation.z += dt * 1.4; }
 }
@@ -507,7 +505,6 @@ function enter() {
 function leave() { stand(); OK.det = null; const b = OK.back; if (b && b.k && b.k !== 'school' && G.AREAS[b.k]) G.teleportTo(b.k, b.x, b.z, 0, '🏡 ' + adT('Okuldan çıktın')); else G.teleportTo('hub', 0, 7.5, 0, '🏡 ' + adT('Köye döndün')); }
 /* ---------- V istemi ---------- */
 function prompt() {
-  if (G.curKey === 'hub' && nearPad(PAD.hub)) return [adT('V — 🏫 Okula ışınlan (SFT Middle School)'), enter];
   if (!inS() || !OK.built) return null; if (nearPad(PAD.out)) return [adT('V — 🏡 Köye dön'), leave];
   const [px, pz] = locP(), z = zoneAt(px, pz), D = OK.det;
   if (OK.seat) return [OK.seat.room === 'mud' && D ? (D.ph === 'talk' ? adT('Müdüre cevap ver (üstteki düğmeler)') : '⏳ ' + Math.ceil(D.left) + adT(' sn · V — kalk (dikkat: müdür bakıyor mu?)')) : adT('V — 🧍 Kalk · ✋ 💬 📄 düğmeleri: parmak kaldır, fısılda, kâğıt top'), stand];

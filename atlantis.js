@@ -623,7 +623,6 @@ function collide(pos) {   // surlar (kapılardan geçilir) — dairesel, kesin
 /* ---------- ⏱️ her kare ---------- */
 const dmy = new T.Object3D(), tv = new T.Vector3(), cc = new T.Color(), C_SH = new T.Color(0x1f86ad), C_DP = new T.Color(0x031a2b), C_TR = new T.Color(0x020d18);
 function tick(dt) {
-  wellTick(dt);
   if (G.curKey !== 'atlantis') { if (AT.on) leave(); return; }
   if (!AT.built) return; hud(); if (!dt) return;
   const t = G.elapsed, Pp = P(), lx = Pp.x - CX, lz = Pp.z - CZ, cam = G.camera.position, clx = cam.x - CX, clz = cam.z - CZ; U.uTime.value = t;
@@ -720,27 +719,6 @@ function hud() {
 }
 function key(code) { if (G.curKey !== 'atlantis') return false; return code === 'KeyQ' || code === 'KeyE'; }
 
-/* ---------- 🕳️ köydeki Atlantis kuyusu ---------- */
-const WELL = { x: 10, z: 0, y: null, g: null };
-function wellBuild() {
-  const M = mats(), g = new T.Group(); WELL.g = g; G.scene.add(g);
-  let y = 2.55; try { const rc = new T.Raycaster(new T.Vector3(WELL.x, 200, WELL.z), new T.Vector3(0, -1, 0)); const h = G.ground && rc.intersectObject(G.ground, true)[0]; if (h) y = h.point.y; } catch (e) {} WELL.y = y; g.position.set(WELL.x, y, WELL.z);
-  const rim = new T.Mesh(new T.CylinderGeometry(1.45, 1.6, .75, 20, 1, true), new T.MeshStandardMaterial({ color: 0x9aa3a8, roughness: .9, side: T.DoubleSide, flatShading: true })); rim.position.y = .37; g.add(rim);
-  const lip = new T.Mesh(new T.TorusGeometry(1.5, .14, 8, 24), M.marble2); lip.rotation.x = Math.PI / 2; lip.position.y = .78; g.add(lip);
-  const wt = canvasTex(128, 128, (c, W) => { const gr = c.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, '#e0fbff'); gr.addColorStop(.5, '#2bb3e0'); gr.addColorStop(1, '#0b4d77'); c.fillStyle = gr; c.fillRect(0, 0, W, W); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; for (let k = 0; k < 3; k++) { c.beginPath(); for (let a = 0; a < 9; a += .1) { const r = a * 6.5; c.lineTo(64 + Math.cos(a + k * 2.1) * r, 64 + Math.sin(a + k * 2.1) * r); } c.stroke(); } });
-  const wa = new T.Mesh(new T.CircleGeometry(1.42, 24).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: wt, emissive: 0x2bb3e0, emissiveMap: wt, emissiveIntensity: .6, roughness: .2 })); wa.position.y = .55; g.add(wa); WELL.water = wa;
-  for (const s of [-1, 1]) { const p = new T.Mesh(new T.BoxGeometry(.18, 2.3, .18), M.wood); p.position.set(s * 1.5, 1.15, 0); g.add(p); }
-  const rf = new T.Mesh(prism(3.6, 1.9, .8), M.roof); rf.position.y = 2.3; g.add(rf);
-  const sc = document.createElement('canvas'); sc.width = 512; sc.height = 128; const sg = sc.getContext('2d'); sg.fillStyle = '#0b4d77'; sg.fillRect(0, 0, 512, 128); sg.strokeStyle = '#9ff3ff'; sg.lineWidth = 8; sg.strokeRect(4, 4, 504, 120); sg.fillStyle = '#fff'; sg.font = 'bold 64px system-ui'; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText('🌊 Atlantis', 256, 68);
-  const st = new T.CanvasTexture(sc); st.colorSpace = T.SRGBColorSpace; for (const s of [-1, 1]) { const sp = new T.Mesh(new T.PlaneGeometry(1.8, .45), new T.MeshBasicMaterial({ map: st })); sp.position.set(0, 1.95, s * .16); if (s < 0) sp.rotation.y = Math.PI; g.add(sp); }
-}
-function wellTick(dt) {
-  if (G.curKey !== 'hub') { if (WELL.g) WELL.g.visible = false; return; }
-  if (!WELL.g) { try { wellBuild(); } catch (e) { console.warn('kuyu', e); WELL.g = new T.Group(); } }
-  WELL.g.visible = true; if (WELL.water) WELL.water.rotation.y -= dt * 1.2;
-  WELL.cd = Math.max(0, (WELL.cd || 0) - dt); const p = P(); if (dt && !WELL.cd && !G.teleporting && Math.hypot(p.x - WELL.x, p.z - WELL.z) < .95 && WELL.y !== null && p.y < WELL.y + 1.6 && !G.giant) { WELL.cd = 5; open(); }
-}
-
 /* ---------- 🗺️ giriş / çıkış ---------- */
 function area() {
   if (G.curKey !== 'atlantis') { leave(); return; }
@@ -752,7 +730,7 @@ function area() {
 }
 function leave() { mmClose(); if (AT.g.parent) G.scene.remove(AT.g); for (const o of AT.obsW || []) { const i = G.obstacles.indexOf(o); if (i >= 0) G.obstacles.splice(i, 1); } AT.on = false; AT.prop = AT.fast = AT.down = false; amb(false); if (AT.disc) { AT.disc.visible = false; if (AT.disc.parent) AT.disc.parent.remove(AT.disc); } hud(); }
 function open() { const busy = G.admBusy && G.admBusy(); if (busy) { G.showMsg(busy, 1.8); return; } G.teleportTo('atlantis', CX, CZ - 262, 0, '🌊 ' + adT('Atlantis’e daldın!')); }
-function goHome() { G.teleportTo('hub', WELL.x - 3, WELL.z, -Math.PI / 2, adT('🏡 Köye döndün')); }
+function goHome() { G.teleportTo('hub', G.ISIN.x, G.ISIN.z + 17, 0, adT('🏡 Köye döndün')); }
 
 /* ---------- 🛠️ admin ---------- */
 try {
@@ -770,5 +748,5 @@ try {
   if (G.ADM_LIST && G.ADM_F) { G.ADM_LIST.splice(1, 0, cat); for (const [id, ic, tr, en, fn] of cat[2]) G.ADM_F[id] = { id, ic, tr, en, fn }; }
 } catch (e) { console.warn('atlantis admin', e); }
 
-window.__atl = { tick, area, open, key, prompt, swim, swimOn, top, tilt, pose, ground, cam, collide, AT, floorH, build, WY, WELL };
+window.__atl = { tick, area, open, key, prompt, swim, swimOn, top, tilt, pose, ground, cam, collide, AT, floorH, build, WY };
 })(window.__sftG);

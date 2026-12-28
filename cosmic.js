@@ -930,7 +930,7 @@ function pose(r, dt) {
 
 /* ---------- 🌐 çok oyunculu: arkadaşın kalkanı seni de korur ---------- */
 function net(m) { if (m.t !== 'cosh') return; const P = G.player.position; CO.friendP = new T.Vector3(m.x, m.y + 1, m.z); CO.friendT = G.elapsed + .6; if (Math.hypot(P.x - m.x, P.y - m.y, P.z - m.z) < (m.r || 8)) CO.allyT = G.elapsed + .7; }
-function blocks() { return (CO.on && G.shielding) || CO.allyT > G.elapsed || IC.shield > 0 || (HD.on && HD.prot && HD.prot.k === 'me'); }
+function blocks() { return !!(window.__far && __far.blocks()) || (CO.on && G.shielding) || CO.allyT > G.elapsed || IC.shield > 0 || (HD.on && HD.prot && HD.prot.k === 'me'); }
 
 /* ---------- ⏱️ her kare (gökyüzü güncellemesinden sonra) ---------- */
 function late(dt) {
