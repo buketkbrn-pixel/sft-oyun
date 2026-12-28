@@ -68,7 +68,7 @@ function callTick(dt) {
 const groundY = p => { try { return G.groundAt(p.x, p.z, p.y + 3); } catch (e) { return 0; } };
 
 /* ---------- 🕹️ uçuş ---------- */
-function board() { if (PL.st !== 'park' && PL.st !== 'fly') return; PL.pilot = true; PL.rc = false; PL.auto = false; PL.st = 'fly'; PL.thr = 0; G.player.visible = false; PL.pilotM.visible = true; G.showMsg('🛫 ' + adT('Gaz: Shift · Tırman: W · Dön: A/D · Füze: Space · In: V'), 3.4); PL.camP.copy(G.camera.position); ui(); snd(true); for (const k in G.keys) G.keys[k] = false; }
+function board() { if (PL.st !== 'park' && PL.st !== 'fly') return; PL.pilot = true; PL.rc = false; PL.auto = false; PL.st = 'fly'; PL.thr = 0; G.player.visible = false; PL.pilotM.visible = true; G.yaw = PL.yaw + Math.PI; G.pitch = .3; G.showMsg('🛫 ' + adT('Baktığın yöne uçar · Gaz: Shift · Tırman: W · Dön: A/D · Füze: Space · In: V'), 3.4); PL.camP.copy(G.camera.position); ui(); snd(true); for (const k in G.keys) G.keys[k] = false; }
 function exitPlane() {
   if (!PL.pilot) return; PL.pilot = false; G.player.visible = true; PL.pilotM.visible = false; const P = G.player.position, f = fwd(V1), air = PL.p.y - groundY(PL.p) > 4;
   if (air) { P.copy(PL.p).addScaledVector(UP, -2.5); PL.chute = 9; try { G.vel.set(f.x * 6, -2, f.z * 6); } catch (e) {} G.showMsg('🪂 ' + adT('Paraşütle atladın!'), 2); PL.st = 'drift'; }
@@ -80,11 +80,11 @@ function flyTick(dt, ctrl) {
   const K = PL.keys, m = PL.mv; let pi = 0, yi = 0, ti = 0;
   if (ctrl) { pi = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0) + m.p; yi = (K.KeyA || K.ArrowLeft ? 1 : 0) - (K.KeyD || K.ArrowRight ? 1 : 0) + m.y; ti = (K.ShiftLeft || K.ShiftRight ? 1 : 0) - (K.ControlLeft || K.ControlRight || K.KeyQ ? 1 : 0) + m.t; }
   else if (PL.st === 'drift') { pi = -.25; }
-  yi = G.slowSt(PL, yi, dt);
+  yi = G.slowSt(PL, yi, dt); let bk = null; if (ctrl) { G.yaw += yi * dt * 1.5; G.pitch = Math.max(-.55, Math.min(1.2, G.pitch - pi * dt * .8)); let e = G.yaw + Math.PI - PL.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); yi = Math.max(-1, Math.min(1, e * 1.9)); bk = Math.max(-1, Math.min(.85, .3 - G.pitch)); pi = bk > .06 ? 1 : bk < -.06 ? -1 : 0; }   // 👀 baktığın yöne uçar
   const gy = groundY(PL.p), onG = PL.p.y - gy < .4; PL.thr = Math.max(0, Math.min(1, PL.thr + ti * dt * .6)); const tv = onG ? PL.thr * 60 : 22 + PL.thr * 68;
   PL.v += Math.max(-12, Math.min(9, (tv - PL.v) * .6)) * dt; if (onG && !pi) PL.v *= Math.exp(-(PL.thr < .05 ? 1.2 : .05) * dt);
   const lift = Math.min(1, Math.max(0, (PL.v - 24) / 16)); PL.yaw += yi * dt * (onG ? .9 : 1.1) * (onG ? Math.min(1, PL.v / 6) : 1); PL.roll += ((onG ? 0 : -yi * .7) - PL.roll) * Math.min(1, dt * 3);
-  let tp = pi * .5 * lift; if (!onG && lift < .6) tp = Math.min(tp, -.2 * (1 - lift)); if (onG && pi <= 0) tp = 0; PL.pitch += (tp - PL.pitch) * Math.min(1, dt * 2.2);
+  let tp = bk != null ? (pi ? bk : 0) * lift : pi * .5 * lift; if (bk != null && !onG && PL.p.y - gy < 16) tp = Math.max(tp, -.05 - (PL.p.y - gy) * .012); if (!onG && lift < .6) tp = Math.min(tp, -.2 * (1 - lift)); if (onG && pi <= 0) tp = 0; PL.pitch += (tp - PL.pitch) * Math.min(1, dt * 2.2);
   fwd(V1); PL.p.addScaledVector(V1, PL.v * dt); if (PL.p.y < gy) PL.p.y = gy; if (PL.p.y > 420) PL.p.y = 420; PL.gear.visible = PL.p.y - gy < 25;
   // 💥 çarpma: bina / yer
   if (hitBld(PL.p) || (!onG && PL.p.y - gy < .5 && (PL.pitch < -.18 || PL.v > 55))) { boom(true); return; }
@@ -125,8 +125,8 @@ function boom(crash) {
 
 /* ---------- 🎥 kamera ---------- */
 function cam(c) {
-  if (!PL.g || PL.st === 'off' || !(PL.pilot || PL.rc)) return null; fwd(V1); const back = V2.copy(PL.p).addScaledVector(V1, -24).add(V3.set(0, 7.5, 0)), gy = groundY(back); if (back.y < gy + 2) back.y = gy + 2;
-  PL.camP.lerp(back, 1 - Math.exp(-5 * (G.dtLast || .016))); c.position.copy(PL.camP); PL.camL.copy(PL.p).addScaledVector(V1, 14).add(V3.set(0, 2, 0)); c.lookAt(PL.camL); return PL.camL;
+  if (!PL.g || PL.st === 'off' || !(PL.pilot || PL.rc)) return null; const yw = G.yaw, pt = G.pitch, back = V2.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)).multiplyScalar(25).add(PL.p), gy = groundY(back); if (back.y < gy + 2) back.y = gy + 2;
+  PL.camP.lerp(back, 1 - Math.exp(-14 * (G.dtLast || .016))); c.position.copy(PL.camP); PL.camL.copy(PL.p).add(V3.set(0, 2.4, 0)); c.lookAt(PL.camL); return PL.camL;
 }
 
 /* ---------- ⏱️ her kare ---------- */
@@ -153,7 +153,7 @@ function ui() {
 }
 function app(k) {
   if (k === 'call') call(); else if (k === 'board') { if (G.player.position.distanceTo(PL.p) > 14) { G.showMsg('🚶 ' + adT('Önce uçağın yanına git'), 1.4); return; } board(); phone(false); }
-  else if (k === 'rc') { PL.rc = !PL.rc; PL.auto = false; if (PL.rc) { if (PL.st === 'park') PL.st = 'fly'; PL.camP.copy(G.camera.position); G.showMsg('🎮 ' + adT('Uzaktan kumanda: W/S A/D Shift Space · Esc: bırak'), 3); phone(false); } }
+  else if (k === 'rc') { PL.rc = !PL.rc; PL.auto = false; if (PL.rc) { G.yaw = PL.yaw + Math.PI; G.pitch = .3; if (PL.st === 'park') PL.st = 'fly'; PL.camP.copy(G.camera.position); G.showMsg('🎮 ' + adT('Uzaktan kumanda: W/S A/D Shift Space · Esc: bırak'), 3); phone(false); } }
   else if (k === 'auto') { PL.auto = !PL.auto; PL.rc = false; PL.saidAtk = 0; G.showMsg(PL.auto ? '🤖 ' + adT('Uçak seni takip ediyor') : '🤖 ' + adT('Takip kapandı — uçak süzülüyor'), 2); if (!PL.auto && (PL.st === 'fly' || PL.st === 'drift') && !PL.pilot) approach(PL.p); }
   else if (k === 'boom') boom(false); else if (k === 'gone') { PL.st = 'off'; PL.rc = PL.auto = false; PL.g.visible = false; G.scene.remove(PL.g); snd(false); G.showMsg('👋 ' + adT('Uçak üsse döndü'), 1.4); }
   ui();
