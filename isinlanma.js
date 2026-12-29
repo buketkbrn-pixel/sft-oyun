@@ -68,6 +68,7 @@ vec3 desen(int s, vec2 p, vec2 k, float t, vec3 a, vec3 b, vec3 c) {
   if (s == 18) { float n = fb(vec2(p.x * 2.6 + t * 0.2, p.y * 0.35)), w = pow(n, 2.0) * 2.6; return a + mix(b, c, 0.5 + 0.5 * sin(p.x * 2.0 + t)) * w * (0.7 + 0.3 * sin(p.y * 1.4 + t)); }   // ışık perdeleri
   if (s == 19) { vec3 o = mix(a, b, clamp(0.5 + p.y * 0.3, 0.0, 1.0)); for (int i = 0; i < 3; i++) { vec2 q = p * (3.0 + float(i) * 1.7) + vec2(sin(t * 1.4 + float(i)) * 0.3, t * (1.3 + float(i) * 0.4)), g = floor(q), f = fract(q) - 0.5; float r = h1(g + float(i)); o = mix(o, mix(c, 0.3 + 0.7 * hue(r * 5.0), 0.75), smoothstep(0.24, 0.18, length(f)) * step(0.4, r)); } return o; }   // renkli toplar
   if (s == 20) { vec2 q = p * vec2(2.2, 2.2) + vec2(0.0, -t * 0.5), f = abs(fract(q) - 0.5); float d = f.x + f.y; return mix(mix(a, b, step(0.3, d)), c, step(0.42, d) * step(d, 0.52) + step(d, 0.12)); }   // kilim
+  if (s == 22) { vec2 q = p * 2.6 + vec2(0.0, -t * 0.55), g = floor(q), f = fract(q); float r = h1(g), e = fract(t * 0.1 + g.y * 0.045), yol = max(step(f.x, 0.12), step(f.y, 0.12)); vec3 o = mix(a, b, yol); float ev = step(0.26, f.x) * step(f.x, 0.86) * step(0.26, f.y) * step(f.y, 0.42 + r * 0.44 * e + 0.1); o = mix(o, mix(vec3(0.5, 0.3, 0.16), c, e), ev); return mix(o, vec3(1.0, 0.85, 0.4), ev * step(0.55, e) * step(0.6, h1(floor(q * 6.0))) * 0.8); }   // masadaki dünya: ev ev, çağ çağ
   float n = fb(p * 1.3 + 4.0 + t * 0.03) * 9.0, l = smoothstep(0.1, 0.03, abs(fract(n) - 0.5)); float yol = smoothstep(0.09, 0.05, abs(p.y - sin(p.x * 2.0) * 0.5)) * step(0.4, fract(p.x * 4.0 - t)); return mix(mix(a * (0.9 + 0.1 * n / 9.0), b, l), c, yol);   // eski harita
 }`;
 
@@ -233,6 +234,12 @@ const MAPS = [
     f: Y => { Y.two(s => Y.B(.4, 5.1, .4, 0xffffff, [s * 2.05, 2.55, 0])); Y.B(4.5, .4, .4, 0xffffff, [0, 5.15, 0]); [[-3, 1.2, .5, .7], [3.1, 2, .3, .55], [-2.9, 3.4, .2, .4], [2.9, 4, .4, .35], [0, 6.2, 0, .5], [3, .5, .8, .4]].forEach(([x, y, z, q], i) => Y.B(q, q, q, i % 2 ? 0xf0f3f7 : 0xffffff, [x, y, z], [i, i * 2, 0])); },
     v: Y => { Y.B(1.1, 1.1, 1.1, 0xffffff, [0, -.2, 0], [0, .4, 0]); }, sy: .4,
     u: [Y => Y.B(1.1, 1.1, 1.1, 0xf5f7fa, [0, 0, 0]), Y => Y.S(.6, 0xf5f7fa, [0, 0, 0])] },
+  { k: 'masa', i: '🌍', a: 'Masadaki Dünya', st: 22, c: [0x5f9f4a, 0xb99a63, 0xe8eef6], ag: 'kemer', p: 'otur',
+    f: Y => { Y.two(s => { Y.B(.8, 4.4, .9, 0x8a5a34, [s * 2.45, 2.2, 0]); Y.B(1.1, .3, 1.2, 0x6b4226, [s * 2.45, .15, 0]); Y.B(1, .2, 1.1, 0xa8744a, [s * 2.45, 3.3, 0]); }); Y.B(7.4, .42, 2.1, 0xa8744a, [0, 4.75, 0]); Y.B(7, .2, 1.8, 0x5f9f4a, [0, 5.05, 0]); Y.B(.7, .06, 1.8, 0x3aa0d8, [.35, 5.16, 0], [0, .25, 0]);
+      Y.K(.42, 0x8d8270, [-3.1, 5.3, 0]); Y.V(.4, .8, 0xb9824a, [-2.3, 5.5, .2], undefined, 7); Y.V(.62, .8, 0xe0bd78, [-1.4, 5.52, -.1], [0, PI / 4, 0], 4); Y.B(.5, .5, .5, 0xf2e6d0, [-.5, 5.38, .3]); Y.V(.46, .4, 0xc0583a, [-.5, 5.82, .3], [0, PI / 4, 0], 4); Y.C(.22, .24, .9, 0xa8a094, [1.1, 5.6, -.2]); Y.V(.3, .5, 0x4a6ab0, [1.1, 6.3, -.2]); [[1.85, 1.5, 0x8fb0cc], [2.5, 2.2, 0xe8eef6], [3.15, 1.2, 0xc8d4e0]].forEach(([x, h, c]) => { Y.B(.46, h, .46, c, [x, 5.1 + h / 2, 0]); for (let j = 0; j < h * 3 - 1; j++) Y.B(.34, .08, .5, E(0xffe28a), [x, 5.35 + j * .32, 0]); }); Y.S(.24, E(0x6fe8ff), [1.6, 7.6, .3], [1.6, .4, 1]);
+      Y.B(1.1, 1.5, .5, 0xf0c090, [0, 7.3, 0]); [-.42, -.14, .14, .42].forEach((x, i) => Y.C(.13, .12, i % 3 ? .95 : .8, 0xf0c090, [x, 6.2, 0])); Y.C(.14, .13, .8, 0xf0c090, [-.72, 6.95, 0], [0, 0, -.7]); Y.B(1.25, .35, .66, 0xffffff, [0, 8.15, 0]); Y.B(1.2, 1.2, .6, 0x2a5ad8, [0, 8.9, 0]); },
+    v: Y => { Y.B(1.9, .14, 2.6, 0xa8744a, [0, 0, 0]); Y.two(s => [-1, 1].forEach(q => Y.B(.14, .7, .14, 0x8a5a34, [s * .8, -.4, q * 1.1]))); Y.B(1.7, .08, .9, 0x5f9f4a, [0, .1, .8]); [[-.6, .3, 0xf2e6d0], [-.2, .55, 0x8fb0cc], [.2, .4, 0xc0583a], [.6, .7, 0xe8eef6]].forEach(([x, h, c]) => Y.B(.26, h, .26, c, [x, .12 + h / 2, .85])); }, sy: .12,
+    u: [Y => { const c = [0xf2e6d0, 0x8fb0cc, 0xe0bd78, 0xa4543e][(Math.random() * 4) | 0]; Y.B(1.1, 1, 1.1, c, [0, 0, 0]); Y.V(1, .8, 0xc0583a, [0, .9, 0], [0, PI / 4, 0], 4); Y.B(.26, .5, .05, 0x5a3a20, [0, -.25, .56]); }, Y => { Y.S(.8, 0xe8eef6, [0, 0, 0], [1.3, .35, 1.9]); Y.S(.5, 0x6fd0ff, [0, .22, 0], [1, .6, 1.2]); Y.two(s => Y.C(.2, .24, .16, E(0x6fe8ff), [s * .7, -.25, 0])); }] },
 ];
 const CIK = { k: 'hub', i: '🏡', a: 'Köye dön', st: 16, c: [0x6ab0e8, 0x8fd06a, 0xffffff], ag: 'kemer',
   f: Y => { Y.two(s => { Y.B(.6, 5, .7, 0x9a6b3f, [s * 2.1, 2.5, 0]); Y.C(.3, .24, .5, 0xc9603a, [s * 2.9, .25, .6]); for (let i = 0; i < 6; i++) Y.S(.16, [0xff6fa0, 0xffe14a, 0xffffff][i % 3], [s * 2.9 + cos(i) * .22, .75 + (i % 2) * .16, .6 + sin(i) * .22]); Y.S(.22, E(0xffe28a), [s * 2.1, 3.9, .5]); }); Y.O(2.05, .26, 0x9a6b3f, [0, 3.2, 0], [0, 0, 0], PI); Y.two(s => Y.B(3, .24, 1.4, 0xb8463a, [s * 1.2, 5.9, 0], [0, 0, -s * .6])); } };
@@ -322,6 +329,10 @@ const hub0 = G.XMAP.prompt.hub; G.XMAP.prompt.hub = () => { const p = G.player.p
 
 /* ---------- 🚪 kapıdan geçince: haritaya göre yolculuk ---------- */
 let bek = null, cool = 0, yakin = null;
+let msY = null; function masaYukle(f) {   // 🌍 Masadaki Dünya'nın dosyaları ilk gerektiğinde iner
+  if (!msY) msY = (async () => { window.__masaM = { G }; for (const d of ['masa_yapi', 'masa', 'masa_yasam', 'masa_olay', 'masa_guc']) await new Promise((r, j) => { const s = document.createElement('script'); s.src = d + '.js'; s.onload = r; s.onerror = () => j(new Error(d)); document.head.appendChild(s); }); })().catch(e => { msY = null; throw e; });
+  if (!f) { msY.catch(() => {}); return; } if (!window.__masa) G.showMsg('🌍 ' + tr('Masa hazırlanıyor…'), 2); msY.then(f, () => G.showMsg(tr('Masadaki Dünya yüklenemedi, tekrar dene'), 2));
+}
 const HEDEF = { monster: 'arena', zombie: 'arena', skeleton: 'arena', sky: 'hub', macera: 'desert' };
 function git(m) {
   cool = 2.5; if (m === CIK) return cik();
@@ -330,6 +341,7 @@ function git(m) {
   if (m.k === 'monster' || m.k === 'zombie' || m.k === 'skeleton' || m.k === 'parkour' || m.k === 'royale') G.advTravel(m.k);
   else if (m.k === 'surkent') window.__devler && __devler.open();
   else if (m.k === 'blok') window.__blk && __blk.open();
+  else if (m.k === 'masa') masaYukle(() => __masaM.gir());
   else if (m.k === 'maker') window.__mkDbg && __mkDbg.mkListOpen();
   else if (m.k === 'macera') window.__mac && __mac.openMenu();
   else if (m.k === 'sky') G.teleportTo('hub', 3, 12, 0, '☁️ ' + tr('Uçan adalar'), () => { G.islBuild(); const p = G.player.position; p.set(3, 165.3, 12); G.vy = 0; G.onGround = false; });
@@ -406,7 +418,7 @@ function ses(m, i) {   // her haritaya ayrı tını: kendi notaları, dalga biç
 function ara(key, f) { const b = bek; bek = null; if (!b || b.key !== key || performance.now() > b.t) return false; G.teleporting = true; try { sahneBas(b.m, f); } catch (e) { console.warn('ara sahne', e); S.on = false; document.body.classList.remove('isinS'); G.teleporting = false; return false; } return true; }
 
 /* ---------- her kare ---------- */
-G.XMAP.area.push(k => { if (k === KEY) { while (!adim(1e4)); G.scene.background.set(0x0d1020); cool = 1; } if (IC.g) IC.g.visible = k === KEY; yakin = null; });
+G.XMAP.area.push(k => { if (k === KEY) { while (!adim(1e4)); G.scene.background.set(0x0d1020); cool = 1; setTimeout(() => { if (G.curKey === KEY) masaYukle(); }, 1500); } if (IC.g) IC.g.visible = k === KEY; yakin = null; });
 G.XMAP.tick.push((dt, rdt) => {
   const k = G.curKey, p = G.player.position; if (k !== 'hub' && k !== KEY) return; UT.value += rdt || 0;
   if (k === 'hub') { if (!DIS.g && G.TERR && G.TERR.built) dis(); if (!DIS.g) return; const d = Math.hypot(p.x - EV.x, p.z - EV.z); if (d < 60) adim(4); if (d < 260) { DIS.h.forEach((o, i) => { o.rotation.y += rdt * (.5 + i * .22); o.rotation.x += rdt * .16 * (i % 2 ? -1 : 1); }); DIS.k.rotation.y += rdt; DIS.k.position.y = 18.6 + sin(UT.value * 1.6) * .2; } return; }
