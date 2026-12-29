@@ -330,7 +330,7 @@ const hub0 = G.XMAP.prompt.hub; G.XMAP.prompt.hub = () => { const p = G.player.p
 /* ---------- 🚪 kapıdan geçince: haritaya göre yolculuk ---------- */
 let bek = null, cool = 0, yakin = null;
 let msY = null; function masaYukle(f) {   // 🌍 Masadaki Dünya'nın dosyaları ilk gerektiğinde iner
-  if (!msY) msY = (async () => { window.__masaM = { G }; for (const d of ['masa_yapi', 'masa', 'masa_yasam', 'masa_olay', 'masa_guc']) await new Promise((r, j) => { const s = document.createElement('script'); s.src = d + '.js'; s.onload = r; s.onerror = () => j(new Error(d)); document.head.appendChild(s); }); })().catch(e => { msY = null; throw e; });
+  if (!msY) msY = (async () => { window.__masaM = { G }; for (const d of ['masa_yapi', 'masa', 'masa_yasam', 'masa_okul', 'masa_hayat', 'masa_ders', 'masa_olay', 'masa_guc']) await new Promise((r, j) => { const s = document.createElement('script'); s.src = d + '.js'; s.onload = r; s.onerror = () => j(new Error(d)); document.head.appendChild(s); }); })().catch(e => { msY = null; throw e; });
   if (!f) { msY.catch(() => {}); return; } if (!window.__masa) G.showMsg('🌍 ' + tr('Masa hazırlanıyor…'), 2); msY.then(f, () => G.showMsg(tr('Masadaki Dünya yüklenemedi, tekrar dene'), 2));
 }
 const HEDEF = { monster: 'arena', zombie: 'arena', skeleton: 'arena', sky: 'hub', macera: 'desert' };
