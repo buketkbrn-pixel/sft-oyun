@@ -423,7 +423,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.75</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.76</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -550,7 +550,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.75</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.76</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -3264,7 +3264,9 @@ for (const [slot, n] of Object.entries(scatter))
 const DOORS = slotHolders.house.map((h, i) => ({ h, i, x: h.position.x + Math.sin(h.rotation.y) * 3.0, z: h.position.z + Math.cos(h.rotation.y) * 3.0 }));
 
 /* ---------- Çim: oyuncunun çevresinde rüzgarla salınan çim bıçakları ---------- */
-const GRASS_N = IS_COARSE ? 32000 : 96000, GRASS_S = 64, MASK_R = 230;   // en fazla; kaçının çizileceği grafik kalitesine göre (Düşük az, Yüksek hepsi)
+const GRASS_N = IS_COARSE ? 32000 : 96000, GRASS_S = 64, MASK_R = 230;   // en fazla; kaçının çizileceği grafik kalitesine göre
+// 🌾 eşit serpme: baştan kaç tanesi çizilirse çizilsin öbeklerin arası her yerde aynı kalır
+const grassAt = (i, S, n) => { const j = .55 * S / Math.sqrt(n), w = v => ((v % S) + S) % S; return [w((i * .7548776662 % 1) * S + (Math.random() - .5) * j), w((i * .5698402910 % 1) * S + (Math.random() - .5) * j)]; };
 const maskCanvas = document.createElement('canvas'); maskCanvas.width = maskCanvas.height = 1024;
 {
   const g = maskCanvas.getContext('2d'), k = 1024 / (2 * MASK_R), X = x => (x + MASK_R) * k, Z = z => (z + MASK_R) * k;
@@ -3297,7 +3299,7 @@ const grassGeo = new THREE.InstancedBufferGeometry();
   grassGeo.setAttribute('aBl', new THREE.Float32BufferAttribute(BL, 4));
   grassGeo.setIndex(I);
   const off = new Float32Array(GRASS_N * 4);
-  for (let i = 0; i < GRASS_N; i++) { off[i * 4] = Math.random() * GRASS_S; off[i * 4 + 1] = Math.random() * GRASS_S; off[i * 4 + 2] = Math.random() * Math.PI * 2; off[i * 4 + 3] = .12 + Math.random() * .26; }
+  for (let i = 0; i < GRASS_N; i++) { off.set(grassAt(i, GRASS_S, GRASS_N * .2), i * 4); off[i * 4 + 2] = Math.random() * Math.PI * 2; off[i * 4 + 3] = .12 + Math.random() * .26; }
   grassGeo.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4));
   grassGeo.instanceCount = GRASS_N;
 }
@@ -3323,14 +3325,13 @@ const grassMat = new THREE.ShaderMaterial({
       vec4 tm = texture2D(uHM, huv);
       float inT = step(0.0, huv.x) * step(huv.x, 1.0) * step(0.0, huv.y) * step(huv.y, 1.0);
       float th = (tm.r * uHMS + uHMO) * inT;
-      float clump = mix(1.0, 0.55 + tm.g * 0.95, inT);
       float ih = fract(aOff.x * 7.31 + aOff.y * 3.17);
       float fl = step(fract(aOff.x * 13.7 + aOff.y * 5.31), 0.011) * step(aBl.w, 0.5);   // öbeklerin %1,1'i çiçek
       float rot = aOff.z + aBl.x + (ih - .5) * .6;
       vec2 bo = vec2(cos(aOff.z + aBl.x * 1.3), sin(aOff.z + aBl.x * 1.3)) * aBl.y * .045;
       base += bo;
       float back = step(-uBackCut, dot(base - cameraPosition.xz, uCamFwd));   // kameranın arkasındaki bıçaklar çizilmez
-      float hgt = aOff.w * aBl.z * fade * m * back * mix(1.0, tm.a, inT) * clump * (1.0 - smoothstep(15.0, 40.0, uAlt)) * (1.0 + fl * .45);
+      float hgt = aOff.w * aBl.z * fade * m * back * mix(1.0, tm.a, inT) * (1.0 - smoothstep(15.0, 40.0, uAlt)) * (1.0 + fl * .45);
       float c = cos(rot), s = sin(rot);
       float y = position.y, y2 = y * y;
       vec2 wdir = vec2(.944, .330);
@@ -3389,15 +3390,7 @@ const grassMat = new THREE.ShaderMaterial({
 });
 grassMat.uniforms.uTime = windUniforms.uTime; grassMat.uniforms.uMask.value = maskTex;
 const grass = new THREE.Mesh(grassGeo, grassMat); grass.frustumCulled = false; scene.add(grass);
-/* 🌾 uzak çimen (Orta ve üstü): iki geniş halka; seyrek öbekler uzaklaştıkça irileşir, ufka kadar çayır görünür. Aynı gölgelendirici ve aynı rüzgâr */
-const GRASS_FAR = [[230, IS_COARSE ? 5000 : 15000], [680, IS_COARSE ? 7000 : 20000]].map(([S, N]) => {
-  const g = new THREE.InstancedBufferGeometry(), P = [], B = [], I = []; [[0, 0, 1], [1.7, 1, .8], [3.5, 1, .7], [5, .6, .9]].forEach(([a, sd, h], k) => { P.push(-.5, 0, 0, .5, 0, 0, 0, 1, 0); for (let q = 0; q < 3; q++) B.push(a, sd * 3, h, k); I.push(k * 3, k * 3 + 1, k * 3 + 2); });
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aBl', new THREE.Float32BufferAttribute(B, 4)); g.setIndex(I);
-  const o = new Float32Array(N * 4); for (let i = 0; i < N; i++) { o[i * 4] = Math.random() * S; o[i * 4 + 1] = Math.random() * S; o[i * 4 + 2] = Math.random() * 6.283; o[i * 4 + 3] = .16 + Math.random() * .24; } g.setAttribute('aOff', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = N;
-  const m = new THREE.ShaderMaterial({ uniforms: Object.assign({}, grassMat.uniforms, { uSize: { value: S }, uNear: { value: S > 300 ? 90 : 22 } }), fragmentShader: grassMat.fragmentShader, fog: true, side: THREE.DoubleSide, vertexShader: grassMat.vertexShader.replace('uniform float uTime;', 'uniform float uTime; uniform float uNear;')
-    .replace('1.0 - smoothstep(uSize * .5 - 10.0, uSize * .5 - 1.0, d)', '(1.0 - smoothstep(uSize * .34, uSize * .5, d)) * smoothstep(uNear * .6, uNear * 1.3, d) * (1.0 + min(d, 300.0) * .009)').replace('step(fract(aOff.x * 13.7 + aOff.y * 5.31), 0.011)', '0.0').replace('.052 * (', '(.09 + min(d, 300.0) * .0042) * (').replace('step(-uBackCut', 'step(-uBackCut - 8.0') });
-  const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.visible = false; scene.add(M); return M;
-});
+const GRASS_FAR = [];   // 🌾 çimen öbekleri: yakın alan + ufka kadar uzak alan (DETAIL içinde kurulur)
 
 /* ---------- Gerçekçi ayrıntılar: çiçek öbekleri (ince sap, iki yaprak, 8 taç yaprağı ve göbek), çakıl taşları, arılar ve çekirgeler.
    Çimen gibi oyuncunun çevresinde GPU'da kayan bir alanda çizilir; yollara, evlere, sahalara çiçek çıkmaz (çim maskesi). Sayıları grafik kalitesine
@@ -3522,32 +3515,23 @@ const DETAIL = { FS: 46, PS: 38, FN: IS_COARSE ? 1300 : 2600, PN: IS_COARSE ? 12
       vCol = aCol; vLit = .42 + .62 * max(0.0, dot(n, uSunDir)) + .18 * n.y;`),
     fragmentShader: FSH });
   D.pg = pg; D.pebbles = new THREE.Mesh(pg, pm); D.pebbles.frustumCulled = false; scene.add(D.pebbles);
-  // Gerçekçi çimen öbekleri: GitHub'daki ez-tree projesinin çim dokusu (MIT, Daniel Greenheck) üç çapraz düzlemde; rüzgârda salınır, üstünden geçince yatar
-  const TS = D.TS = 44, TN = D.TN = IS_COARSE ? 4500 : 10000;
-  const tq = new THREE.BufferGeometry(), TP = [], TU = [], TI = [];
-  for (let k = 0; k < 3; k++) {
-    const a = k * Math.PI / 3 + .2, c = Math.cos(a) * .5, s = Math.sin(a) * .5, b = k * 4;
-    TP.push(-c, 0, -s, c, 0, s, c, 1, s, -c, 1, -s); TU.push(0, 0, 1, 0, 1, 1, 0, 1); TI.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  }
-  tq.setAttribute('position', new THREE.Float32BufferAttribute(TP, 3)); tq.setAttribute('uv', new THREE.Float32BufferAttribute(TU, 2)); tq.setIndex(TI);
-  const tg = new THREE.InstancedBufferGeometry(); tg.index = tq.index; tg.setAttribute('position', tq.attributes.position); tg.setAttribute('uv', tq.attributes.uv);
-  const TPAL = [[.10, .26, .05], [.13, .30, .06], [.08, .22, .045], [.17, .32, .07], [.24, .32, .10]];
-  const to = new Float32Array(TN * 4), tc = new Float32Array(TN * 3), tw = v => (v % TS + TS) % TS;
-  for (let i = 0; i < TN;) {
-    const cx = Math.random() * TS, cz = Math.random() * TS, n = Math.random() < .6 ? 2 + (Math.random() * 4 | 0) : 1, col = TPAL[Math.random() < .93 ? Math.random() * 4 | 0 : 4];
-    for (let k = 0; k < n && i < TN; k++, i++) {
-      const v = .85 + Math.random() * .3;
-      to.set([tw(cx + (Math.random() - .5) * (n > 1 ? 1.1 : 0)), tw(cz + (Math.random() - .5) * (n > 1 ? 1.1 : 0)), Math.random() * 6.283, .42 + Math.random() * .42], i * 4);
-      tc.set([col[0] * v, col[1] * v, col[2] * v], i * 3);
-    }
-  }
-  tg.setAttribute('aOff', new THREE.InstancedBufferAttribute(to, 4)); tg.setAttribute('aCol', new THREE.InstancedBufferAttribute(tc, 3)); tg.instanceCount = TN;
-  const ttex = new THREE.Texture(); ttex.anisotropy = 4;
+  // Gerçekçi çimen öbekleri: GitHub'daki ez-tree projesinin çim dokusu (MIT, Daniel Greenheck); rüzgârda salınır, üstünden geçince yatar.
+  // İki alan, metrekareye düşen öbek sayısı aynı: yakında tek tek (üç çapraz düzlem), uzakta 4 metrelik çapraz şeritlerde beşer beşer
+  const TPAL = [[.10, .26, .05], [.13, .30, .06], [.08, .22, .045], [.17, .32, .07]];
+  const tufts = (S, N, np, L) => {
+    const g = new THREE.InstancedBufferGeometry(), P = [], V = [], I = [], o = new Float32Array(N * 4), c = new Float32Array(N * 3);
+    for (let k = 0; k < np; k++) { const a = k * Math.PI / np + .2, x = Math.cos(a) * .5 * L, z = Math.sin(a) * .5 * L, b = k * 4, u = L > 1 ? 5 : 1; P.push(-x, 0, -z, x, 0, z, x, 1, z, -x, 1, -z); V.push(0, 0, u, 0, u, 1, 0, 1); I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    for (let i = 0; i < N; i++) { const q = TPAL[Math.random() * 4 | 0], v = .85 + Math.random() * .3; o.set([...grassAt(i, S, N * .66), Math.random() * 6.283, .46 + Math.random() * .34], i * 4); c.set([q[0] * v, q[1] * v, q[2] * v], i * 3); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(V, 2)); g.setIndex(I); g.setAttribute('aOff', new THREE.InstancedBufferAttribute(o, 4)); g.setAttribute('aCol', new THREE.InstancedBufferAttribute(c, 3)); return g;
+  };
+  const ttex = new THREE.Texture(); ttex.anisotropy = 4; ttex.wrapS = THREE.RepeatWrapping;
   { const im = new Image(); im.onload = () => { ttex.image = im; ttex.needsUpdate = true; D.tReady = true; }; im.src = window.SFT_GRASS_TEX || 'models/grass_tuft.webp'; }
-  const tu = Object.assign(uni(TS), { uMap: { value: ttex }, uCamFwd: U.uCamFwd });
-  const tmat = new THREE.ShaderMaterial({ uniforms: tu, fog: true, side: THREE.DoubleSide,
+  const TS = IS_COARSE ? 110 : 150, UZ = IS_COARSE ? 440 : 680, ED = (TS / 2 - 1).toFixed(1);
+  const tmat = far => new THREE.ShaderMaterial({ uniforms: Object.assign(uni(far ? UZ : TS), { uMap: { value: ttex }, uCamFwd: U.uCamFwd }), fog: true, side: THREE.DoubleSide,
     vertexShader: VS('uniform vec2 uCamFwd; varying vec2 vUv; varying float vSun;', `
-      sc *= smoothstep(.6, .92, m) * mix(1.0, smoothstep(.3, .7, tm.a), inT) * step(-3.0, dot(base - cameraPosition.xz, uCamFwd));
+      float ih = fract(aOff.x * 7.31 + aOff.y * 3.17), ek = smoothstep(${ED} - 8.0 - ih * 8.0, ${ED} - ih * 8.0, d);
+      sc = aOff.w * (1.0 - smoothstep(12.0, 30.0, uAlt)) * ${far ? 'ek * (1.0 - smoothstep(uSz * .38, uSz * .5, d))' : '(1.0 - ek)'};
+      sc *= smoothstep(.6, .92, m) * mix(1.0, smoothstep(.3, .7, tm.a), inT) * step(${far ? '-8.0' : '-3.0'}, dot(base - cameraPosition.xz, uCamFwd));
       float y = uv.y;
       vec2 wdir = vec2(.944, .330);
       float g1 = sin(dot(base, wdir) * .12 - uTime * 1.8) * .5 + .5;
@@ -3557,6 +3541,7 @@ const DETAIL = { FS: 46, PS: 38, FN: IS_COARSE ? 1300 : 2600, PN: IS_COARSE ? 12
       vec2 off2 = wdir * sway + (pd > .001 ? dp / pd : vec2(0.0)) * push * 1.1 + vec2(-wdir.y, wdir.x) * sin(uTime * 1.5 + aOff.y) * .04;
       vec3 lp = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
       lp.xz += off2 * y * y * .55; lp.y *= 1.0 - .3 * min(length(off2), 1.0) * y;
+      ${far ? 'lp.xz *= step(.01, sc) / max(sc, .01); huv = (base + lp.xz * sc - uHMC + uHMR) / (2.0 * uHMR); th = (texture2D(uHM, huv).r * uHMS + uHMO) * step(0.0, huv.x) * step(huv.x, 1.0) * step(0.0, huv.y) * step(huv.y, 1.0);' : ''}
       vec3 wp = vec3(base.x, th - .015, base.y) + lp * sc;
       vUv = uv; vCol = aCol * (1.0 + g1 * .08 * y);
       vLit = .78 + .28 * y;
@@ -3577,12 +3562,12 @@ const DETAIL = { FS: 46, PS: 38, FN: IS_COARSE ? 1300 : 2600, PN: IS_COARSE ? 12
         #include <colorspace_fragment>
         #include <fog_fragment>
       }` });
-  D.tg = tg; D.tufts = new THREE.Mesh(tg, tmat); D.tufts.frustumCulled = false; scene.add(D.tufts);
+  for (const [far, S, N, np, L] of [[0, TS, IS_COARSE ? .8 : 1.5, 3, 1], [1, UZ, IS_COARSE ? .114 : .214, 2, 4]]) { const M = new THREE.Mesh(tufts(S, Math.round(N * S * S), np, L), tmat(far)); M.userData.N = M.geometry.attributes.aOff.count; M.frustumCulled = false; M.visible = false; scene.add(M); GRASS_FAR.push(M); }
 }
 function detailQuality(q) {
   const D = DETAIL, f = { low: 0, mid: .3, high: .6, ultra: 1 }[q] ?? .6;
   D.fg.instanceCount = Math.round(D.FN * f); D.pg.instanceCount = Math.round(D.PN * f);
-  D.tg.instanceCount = Math.round(D.TN * ({ low: 0, mid: .33, high: .66, ultra: 1 }[q] ?? .66));
+  for (const m of GRASS_FAR) m.geometry.instanceCount = m.userData.n = Math.round(m.userData.N * ({ low: 0, mid: .45, high: .66, ultra: 1 }[q] ?? .66));
   D.nb = { low: 0, mid: 4, high: 7, ultra: 10 }[q] ?? 7; D.nh = { low: 0, mid: 5, high: 9, ultra: 14 }[q] ?? 9;
 }
 function detailMask(x, z) {
@@ -3609,7 +3594,6 @@ const DET_M = new THREE.Matrix4(), DET_Q = new THREE.Quaternion(), DET_E = new T
 function updateDetail(dt, hub) {
   const D = DETAIL, P = player.position, show = hub && giantS < 1.6 && curKey !== 'h_pist';
   D.flowers.visible = show && D.fg.instanceCount > 0; D.pebbles.visible = false;   // 🚫 çakıl taşı yok
-  D.tufts.visible = show && !!D.tReady && D.tg.instanceCount > 0 && !ADM.grassOff;
   const nb = show && !DAY.night ? D.nb : 0, nh = show ? D.nh : 0;
   if (!D.ins) { if (!nb && !nh) return; detailInsects(); }
   D.beeM.count = nb; D.wingM.count = nb * 2; D.hopM.count = nh;
@@ -10813,7 +10797,7 @@ function tpGit(key, x, z, face, msg, onArrive) {
     facing = face; yaw = face - Math.PI;           // kamera karakterin arkasında
     camBase.copy(player.position).y += 1.5;
     if (inArena) { kills = 0; $('kills').textContent = `Yenilen ${killNoun()}: 0`; }
-    if (inParkour || inRoyale) { giant = false; ROBO.open = false; }
+    if (inParkour || inRoyale || key === 'isinla') { giant = false; ROBO.open = false; }
     brArea(); iceArea(); desertArea(); questArea(); blankArea(); cityArea(); try { deskArea(); } catch (e) { sftErr(e); } try { if (window.__mk) __mk.area(); } catch (e) { sftErr(e); } try { if (window.__yk) __yk.area(); } catch (e) { sftErr(e); } try { if (window.__race) __race.area(); } catch (e) { sftErr(e); } try { if (window.__dg) __dg.area(); } catch (e) { sftErr(e); } try { if (window.__atl) __atl.area(); } catch (e) { sftErr(e); } try { if (window.__spc) __spc.area(); } catch (e) { sftErr(e); } try { if (window.__blk) __blk.area(); } catch (e) { sftErr(e); } try { if (window.__devler) __devler.area(); } catch (e) { sftErr(e); }
     for (const f of XMAP.area) try { f(key); } catch (e) { sftErr(e); }   // 🗺️ eklenti haritaları
     $('hpWrap').style.display = $('kills').style.display = inArena ? 'block' : 'none';
@@ -12141,7 +12125,7 @@ function update(dt) {
     for (const g of SIGNS) g.visible = hubNow && Math.abs(g.position.x - pos.x) + Math.abs(g.position.z - pos.z) < 140;
   }
   grass.visible = !inArena && !inHouse && !inMall && !inCloset && !inHome && !inParkour && !inIce && !inDesert && !inQuest && !inBlank && !inCity && !ankIn() && curKey !== 'school' && curKey !== 'desk' && curKey !== 'paint' && curKey !== 'gallery' && curKey !== 'uni' && curKey !== 'isinla' && !inMaker && !inRace && !inDungeon && !inAtl && !inSpace && curKey !== 'yasam' && curKey !== 'blok' && curKey !== 'h_pist';   // 🏘️ Hayat Kasabası, 🏁 Araç Parkı: yollar çimen altında kalmasın
-  { const uz = grass.visible && GFX.q !== 'low' && (curArea === AREAS.hub || inRoyale); for (const m of GRASS_FAR) m.visible = uz; }   // 🌾 uzak çimen
+  { const uz = grass.visible && !!DETAIL.tReady && GFX.q !== 'low' && (curArea === AREAS.hub || inRoyale); for (const m of GRASS_FAR) m.visible = uz; }   // 🌾 çimen öbekleri
   grassMat.uniforms.uWalk.value = onGround && !flying ? 1 : 0;
   {   // çimen alanı kameranın baktığı yöne kaydırılır: arkada boşa çimen çizilmez, önde daha uzağa kadar çimen olur
     const U = grassMat.uniforms, fx = -Math.sin(yaw), fz = -Math.cos(yaw), sh = GRASS_S * .19;
@@ -12668,7 +12652,7 @@ function gfxBuild() {
   if (GFX.composer) { GFX.composer.renderTarget1.dispose(); GFX.composer.renderTarget2.dispose(); GFX.bloom.dispose(); GFX.composer = GFX.bloom = GFX.grade = GFX.rays = GFX.fxaa = null; }
   const pr = gfxPR(), q = GFX.q;
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight);
-  grassGeo.instanceCount = q === 'low' ? 0 : Math.round(GRASS_N * (IS_COARSE ? { mid: .28, high: .4, ultra: .6 } : { mid: .12, high: .18, ultra: .3 })[q]);   // 🌾 yakında seyrek, GRASS_FAR ile çok uzağa kadar · ⚡ Düşük: çimen yok
+  grassGeo.instanceCount = q === 'low' ? 0 : Math.round(GRASS_N * (IS_COARSE ? { mid: .28, high: .4, ultra: .6 } : { mid: .12, high: .18, ultra: .3 })[q]);   // 🌾 ince otlar; öbekler GRASS_FAR ile ufka kadar · ⚡ Düşük: çimen yok
   sun.castShadow = q !== 'low';   // ⚡ Düşük: gölge yok (kameranın arkasındakiler de gölge için çizilmez)
   detailQuality(q); DYN.fogK = q === 'ultra' ? 1.3 : 1;   // Ultra: sis daha uzakta, görüş daha uzun
   { const sr = q === 'ultra' ? 4096 : SHADOW_RES; if (sun.shadow.mapSize.x !== sr) { sun.shadow.mapSize.set(sr, sr); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
@@ -30742,7 +30726,7 @@ try { scHairApply(); scLookUI(); if (SCN.look && SCN.look.pati) patiColors(SCN.l
 
 /* =====================================================================
    ☁️ UÇAN ADALAR — köyün çok üstünde ağaçlı adalar, aralarında parkur; büyük BRK GAMES yazısı
-   ve gerçek saati gösteren canlı saat kulesi. Işınlanma Merkezi'nden çıkılır; Işınla menüsünde de var.
+   ve gerçek saati gösteren canlı saat kulesi. Işınlanma Merkezi'nden çıkılır.
    ===================================================================== */
 const ISL = { g: new THREE.Group(), obs: [], built: false, lift: null, fx: [], pads: [], clock: null, clockS: -1 };
 const ISL_LIST = [   // x, z, yarıçap, üst yükseklik, tür
@@ -33324,7 +33308,7 @@ function paintExport(i = PAINT.seat) { const P = PAINT.papers[i]; if (!P) return
 function paintToGal(i = PAINT.seat) {
   const P = PAINT.papers[i]; if (!P) return; const c = document.createElement('canvas'); c.width = 512; c.height = 362; c.getContext('2d').drawImage(P.cv, 0, 0, 512, 362);
   const img = c.toDataURL('image/jpeg', .82), by = (typeof MP !== 'undefined' && MP.on && MP.me.name) || adT('Sen'), ti = `${adT('Çizim')} #${GAL.items.length + 1}`; galAdd({ img, by, ti });
-  if (typeof MP !== 'undefined' && MP.on) mpSend({ t: 'gal', img, by, ti }); showMsg('🖼️ ' + adT('Sergiye asıldı — Işınla → 🖼️ Sergi'), 2.6); play('magic');
+  if (typeof MP !== 'undefined' && MP.on) mpSend({ t: 'gal', img, by, ti }); showMsg('🖼️ ' + adT('Sergiye asıldı — Işınlanma Merkezi → 🖼️ Sergi'), 2.6); play('magic');
 }
 function paintNet(m) {
   if (m.t === 'pns') { if (m.on) PAINT.occ[m.s] = m.f; else if (PAINT.occ[m.s] === m.f) delete PAINT.occ[m.s]; if (PAINT.seat === m.s && m.on && m.f !== MP.me.id) paintStand(); }
@@ -33386,12 +33370,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 </style>`);
 
 /* =====================================================================
-   📱 ANDROID 12 GÖRÜNÜMÜ (Material You) + durdurma menüsünün sağında 🌀 IŞINLA: oylamayla gidilebilen bütün yerler
-   (çok oyunculuda dokununca oylama başlar). Menü animasyonları: paneller yaylanarak kayar, düğmeler sırayla belirir,
+   📱 ANDROID 12 GÖRÜNÜMÜ (Material You) + durdurma menüsünde 🌀 Işınlanma Merkezi düğmesi. Menü animasyonları: paneller yaylanarak kayar, düğmeler sırayla belirir,
    dokununca dalga (ripple), basınca küçülür; ayarlar, oylama ve bildirimler de aynı dilde.
    ===================================================================== */
 const A12 = { on: true };
-const TP_LIST = [['hub', '🏡', 'Köy'], ['city', '🏙️', 'Şehir'], ['miami', '🌴', 'Miami'], ['ankara', '🗺️', 'Ankara'], ['paint', '🎨', 'Resim odası'], ['gallery', '🖼️', 'Sergi'], ['uni', '🎓', 'Üniversite'], ['school', '🏫', 'Okul'], ['race', '🏎️', 'Yarış pisti'], ['yasam', '🏘️', 'Hayat Kasabası'], ['space', '🌌', 'Uzay'], ['atlantis', '🌊', 'Atlantis'], ['dungeon', '🗝️', 'Zindan'], ['sky', '☁️', 'Uçan adalar'], ['blank', '⬜', 'Boş arazi']];   // maceracı yerleri (canavar, parkur, battle royale, buzul, çöl, görev) sadece admin ve maceracıda
 function tpGo(k) {
   setTimeout(() => {
     if (k === curKey && k !== 'ankara' && k !== 'miami') { showMsg('📍 ' + adT('Zaten buradasın'), 1.4); return; }
@@ -33426,16 +33408,9 @@ body.a12 #pause small{color:var(--a12-onv);opacity:1;font:400 11px var(--a12-fon
 body.a12 #pause .pbox > button{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
 body.a12 #pause .ptip{color:var(--a12-onv)}
 .a12rip{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);pointer-events:none;animation:a12rip .55s ease-out forwards}
-#tpBox{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
 #msg{font-size:17px!important;font-weight:700!important;top:20%!important}body.a12 #msg{font-size:14px!important;font-weight:600!important;padding:8px 14px!important;text-shadow:none!important}
 #prompt{font-size:12px!important;padding:6px 12px!important}body.touch #prompt{font-size:13px!important;padding:8px 14px!important}
 #pause #pCity{display:none!important}
-#tpBox .th{display:flex;align-items:center;justify-content:space-between;font:600 13px system-ui;opacity:.9;padding:0 4px}
-#tpBox .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#pause #tpBox .tg button{flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:9px 4px;font-size:11px;text-align:center;line-height:1.15}
-#pause #tpBox .tg button b{font-size:20px}#pause #tpBox .tg button.here{outline:2px solid #d0bcff}
-body.a12 #pause #tpBox .tg button{background:var(--a12-terc);color:#ffd8e4;border-radius:18px}
-body.a12 #pause #tpBox .tg button:nth-child(3n+2){background:#4a4458;color:#e8def8}body.a12 #pause #tpBox .tg button:nth-child(3n){background:#3b4a5c;color:#d3e4ff}
 body.a12 .panel,body.a12 #settings{border-radius:28px!important;font-family:var(--a12-font);animation:a12up2 .4s cubic-bezier(.2,.9,.3,1.1)}
 body.a12 #settings{background:var(--a12-surf)!important;color:var(--a12-on)}
 body.a12 #settings details.sec{background:var(--a12-surf2);border-radius:20px;margin:6px 0;overflow:hidden}
@@ -33455,17 +33430,13 @@ body.a12 #ankUI{border-radius:24px!important;background:rgba(28,27,31,.9)!import
 @keyframes a12snack{from{opacity:0;transform:translateX(-50%) translateY(16px) scale(.95)}to{opacity:1;transform:translateX(-50%)}}
 </style>`);
 function a12Apply() { document.body.classList.toggle('a12', A12.on); const b = $('pA12'); if (b) b.innerHTML = `📱 ${adT('Görünüm')} <small>${A12.on ? 'Android 12' : adT('Klasik')}</small>`; }
-function tpUI() {
-  const box = $('tpBox'); if (!box) return; const mp = typeof MP !== 'undefined' && MP.on && MP.started;
-  box.innerHTML = `<div class="th"><span>🌀 ${adT('Işınla')}</span><small>${mp ? '🗳️ ' + adT('oylamayla') : ''}</small></div><div class="tg">${TP_LIST.map(([k, i, t], n) => `<button data-tp="${k}" class="${curKey === k ? 'here' : ''}" style="--i:${n}"><b>${i}</b>${adT(t)}</button>`).join('')}</div>`;
-}
 {
-  const pR = document.querySelector('#pause .pR'); pR.insertAdjacentHTML('afterbegin', '<div id="tpBox"></div>');
-  $('tpBox').addEventListener('click', e => { const b = e.target.closest('[data-tp]'); if (!b) return; e.stopPropagation(); play('ui'); tpGo(b.dataset.tp); });
+  $('pAdmin').insertAdjacentHTML('beforebegin', `<button id="pIsin">🌀 ${adT('Işınlanma Merkezi')} <small>${adT('bütün haritaların kapısı orada')}</small></button>`);
+  $('pIsin').addEventListener('click', () => { resumeGame(); if (curKey === 'isinla') showMsg('📍 ' + adT('Zaten buradasın'), 1.4); else if (window.__isin) __isin.gir(); });
   const pl = document.querySelector('#pause .pL'); $('pBlank').insertAdjacentHTML('beforebegin', `<button id="pPaint">🎨 ${adT('Resim masası')} <small>${adT('5 sandalye, kalemlik, kâğıt')}</small></button>`);
   $('pPaint').addEventListener('click', () => tpGo('paint'));
-  // menü açılınca: ışınla listesi yenilenir, düğmeler sırayla belirir
-  const _op = openPause; openPause = function () { _op(); try { tpUI(); document.querySelectorAll('#pause .pbox').forEach(b => { [...b.querySelectorAll(':scope > button')].forEach((x, i) => x.style.setProperty('--i', i)); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); } catch (e) {} };
+  // menü açılınca: düğmeler sırayla belirir
+  const _op = openPause; openPause = function () { _op(); try { document.querySelectorAll('#pause .pbox').forEach(b => { [...b.querySelectorAll(':scope > button')].forEach((x, i) => x.style.setProperty('--i', i)); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); } catch (e) {} };
   addEventListener('pointerdown', e => {   // dokununca dalga
     if (!A12.on) return; const b = e.target.closest && e.target.closest('#pause button, #settings button, #mpVote button, #pntUI button, #miaPhone button, #ankUI button'); if (!b) return;
     const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span'); s.className = 'a12rip'; s.style.width = s.style.height = d + 'px'; s.style.left = (e.clientX - r.left - d / 2) + 'px'; s.style.top = (e.clientY - r.top - d / 2) + 'px';
@@ -34004,7 +33975,7 @@ d('sftIdent', () => sftIdent);
   d('cosTargets', () => cosTargets); d('bossFig', () => bossFig); d('admBRBuild', () => admBRBuild); d('admBRClear', () => admBRClear); d('ICUL', () => ICUL); d('icN', () => icN); d('icOff', () => m => { const E = ICUL.map.get(m); if (E) icDrop(E); });
   d('ITEMS', () => ITEMS); d('ITEM_BUILD', () => ITEM_BUILD); d('BR_BMAT', () => BR_BMAT); d('mpTxtSprite', () => mpTxtSprite); d('mpName', () => mpName); d('admEmoTex', () => admEmoTex); d('admUnlocked', () => !!ADM_UNLOCK);   // 🤖 botlar.js
   d('FLOCK', () => FLOCK); d('lockStart', () => lockStart); d('lockList', () => lockList);   // 🎯   // 🔮
-  d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('MPLOW', () => MPLOW); d('tabPressed', () => tabPressed); d('openPause', () => openPause); d('tpGo', () => tpGo); d('A12', () => A12); d('a12Apply', () => a12Apply); d('applyPR', () => applyPR); d('XMAP', () => XMAP); d('MP_REGIONS', () => MP_REGIONS); d('TP_LIST', () => TP_LIST); d('backBusy', () => () => !!(DRESS.open || TET.open || photoMode || INV.open || anyPanelOpen() || paused)); d('mpLowEval', () => mpLowEval); d('ankBlast', () => ankBlast); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
+  d('obgBuild', () => obgBuild); d('cyMark', () => cyMark); d('cyTp', () => cyTp); d('cyMenuClose', () => cyMenuClose); d('PROGC', () => PROG); d('setBodySize', () => setBodySize); d('camBase', () => camBase); d('BODYSZ', () => BODYSZ); d('MPLOW', () => MPLOW); d('tabPressed', () => tabPressed); d('openPause', () => openPause); d('tpGo', () => tpGo); d('A12', () => A12); d('a12Apply', () => a12Apply); d('applyPR', () => applyPR); d('XMAP', () => XMAP); d('MP_REGIONS', () => MP_REGIONS); d('backBusy', () => () => !!(DRESS.open || TET.open || photoMode || INV.open || anyPanelOpen() || paused)); d('mpLowEval', () => mpLowEval); d('ankBlast', () => ankBlast); d('cyLakeDepth', () => cyLakeDepth); d('CYG', () => CYG); d('H2', () => H2); d('cyM', () => cyM); d('cyStepCrush', () => cyStepCrush);
   d('wrapAng', () => wrapAng); d('yaw', () => yaw, v => { yaw = v; });
   d('cyBldDamage', () => cyBldDamage); d('cyBldCollapse', () => cyBldCollapse); d('cyCrushProps', () => cyCrushProps); d('fzKnock', () => fzKnock); d('fzCarKnock', () => fzCarKnock); d('cyGreenCrush', () => cyGreenCrush);
   d('RPD', () => RPD); d('dustClear', () => dustClear); d('dustUpd', () => updateDust); d('dustRaw', () => (...a) => { const r = RPD.rec; RPD.rec = false; try { spawnDust(...a); } finally { RPD.rec = r; } });

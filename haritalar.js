@@ -1,4 +1,4 @@
-/* 🗺️ S.F.T · haritalar.js — Duraklat menüsü → 🌀 Işınla: 11 yeni harita (tasarımlar bu oyuna özgüdür).
+/* 🗺️ S.F.T · haritalar.js — Işınlanma Merkezi'nden girilen 11 harita (tasarımlar bu oyuna özgüdür).
    🏔️ Karlı Dağlar · 🌋 Volkan Adası · 🏜️ Kızıl Kanyon · 🌲 Sisli Orman · 🏝️ Tropik Ada · 🌾 Çiftlik · 🌸 Japon Bahçesi ·
    🏛️ Antik Harabeler · 🌕 Ay Üssü · 💎 Kristal Mağara · 🎄 Yılbaşı Köyü.
    Her harita ilk girişte kurulur: gerçek yükseklikli arazi (yüzey dokusu + kabartma), su, yapraklı ağaçlar, hava (kar, kül, sis, yaprak,
@@ -8,7 +8,7 @@
    index.html bunu yükler; oyunun değişkenlerine window.__sftG (G) ile erişir. */
 (() => {
 'use strict';
-const boot = () => { const G = window.__sftG; if (!G || !G.THREE || !G.XMAP || !G.TP_LIST || !G.AREAS || !G.teleportTo || !G.fx || !window.__sftEsya || !window.__LIB) return setTimeout(boot, 400); try { init(G); } catch (e) { console.error('haritalar.js', e); } };
+const boot = () => { const G = window.__sftG; if (!G || !G.THREE || !G.XMAP || !G.AREAS || !G.teleportTo || !G.fx || !window.__sftEsya || !window.__LIB) return setTimeout(boot, 400); try { init(G); } catch (e) { console.error('haritalar.js', e); } };
 boot();
 function init(G) {
   const T = G.THREE, A = G.fx.api, X = G.XMAP, H = window.__sftEsya.H, PI = Math.PI, TAU = PI * 2, merge = window.__LIB.mergeGeometries;
@@ -192,7 +192,6 @@ function init(G) {
     M.g.name = 'harita_' + def.key; M.g.position.set(cx, 0, cz);
     G.AREAS[def.key] = Object.assign({ cx, cz, r: R4, outdoor: true }, def.area);
     try { G.LOAD_NAMES[def.key] = def.name; } catch (e) {}
-    G.TP_LIST.push([def.key, def.icon, def.name]);
     try { if (G.MP_REGIONS) G.MP_REGIONS[def.key] = def.icon + ' ' + def.name; } catch (e) {}   // 👥 çok oyunculuda oylamayla gidilir
     X.ground[def.key] = (x, z, y, g) => { const lx = x - cx, lz = z - cz; let h = M.T ? hAt(M, lx, lz) : 0; if (M.ground) h = M.ground(M, lx, lz, y, h); return Math.max(g, h); };
     X.tp[def.key] = () => { const busy = G.admBusy && G.admBusy(); if (busy) { msg(busy, 1.8); return; } const [sx, sz, f] = M.spawn;

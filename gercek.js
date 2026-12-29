@@ -154,7 +154,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       // çimen: uzun süre yavaşsa seyrekleşir, hızlanınca geri gelir
       S.gT += d; if (S.gT > 2000 && S.grassBase > 0 && G.grassGeo && !G.GFX.toast) { S.gT = 0; const k0 = S.grassK;
         if (S.ft > 40) S.grassK = Math.max(.4, S.grassK - .12); else if (S.ft < 24) S.grassK = Math.min(1, S.grassK + .06);
-        const gu = CF.save ? .45 : CF.grass, want = Math.round(S.grassBase * S.grassK * gu); if (G.grassGeo.instanceCount !== want) G.grassGeo.instanceCount = want; }
+        const gu = CF.save ? .45 : CF.grass, want = Math.round(S.grassBase * S.grassK * gu); if (G.grassGeo.instanceCount !== want) G.grassGeo.instanceCount = want; for (const m of G.GRASS_FAR) m.geometry.instanceCount = Math.round(m.userData.n * gu); }
     }
 
 

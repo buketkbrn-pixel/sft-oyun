@@ -1,5 +1,5 @@
 /* 🏎️ S.F.T · Yarış (race.js) — index.html bunu yükler; oyunun değişkenlerine window.__sftG (G) ile erişir.
-   Maceracıdan, Işınla menüsünden ya da admin → 🏎️ Yarış bölümünden gidilir. Bütün arabalar aynı hızda: fark sürüşte, driftte, nitroda ve güçlerde.
+   Maceracıdan, Işınlanma Merkezi'nden ya da admin → 🏎️ Yarış bölümünden gidilir. Bütün arabalar aynı hızda: fark sürüşte, driftte, nitroda ve güçlerde.
    Çok oyunculu odada herkes aynı yarışta: botları oda sahibi yönetir, güçler herkesi etkiler. Güçler ve özel yetenekler bu oyuna özgü tasarımdır. */
 (function (G) {
 'use strict';
