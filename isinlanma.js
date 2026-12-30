@@ -244,6 +244,7 @@ const MAPS = [
 ];
 const CIK = { k: 'hub', i: '🏡', a: 'Köye dön', st: 16, c: [0x6ab0e8, 0x8fd06a, 0xffffff], ag: 'kemer',
   f: Y => { Y.two(s => { Y.B(.6, 5, .7, 0x9a6b3f, [s * 2.1, 2.5, 0]); Y.C(.3, .24, .5, 0xc9603a, [s * 2.9, .25, .6]); for (let i = 0; i < 6; i++) Y.S(.16, [0xff6fa0, 0xffe14a, 0xffffff][i % 3], [s * 2.9 + cos(i) * .22, .75 + (i % 2) * .16, .6 + sin(i) * .22]); Y.S(.22, E(0xffe28a), [s * 2.1, 3.9, .5]); }); Y.O(2.05, .26, 0x9a6b3f, [0, 3.2, 0], [0, 0, 0], PI); Y.two(s => Y.B(3, .24, 1.4, 0xb8463a, [s * 1.2, 5.9, 0], [0, 0, -s * .6])); } };
+MAPS.unshift({ ...MAPS.find(m => m.k === 'school'), k: 'kolej', i: '🎬', a: 'S.F.T Koleji', c: [0x111a2c, 0x8fb7e0, 0xe5332a] });
 const SLOT = [CIK, ...MAPS]; SLOT.forEach((m, i) => { m.an = i / SLOT.length * TAU; m.x = sin(m.an) * R; m.z = cos(m.an) * R; });
 
 /* ---------- 🚪 kapı ağzı ---------- */
@@ -337,6 +338,7 @@ let msY = null; function masaYukle(f) {   // 🌍 Masadaki Dünya'nın dosyalar�
 const HEDEF = { monster: 'arena', zombie: 'arena', skeleton: 'arena', sky: 'hub', macera: 'desert' };
 function git(m) {
   cool = 2.5; if (LS) LS.kap(); if (m === CIK) return cik(); SON = [m.k, ...SON.filter(k => k !== m.k)].slice(0, 6); try { localStorage.setItem('sftIsinSon', JSON.stringify(SON)); } catch (e) {}
+  if (m.k === 'kolej') { const p = G.player.position; p.x = CX + (p.x - CX) * .6; p.z = CZ + (p.z - CZ) * .6; return G.tpGo('kolej'); }
   const b = G.admBusy && G.admBusy(); if (b) { G.showMsg(b, 1.6); return; }
   bek = { m, key: HEDEF[m.k] || m.k, t: performance.now() + (m.k === 'maker' || m.k === 'macera' ? 6e5 : 6e4) };
   if (m.k === 'monster' || m.k === 'zombie' || m.k === 'skeleton' || m.k === 'parkour' || m.k === 'royale') G.advTravel(m.k);
@@ -352,7 +354,7 @@ G.XMAP.prompt[KEY] = () => { const p = G.player.position; if (Math.hypot(p.x - C
 
 /* ---------- 🧺 harita listesi ve bakışla seçme ---------- */
 let SON = [], LS = null, bakis = null; try { SON = JSON.parse(localStorage.getItem('sftIsinSon') || '[]'); } catch (e) {}
-const GR = [['hep', '🧺', 'Hepsi'], ['sehir', '🏙️', 'Şehir', 'city miami ankara yasam surkent school uni'], ['doga', '🌲', 'Doğa', 'h_ada ice h_dag h_yilbasi desert h_kanyon h_volkan h_magara h_orman h_japon h_antik h_ciftlik atlantis sky'], ['oyun', '🎮', 'Oyun', 'race h_pist parkour royale monster zombie skeleton dungeon quest macera blok'], ['uzak', '🌌', 'Uzak', 'space h_ay masa'], ['yap', '🎨', 'Yapım', 'paint gallery maker blank']], hx = c => '#' + c.toString(16).padStart(6, '0');
+const GR = [['hep', '🧺', 'Hepsi'], ['sehir', '🏙️', 'Şehir', 'kolej city miami ankara yasam surkent school uni'], ['doga', '🌲', 'Doğa', 'h_ada ice h_dag h_yilbasi desert h_kanyon h_volkan h_magara h_orman h_japon h_antik h_ciftlik atlantis sky'], ['oyun', '🎮', 'Oyun', 'race h_pist parkour royale monster zombie skeleton dungeon quest macera blok'], ['uzak', '🌌', 'Uzak', 'space h_ay masa'], ['yap', '🎨', 'Yapım', 'paint gallery maker blank']], hx = c => '#' + c.toString(16).padStart(6, '0');
 function liste() {
   if (!LS) {
     document.head.insertAdjacentHTML('beforeend', `<style>#isnL .ipIc{display:flex;flex-direction:column}#isnL .ust{padding:12px 14px 4px;display:flex;flex-direction:column;gap:10px}#isnL .lis{flex:1;min-height:0;padding:14px 14px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:max-content;gap:18px 10px;align-content:start}#isnL h4{grid-column:1/-1;margin:0 0 -4px;font-size:14px}

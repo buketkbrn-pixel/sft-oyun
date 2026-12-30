@@ -424,7 +424,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.81</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.82</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -551,7 +551,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.81</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.82</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -8994,7 +8994,7 @@ for (const [slot, cfg] of Object.entries(MODELS)) {
 }
 function setStatus(slot, t) { if (statusEls[slot]) statusEls[slot].textContent = t; }
 const panel = $('panel'), settingsEl = $('settings');
-const anyPanelOpen = () => panel.style.display === 'block' || settingsEl.style.display === 'block' || !!document.querySelector('.ipP.ac');
+const anyPanelOpen = () => panel.style.display === 'block' || settingsEl.style.display === 'block' || !!document.querySelector('.ipP.ac,#kol');
 function togglePanel(el) {
   const open = el.style.display !== 'block';
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -9519,7 +9519,7 @@ function lockFailedNow() {
   h.style.display = 'block'; setTimeout(() => { h.style.display = 'none'; }, 7000);
 }
 function tryLock() {
-  if (isLocked() || document.querySelector('.ipP.ac') || (typeof DESK !== 'undefined' && DESK.on)) return;   // 🗄️ masa odasında fare serbest (oyuncakları sürüklersin)
+  if (isLocked() || document.querySelector('.ipP.ac,#kol') || (typeof DESK !== 'undefined' && DESK.on)) return;   // 🗄️ masa odasında fare serbest (oyuncakları sürüklersin)
   const fail = () => { if (!lockWorked) lockFailedNow(); else showResume(); };
   try {
     const p = canvas.requestPointerLock();
@@ -9536,7 +9536,7 @@ function showResume() {
 }
 document.addEventListener('pointerlockchange', () => {
   if (isLocked()) { lockWorked = true; lockFailed = false; overlay.style.display = 'none'; canvas.style.cursor = ''; }
-  else { mouseHeld = false; if (document.querySelector('.ipP.ac') || DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__pist && __pist.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__mac && __mac.ui()) || (window.__dsim && __dsim.ui()) || (window.__rp && __rp.ui()) || (window.__masa && __masa.acik()) || (window.__bots && __bots.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
+  else { mouseHeld = false; if (document.querySelector('.ipP.ac,#kol') || DRESS.open || TET.open || HOME.picking || ADM.open || CITY.menu || CITY.talk || FB.on || (window.__mp && window.__mp.ui()) || (typeof DESK !== 'undefined' && DESK.on) || (typeof PAINT !== 'undefined' && PAINT.draw) || (typeof MIA2 !== 'undefined' && MIA2.phone) || (typeof UNI !== 'undefined' && (UNI.seat || UNI.quiz)) || (window.__mk && __mk.uiOpen()) || (window.__yasam && __yasam.ui && __yasam.ui()) || (window.__yk && __yk.ui()) || (window.__meka && __meka.ui()) || (window.__pist && __pist.ui()) || (window.__polis && __polis.ui()) || (window.__sosyal && __sosyal.ui()) || (window.__mac && __mac.ui()) || (window.__dsim && __dsim.ui()) || (window.__rp && __rp.ui()) || (window.__masa && __masa.acik()) || (window.__bots && __bots.ui())) return; if (started && !paused && !touchMode) openPause(); else showResume(); }   // Esc: oyun durur, menü açılır
 });
 document.addEventListener('pointerlockerror', () => { if (!lockWorked) lockFailedNow(); else showResume(); });
 overlay.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
@@ -34087,6 +34087,10 @@ d('sftIdent', () => sftIdent);
 { const s = document.createElement('script'); s.src = 'pist.js'; s.onerror = () => console.warn('🏁 pist.js yüklenemedi'); document.head.appendChild(s); }   // 🏁 Araç Parkı
 { const s = document.createElement('script'); s.src = 'faruk.js'; s.onerror = () => console.warn('🗿 faruk.js yüklenemedi'); document.head.appendChild(s); }   // 🗿 Faruk'un beş gücü
 { const s = document.createElement('script'); s.src = 'isinlanma.js'; s.onerror = () => console.warn('🌀 isinlanma.js yüklenemedi'); document.head.appendChild(s); }   // 🌀 köydeki Işınlanma Merkezi
+XMAP.tp.kolej = () => {   // 🎬 S.F.T Koleji: dosyaları ilk girişte iner
+  if (MP.on) { showMsg('👥 ' + adT('Çok oyunculu odada kullanılamaz'), 1.8); return; } showMsg('🎬 ' + adT('S.F.T Koleji hazırlanıyor…'), 2);
+  (window.__kolejY = window.__kolejY || (async () => { for (const d of ['meshopt', 'kolej_insan', 'kolej_sahne', 'kolej', 'kolej_ders', 'kolej_hikaye']) await new Promise((r, j) => { const s = document.createElement('script'); s.src = d + '.js'; s.onload = r; s.onerror = () => j(new Error(d)); document.head.appendChild(s); }); })().catch(e => { window.__kolejY = null; throw e; })).then(() => { if (!MP.on) __kolej.ac(); }, () => showMsg(adT('S.F.T Koleji yüklenemedi, tekrar dene'), 2));
+};
 for (const f of ['silah3d', 'magaza_kiyafet', 'magaza', 'yonetmen', 'yoldas', 'ortam', 'goruntu', 'pk']) { const s = document.createElement('script'); s.src = f + '.js'; s.async = false; s.onerror = () => console.warn('🛍️ ' + f + '.js yüklenemedi'); document.head.appendChild(s); }   // 🔩 silah modelleri · 🛍️ mağaza · 🎛️ yönetim merkezi · 🧭 arkadaş oku · 🍃 ortam sesleri
 { const s = document.createElement('script'); s.src = 'robot.js'; s.onerror = () => console.warn('🤖 robot.js yüklenemedi'); document.head.appendChild(s); }   // 🤖 dönüşgen minibüsün robot hâli
 
@@ -34148,7 +34152,7 @@ const sftLoop = dtF => {
   try { renderFrame(); } catch (e) { sftErr(e); }
   try { if (window.__kayit) __kayit.post(); } catch (e) {}   // 🎥 video kaydı / 📷 ekran görüntüsü: çizimden hemen sonra (yalnızca oyun görüntüsü)
 };
-renderer.setAnimationLoop(t => { if (window.__gercek && __gercek.skip && __gercek.skip(t)) return; sftLoop(); });   // 🎞️ FPS sınırı (pil / ısınma)
+renderer.setAnimationLoop(t => { if (window.__kolej && __kolej.on()) { __kolej.kare(t); return; } if (window.__gercek && __gercek.skip && __gercek.skip(t)) return; sftLoop(); });   // 🎞️ FPS sınırı (pil / ısınma)
 try { Object.defineProperty(window.__sftG, 'frame', { value: sftLoop }); } catch (e) {}
 window.__sftReady = true; window.__sftStage = 'hazır';
 </script>
