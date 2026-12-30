@@ -47,7 +47,7 @@ function html() {
 function sync(txt) {
   const c = coins(), v = mpBusy(), s = E.querySelector('.sb'); if (!s) return;
   const a = E.querySelector('.bt [data-o=hub] small'); a.textContent = O.wait ? tt('🗳️ Oylama sürüyor…', '🗳️ Vote in progress…') : v ? tt('Oylama geçerse herkes köye döner', 'If the vote passes, everyone returns') : tt('Ücretsiz', 'Free');
-  E.querySelector('.bt [data-o=pay] small').textContent = `${tt('Olduğun yerde', 'Right where you are')} · ${tt('paran', 'coins')}: ${c} 🪙`;
+  E.querySelector('.bt [data-o=pay] small').textContent = `${tt('Olduğun yerde', 'Right where you are')} · ${tt('paran', 'coins')}: ${c === Infinity ? '∞' : c} 🪙`;
   for (const b of E.querySelectorAll('[data-o=pay]')) b.classList.toggle('no', c < COST);
   if (txt != null) s.textContent = txt; const nm = E.querySelector('.nm'); if (nm && O.spec) { const q = tgs()[O.i]; nm.textContent = (q ? '👁️ ' + q.n : '🎥 ' + tt('Serbest kamera', 'Free camera')) + (O.wait ? ' · 🗳️' : ''); }
 }

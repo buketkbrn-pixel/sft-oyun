@@ -424,7 +424,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.79</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.80</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -551,7 +551,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.79</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.80</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -9515,7 +9515,7 @@ function lockFailedNow() {
   h.style.display = 'block'; setTimeout(() => { h.style.display = 'none'; }, 7000);
 }
 function tryLock() {
-  if (isLocked() || (typeof DESK !== 'undefined' && DESK.on)) return;   // 🗄️ masa odasında fare serbest (oyuncakları sürüklersin)
+  if (isLocked() || document.querySelector('.ipP.ac') || (typeof DESK !== 'undefined' && DESK.on)) return;   // 🗄️ masa odasında fare serbest (oyuncakları sürüklersin)
   const fail = () => { if (!lockWorked) lockFailedNow(); else showResume(); };
   try {
     const p = canvas.requestPointerLock();
@@ -17964,7 +17964,7 @@ function setBodySize(v, quiet) {
    iyileşme, ışık hızı, duvardan geçme, havada süzülme, battle royale ve parkur hileleri…), boy, beden efektleri, zaman, hava, eğlence,
    canlılar, inşa, ışınlanma, görüntü filtreleri, ses ve eşyalar. Panel açıkken oyun durmaz, düğmelere basıp hemen denersin. ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
-#admin{position:fixed;top:54px;right:10px;bottom:10px;width:min(380px,94vw);z-index:7;display:none;flex-direction:column;background:rgba(14,18,28,.94);color:#eef3ff;border:1px solid rgba(140,170,255,.25);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.45);font:13px system-ui,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#admin{position:fixed;top:54px;right:10px;bottom:10px;width:min(452px,94vw);z-index:7;display:none;flex-direction:column;background:rgba(14,18,28,.94);color:#eef3ff;border:1px solid rgba(140,170,255,.25);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.45);font:13px system-ui,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #admin.on{display:flex}
 #admin .ah{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
 #admin .ah b{font-size:15px}#admin .ah small{opacity:.6;flex:1}
@@ -17987,6 +17987,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #admin.on{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .22s ease,transform .45s cubic-bezier(.2,1.35,.35,1),visibility 0s}
 #admin::before{content:'';position:absolute;inset:-1px;border-radius:17px;padding:1px;background:linear-gradient(130deg,rgba(90,140,255,.7),rgba(170,90,255,.15),rgba(255,180,60,.6),rgba(90,140,255,.7));background-size:300% 300%;animation:admBorder 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 #admin .ah b{background:linear-gradient(90deg,#fff,#9fb8ff,#ffd36b,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:admShine 4s linear infinite}
+#admin .ah small{display:none}#admin .ah b{white-space:nowrap}#admin #admX#admX{flex:none;margin-left:auto;min-width:32px;width:32px;padding:7px 0}
 #admin .ah .gear{display:inline-block;font-size:17px;animation:admSpin 7s linear infinite}
 #admin .badge{min-width:20px;padding:2px 7px;border-radius:10px;background:#3a7bff;color:#fff;font:700 11px system-ui,sans-serif;text-align:center;transition:opacity .2s}
 #admin .badge.bump{animation:admPop .45s cubic-bezier(.2,1.6,.4,1)}
@@ -18031,7 +18032,19 @@ body.admHud #hud,body.admHud #topBtns>button:not(#btnAdmin),body.admHud #touchUI
 </style>`);
 document.body.insertAdjacentHTML('beforeend', '<div id="admTV"></div><div id="admInfo"></div><div id="admin"><div class="ah"><span class="gear">🛠️</span><b>Admin paneli</b><span id="admOn" class="badge">0</span><small>M ile aç / kapat</small><button id="admX">✕</button></div><div class="as"><input id="admQ" type="search" placeholder="🔎 Ara…" autocomplete="off"></div><div class="ab" id="admBody"></div><div class="af"><span id="admCnt"></span><button id="admReset">♻️ Hepsini kapat</button></div></div><div id="admFps"></div><div id="admBars"><div></div><div></div></div>');
 const A_ = (id, ic, tr, en, fn) => [id, ic, tr, en, fn];
+const pkAc = f => () => { if (!f()) admToggle(false); return ''; };   // pencere açan düğmeler: yalnız basan kişide açılır (pkw_ arkadaşa gitmez)
+const ADM_PK = ['👑 Yönetim PK', '👑 Admin PK', [
+    A_('pk_kiyafet', '👕', 'Tüm kıyafetleri aç', 'Unlock all clothes', () => { const n = window.__magaza ? __magaza.hepsi() : 0; return n ? `👕 ${n} ${adT('kıyafet açıldı')}` : '👕 ' + adT('Bütün kıyafetler zaten açık'); }),
+    A_('pk_para', '♾️', 'Sonsuz para', 'Infinite money'),
+    A_('pkw_magaza', '🛍️', 'Mağaza ve kutular', 'Shop and boxes', pkAc(() => { __magaza.ac(); })), A_('pkw_canavar', '👹', 'Canavar merkezi', 'Monster centre', pkAc(() => { __yonet.ac('canavar'); })),
+    A_('pkw_radar', '📡', 'Canlı radar', 'Live radar', pkAc(() => { __yonet.ac('radar'); })), A_('pkw_film', '🎬', 'Olay yönetmeni', 'Event director', pkAc(() => { __yonet.ac('film'); })),
+    A_('pkw_komut', '⌨️', 'Komut satırı ( / )', 'Command line ( / )', pkAc(() => { __yonet.ac('komut'); })), A_('pkw_sahne', '💾', 'Sahne kaydet / aç', 'Save / load scene', pkAc(() => { __yonet.ac('sahne'); })),
+    A_('pkw_liste', '🌀', 'Işınlanma listesi', 'Teleport list', pkAc(() => { __isin.liste(); })), A_('pkw_ok', '🧭', 'Arkadaş oku', 'Friend arrow', () => { __yoldas.kapali = !__yoldas.kapali; return '🧭 ' + adT(__yoldas.kapali ? 'kapalı' : 'açık'); }),
+    A_('pkw_ses', '🍃', 'Ortam sesleri', 'Ambient sounds', () => { const e = $('sOrtam'); e.value = AU.vol.ortam > 0 ? 0 : 1; e.dispatchEvent(new Event('input')); return '🍃 ' + adT(AU.vol.ortam > 0 ? 'açık' : 'kapalı'); }),
+    A_('pkw_hafif', '🪶', 'Hafif mod', 'Light mode', () => { const v = !HAFIF.on; HAFIF.sec(v ? 'on' : 'off'); const e = $('sHafif'); if (e) e.value = HAFIF.mod; return '🪶 ' + adT(v ? 'açık' : 'kapalı'); }),
+  ]];
 const ADM_LIST = [
+  ADM_PK,
   ['⭐ En iyi hileler', '⭐ Best cheats', [
     A_('ncfly', '👻', 'Noclip: uç + duvardan geç', 'Noclip: fly + walls'), A_('god', '🛡️', 'Ölümsüzlük', 'God mode'), A_('ohk', '💀', 'Tek vuruşta öldür', 'One-hit kill'), A_('regen', '💚', 'Otomatik iyileşme', 'Auto heal'),
     A_('heal', '❤️', 'Canı doldur', 'Full health', () => { if (dead) return '💀'; hp = HPMAX; if (inRoyale) BR.sh = 100; return '❤️'; }),
@@ -18362,7 +18375,7 @@ function admFilter() {
 function admToggle(on = !ADM.open) {
   if (on && !ADM_UNLOCK) { showMsg(adT('🔒 Admin kilitli — Ayarlar → 🔐 Admin bölümüne kodu yaz'), 2.6); return; }
   ADM.open = on; $('admin').classList.toggle('on', on); $('btnAdmin').classList.toggle('on', on);
-  if (on && ADM._n !== ADM_LIST.length) { ADM._n = ADM_LIST.length; admRender(); }   // modüllerin sonradan eklediği bölümler (🤖 Mekalar, 🏘️ Hayat Kasabası) görünsün
+  if (on && ADM._n !== ADM_LIST.length) { ADM._n = ADM_LIST.length; ADM_LIST.splice(ADM_LIST.indexOf(ADM_PK), 1); ADM_LIST.splice(ADM_LIST.findIndex(c => c[0] === '⭐ En iyi hileler'), 0, ADM_PK); admRender(); }   // modüllerin sonradan eklediği bölümler (🤖 Mekalar, 🏘️ Hayat Kasabası) görünsün
   if (on) { if (window.__mp && __mp.apUI) __mp.apUI(); if (isLocked()) document.exitPointerLock(); clearInputs(); const ab = $('admBody'); ab.classList.remove('play'); void ab.offsetWidth; ab.classList.add('play'); clearTimeout(ADM.playT); ADM.playT = setTimeout(() => ab.classList.remove('play'), 1400); play('magic', { gain: .35 }); }
   else { $('admQ').blur(); if (started && !paused && !touchMode && !lockFailed) tryLock(); }
 }
@@ -18400,6 +18413,7 @@ function admSet(id, on, quiet) {
   admBadge(); admSet3(id, on); if (id === 'ncfly') { ncBtnSync(); if (on) { onGround = false; vy = Math.max(vy, 2); showMsg('👻 ' + adT('Noclip: duvardan geç ve uç · Boşluk ↑ · C ↓ · baktığın yöne uçarsın'), 2.6); } }
   if (on) for (const g of ADM_EXCL) if (g.includes(id)) for (const o of g) if (o !== id && ADM[o]) admSet(o, false, true);
   if ((id === 'god' || id === 'regen') && on && !dead) hp = HPMAX;
+  if (id === 'pk_para') progHud(true);
   if (id === 'freeze') { play(on ? 'magic' : 'portal'); if (on) shake = Math.max(shake, .25); }
   if (id === 'daylock') { DAY.auto = !on; saveDay(); syncSettings(); }
   if (id === 'wire') { ADM.wireMat ||= new THREE.MeshBasicMaterial({ color: 0x5fffd0, wireframe: true }); scene.overrideMaterial = on ? ADM.wireMat : null; }
@@ -19352,6 +19366,9 @@ function vehClear() {
 var PROG = { coins: 0, kills: 0, qi: 0, qp: 0, qd: 0, earned: -1 };
 try { const s = JSON.parse(localStorage.getItem('sftProg') || 'null'); if (s) for (const k in PROG) if (typeof s[k] === 'number' && isFinite(s[k])) PROG[k] = Math.max(0, Math.floor(s[k])); } catch (e) {}
 if (PROG.earned < PROG.coins) PROG.earned = PROG.coins;   // eski kayıt: kazanılan toplam para
+let cepPara = PROG.coins;   // ♾️ Yönetim PK → Sonsuz para: açıkken para bitmez, gerçek para olduğu gibi kalır ve o kaydedilir
+Object.defineProperty(PROG, 'coins', { enumerable: true, get: () => ADM.pk_para ? Infinity : cepPara, set: v => { if (!ADM.pk_para) cepPara = v; } });
+Object.defineProperty(PROG, 'toJSON', { value: () => ({ ...PROG, coins: cepPara }) });
 const PROG_LV = 20;   // ⭐ her 20 para 1 seviye (harcanan para seviyeyi düşürmez)
 const progLv = () => Math.floor(Math.max(0, PROG.earned) / PROG_LV);
 function progSpend(n, why) { if (!(PROG.coins >= n)) return false; PROG.coins -= n; progSave(); progHud(true); if (window.__magaza) __magaza.defter(-n, why); return true; }   // 🏙️ büfe, taksi, hastane
@@ -29549,7 +29566,7 @@ function mpAdmApply(m) {   // admin panelinde yapılan herkese aynı uygulanır
 // 🎯 admin panelindeki her şey kime uygulansın: herkes · yalnız ben · seçilen arkadaş
 MP.ap = 'all'; MP.apSt = {}; MP.chQ = {};
 function mpApTo(kind, k, v) {   // true: seçilen arkadaşa gönderildi, bende çalışmasın
-  if (!MP.on || MP.admApplying || !mpIsAdm()) return false; const t = MP.ap; if (t === 'all' || t === 'me' || t === MP.me.id || !MP.players[t]) return false;
+  if (!MP.on || MP.admApplying || !mpIsAdm() || (kind === 'p' && k.startsWith('pkw_'))) return false; const t = MP.ap; if (t === 'all' || t === 'me' || t === MP.me.id || !MP.players[t]) return false;
   if (kind === 'p') mpApPress(t, k); else if (kind === 'c') mpCheatOut(t, k, v); else if (kind === 'c0') for (const [q, , , , , , , df] of CHEAT_DEF) mpCheatOut(t, q, df); else if (kind === 'r') { mpAdm(t, 'apr'); MP.apSt[t] = {}; mpNote(`🎯 ${mpName(t)}: ${adT('♻️ Admin özellikleri kapatıldı')}`, 1.8); }
   return true;
 }
@@ -29567,7 +29584,7 @@ function mpApUI() {   // admin panelinin üstündeki "Kime" satırı
   if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; }
 }
 document.head.insertAdjacentHTML('beforeend', '<style>#admTgt{display:none;gap:5px;align-items:center;overflow-x:auto;padding:8px 10px 0;scrollbar-width:none;flex:none}#admTgt span{opacity:.75;white-space:nowrap}#admTgt button{flex:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:7px 12px;font:600 12px system-ui;cursor:pointer}#admTgt button.on{background:linear-gradient(135deg,#3a7bff,#7a4dff);border-color:#9fb8ff}@media(max-width:560px){#admin .ah{gap:5px;padding:10px 8px}#admin .ah small,#admin .ah .gear{display:none}#admin .ah b{font-size:13px;margin-right:auto}#admin .ah #admMp{margin-left:0!important}}</style>');
-function mpAdmHook(id) { if (!MP.on || MP.admApplying || !mpIsAdm() || MP.ap !== 'all') return; if (id === '*') { mpSend({ t: 'admp', id }); return; } const f = ADM_F[id]; if (!f) return; mpSend({ t: 'admp', id, on: f.fn ? null : !!ADM[id] }); }
+function mpAdmHook(id) { if (id.startsWith('pkw_') || !MP.on || MP.admApplying || !mpIsAdm() || MP.ap !== 'all') return; if (id === '*') { mpSend({ t: 'admp', id }); return; } const f = ADM_F[id]; if (!f) return; mpSend({ t: 'admp', id, on: f.fn ? null : !!ADM[id] }); }
 // 🎮 karakter kontrolü: admin tuşları hedefe gider; hedefte "Yönetim değişti"
 function mpCtlStart(id) { if (MP.ctlTgt) mpCtlStop(); MP.ctlTgt = id; MP.spec = id; MP.ctlFrom = player.position.clone(); mpAdm(id, 'ctl', { on: true }); document.body.classList.add('mpCtl'); mpNote(`🎮 ${mpName(id)} ${adT('karakterini yönetiyorsun — bırakmak için Esc')}`, 3.5); }
 function mpCtlStop() { const id = MP.ctlTgt; if (!id) return; MP.ctlTgt = null; MP.spec = null; mpAdm(id, 'ctl', { on: false }); document.body.classList.remove('mpCtl'); }
@@ -32107,7 +32124,7 @@ const AX_LIST = [
   ['a_all', '🧭', 'Her yerde ben', 'Bütün yerleri gez', () => AX_AREA.every(a => ACHX.st.areas[a[0]])],
   ['g10', '🦖', 'Dev', '10 kat büyü', () => giantS >= 10], ['g100', '🏔️', 'Dağ gibi', '100 kat büyü', () => giantS >= 100], ['g1000', '🌋', 'Gezegen boyu', '1000 kat büyü', () => giantS >= 999],
   ['s01', '🐜', 'Karınca', '0,01 boyuna küçül', () => BODYSZ.v <= .0101], ['s0001', '🔬', 'Mikroskobik', '0,0001 boyuna küçül', () => BODYSZ.v <= .000101],
-  ['c100', '💰', 'Kumbara', 'Cebinde 100 para olsun', () => PROG.coins >= 100], ['c1000', '💎', 'Zengin', 'Cebinde 1.000 para olsun', () => PROG.coins >= 1000], ['c10000', '🏦', 'Banka', 'Cebinde 10.000 para olsun', () => PROG.coins >= 10000],
+  ['c100', '💰', 'Kumbara', 'Cebinde 100 para olsun', () => cepPara >= 100], ['c1000', '💎', 'Zengin', 'Cebinde 1.000 para olsun', () => cepPara >= 1000], ['c10000', '🏦', 'Banka', 'Cebinde 10.000 para olsun', () => cepPara >= 10000],
   ['k1', '🗡️', 'İlk zafer', '1 canavar yen', () => PROG.kills >= 1], ['k10', '⚔️', 'Avcı', '10 canavar yen', () => PROG.kills >= 10], ['k100', '🛡️', 'Kahraman', '100 canavar yen', () => PROG.kills >= 100], ['k1000', '🐉', 'Efsane', '1.000 canavar yen', () => PROG.kills >= 1000],
   ['q1', '📜', 'Görevli', '1 görev bitir', () => PROG.qd >= 1], ['q10', '📚', 'Görev ustası', '10 görev bitir', () => PROG.qd >= 10],
   ['d1', '👟', 'Yürüyüşçü', '1 km yürü', () => ACHX.st.dist >= 1000], ['d10', '🥾', 'Gezgin', '10 km yürü', () => ACHX.st.dist >= 10000], ['d42', '🏅', 'Maratoncu', '42 km yürü', () => ACHX.st.dist >= 42195],
@@ -33188,7 +33205,7 @@ function miaFacDo(a) {
   if (a === 'heal' && pay(10)) { hp = HPMAX; play('magic'); showMsg('❤️ ' + adT('İyileştin'), 1.8); }
   else if (a === 'drink' && pay(3)) { hp = Math.min(HPMAX, hp + 10); play('sip'); showMsg('🥤 ' + adT('Ferahladın'), 1.6); }
   else if (a === 'snack' && pay(4)) { hp = Math.min(HPMAX, hp + 20); play('eat'); showMsg('🥪 ' + adT('Afiyet olsun'), 1.6); }
-  else if (a === 'bal') showMsg(`💰 ${PROG.coins} 🪙`, 2);
+  else if (a === 'bal') showMsg(`💰 ${progFmt(PROG.coins)} 🪙`, 2);
   else if (a === 'work') { progAdd(2, P, adT('Antrenman')); play('jump'); showMsg('💪 ' + adT('Harika antrenman!'), 1.8); }
   else if (a === 'report') { miaEvent(); }
   else if (a === 'hose') { for (let i = 0; i < 50; i++) setTimeout(() => spawnDust(P.x + Math.sin(facing) * (1 + i * .1), 1.2, P.z + Math.cos(facing) * (1 + i * .1), .5, 2, Math.sin(facing) * 9, Math.cos(facing) * 9, 0xcfefff), i * 30); play('splash'); }

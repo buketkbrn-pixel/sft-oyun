@@ -221,7 +221,7 @@ body.sft input[type=checkbox]:active,body.sft input[type=range]:active{scale:1.0
       if (!vis(el)) { el.__m3v = false; continue; }
       const cs = getComputedStyle(el); if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
       const hasBtn = el.querySelector('button, input, select'); if (!hasBtn) continue;
-      const r = el.getBoundingClientRect(), full = r.width > innerWidth * .94 && r.height > innerHeight * .9;
+      const r = el.getBoundingClientRect(), full = r.width > innerWidth * .985 && r.height > innerHeight * .985;   // kenarda boşluk bırakan pencere karttır, saydam olmaz
       if (!el.__m3v) { el.__m3v = true; if (!full && bgOf(el)) { el.classList.remove('m3in'); void el.offsetWidth; el.classList.add('m3in'); } if (UI.mode === 'sft') sirala(el, full); }
       if (full) { if (bgOf(el)) el.classList.add('m3scrim'); for (const c of el.children) { if (!vis(c) || !bgOf(c)) continue; const cr = c.getBoundingClientRect(); if (cr.width < innerWidth * .96 || cr.height < innerHeight * .9) c.classList.add('m3card'); } }
       else if (bgOf(el)) { el.classList.add('m3card'); el.classList.toggle('m3hud', r.height < 120 && r.width < innerWidth * .9); }

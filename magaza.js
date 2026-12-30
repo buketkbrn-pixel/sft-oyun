@@ -23,7 +23,7 @@ const KUTU = [   // ih: Sade, Güzel, Nadir, Efsane, Lanetli, para (yüzde) · p
 const D = { v: [], d: [], ac: 0 }; try { const s = JSON.parse(localStorage.getItem('sftDolap') || 'null'); if (s) { D.v = (s.v || []).filter(a => BUL[a]); D.d = (s.d || []).slice(0, 24); D.ac = s.ac | 0; } } catch (e) {}
 let kT = 0; const kaydet = () => { clearTimeout(kT); kT = setTimeout(() => { try { localStorage.setItem('sftDolap', JSON.stringify(D)); } catch (e) {} }, 250); };
 const var_ = a => D.v.includes(a), giyili = a => { const q = BUL[a]; return !!q && G.OUTFIT[q.k].s === q.s; };
-function defter(n, neden) { const t = Date.now(), s = D.d[0], w = String(neden || (n > 0 ? 'Kazanç' : 'Harcama')).slice(0, 40); if (s && s[2] === w && t - s[0] < 6e4 && s[1] * n > 0) { s[1] += n; s[0] = t; } else D.d.unshift([t, n, w]); D.d.length = Math.min(D.d.length, 24); kaydet(); paraYaz(); }
+function defter(n, neden) { if (!isFinite(G.PROGC.coins)) return paraYaz(); const t = Date.now(), s = D.d[0], w = String(neden || (n > 0 ? 'Kazanç' : 'Harcama')).slice(0, 40); if (s && s[2] === w && t - s[0] < 6e4 && s[1] * n > 0) { s[1] += n; s[0] = t; } else D.d.unshift([t, n, w]); D.d.length = Math.min(D.d.length, 24); kaydet(); paraYaz(); }
 
 /* ---------- 🧍 manken: küçük resimler, kutudan çıkan kıyafet ve vitrin için ---------- */
 function manken(gorunur) {
@@ -246,6 +246,7 @@ let AN = []; const tik = (t, sp, uc) => { for (const f of AN) f(t, sp, uc); };
 let oT = 0; G.XMAP.tick.push(dt => { if (!dt || !G.started || G.dead) return; oT += dt; if (oT >= 120) { oT = 0; G.progAdd(10, null, null); } });   // iki dakika oyna: 10 para
 window.__magaza = { ac, on: () => S.on, ciz, tik, defter, S, D, KUTU, KAT, BUL, IPP, parca, resimCiz, kutuAc, cek, sec, DK, sor,
   soy: () => { AN = []; }, giy: (A, k, s, renk, mats) => { A.an = AN; if (!GK.kur(A, k, s, renk, mats)) return true; return true; }, renk: (k, s) => (BUL[k + s] || {}).c || 0,
+  hepsi: () => { const L = Object.keys(BUL).filter(a => !var_(a)); D.v.push(...L); kaydet(); return L.length; },   // 👑 tüm kıyafetleri aç
   dolap: k => D.v.filter(a => BUL[a].k === k).map(a => BUL[a]) };
 if (Object.values(G.OUTFIT).some(o => o.s >= 100)) G.applyOutfit();
 { const pr = $('pResume'); if (pr) { pr.insertAdjacentHTML('afterend', `<button id="pMgz">🛍️ ${tr('Mağaza')} <small>${tr('kıyafet, kutu, para')}</small></button>`); $('pMgz').addEventListener('click', e => { e.stopPropagation(); ac(); }); } const pc = document.querySelector('#progHud .pc'); if (pc) pc.addEventListener('click', e => { e.stopPropagation(); ac(); }); }
