@@ -2598,7 +2598,7 @@ function edUI() {
   if ($('mechEd')) return;
   const st = document.createElement('style'); st.textContent = `#mechEd{position:fixed;right:10px;top:10px;bottom:10px;width:min(360px,94vw);z-index:60;display:none;flex-direction:column;background:linear-gradient(180deg,rgba(8,14,28,.95),rgba(4,8,16,.95));border:1px solid rgba(0,229,255,.45);border-radius:16px;color:#e8fbff;font:13px system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #mechEd.on{display:flex}#mechEd .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1)}#mechEd .hd b{font-size:15px;color:#7df9ff}#mechEd .hd span{flex:1;opacity:.8;font-size:12px}
-#mechEd .sc{overflow:auto;padding:8px 12px 12px;flex:1}#mechEd h5{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;color:#ffd98a;text-transform:uppercase}
+#mechEd .sc{overflow:auto;padding:8px 12px 12px;flex:1}#mechEd h5{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;color:#ff928a;text-transform:uppercase}
 #mechEd button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:9px;padding:5px 7px;cursor:pointer;font:600 12px system-ui}
 #mechEd button.on{background:rgba(0,229,255,.28);border-color:#7df9ff}#mechEd .g{display:flex;flex-wrap:wrap;gap:5px}#mechEd .shp button{width:calc(25% - 4px);padding:6px 2px;font-size:11px}#mechEd .shp button i{display:block;font-style:normal;font-size:18px}
 #mechEd label{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px}#mechEd label span{width:74px;opacity:.85}#mechEd label input[type=range]{flex:1}#mechEd label b{width:40px;text-align:right;font-weight:600;color:#7df9ff}

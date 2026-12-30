@@ -2095,7 +2095,7 @@
     function mvHudMake() {
       if (mvHud) return mvHud; const d = document.createElement('div'); d.id = 'mnvHud';
       d.innerHTML = '<div class="x"></div><div class="m"></div><div class="b"><button data-k="R">SAĞ</button><button data-k="L">SOL</button><button data-k="S">KILIÇ</button><button data-k="G">GAZ</button><button data-k="H">HÜC</button><button data-k="Q">TAKLA</button></div>';
-      const st = document.createElement('style'); st.textContent = '#mnvHud{position:fixed;inset:0;pointer-events:none;z-index:6}#mnvHud .x{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.85);border-radius:50%;transition:transform .1s,border-color .1s}#mnvHud .x.on{border-color:#ff9a3a;transform:scale(1.3)}#mnvHud .x.g{border-color:#ff3b3b;transform:scale(1.5)}#mnvHud .m{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);font:800 12px system-ui,sans-serif;color:#fff;background:rgba(15,20,30,.62);border-radius:999px;padding:4px 12px;white-space:nowrap}#mnvHud .b{position:absolute;right:calc(10px + env(safe-area-inset-right));top:22%;display:none;grid-template-columns:repeat(2,54px);gap:7px;pointer-events:auto}#mnvHud.t .b{display:grid}#mnvHud .b button[data-k="Q"]{border-color:#7dff8a}#mnvHud .b button{width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:rgba(15,20,30,.55);color:#fff;font:800 11px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}#mnvHud .b button[data-k="G"]{border-color:#9fd3ff}#mnvHud .b button[data-k="S"]{border-color:#ff9a3a}#mnvHud .b button.on{background:rgba(255,255,255,.35)}';
+      const st = document.createElement('style'); st.textContent = '#mnvHud{position:fixed;inset:0;pointer-events:none;z-index:6}#mnvHud .x{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.85);border-radius:50%;transition:transform .1s,border-color .1s}#mnvHud .x.on{border-color:#e5332a;transform:scale(1.3)}#mnvHud .x.g{border-color:#ff3b3b;transform:scale(1.5)}#mnvHud .m{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);font:800 12px system-ui,sans-serif;color:#fff;background:rgba(15,20,30,.62);border-radius:999px;padding:4px 12px;white-space:nowrap}#mnvHud .b{position:absolute;right:calc(10px + env(safe-area-inset-right));top:22%;display:none;grid-template-columns:repeat(2,54px);gap:7px;pointer-events:auto}#mnvHud.t .b{display:grid}#mnvHud .b button[data-k="Q"]{border-color:#7dff8a}#mnvHud .b button{width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:rgba(15,20,30,.55);color:#fff;font:800 11px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}#mnvHud .b button[data-k="G"]{border-color:#9fd3ff}#mnvHud .b button[data-k="S"]{border-color:#e5332a}#mnvHud .b button.on{background:rgba(255,255,255,.35)}';
       document.head.appendChild(st); document.body.appendChild(d);
       for (const b of d.querySelectorAll('button')) {
         const k = b.dataset.k, dn = e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); const I = mvHud.it; if (!I) return; if (k === 'S') I.slash(); else if (k === 'G') { I.gasHeld = true; I.boost(); } else if (k === 'H') I.toggleHucum(); else if (k === 'Q') { FLIP.held = true; flipDo(I); } else I.press(k === 'R' ? 1 : -1, true); },
@@ -2279,12 +2279,13 @@
     }
     function remMnvClear(R) { if (R.mh) for (const o of R.mh) A.scene.remove(o.h, o.c); R.mh = null; if (R.bm && R.bm.parent) R.bm.parent.remove(R.bm); R.bm = null; }
     function remHeldClear(R) { for (const o of R.held || []) detach(o); R.held = null; R.fi = ''; }
+    const CEKIRDEK = ['pistol', 'rifle', 'sword', 'bat', 'torch', 'umbrella', 'grenade', 'wand', 'apple', 'guitar', 'water', 'confetti', 'firework', 'horn', 'boomerang', 'grapple', 'bubbles'];   // oyunun ilk eşyaları: arkadaş bunları da elinde görür
     function remHeldMake(R, av, fi) {
-      remHeldClear(R); R.fi = fi; R.av = av; const r = av.rig; if (!r || !r.armR || !r.armL) return; R.held = [];
-      if (fi === 'manevra') { for (const el of [r.armL.el, r.armR.el]) { const w = mvSword(); w.position.set(0, -.36, -.04); w.rotation.set(PI / 2, 0, 0); el.add(w); R.held.push(w); } return; }
-      if (fi === 'kolatar') { R.ku = []; for (const s of [-1, 1]) { const u = kUnit(s < 0 ? KCOL.L : KCOL.R, s), el = (s > 0 ? r.armR : r.armL).el; u.position.set(0, -.27, .02); u.rotation.set(PI / 2, 0, 0); u.scale.setScalar(.85); el.add(u); R.held.push(u); R.ku.push(u); } return; }
-      const it = ITEMS.find(o => o.id === fi) || (G.fx.items || []).find(o => o.id === fi); if (!it || !it.model) return; if (it.noRemHeld || it.noHeld) return; const c = it.model.clone(true); c.traverse(o => { if (o.userData && o.userData.thumbOnly) o.visible = false; });
-      const h = new T.Group(); h.userData.held = 1; h.position.set(0, -.33, -.05); h.rotation.set(PI / 2, 0, 0); h.add(c); r.armR.el.add(h); R.held.push(h);
+      remHeldClear(R); R.fi = fi; R.av = av; R.sn = av.snap; const r = av.rig; if (!r || !r.armR || !r.armL) return; R.held = []; const kL = av.jn && av.jn[5] || r.armL.el, kR = av.jn && av.jn[7] || r.armR.el;   // görünen gövde hangisiyse onun eli
+      if (fi === 'manevra') { for (const el of [kL, kR]) { const w = mvSword(); w.position.set(0, -.36, -.04); w.rotation.set(PI / 2, 0, 0); el.add(w); R.held.push(w); } return; }
+      if (fi === 'kolatar') { R.ku = []; for (const s of [-1, 1]) { const u = kUnit(s < 0 ? KCOL.L : KCOL.R, s), el = s > 0 ? kR : kL; u.position.set(0, -.27, .02); u.rotation.set(PI / 2, 0, 0); u.scale.setScalar(.85); el.add(u); R.held.push(u); R.ku.push(u); } return; }
+      const it = ITEMS.find(o => o.id === fi) || (G.fx.items || []).find(o => o.id === fi); const cz = !it && (fi === 'pistol' ? G.slotHolders.pistol[0] : G.INV.holders[fi]); if (!cz && (!it || !it.model || it.noRemHeld || it.noHeld)) return; const c = (cz || it.model).clone(true); c.visible = true; if (fi === 'pistol') { c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); } c.traverse(o => { if (o.userData && o.userData.thumbOnly) o.visible = false; });
+      const h = new T.Group(); h.userData.held = 1; h.position.set(0, -.33, -.05); h.rotation.set(PI / 2, 0, 0); h.add(c); kR.add(h); R.held.push(h);
     }
     function remKol(R, st, dt, here) {
       const on = here && R.fi === 'kolatar' && R.ku; if (!R.kh) { R.kh = [kHand(KCOL.L, -1), kHand(KCOL.R, 1)]; R.kc = [kCable(), kCable()]; R.kp = [V3(), V3()]; for (const h of R.kh) { h.g.scale.setScalar(1.25); h.g.visible = false; A.scene.add(h.g); } for (const c of R.kc) A.scene.add(c); R.trs = []; }
@@ -2310,7 +2311,7 @@
       R.seen = A.time; R.avX = av;
       if (st.a !== R.lastA) { R.lastA = st.a; if (st.a === A.curKey) netSyncTo(p.id); else { NET_QUIET = true; try { for (const q of PROPS.slice()) if (q.owner === p.id) removeProp(q); } finally { NET_QUIET = false; } } }
       const fi = here && st.fi && ITEM_IDS.has(st.fi) ? st.fi : '';
-      if (fi !== R.fi || (fi && R.av !== av)) { if (fi) remHeldMake(R, av, fi); else remHeldClear(R); }
+      if (fi !== R.fi || (fi && (R.av !== av || R.sn !== av.snap))) { if (fi) remHeldMake(R, av, fi); else remHeldClear(R); }
       remKol(R, st, dt, here);
       try { const xi = st.fi && (G.fx.items || []).find(o => o.id === st.fi); if (R.xsIt && R.xsIt !== xi) { try { R.xsIt.netClear && R.xsIt.netClear(R, av); } catch (e) {} R.xsIt = null; }
         if (xi && xi.netAv && here) { R.xsIt = xi; xi.netAv(R, av, st.xs, dt); } else if (R.xsIt) { try { R.xsIt.netClear && R.xsIt.netClear(R, av); } catch (e) {} R.xsIt = null; } } catch (e) { console.warn('ağ eşya', e); }
@@ -2333,7 +2334,7 @@
     const TR = { balta: [0, PI / 2, 0], golf: [0, PI / 2, 0], yay: [0, PI / 2, 0], dart: [0, PI / 2, 0], flut: [0, PI / 2, 0], cekic: [0, PI / 2, 0], miknatis: [PI / 2, 0, 0], olta: [0, 0, -.5], boks: [0, -.6, 0] };
     for (const it of ITEMS) if (TR[it.id]) it.thumbRot = TR[it.id];
     for (let i = 0; i < ITEMS.length; i++) { const r = F.add(ITEMS[i]); if (r) ITEMS[i] = r; }
-    for (const it of ITEMS) ITEM_IDS.add(it.id);
+    for (const it of ITEMS) ITEM_IDS.add(it.id); for (const k of CEKIRDEK) ITEM_IDS.add(k);
     E_IDS = ITEM_IDS;
     /* ---------- 🌐 arkadaşlarda da görünsün: kızak, zıp zıp, drone, uçurtma, yoyo, olta ---------- */
     { const Fi = id => ITEMS.find(o => o.id === id), q3 = v => [r2(v.x), r2(v.y), r2(v.z)];

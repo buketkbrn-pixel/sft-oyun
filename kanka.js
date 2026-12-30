@@ -27,7 +27,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #kkP.on{display:flex}
 #kkP .kh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:800}
 #kkP .kh i{font-style:normal;font-weight:600;font-size:11px;padding:2px 8px;border-radius:9px;background:rgba(255,255,255,.12)}
-#kkP .kh i.ai{background:linear-gradient(135deg,#ff9f43,#ee5a9f)}
+#kkP .kh i.ai{background:linear-gradient(135deg,#e5332a,#ee5a9f)}
 #kkP .kh button{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;width:32px;height:30px;font-size:16px;cursor:pointer}
 #kkM{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
 #kkM .m{max-width:84%;padding:7px 11px;border-radius:14px;line-height:1.35;white-space:pre-wrap;word-wrap:break-word}
@@ -43,9 +43,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #kkF{display:flex;gap:6px;padding:8px 10px 10px}
 #kkT{flex:1;min-width:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 11px;font:15px system-ui;outline:none}
 #kkS{background:linear-gradient(135deg,#5b8cff,#b46bff);border:0;color:#fff;border-radius:12px;padding:0 14px;font-size:18px;cursor:pointer}
-#kkP .kh i.wk{background:linear-gradient(135deg,#10a37f,#0e7490)}#kkP .kh i.lm{background:linear-gradient(135deg,#f59e0b,#ef4444)}#kkP .kh #kkG{margin-left:auto}#kkP .kh #kkX{margin-left:4px}
+#kkP .kh i.wk{background:linear-gradient(135deg,#10a37f,#0e7490)}#kkP .kh i.lm{background:linear-gradient(135deg,#f51b0b,#ef4444)}#kkP .kh #kkG{margin-left:auto}#kkP .kh #kkX{margin-left:4px}
 #kkW{display:none;flex-direction:column;gap:6px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;color:#ccd}#kkW.on{display:flex}#kkW div{display:flex;gap:6px}
-#kkW .lm{flex-wrap:wrap}#kkW .lm button{padding:6px 9px;font-size:12px}#kkW .lm button.on{background:linear-gradient(135deg,#f59e0b,#ef4444);border-color:transparent}#kkW b{color:#fff}#kkLP{color:#9fe0b0;min-height:14px}
+#kkW .lm{flex-wrap:wrap}#kkW .lm button{padding:6px 9px;font-size:12px}#kkW .lm button.on{background:linear-gradient(135deg,#f51b0b,#ef4444);border-color:transparent}#kkW b{color:#fff}#kkLP{color:#9fe0b0;min-height:14px}
 #kkU{flex:1;min-width:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:7px 9px;font:13px system-ui;outline:none}#kkW button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:0 10px;cursor:pointer}
 </style>`);
 document.body.insertAdjacentHTML('beforeend', `<button id="kkBtn" type="button" aria-label="Kanka sohbeti">💬<b>!</b></button>

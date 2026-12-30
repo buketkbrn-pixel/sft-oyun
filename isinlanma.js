@@ -1,4 +1,5 @@
 /* 🌀 S.F.T · isinlanma.js — köydeki "Işınlanma Merkezi": bütün haritaların kapısı tek yapıda.
+   Kolay gidiş: girince asılı harita listesi açılır (dokun, git) · ya da bir kapıya uzaktan bak, V'ye bas.
    Her kapının kendi çerçevesi, kendi yüzeyi ve kendi ara sahnesi vardır. İçi, yapıya yaklaşmadan kurulmaz.
    Oyunun değişkenlerine window.__sftG (G) ile erişir. */
 (() => {
@@ -323,7 +324,7 @@ function dis() {
   G.obstacles.push({ x: X, z: Z, r: 11.6, h: Infinity, top: 15, stand: false, pass: false }); for (const s of [-1, 1]) for (const q of [2.9, 4.1]) G.obstacles.push({ x: X + s * q, z: Z + 14.4, r: .42, h: Infinity, top: 6, stand: false, pass: false });
 }
 const DIS = { g: null }, KAPI = { x: EV.x, z: EV.z + 12.6 };
-const gir = () => { G.teleportTo(KEY, CX, CZ + 8.5, 0, '🌀 ' + tr('Işınlanma Merkezi — gitmek istediğin haritanın kapısından geç'), () => { G.player.position.y = 0; }); };
+const gir = () => { G.teleportTo(KEY, CX, CZ + 8.5, 0, '🌀 ' + tr('Işınlanma Merkezi — listeden seç ya da bir kapıya bakıp V’ye bas'), () => { G.player.position.y = 0; }); };
 const cik = () => { G.teleportTo('hub', KAPI.x, KAPI.z + 4.2, 0, tr('🏡 Köy')); };
 const hub0 = G.XMAP.prompt.hub; G.XMAP.prompt.hub = () => { const p = G.player.position; if (Math.hypot(p.x - KAPI.x, p.z - KAPI.z) < 4.2) return ['V — ' + tr('Işınlanma Merkezi') + '’' + tr('ne gir') + ' 🌀', gir]; return hub0 ? hub0() : null; };
 
@@ -335,7 +336,7 @@ let msY = null; function masaYukle(f) {   // 🌍 Masadaki Dünya'nın dosyalar�
 }
 const HEDEF = { monster: 'arena', zombie: 'arena', skeleton: 'arena', sky: 'hub', macera: 'desert' };
 function git(m) {
-  cool = 2.5; if (m === CIK) return cik();
+  cool = 2.5; if (LS) LS.kap(); if (m === CIK) return cik(); SON = [m.k, ...SON.filter(k => k !== m.k)].slice(0, 6); try { localStorage.setItem('sftIsinSon', JSON.stringify(SON)); } catch (e) {}
   const b = G.admBusy && G.admBusy(); if (b) { G.showMsg(b, 1.6); return; }
   bek = { m, key: HEDEF[m.k] || m.k, t: performance.now() + (m.k === 'maker' || m.k === 'macera' ? 6e5 : 6e4) };
   if (m.k === 'monster' || m.k === 'zombie' || m.k === 'skeleton' || m.k === 'parkour' || m.k === 'royale') G.advTravel(m.k);
@@ -347,7 +348,25 @@ function git(m) {
   else if (m.k === 'sky') G.teleportTo('hub', 3, 12, 0, '☁️ ' + tr('Uçan adalar'), () => { G.islBuild(); const p = G.player.position; p.set(3, 165.3, 12); G.vy = 0; G.onGround = false; });
   else G.tpGo(m.k);
 }
-G.XMAP.prompt[KEY] = () => { if (!yakin) return null; return ['V — ' + yakin.i + ' ' + tr(yakin.a), () => git(yakin)]; };
+G.XMAP.prompt[KEY] = () => { const p = G.player.position; if (Math.hypot(p.x - CX, p.z - CZ) < 6.5) return ['V — 🧺 ' + tr('Harita listesi'), liste]; const m = yakin || bakis; return m ? ['V — ' + m.i + ' ' + tr(m.a), () => git(m)] : null; };
+
+/* ---------- 🧺 harita listesi ve bakışla seçme ---------- */
+let SON = [], LS = null, bakis = null; try { SON = JSON.parse(localStorage.getItem('sftIsinSon') || '[]'); } catch (e) {}
+const GR = [['hep', '🧺', 'Hepsi'], ['sehir', '🏙️', 'Şehir', 'city miami ankara yasam surkent school uni'], ['doga', '🌲', 'Doğa', 'h_ada ice h_dag h_yilbasi desert h_kanyon h_volkan h_magara h_orman h_japon h_antik h_ciftlik atlantis sky'], ['oyun', '🎮', 'Oyun', 'race h_pist parkour royale monster zombie skeleton dungeon quest macera blok'], ['uzak', '🌌', 'Uzak', 'space h_ay masa'], ['yap', '🎨', 'Yapım', 'paint gallery maker blank']], hx = c => '#' + c.toString(16).padStart(6, '0');
+function liste() {
+  if (!LS) {
+    document.head.insertAdjacentHTML('beforeend', `<style>#isnL .ipIc{display:flex;flex-direction:column}#isnL .ust{padding:12px 14px 4px;display:flex;flex-direction:column;gap:10px}#isnL .lis{flex:1;min-height:0;padding:14px 14px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:max-content;gap:18px 10px;align-content:start}#isnL h4{grid-column:1/-1;margin:0 0 -4px;font-size:14px}
+#isnL .kr{position:relative;min-height:92px;padding:8px 8px 9px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;border-radius:4px 4px 12px 12px;background:radial-gradient(circle at 78% 22%,var(--c) 0,transparent 46%),linear-gradient(160deg,var(--b),var(--a) 72%);color:#fff;font-weight:750;font-size:13.5px;line-height:1.15;text-align:left;text-shadow:0 1px 3px #0a1322,0 0 8px rgba(10,19,34,.7);transform-origin:50% -8px;animation:ipSal .6s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--i)*26ms)}
+#isnL .kr::before{content:'';position:absolute;top:-9px;left:50%;width:6px;height:15px;margin-left:-3px;border-radius:2px;background:#d9b98a}#isnL .kr:hover{rotate:1.3deg}#isnL .kr i{font-style:normal;font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px rgba(10,19,34,.5));text-shadow:none}</style>`);
+    let g = 'hep', q = ''; const sd = s => s.toLocaleLowerCase('tr'), kart = (m, i) => `<button class="kr" data-g="${m.k}" style="--a:${hx(m.c[0])};--b:${hx(m.c[1])};--c:${hx(m.c[2])};--i:${Math.min(i, 16)}"><i>${m.i}</i>${tr(m.a)}</button>`;
+    const ciz = () => { const L = LS.ic.querySelector('.lis'), A = q ? SLOT.filter(m => sd(tr(m.a)).includes(q)) : g === 'hep' ? [...MAPS] : MAPS.filter(m => GR.find(x => x[0] === g)[3].split(' ').includes(m.k)), S_ = !q && g === 'hep' ? SON.map(k => MAPS.find(m => m.k === k)).filter(Boolean) : []; L.innerHTML = (S_.length ? `<h4>${tr('Son gittiklerin')}</h4>` + S_.map(kart).join('') + `<h4>${tr('Bütün haritalar')}</h4>` : '') + (A.map((m, i) => kart(m, i + S_.length)).join('') || `<p style="grid-column:1/-1;margin:0;color:var(--ip-s)">${tr('Böyle bir harita yok.')}</p>`); L.scrollTop = 0; };
+    LS = window.__ip.pan({ id: 'isnL', tur: 'yan', sekme: GR.map(x => [x[0], x[1], tr(x[2])]), sec: k => { g = k; q = ''; if (!LS) return; const a = LS.ic.querySelector('input'); if (a) a.value = ''; ciz(); }, ac: () => { if (document.pointerLockElement) document.exitPointerLock(); }, kap: () => { if (!G.touchMode && !G.paused) try { G.tryLock(); } catch (e) {} } });
+    LS.ic.innerHTML = `<div class="ust">${window.__ip.yazi(tr('Nereye gidelim?'), 23)}<input type="text" placeholder="${tr('Harita ara')}"></div><div class="lis ipKay"></div>`; const a = LS.ic.querySelector('input'); a.addEventListener('input', () => { q = sd(a.value.trim()); ciz(); }); a.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = LS.ic.querySelector('.kr'); if (b) b.click(); } });
+    LS.e.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) git(SLOT.find(m => m.k === b.dataset.g)); });
+  }
+  LS.ac('hep');
+}
+const ISR = new T.Group(); { const M = c => new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, opacity: .9 }), h = new T.Mesh(new T.TorusGeometry(2.7, .1, 8, 48).rotateX(PI / 2), M(0xe5332a)); ISR.add(h); for (let i = 0; i < 3; i++) { const o = new T.Mesh(new T.ConeGeometry(.42, .8, 4).rotateX(PI), M(0xe5332a)); o.position.y = 7.4 + i * .8; o.scale.setScalar(1 - i * .2); ISR.add(o); } ISR.visible = false; }   // bakılan kapının işareti
 
 /* ---------- 🎬 ışınlanma ara sahneleri: her haritanın kendi tüneli, bineği, akan nesneleri, duruşu ve sesi ---------- */
 const S = { on: false, t: 0, D: 3.6, m: null, git: null, sc: null, last: 0 }, UB = { t: { value: 0 }, s: { value: 0 }, a: { value: new T.Color() }, b: { value: new T.Color() }, c: { value: new T.Color() }, h: { value: 1 } };
@@ -418,14 +437,15 @@ function ses(m, i) {   // her haritaya ayrı tını: kendi notaları, dalga biç
 function ara(key, f) { const b = bek; bek = null; if (!b || b.key !== key || performance.now() > b.t) return false; G.teleporting = true; try { sahneBas(b.m, f); } catch (e) { console.warn('ara sahne', e); S.on = false; document.body.classList.remove('isinS'); G.teleporting = false; return false; } return true; }
 
 /* ---------- her kare ---------- */
-G.XMAP.area.push(k => { if (k === KEY) { while (!adim(1e4)); G.scene.background.set(0x0d1020); cool = 1; setTimeout(() => { if (G.curKey === KEY) masaYukle(); }, 1500); } if (IC.g) IC.g.visible = k === KEY; yakin = null; });
+G.XMAP.area.push(k => { if (LS) LS.kap(); bakis = null; if (k === KEY) { while (!adim(1e4)); if (!ISR.parent) IC.g.add(ISR); setTimeout(() => { if (G.curKey === KEY && !G.teleporting && !S.on) liste(); }, 900); G.scene.background.set(0x0d1020); cool = 1; setTimeout(() => { if (G.curKey === KEY) masaYukle(); }, 1500); } if (IC.g) IC.g.visible = k === KEY; yakin = null; });
 G.XMAP.tick.push((dt, rdt) => {
   const k = G.curKey, p = G.player.position; if (k !== 'hub' && k !== KEY) return; UT.value += rdt || 0;
   if (k === 'hub') { if (!DIS.g && G.TERR && G.TERR.built) dis(); if (!DIS.g) return; const d = Math.hypot(p.x - EV.x, p.z - EV.z); if (d < 60) adim(4); if (d < 260) { DIS.h.forEach((o, i) => { o.rotation.y += rdt * (.5 + i * .22); o.rotation.x += rdt * .16 * (i % 2 ? -1 : 1); }); DIS.k.rotation.y += rdt; DIS.k.position.y = 18.6 + sin(UT.value * 1.6) * .2; } return; }
   if (IC.dunya) { IC.dunya.rotation.y += rdt * .25; IC.rings.forEach((o, i) => { o.rotation.y += rdt * (.4 + i * .2); o.rotation.x += rdt * .15 * (i % 2 ? -1 : 1); }); }
   const x = p.x - CX, z = p.z - CZ, r = Math.hypot(x, z); cool = Math.max(0, cool - dt); let n = null; if (r > R - 6) { let a = Math.atan2(x, z); if (a < 0) a += TAU; const i = Math.round(a / TAU * SLOT.length) % SLOT.length, m = SLOT[i], dx = x - m.x, dz = z - m.z, u = Math.abs(dx * cos(m.an) - dz * sin(m.an)); if (u < 2.4) n = m; if (dt && u < 1.9 && r > R - .9 && !cool && !G.teleporting) { const q = (R - 3.4) / r; p.x = CX + x * q; p.z = CZ + z * q; git(m); } }
+  { const a = G.yaw + PI, ux = sin(a), uz = cos(a), b = x * ux + z * uz, t = -b + Math.sqrt(Math.max(0, b * b - r * r + R * R)); let q = Math.atan2(x + ux * t, z + uz * t); if (q < 0) q += TAU; bakis = SLOT[Math.round(q / TAU * SLOT.length) % SLOT.length]; const m = n || bakis; ISR.visible = r > 6.5 || !!n; const f = Math.exp(-12 * rdt), h = R - 2.6; ISR.position.x = m.x / R * h + (ISR.position.x - m.x / R * h) * f; ISR.position.z = m.z / R * h + (ISR.position.z - m.z / R * h) * f; ISR.children.forEach((o, i) => { if (i) o.position.y = 7.4 + i * .8 + sin(UT.value * 4 - i * .7) * .22; }); }
   yakin = n; const L = n ? R - .2 : R - 1.6, r2 = Math.hypot(p.x - CX, p.z - CZ); if (r2 > L) { p.x = CX + (p.x - CX) * L / r2; p.z = CZ + (p.z - CZ) * L / r2; }
 });
-window.__isin = { ara, _bas: sahneBas, sahneOn: () => S.on, sahneCiz, S, IC, MAPS, SLOT, git, gir, cik, KEY, CX, CZ, KAPI, cam: c => { const x = c.x - CX, z = c.z - CZ, r = Math.hypot(x, z), L = RW - .8; if (r > L) { c.x = CX + x * L / r; c.z = CZ + z * L / r; } c.y = Math.max(.3, c.y); } };
+window.__isin = { ara, _bas: sahneBas, sahneOn: () => S.on, sahneCiz, S, IC, MAPS, SLOT, git, gir, cik, liste, bakis: () => bakis, KEY, CX, CZ, KAPI, cam: c => { const x = c.x - CX, z = c.z - CZ, r = Math.hypot(x, z), L = RW - .8; if (r > L) { c.x = CX + x * L / r; c.z = CZ + z * L / r; } c.y = Math.max(.3, c.y); } };
 }
 })();

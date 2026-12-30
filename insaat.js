@@ -201,7 +201,8 @@ function init(G) {
   function aimedRec() { const q = aimPoint(90); if (!q) return null; let b = null, bd = 1e9; for (const r of ST.recs) { if (r.own !== 'me') continue; const d = Math.hypot(r.o.x - q.x, r.o.z - q.z); if (d < r.R + 1.5 && d - r.R * .5 < bd) { bd = d - r.R * .5; b = r; } } return b; }
 
   /* =================== 👹 canavarlar =================== */
-  const M_ = { list: [], rem: new Map(), seq: 1, sendT: 0, cnt: 1 }, swing = k => k <= 0 ? 0 : k < .5 ? -2.4 * (k / .5) : -2.4 + 3.2 * ((k - .5) / .5);
+  const M_ = { list: [], rem: new Map(), seq: 1, sendT: 0, cnt: 1, suru: {} },   // suru[g] = { ad, emir }: 🎛️ yönetim merkezinden çağrılan sürüler
+    swing = k => k <= 0 ? 0 : k < .5 ? -2.4 * (k / .5) : -2.4 + 3.2 * ((k - .5) / .5);
   const stickMon = (rig, s = 1) => { rig.stick.visible = true; const g = new T.Group(); g.add(rig.stick); g.scale.setScalar(s); return { g, pose(m, dt, sp) { G.animateStick(rig, dt, { speed: Math.min(4, sp / s), running: false }); if (m.atk > 0) { const a = swing(1 - m.atk / .8); rig.armR.sh.rotation.x = a; rig.armL.sh.rotation.x = a * .8; } if (m.dead) rig.stick.rotation.x = -Math.min(1.5, m.dead * 2.4); } }; };
   const horned = (col, hd, s) => { const rig = G.createStickman(col, hd); rig.noRtx = true; for (const e of rig.head.children) { e.material = new T.MeshBasicMaterial({ color: 0xff1744, toneMapped: false }); e.scale.setScalar(1.7); } const hm = MAT(0x212121); for (const k of [-1, 1]) { const h = new T.Mesh(new T.ConeGeometry(.045, .2, 8), hm); h.position.set(k * .09, .13, 0); h.rotation.z = -k * .45; rig.head.add(h); } rig.stick.traverse(o => { if (o.isMesh) o.castShadow = true; }); return stickMon(rig, s); };
   const partMon = s => { const g = G.PLACEHOLDERS.monster(), p = g.userData.parts; let ph = 0; g.scale.setScalar(s); return { g, pose(m, dt, sp) { ph += dt * (sp / s * 2.2 + .5); const q = Math.sin(ph), a = Math.min(1, sp / s / 4), w = m.atk > 0 ? swing(1 - m.atk / .8) : 0; p.legL.rotation.x = -q * .6 * a; p.legR.rotation.x = q * .6 * a; p.armL.rotation.x = q * .5 * a - .5 + w; p.armR.rotation.x = -q * .5 * a - .5 + w; p.armL.rotation.z = .15; p.armR.rotation.z = -.15; p.torso.rotation.x = .2 + (w ? .2 : 0); p.body.position.y = Math.abs(Math.cos(ph)) * .08 * a; if (m.dead) p.body.rotation.x = -Math.min(1.5, m.dead * 2.4); } }; };
@@ -237,10 +238,10 @@ function init(G) {
   function barTex(m) { const c = document.createElement('canvas'); c.width = 256; c.height = 44; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; m.bc = c; m.bt = t; const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); const w = clamp(m.D.H * .55, 1.3, 26); s.scale.set(w, w * .172, 1); return s; }
   function barDraw(m) { const x = m.bc.getContext('2d'), k = clamp(m.hp / m.max, 0, 1); x.clearRect(0, 0, 256, 44); x.font = 'bold 20px system-ui'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = '#000c'; x.strokeText(m.D.n, 128, 18); x.fillStyle = '#fff'; x.fillText(m.D.n, 128, 18); x.fillStyle = '#0009'; x.fillRect(28, 26, 200, 13); x.fillStyle = k > .5 ? '#59d86b' : k > .25 ? '#ffc53d' : '#ff5252'; x.fillRect(30, 28, 196 * k, 9); m.bt.needsUpdate = true; }
   const MAXM = 80;
-  function monMake(id, x, y, z, own, i, hp) {
-    const D = MON[id]; if (!D) return null; let q; try { q = D.f(); } catch (e) { console.warn('canavar', id, e); return null; }
-    const h = new T.Group(); if (q.g.parent) q.g.parent.remove(q.g); q.g.position.set(0, 0, 0); h.add(q.g); h.position.set(x, y, z); G.scene.add(h);
-    const m = { id, D, q, h, pos: h.position, hp: hp || D.hp, max: D.hp, i: i || M_.seq++, own, st: 'chase', cd: 1 + Math.random(), atk: 0, hurt: 0, dead: 0, sp: 0, yaw: Math.atan2(P().x - x, P().z - z), kb: V3(), px: { insHit: null, state: 'chase', hp: 1, barT: 0, aggroT: 0, holder: h, body: q.g, vel: V3() } };
+  function monMake(id, x, y, z, own, i, hp, o) {   // o: { s: boy, c: can, v: hız, h: hasar (hepsi kat), b: boss, g: sürü, mx: toplam can }
+    let D = MON[id]; if (!D) return null; if (o) { const s = clamp(+o.s || 1, .15, 8); D = Object.assign({}, D, { k: s, H: D.H * s, R: D.R * s, fly: D.fly ? D.fly * Math.sqrt(s) : 0, far: D.far && D.far * s, hp: o.mx || Math.max(1, Math.round(D.hp * (o.c || 1))), sp: D.sp * (o.v || 1), d: Math.round(D.d * (o.h ?? 1)), n: (o.b ? '👑 ' : '') + D.n }); } let q; try { q = D.f(); } catch (e) { console.warn('canavar', id, e); return null; }
+    const h = new T.Group(); if (q.g.parent) q.g.parent.remove(q.g); q.g.position.set(0, 0, 0); if (D.k && D.k !== 1) { const w = new T.Group(); w.scale.setScalar(D.k); w.add(q.g); h.add(w); } else h.add(q.g); h.position.set(x, y, z); G.scene.add(h);
+    const m = { id, D, q, h, pos: h.position, hp: hp || D.hp, max: D.hp, i: i || M_.seq++, own, st: 'chase', cd: 1 + Math.random(), atk: 0, hurt: 0, dead: 0, sp: 0, g: o && o.g, boss: !!(o && o.b), yaw: Math.atan2(P().x - x, P().z - z), kb: V3(), px: { insHit: null, state: 'chase', hp: 1, barT: 0, aggroT: 0, holder: h, body: q.g, vel: V3() } };
     m.px.insHit = (d, dir) => hitMon(m, d, dir); m.bar = barTex(m); m.bar.position.y = D.H + (D.fly || 0) * 0 + clamp(D.H * .08, .3, 8); h.add(m.bar); barDraw(m); return m;
   }
   function monSpawn(id, n = 1) {
@@ -251,9 +252,9 @@ function init(G) {
   }
   function monDel(m, L) { G.scene.remove(m.h); m.bar.material.map.dispose(); m.bar.material.dispose(); const i = L ? L.indexOf(m) : -1; if (i >= 0) L.splice(i, 1); m.gone = true; }
   function monClear(send) { for (const m of M_.list.slice()) monDel(m); M_.list.length = 0; for (const R of M_.rem.values()) for (const m of R.values()) monDel(m); M_.rem.clear(); if (send) netSend({ k: 'm', a: G.curKey, L: [] }); }
-  function hitMon(m, d, dir) {   // kendi canavarımız: hasar; arkadaşınki: ona bildir
+  function hitMon(m, d, dir, kim) {   // kendi canavarımız: hasar; arkadaşınki: ona bildir
     if (m.dead || m.gone) return; m.hurt = .15; if (m.own !== 'me') { netSend({ k: 'mh', to: m.own, i: m.i, d: Math.round(d), x: dir ? r2(dir.x) : 0, z: dir ? r2(dir.z) : 0 }); return; }
-    m.hp -= d; barDraw(m); if (dir && m.D.R < 2) m.kb.set(dir.x, 0, dir.z).multiplyScalar(Math.min(7, 2 + d * .08)); if (m.hp <= 0) { m.dead = .001; m.px.state = 'dead'; m.bar.visible = false; snd('monster', { gain: .6 }); try { G.progAdd(Math.round(clamp(m.max / 6, 5, 500)), m.pos.clone().setY(m.pos.y + Math.min(20, m.D.H))); } catch (e) {} }
+    m.hp -= d; barDraw(m); if (dir && m.D.R < 2) m.kb.set(dir.x, 0, dir.z).multiplyScalar(Math.min(7, 2 + d * .08)); if (m.hp <= 0) { m.dead = .001; m.px.state = 'dead'; m.bar.visible = false; snd('monster', { gain: .6 }); if (kim !== 'mon') try { G.progAdd(Math.round(clamp(m.max / 6, 5, 500)), m.pos.clone().setY(m.pos.y + Math.min(20, m.D.H))); } catch (e) {} }
   }
   const allMon = () => { const L = M_.list.slice(); for (const R of M_.rem.values()) L.push(...R.values()); return L.filter(m => !m.dead && !m.gone && m.h.visible); };
   const base = m => m.pos.y - (m.lift || 0);
@@ -269,19 +270,25 @@ function init(G) {
     if (m.dead) { m.dead += dt; m.q.pose(m, dt, 0); if (m.dead > 1.6) q.y -= dt * D.H * .5; if (m.dead > 3.6) monDel(m, M_.list); return; }
     if (m.px.__frz > 0 || m.__frz > 0) { m.q.pose(m, 0, 0); return; }
     // hedef: en yakın oyuncu ya da bot
-    let tx = P().x, ty = P().y, tz = P().z, kind = G.dead ? null : 'me', bd = G.dead ? 1e9 : Math.hypot(tx - q.x, tz - q.z), who = null;
+    let tx = P().x, ty = P().y, tz = P().z, kind = G.dead ? null : 'me', bd = G.dead ? 1e9 : Math.hypot(tx - q.x, tz - q.z), who = null; const em = m.g && M_.suru[m.g] ? M_.suru[m.g].emir : 'saldir';
+    if (em !== 'saldir') {   // 🎛️ sürüye verilen emir
+      PL_ = []; BT = null; kind = em === 'gel' || em === 'koru' || em === 'kac' ? em : null; bd = Math.hypot(tx - q.x, tz - q.z);
+      if (em === 'koru' || em === 'kavga') { let b = em === 'koru' ? 45 : 1e9; for (const o of M_.list) { if (o === m || o.dead) continue; const e2 = o.g && M_.suru[o.g] ? M_.suru[o.g].emir : 'saldir'; if (em === 'koru' && e2 !== 'saldir' && e2 !== 'kavga') continue; const d = Math.hypot(o.pos.x - q.x, o.pos.z - q.z) - o.D.R; if (d < b) { b = d; who = o; } } if (who) { kind = 'mon'; tx = who.pos.x; ty = base(who); tz = who.pos.z; bd = b; } }
+      if (em === 'dans') { m.yaw += dt * 2.6; m.zip = Math.abs(Math.sin(now() * 5 + m.i)) * Math.min(1.2, D.H * .14); }
+    } if (em !== 'dans') m.zip = 0;
     for (const [id, p] of PL_) { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; tx = p.x; ty = p.y; tz = p.z; kind = 'pl'; who = id; } }
     if (BT) for (const b of BT) { if (b.down || b.dead || !b.v) continue; const d = Math.hypot(b.pos.x - q.x, b.pos.z - q.z); if (d < bd * .9) { bd = d; tx = b.pos.x; ty = b.pos.y; tz = b.pos.z; kind = 'bot'; who = b; } }
-    const reach = D.R + 1 + D.H * .06; if (kind) { const w = Math.atan2(tx - q.x, tz - q.z); m.yaw += G.wrapAng(w - m.yaw) * Math.min(1, dt * (D.R > 2 ? 2.2 : 6)); }
-    if (kind && bd > reach && !(m.atk > 0)) { sp = D.sp; const sl = 1; q.x += Math.sin(m.yaw) * sp * dt * sl; q.z += Math.cos(m.yaw) * sp * dt * sl; }
+    const reach = D.R + 1 + D.H * .06; if (kind) { const w = Math.atan2(tx - q.x, tz - q.z) + (kind === 'kac' ? PI : 0); m.yaw += G.wrapAng(w - m.yaw) * Math.min(1, dt * (D.R > 2 ? 2.2 : 6)); }
+    const dur = kind === 'gel' || kind === 'koru' ? reach + 2.5 + (m.i % 5) * D.R : reach;
+    if (kind && (kind === 'kac' ? bd < 60 : bd > dur) && !(m.atk > 0)) { sp = D.sp * (kind === 'gel' && bd > 14 ? 2 : 1); const sl = 1; q.x += Math.sin(m.yaw) * sp * dt * sl; q.z += Math.cos(m.yaw) * sp * dt * sl; }
     q.x += m.kb.x * dt; q.z += m.kb.z * dt; m.kb.multiplyScalar(Math.exp(-5 * dt));
     for (const o of M_.list) if (o !== m && !o.dead) { const dx = q.x - o.pos.x, dz = q.z - o.pos.z, d = Math.hypot(dx, dz), w = m.D.R + o.D.R; if (d < w && d > .01 && m.D.R <= o.D.R) { q.x += dx / d * (w - d) * .5; q.z += dz / d * (w - d) * .5; } }
     if (D.R < 1.4 && !D.fly) G.collideObstacles(q, D.R); else if (!D.far) { const A = G.curArea; if (A && !A.box && A.r) { const ax = q.x - A.cx, az = q.z - A.cz, l = Math.hypot(ax, az); if (l > A.r) { q.x = A.cx + ax * A.r / l; q.z = A.cz + az * A.r / l; } } }
     const g = D.R > 2 ? (() => { try { return G.terrH(q.x, q.z) || gnd(q.x, q.z, q.y + 3); } catch (e) { return gnd(q.x, q.z, q.y + 3); } })() : gnd(q.x, q.z, base(m) + 1); m.lift = D.fly ? D.fly + Math.sin(now() * 1.7 + m.i) * .3 : 0;
-    const wy = g + m.lift; q.y += clamp(wy - q.y, -12 * dt, 14 * dt); if (Math.abs(wy - q.y) > 30) q.y = wy;
-    if (kind && bd <= reach + .6 && m.cd <= 0 && Math.abs(ty - base(m)) < D.H + 2) { m.cd = 1.5 + Math.random() * .8; m.atk = .8; m.hitT = .42; }
+    const wy = g + m.lift + (m.zip || 0); q.y += clamp(wy - q.y, -12 * dt, 14 * dt); if (Math.abs(wy - q.y) > 30) q.y = wy;
+    if (kind && kind !== 'gel' && kind !== 'koru' && kind !== 'kac' && bd <= reach + .6 && m.cd <= 0 && Math.abs(ty - base(m)) < D.H + 2) { m.cd = 1.5 + Math.random() * .8; m.atk = .8; m.hitT = .42; }
     if (m.hitT > 0 && (m.hitT -= dt) <= 0) {
-      const dx = tx - q.x, dz = tz - q.z, l = Math.hypot(dx, dz) || 1; if (l < reach + 1.6) { if (kind === 'me') G.damagePlayer(D.d, V3(dx / l, 0, dz / l)); else if (kind === 'pl') netSend({ k: 'ma', to: who, d: D.d, x: r2(dx / l), z: r2(dz / l) }); else if (kind === 'bot') try { window.__bots.hurtBot(who, D.d); } catch (e) {} }
+      const dx = tx - q.x, dz = tz - q.z, l = Math.hypot(dx, dz) || 1; if (l < reach + 1.6) { if (kind === 'me') G.damagePlayer(D.d, V3(dx / l, 0, dz / l)); else if (kind === 'pl') netSend({ k: 'ma', to: who, d: D.d, x: r2(dx / l), z: r2(dz / l) }); else if (kind === 'mon') { if (!who.dead) hitMon(who, D.d * 1.8, { x: dx / l, y: 0, z: dz / l }, 'mon'); } else if (kind === 'bot') try { window.__bots.hurtBot(who, D.d); } catch (e) {} }
       if (D.H > 8) { snd('slam', { gain: .6 }); G.shake = Math.max(G.shake, clamp(.9 - bd / 60, 0, .7)); for (let i = 0; i < 24; i++) G.spawnDust(q.x + Math.sin(m.yaw) * D.R + rnd(-2, 2), g + .3, q.z + Math.cos(m.yaw) * D.R + rnd(-2, 2), 2, 2.4, 0, 0, 0x8a7a6a); }
     }
     m.sp = sp; m.h.rotation.y = m.yaw; m.q.pose(m, dt, sp);
@@ -306,7 +313,7 @@ function init(G) {
     else if (m.k === 'L') { const L = (m.L || []).slice(0, LIM).map(cleanO).filter(Boolean), S = new Set(L.map(o => o.i)); F.L[a] = L; F.v[a] = m.v; if (here) { for (const r of ST.recs.slice()) if (r.own === f && !S.has(r.o.i)) recDel(r); for (const o of L) add(o); } }
     else if (m.k === 'm') {   // arkadaşın canavarları
       let R = M_.rem.get(f); if (!here) { if (R) { for (const q of R.values()) monDel(q); M_.rem.delete(f); } return; } if (!R) M_.rem.set(f, R = new Map()); const seen = new Set(), L = m.L || [];
-      for (const [i, id, x, y, z, w, hp, at] of L.slice(0, MAXM)) { seen.add(i); let q = R.get(i); if (!q) { q = monMake(id, x, y, z, f, i, hp); if (!q) continue; R.set(i, q); q.tp = V3(x, y, z); } q.tp.set(x, y, z); q.ty = w; q.seen = now(); if (at && !(q.atk > 0)) q.atk = .8; if (hp !== q.hp) { q.hp = hp; barDraw(q); if (hp <= 0 && !q.dead) { q.dead = .001; q.bar.visible = false; } } }
+      for (const [i, id, x, y, z, w, hp, at, bo, mx, bs] of L.slice(0, MAXM)) { seen.add(i); let q = R.get(i); if (!q) { q = monMake(id, x, y, z, f, i, hp, bo ? { s: bo, mx: +mx || 0, b: bs } : null); if (!q) continue; R.set(i, q); q.tp = V3(x, y, z); } q.tp.set(x, y, z); q.ty = w; q.seen = now(); if (at && !(q.atk > 0)) q.atk = .8; if (hp !== q.hp) { q.hp = hp; barDraw(q); if (hp <= 0 && !q.dead) { q.dead = .001; q.bar.visible = false; } } }
       if (!m.pt) for (const [i, q] of R) if (!seen.has(i) && !q.dead) { monDel(q); R.delete(i); }
     }
     else if (m.k === 'mh') { const q = M_.list.find(o => o.i === m.i); if (q) hitMon(q, clamp(+m.d || 0, 0, 2000), { x: +m.x || 0, y: 0, z: +m.z || 0 }); }
@@ -316,7 +323,7 @@ function init(G) {
   function netTick(dt) {
     if (!net()) { if (FR.size) { for (const r of ST.recs.slice()) if (r.own !== 'me') recDel(r); FR.clear(); } return; }
     hashT -= dt; if (hashT <= 0) { hashT = 4; if ((ST.mine[G.curKey] || []).length) netSend({ k: 'h', a: G.curKey, v: ST.ver }); for (const id of [...FR.keys()]) if (!G.MP.players[id]) { for (const r of ST.recs.slice()) if (r.own === id) recDel(r); FR.delete(id); } }
-    M_.sendT -= dt; if (M_.sendT <= 0) { M_.sendT = .22; if (M_.list.length || M_.had) { M_.had = M_.list.length > 0; netSend({ k: 'm', a: G.curKey, L: M_.list.map(m => [m.i, m.id, r2(m.pos.x), r2(m.pos.y), r2(m.pos.z), r2(m.yaw), Math.max(0, Math.round(m.hp)), m.atk > .5 ? 1 : 0]) }); } }
+    M_.sendT -= dt; if (M_.sendT <= 0) { M_.sendT = .22; if (M_.list.length || M_.had) { M_.had = M_.list.length > 0; netSend({ k: 'm', a: G.curKey, L: M_.list.map(m => [m.i, m.id, r2(m.pos.x), r2(m.pos.y), r2(m.pos.z), r2(m.yaw), Math.max(0, Math.round(m.hp)), m.atk > .5 ? 1 : 0, m.D.k || 1, m.max, m.boss ? 1 : 0]) }); } }
   }
 
   /* =================== 🖥️ arayüz =================== */
@@ -392,6 +399,6 @@ function init(G) {
     monTick(dt); netTick(dt);
   }
   G.fx.onTick(dt => { if (bad > 20 || !(dt > 0)) return; try { tick(Math.min(dt, .1)); bad = 0; } catch (e) { if (!bad++) console.error('insaat', e); } });
-  window.__ins = { ST, PL, M: M_, MON, FN, BR, PK, TABS, listOf, defOf, buildOf, sizeOf, packLoad, setDim, SEATS, place: placeStart, put: put1, act, end: placeEnd, placeObj, removeOwn, spawn: monSpawn, clear: monClear, monMake, targets, punch, ray, ground, get gOn() { return ST.ramps.length > 0; }, proxies: () => allMon().map(m => m.px), net: onNet, send: netSend, UI, render, thumb, thumbLoad, thumbSt: () => TH.st, monAdd: (id, x, y, z) => { const m = M_.list.length < MAXM && monMake(id, x, y, z, 'me'); if (m) { M_.list.push(m); M_.sendT = 0; } return m; } };
+  window.__ins = { ST, PL, M: M_, MON, FN, BR, PK, TABS, listOf, defOf, buildOf, sizeOf, packLoad, setDim, SEATS, place: placeStart, put: put1, act, end: placeEnd, placeObj, removeOwn, spawn: monSpawn, clear: monClear, monMake, targets, punch, ray, ground, get gOn() { return ST.ramps.length > 0; }, proxies: () => allMon().map(m => m.px), net: onNet, send: netSend, UI, render, thumb, thumbLoad, thumbSt: () => TH.st, MAXM, gnd, outdoor, aimPoint, monDel: m => monDel(m, M_.list), monHit: hitMon, monAll: allMon, monAdd: (id, x, y, z, o) => { const m = M_.list.length < MAXM && monMake(id, x, y, z, 'me', 0, 0, o); if (m) { M_.list.push(m); M_.sendT = 0; } return m; } };
 }
 })();

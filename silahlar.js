@@ -17,7 +17,7 @@
 'use strict';
 const boot = () => {
   const G = window.__sftG, E = window.__sftEsya;
-  if (!G || !G.fx || !G.THREE || !G.scene || !E || !E.H) return setTimeout(boot, 400);
+  if (!G || !G.fx || !G.THREE || !G.scene || !E || !E.H || !window.__sil3) return setTimeout(boot, 400);
   try { init(G, E); } catch (e) { console.error('silahlar.js', e); }
 };
 boot();
@@ -119,7 +119,7 @@ function init(G, E) {
   /* ---------- 🖥️ nişangâh, ısı çubuğu, telefon için sağ tık düğmesi ---------- */
   const st = document.createElement('style');
   st.textContent = `#slX{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid rgba(255,255,255,.9);border-radius:50%;z-index:6;pointer-events:none;display:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-#slX:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#ff7a1a;border-radius:50%}#slX.on{border-color:#ff9a3a;transform:scale(1.15)}
+#slX:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#e5332a;border-radius:50%}#slX.on{border-color:#e5332a;transform:scale(1.15)}
 #slHeat{position:fixed;left:50%;top:calc(50% + 22px);width:70px;height:6px;margin-left:-35px;background:rgba(0,0,0,.45);border-radius:4px;z-index:6;pointer-events:none;display:none;overflow:hidden}#slHeat i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4dd6ff,#ffd166,#ff4d4d)}
 #slAlt{position:fixed;right:calc(12px + env(safe-area-inset-right));top:30%;width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:rgba(120,60,200,.6);color:#fff;font:800 11px system-ui,sans-serif;z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none}#slAlt.on{background:rgba(200,140,255,.75)}`;
   document.head.appendChild(st);
@@ -271,14 +271,7 @@ function init(G, E) {
   const ICE = new T.MeshStandardMaterial({ color: 0xcfefff, transparent: true, opacity: .55, roughness: .08, metalness: .1, emissive: 0x3a8fc0, emissiveIntensity: .35, depthWrite: false });
   const ICE2 = new T.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: .8, roughness: .12, emissive: 0x2a7fb0, emissiveIntensity: .3, flatShading: true });
   const boltModel = () => Gp(Cy(.008, .008, .4, 0xbfeaff, 0, 0, 0, 0, 0, 0, glow(0x5fc8ff, 1.2)), Co(.02, .07, 0xe8fbff, 0, .23, 0, 0, 0, 0, glow(0x8fe3ff, 2)), Bx(.03, .05, .002, 0x8fe3ff, 0, -.18, 0, 0, 0, 0, glow(0x5fc8ff, 1)), Bx(.002, .05, .03, 0x8fe3ff, 0, -.18, 0, 0, 0, 0, glow(0x5fc8ff, 1)));
-  const xbowModel = () => {
-    const g = Gp(Bx(.05, .06, .42, 0x2c3e55, 0, .04, .06, 0, 0, 0, MATTE), Bx(.04, .1, .05, DARK, 0, -.02, -.02, -.3, 0, 0, MATTE), Bx(.045, .07, .16, 0x2c3e55, 0, .02, -.2, 0, 0, 0, MATTE),
-      Bx(.01, .015, .36, ORANGE, 0, .075, .08, 0, 0, 0, GLOSS));
-    for (const s of [-1, 1]) { g.add(Bx(.26, .025, .03, 0x9fdcff, s * .13, .07, .27, 0, s * -.35, 0, glow(0x4fb8ff, .6))); g.add(Sp(.016, 0xe8fbff, s * .25, .07, .2, 1, 1, 1, glow(0x8fe3ff, 2))); }
-    g.add(Bx(.48, .004, .004, 0xffffff, 0, .07, .17, 0, 0, 0, MATTE));
-    const b = boltModel(); b.rotation.x = PI / 2; b.position.set(0, .085, .2); g.add(b); g.userData.bolt = b;
-    const tip = new T.Object3D(); tip.position.set(0, .085, .42); g.add(tip); g.userData.tip = tip; return g;
-  };
+  const xbowModel = () => { const g = window.__sil3.arbalet(), b = boltModel(); b.rotation.x = PI / 2; b.position.set(0, .085, .2); g.userData.ic.add(b); g.userData.bolt = b; return g; };
   const FROZEN = [];
   function freezeNpc(n) {
     if (FROZEN.some(f => f.n === n)) return; const blk = new T.Mesh(GEO.box, ICE); blk.scale.set(1.1, 2.15, 1.1); A.scene.add(blk);
@@ -326,12 +319,7 @@ function init(G, E) {
     tick(dt) { this.cd = (this.cd || 0) - dt; this.cd2 = (this.cd2 || 0) - dt; if (this.held) { this.auto -= dt; if (this.auto <= 0) { this.auto = .45; this.fire(); } } } });
 
   /* ======================= 🌪️ HAVA TOPU ======================= */
-  const airModel = () => {
-    const g = Gp(Cy(.055, .055, .26, 0x3d8fb8, 0, .06, .02, PI / 2, 0, 0, GLOSS), Sp(.07, 0xd9e2ea, 0, .06, -.15, 1, 1, 1.1, MET), Bx(.035, .1, .05, DARK, 0, -.03, -.03, -.3, 0, 0, MATTE),
-      Cy(.12, .06, .14, 0xe8eef3, 0, .06, .21, PI / 2, 0, 0, GLOSS), To(.12, .01, ORANGE, 0, .06, .28, 0, 0, 0, GLOSS), To(.055, .008, ORANGE, 0, .06, -.04, 0, 0, 0, GLOSS));
-    const fan = new T.Group(); fan.position.set(0, .06, .2); for (let i = 0; i < 5; i++) { const b = Bx(.085, .016, .004, DARK, 0, 0, 0, 0, 0, i / 5 * TAU, MATTE); b.position.set(Math.cos(i / 5 * TAU) * .045, Math.sin(i / 5 * TAU) * .045, 0); b.rotation.set(.5, 0, i / 5 * TAU); fan.add(b); } g.add(fan); g.userData.fan = fan;
-    const tip = new T.Object3D(); tip.position.set(0, .06, .3); g.add(tip); g.userData.tip = tip; return g;
-  };
+  const airModel = window.__sil3.hava;
   function vortexVisual(p, d) { const m = new T.Mesh(GEO.tor, own(addM(0xeaf6ff, .7))); m.position.copy(p); m.lookAt(p.clone().add(d)); const S = { p: m.position, d: d.clone() };
     fx(m, .8, (f, dt, k) => { S.p.addScaledVector(S.d, 38 * dt); const s = .5 + k * 1.9; m.scale.set(s, s, s); m.rotateZ(dt * 9); m.material.opacity = .7 * (1 - k); }); return S; }
   add({ id: 'havatopu', name: 'Hava Topu', icon: '🌪️', desc: 'Hava halkası fırlatır: önündeki insanları (zararsız), topları, canavarları uzağa iter, devleri sendeletir. Sağ tık / R: kendini baktığın yönün tersine fırlat — aşağı bakarsan havalanırsın.',
@@ -474,15 +462,7 @@ function init(G, E) {
 
   /* ======================= 🔆 IŞIN TÜFEĞİ ======================= */
   const BEAM_C = addM(0xffffff, 1), BEAM_G = addM(0x4dd6ff, .45);
-  const beamModel = () => {
-    const finM = new T.MeshStandardMaterial({ color: 0x4a5462, roughness: .4, metalness: .6, emissive: 0x4dd6ff, emissiveIntensity: .3 });
-    const g = Gp(Bx(.05, .07, .3, 0xe8edf2, 0, .05, .03, 0, 0, 0, GLOSS), Bx(.04, .1, .05, DARK, 0, -.02, -.03, -.3, 0, 0, MATTE), Bx(.045, .06, .14, DARK, 0, .04, -.17, 0, 0, 0, MATTE),
-      Cy(.016, .016, .22, 0x2b3440, 0, .06, .28, PI / 2, 0, 0, MET), Cy(.03, .022, .05, 0xe8edf2, 0, .06, .4, PI / 2, 0, 0, GLOSS), Bx(.012, .012, .22, ORANGE, .027, .06, .05, 0, 0, 0, GLOSS));
-    for (let i = 0; i < 3; i++) g.add(To(.022, .005, 0x9fe8ff, 0, .06, .2 + i * .05, 0, 0, 0, glow(0x4dd6ff, 2)));
-    for (let i = 0; i < 4; i++) { const f = new T.Mesh(new T.BoxGeometry(.075, .004, .05), finM); f.position.set(0, .1 + i * .012, .02); g.add(f); }
-    g.add(Bx(.02, .03, .08, DARK, 0, .1 + .06, .0, 0, 0, 0, MATTE)); const lens = Sp(.018, 0xdffbff, 0, .06, .43, 1, 1, .5, glow(0x4dd6ff, 3)); g.add(lens);
-    const tip = new T.Object3D(); tip.position.set(0, .06, .45); g.add(tip); g.userData.tip = tip; g.userData.fin = finM; g.userData.lens = lens; return g;
-  };
+  const beamModel = window.__sil3.isin;
   add({ id: 'isintufek', name: 'Işın Tüfeği', icon: '🔆', desc: 'Basılı tut: sürekli ışın — duvardan bir kez yansır, canavarları eritir, insanların gözünü kamaştırır (sersemler, zarar yok). Isınır: aşırı ısınınca soğuması beklenir. Sağ tık / R: her şeyi delen şarjlı atış.',
     build() { return beamModel(); }, arms(ap) { return aimArm(ap, 18); },
     on() { eqOn(this, 'ŞARJ'); heat.style.display = 'block'; this.heat = this.heat || 0; this.B = this.B || {}; }, off() { eqOff(this); this.stopBeam(); },
@@ -532,11 +512,7 @@ function init(G, E) {
   /* ======================= 🎆 HAVAİ FİŞEK ATAR ======================= */
   const rocketModel = (c) => Gp(Cy(.035, .035, .3, c, 0, 0, 0, 0, 0, 0, GLOSS), Co(.035, .1, 0xffffff, 0, .2, 0, 0, 0, 0, GLOSS), Cy(.036, .036, .03, 0xffd166, 0, .08, 0, 0, 0, 0, GLOSS),
     Bx(.11, .06, .006, 0xffd166, 0, -.14, 0, 0, 0, 0, MATTE), Bx(.006, .06, .11, 0xffd166, 0, -.14, 0, 0, 0, 0, MATTE));
-  const fwModel = () => {
-    const g = Gp(Bx(.04, .1, .05, DARK, 0, -.03, -.03, -.3, 0, 0, MATTE), Bx(.13, .03, .3, NAVY, 0, .04, .02, 0, 0, 0, MATTE));
-    const cs = [0xe63946, 0xffd166, 0x2f80ed]; for (let i = 0; i < 3; i++) { const x = (i - 1) * .042; g.add(Cy(.02, .02, .42, cs[i], x, .085, .08, PI / 2, 0, 0, GLOSS), To(.02, .004, 0xffffff, x, .085, .29, 0, 0, 0, GLOSS), To(.02, .004, 0xffffff, x, .085, -.06, 0, 0, 0, GLOSS)); }
-    g.add(Bx(.015, .04, .03, ORANGE, 0, .13, .2, 0, 0, 0, GLOSS)); const tip = new T.Object3D(); tip.position.set(0, .085, .3); g.add(tip); g.userData.tip = tip; return g;
-  };
+  const fwModel = window.__sil3.fisek;
   function pickTarget(o, d) {   // önündeki 25°lik konide en iyi hedef: canavar > Taş Dev > taş devin ensesi > insan
     let best = null, bs = -1; const C = Math.cos(25 * PI / 180);
     const cand = (p, w, ref) => { tv.subVectors(p, o); const L = tv.length(); if (L < 2 || L > 95) return; const c = tv.dot(d) / L; if (c < C) return; const s = c * w - L * .002; if (s > bs) { bs = s; best = { p: p.clone(), ref }; } };
@@ -581,15 +557,22 @@ function init(G, E) {
   scope.innerHTML = '<i class="h"></i><i class="v"></i><i class="c"></i>';
   { const s2 = document.createElement('style'); s2.textContent = '#slScope{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) 34vmin,rgba(0,0,0,.92) 35vmin)}#slScope i{position:absolute;background:rgba(10,10,10,.9)}#slScope .h{left:calc(50% - 34vmin);width:68vmin;top:50%;height:2px;margin-top:-1px}#slScope .v{top:calc(50% - 34vmin);height:68vmin;left:50%;width:2px;margin-left:-1px}#slScope .c{left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b3b}#slAmmo{position:fixed;left:50%;top:calc(50% + 34px);transform:translateX(-50%);z-index:6;pointer-events:none;font:800 12px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;display:none;white-space:nowrap}'; document.head.appendChild(s2); }
   document.body.appendChild(scope); const ammo = document.createElement('div'); ammo.id = 'slAmmo'; document.body.appendChild(ammo);
+  const S3 = window.__sil3;   // 🔩 ayrıntılı modeller (silah3d.js)
   const GM = { gun: mat(0x2b3038, { roughness: .35, metalness: .55 }), dark: mat(0x16191e, { roughness: .5, metalness: .4 }), wood: mat(0x7a4b2a, { roughness: .7 }), grip: mat(0x2a2420, { roughness: .9 }), steel: mat(0xc7ced6, { roughness: .25, metalness: .8 }), org: mat(ORANGE, { roughness: .35 }) };
   const tipObj = (g, x, y, z) => { const t = new T.Object3D(); t.position.set(x, y, z); g.add(t); g.userData.tip = t; return g; };
   // ortak: tetik hissi, namlu ışığı, kovan, iz, isabet
-  function muzzleFx(it, c = 0xffd27a, big = 1) { const p = tipOf(it, V3()); flash(p, c, 3 * big, .06, 8 * big); for (let i = 0; i < 4 * big; i++) bit(p.x, p.y, p.z, rnd(-1, 1), rnd(-.5, 1), rnd(-1, 1), { c: 0xfff1a8, s: .03 * big, g: 0, life: .06, glow: 3 }); return p; }
+  function muzzleFx(it, c = 0xffd27a, big = 1) { const p = tipOf(it, V3()); flash(p, c, 3 * big, .06, 8 * big); for (let i = 0; i < 4 * big; i++) bit(p.x, p.y, p.z, rnd(-1, 1), rnd(-.5, 1), rnd(-1, 1), { c: 0xfff1a8, s: .03 * big, g: 0, life: .06, glow: 3 }); alevAt(it, c, big); if (Math.random() < .5 * big) { const f = aim(V3()); bit(p.x, p.y, p.z, f.x * 1.4 + rnd(-.2, .2), .5, f.z * 1.4 + rnd(-.2, .2), { c: 0x9aa3ad, s: .016 * Math.min(1.6, big), g: -.6, drag: 2, life: .4, grow: 1.8 }); } return p; }
+  // ✴️ namlu alevi: ağızda bir an parlayan yıldız · 🕳️ duvarda kalan mermi izi (en çok 48)
+  const ALV = new T.Group(); { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32); for (let i = 0; i < 9; i++) { g.rotate(TAU / 9); const q = g.createLinearGradient(0, 0, 0, 30); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(-5, 0); g.lineTo(0, i % 2 ? 31 : 20); g.lineTo(5, 0); g.fill(); } const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }), q = new T.PlaneGeometry(1, 1); ALV.add(new T.Mesh(q, m)); for (const a of [0, PI / 2]) { const o = new T.Mesh(q, m); o.rotation.set(0, PI / 2, a, 'ZYX'); o.position.z = .4; o.scale.set(1.5, .7, 1); ALV.add(o); } ALV.visible = false; } let alvT = 0;
+  function alevAt(it, c, big) { const t = it.model && it.model.userData.tip; if (!t) return; t.add(ALV); ALV.visible = true; ALV.rotation.z = rnd(0, TAU); ALV.scale.setScalar(.2 * Math.min(2, big) * rnd(.8, 1.2)); ALV.children[0].material.color.set(c).lerp(new T.Color(0xffffff), .4); alvT = .045; }
+  const IZ = { m: null, n: 0 }, _iz = new T.Object3D();
+  function iz(p, n, big = 1) { if (!IZ.m) { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), q = g.createRadialGradient(16, 16, 1, 16, 16, 15); q.addColorStop(0, 'rgba(8,8,10,1)'); q.addColorStop(.32, 'rgba(14,14,16,.95)'); q.addColorStop(.42, 'rgba(120,116,108,.6)'); q.addColorStop(1, 'rgba(120,116,108,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32); IZ.m = new T.InstancedMesh(new T.PlaneGeometry(.16, .16), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), 48); IZ.m.count = 0; IZ.m.frustumCulled = false; A.scene.add(IZ.m); } _iz.position.copy(p).addScaledVector(n, .012); _iz.lookAt(_iz.position.x + n.x, _iz.position.y + n.y, _iz.position.z + n.z); _iz.scale.setScalar(big * rnd(.8, 1.2)); _iz.updateMatrix(); IZ.m.setMatrixAt(IZ.n % 48, _iz.matrix); IZ.n++; IZ.m.count = Math.min(48, IZ.n); IZ.m.instanceMatrix.needsUpdate = true; }
   function shell(it, c = 0xd4a537) { const p = hand(V3()); const f = aim(V3()); bit(p.x, p.y + .1, p.z, -f.z * 2 + rnd(-.5, .5), 2.5, f.x * 2 + rnd(-.5, .5), { c, s: .02, geo: 'b', g: 14, life: .8, floor: true, spin: 10 }); }
   let trN = 0;
   function tracer(a, b, c = 0xfff1a8, w = .02, dur = .07) { const m = segMesh(a, b, w, own(addM(c, .9))); fx(m, dur, (f, dt, k) => { m.material.opacity = .9 * (1 - k); }); if (H.netEv && (w > .02 || ++trN % 3 === 0)) H.netEv('tr', a.x, a.y, a.z, b.x, b.y, b.z, c, w > .02 ? 2 : 1); }   // 🌐 arkadaşlar da mermi izini görür
-  function recoil(up, side = 0) { try { G.pitch = (G.pitch || 0) - up; G.yaw = (G.yaw || 0) + side; } catch (e) {} A.shake = Math.max(A.shake || 0, up * 2); }
-  function impactFx(h, big = 1) { const q = h.p; if (h.kind === 'sky') return; const c = h.kind === 'world' ? 0xcccccc : h.kind === 'giant' ? 0xb8ad9c : 0xffffff;
+  let kk = 0;   // modelin geri tepmesi
+  function recoil(up, side = 0) { kk = Math.min(1, Math.max(kk, .3 + up * 11)); try { G.pitch = (G.pitch || 0) - up; G.yaw = (G.yaw || 0) + side; } catch (e) {} A.shake = Math.max(A.shake || 0, up * 2); }
+  function impactFx(h, big = 1) { const q = h.p; if (h.kind === 'sky') return; if (h.kind === 'world' && h.n) iz(q, h.n, big); const c = h.kind === 'world' ? 0xcccccc : h.kind === 'giant' ? 0xb8ad9c : 0xffffff;
     for (let i = 0; i < 5 * big; i++) bit(q.x, q.y, q.z, rnd(-2, 2), rnd(0, 3), rnd(-2, 2), { c: pick([0xfff1a8, 0xffc531]), s: .025 * big, g: 9, life: .3, glow: 2 }); A.spawnDust(q.x, q.y, q.z, .2 * big, .4, 0, 0, c); }
   // tek mermi (ışın) — ricochet: duvardan bir kez seker
   function bullet(it, o, d, max, opt) {
@@ -629,29 +612,29 @@ function init(G, E) {
 
   /* ----- 🎯 KESKİN NİŞANCI TÜFEĞİ ----- */
   add({ id: 'sniper', name: 'Keskin Nişancı Tüfeği', icon: '🎯', desc: 'Sağ tık / R (basılı): dürbün — 6 kat yakınlaştırır. Sol tık: çok uzağa tek atış (900 m), her atıştan sonra mekanizma çekilir. Canavarlara çok güçlü, taş devin ensesini uzaktan vurur. İnsanlar sadece düşer.',
-    build() { const g = Gp(Bx(.045, .07, .5, GM.wood, 0, .03, 0), Bx(.05, .06, .16, GM.wood, 0, .02, -.32), Cy(.012, .014, .62, GM.gun, 0, .065, .5, PI / 2, 0, 0), Cy(.02, .02, .05, GM.dark, 0, .065, .82, PI / 2, 0, 0), Cy(.024, .024, .26, GM.dark, 0, .13, .08, PI / 2, 0, 0), Cy(.03, .03, .03, GM.dark, 0, .13, .22, PI / 2, 0, 0), Cy(.03, .03, .03, GM.dark, 0, .13, -.05, PI / 2, 0, 0), Sp(.022, mat(0x6fd3ff, glow(0x2fb7ff, 1)), 0, .13, .235, 1, 1, .3), Bx(.035, .09, .05, GM.grip, 0, -.03, -.06, -.3, 0, 0), Bx(.008, .03, .05, GM.steel, .03, .07, .02, 0, 0, 0), Cy(.006, .006, .14, GM.dark, .05, .055, .2, 0, 0, PI / 2 + .3), Bx(.04, .02, .12, GM.org, 0, -.01, .2, 0, 0, 0)); return tipObj(g, 0, .065, .86); },
+    build: S3.sniper,
     arms: gunArms, rHold: 800,
     on() { gunOn(this, 'DÜRBÜN'); this.cyc = 0; }, off() { gunOff(this); },
     down() { if (!A.canAct || this.cyc > 0) { if (this.cyc > 0) beep(300, 280, .03, 'square', .03); return; } this.cyc = 1.15; const o = A.camera.position.clone(), d = aim(V3()).normalize(); if (!this.ads) d.copy(spreadDir(d, .012));
       muzzleFx(this, 0xffd27a, 1.6); sfx('gun', { gain: .9 }); beep(140, 50, .35, 'sawtooth', .22); hiss(.4, .4, 1200, .6); recoil(.05, rnd(-.01, .01));
       bullet(this, o, d, 900, { dmg: 260, push: 6, up: 3, tw: .03, tc: 0xffffff, big: 2, devR: 1.1 }); setTimeout(() => { if (A.eq === 'sniper') { beep(500, 380, .08, 'square', .06); shell(this); } }, 450); },
     down2() { adsOn(this, 6, true); }, up2() { adsOff(this); },
-    tick(dt) { this.cyc = Math.max(0, (this.cyc || 0) - dt); adsTick(this); if (this.ads) { try { G.yaw += Math.sin(A.time * 1.3) * .00025; G.pitch += Math.cos(A.time * 1.7) * .0002; } catch (e) {} } ammoTxt(this.cyc > 0 ? '⟳ ' + tr('mekanizma') : '🎯 ' + tr('hazır')); } });
+    tick(dt) { this.cyc = Math.max(0, (this.cyc || 0) - dt); this.model.userData.sk = this.cyc > 0 && this.cyc < .8 ? Math.sin((.8 - this.cyc) / .8 * PI) : 0; adsTick(this); if (this.ads) { try { G.yaw += Math.sin(A.time * 1.3) * .00025; G.pitch += Math.cos(A.time * 1.7) * .0002; } catch (e) {} } ammoTxt(this.cyc > 0 ? '⟳ ' + tr('mekanizma') : '🎯 ' + tr('hazır')); } });
 
   /* ----- 🔫 POMPALI TÜFEK ----- */
   add({ id: 'pompali', name: 'Pompalı Tüfek', icon: '💥', desc: 'Sol tık: 9 saçma birden, yakına çok güçlü, iter. Her atıştan sonra pompa çekilir. Sağ tık / R: tek kurşun (tek ve isabetli, uzağa).',
-    build() { const g = Gp(Bx(.05, .065, .34, GM.gun, 0, .04, .05), Cy(.016, .016, .5, GM.dark, 0, .07, .38, PI / 2, 0, 0), Cy(.013, .013, .44, GM.dark, 0, .04, .34, PI / 2, 0, 0), Bx(.05, .05, .14, GM.wood, 0, .035, .32), Bx(.045, .09, .2, GM.wood, 0, .03, -.2), Bx(.035, .09, .05, GM.grip, 0, -.03, -.05, -.3, 0, 0), To(.017, .004, GM.org, 0, .07, .62, 0, 0, 0)); g.userData.pump = g.children[3]; return tipObj(g, 0, .07, .64); },
+    build: S3.pompali,
     arms: gunArms,
     on() { gunOn(this, 'KURŞUN'); this.pump = 0; }, off() { gunOff(this); },
     down() { if (!A.canAct || this.pump > 0) return; this.pump = .8; const o = A.camera.position.clone(), d = aim(V3()).normalize(); muzzleFx(this, 0xffc56b, 2); sfx('gun', { gain: 1 }); beep(90, 40, .3, 'sawtooth', .3); hiss(.3, .5, 900, .5); recoil(.07);
       for (let i = 0; i < 9; i++) { const dd = spreadDir(d, .12); bullet(this, o, dd, 45, { dmg: 22, push: 9, up: 4, tw: .012, npcCd: .05 }); }
       A.vel.x -= d.x * 4; A.vel.z -= d.z * 4; setTimeout(() => { if (A.eq === 'pompali') { sfx('door', { gain: .25 }); beep(400, 250, .1, 'square', .07); shell(this, 0xc0392b); } }, 380); },
     down2() { if (!A.canAct || this.pump > 0) return; this.pump = 1; const o = A.camera.position.clone(), d = aim(V3()).normalize(); muzzleFx(this, 0xffc56b, 1.6); sfx('gun', { gain: .9 }); beep(110, 50, .3, 'sawtooth', .25); recoil(.06); bullet(this, o, d, 220, { dmg: 140, push: 8, up: 4, tw: .025, big: 1.6 }); },
-    tick(dt) { this.pump = Math.max(0, (this.pump || 0) - dt); const pm = this.model.userData.pump; if (pm) pm.position.z = .32 - (this.pump > .4 ? Math.sin((this.pump - .4) / .4 * PI) * .08 : 0); ammoTxt(this.pump > 0 ? '⟳ ' + tr('pompa') : '💥 ' + tr('hazır')); } });
+    tick(dt) { this.pump = Math.max(0, (this.pump || 0) - dt); const pm = this.model.userData.par.pump; if (pm) pm.position.z = pm.userData.p0.z - (this.pump > .4 ? Math.sin((this.pump - .4) / .4 * PI) * .08 : 0); ammoTxt(this.pump > 0 ? '⟳ ' + tr('pompa') : '💥 ' + tr('hazır')); } });
 
   /* ----- 🔫 HAFİF MAKİNELİ ----- */
   add({ id: 'hafifmak', name: 'Hafif Makineli', icon: '🔫', desc: 'Sol tık basılı: çok hızlı seri atış, uzun basınca namlu kalkar ve dağılır. 40 mermilik şarjör, bitince kendisi doldurur. Sağ tık / R (basılı): nişan al — daha isabetli.',
-    build() { const g = Gp(Bx(.045, .075, .28, GM.gun, 0, .04, .04), Cy(.012, .012, .18, GM.dark, 0, .06, .26, PI / 2, 0, 0), Bx(.03, .14, .05, GM.dark, 0, -.06, .08, .15, 0, 0), Bx(.035, .09, .05, GM.grip, 0, -.03, -.06, -.3, 0, 0), Bx(.03, .05, .14, GM.dark, 0, .04, -.17), Bx(.02, .03, .06, GM.org, 0, .095, .05), Bx(.012, .012, .2, GM.org, .025, .04, .04)); return tipObj(g, 0, .06, .36); },
+    build: S3.hafifmak,
     arms: gunArms, rHold: 600,
     on() { gunOn(this, 'NİŞAN'); this.mag = this.mag ?? 40; this.heat = 0; }, off() { gunOff(this); },
     down() { this.auto = 0; }, down2() { adsOn(this, 1.7, false); }, up2() { adsOff(this); },
@@ -663,13 +646,11 @@ function init(G, E) {
 
   /* ----- 🌀 MİNİGUN ----- */
   add({ id: 'minigun', name: 'Döner Namlulu Makineli', icon: '🌀', desc: 'Sol tık basılı: namlular dönmeye başlar, sonra saniyede 30 atış. Ateş ederken yavaş yürürsün. Sağ tık / R (basılı): ateş etmeden namluları döndür (hazır bekle).',
-    build() { const g = Gp(Bx(.09, .1, .22, GM.gun, 0, .04, -.05), Bx(.035, .09, .05, GM.grip, 0, -.04, -.05, -.3, 0, 0), Cy(.06, .06, .05, GM.dark, 0, .05, .1, PI / 2, 0, 0), Cy(.03, .045, .12, GM.org, 0, .05, -.2, PI / 2, 0, 0));
-      const bar = new T.Group(); bar.position.set(0, .05, .1); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; bar.add(Cy(.011, .011, .5, GM.dark, Math.cos(a) * .035, Math.sin(a) * .035, .25, PI / 2, 0, 0)); } bar.add(Cy(.048, .048, .02, GM.steel, 0, 0, .3, PI / 2, 0, 0), Cy(.048, .048, .02, GM.steel, 0, 0, .48, PI / 2, 0, 0)); g.add(bar); g.userData.bar = bar;
-      const hm = new T.MeshStandardMaterial({ color: 0x333333, emissive: 0xff4a00, emissiveIntensity: 0, roughness: .4, metalness: .6 }); const tip = Cy(.05, .05, .03, hm, 0, .05, .6, PI / 2, 0, 0); g.add(tip); g.userData.hm = hm; return tipObj(g, 0, .05, .62); },
+    build: S3.minigun,
     arms(ap) { return { R: [-PI / 2 + ap * .7, .1, -.35], L: [-PI / 2 + ap * .7 + .2, -.4, -.5], k: 12 }; }, rHold: 900,
     on() { gunOn(this, 'DÖNDÜR'); this.rpm = 0; this.hot = 0; }, off() { gunOff(this); A.FXS.spd = 1; }, down2() {}, up2() {},
     tick(dt) {
-      const want = (this.held || this.held2) && A.canAct; this.rpm = clamp((this.rpm || 0) + (want ? dt / .6 : -dt / 1.2), 0, 1); const u = this.model.userData; if (u.bar) u.bar.rotation.z += dt * this.rpm * 40;
+      const want = (this.held || this.held2) && A.canAct; this.rpm = clamp((this.rpm || 0) + (want ? dt / .6 : -dt / 1.2), 0, 1); const u = this.model.userData; u.par.bar.rotation.z += dt * this.rpm * 40;
       if (this.rpm > .02) { if (!this.spin) this.spin = loopSnd('sawtooth', .02, 80); this.spin.set(.015 + this.rpm * .04, 60 + this.rpm * 260); } else if (this.spin) { this.spin.stop(); this.spin = null; }
       const firing = this.held && this.rpm >= 1 && A.canAct; A.FXS.spd = firing ? .45 : this.rpm > .3 ? .75 : 1; this.hot = clamp((this.hot || 0) + (firing ? dt * .25 : -dt * .4), 0, 1); if (u.hm) u.hm.emissiveIntensity = this.hot * 2.5;
       if (firing) { this.auto = (this.auto || 0) - dt; while (this.auto <= 0) { this.auto += 1 / 30; const o = A.camera.position.clone(), d = spreadDir(aim(V3()).normalize(), .03); muzzleFx(this, 0xffb347, .9); recoil(.002, rnd(-.002, .002)); if (Math.random() < .5) shell(this); bullet(this, o, d, 140, { dmg: 9, push: 2.5, up: 1.6, tw: .012, npcCd: .7 }); }
@@ -679,15 +660,15 @@ function init(G, E) {
 
   /* ----- 🤠 ALTIPATLAR ----- */
   add({ id: 'altipatlar', name: 'Altıpatlar', icon: '🤠', desc: 'Sol tık: tek, güçlü atış; mermi duvardan bir kez seker. 6 mermi, bitince tambur döner ve dolar. Sağ tık / R: kalan bütün mermileri art arda boşalt.',
-    build() { const g = Gp(Cy(.011, .011, .2, GM.steel, 0, .07, .14, PI / 2, 0, 0), Cy(.03, .03, .06, GM.steel, 0, .06, .02, PI / 2, 0, 0), Bx(.03, .035, .1, GM.steel, 0, .045, -.02), Bx(.032, .1, .045, GM.wood, 0, -.02, -.07, -.35, 0, 0), Bx(.006, .02, .01, GM.steel, 0, .09, .22), To(.016, .004, GM.org, 0, .07, .24, 0, 0, 0)); g.userData.cyl = g.children[1]; return tipObj(g, 0, .07, .25); },
+    build: S3.altipatlar,
     arms: gunArms,
     on() { gunOn(this, 'BOŞALT'); this.rd = this.rd ?? 6; this.cd = 0; }, off() { gunOff(this); },
-    shot(spr) { if (this.rd <= 0 || this.rel > 0) { if (!(this.rel > 0)) this.reload(); return false; } this.rd--; const o = A.camera.position.clone(), d = spreadDir(aim(V3()).normalize(), spr); muzzleFx(this, 0xffd27a, 1.3); sfx('gun', { gain: .8 }); beep(160, 60, .25, 'sawtooth', .2); recoil(.035); this.model.userData.cyl.rotation.z += TAU / 6;
+    shot(spr) { if (this.rd <= 0 || this.rel > 0) { if (!(this.rel > 0)) this.reload(); return false; } this.rd--; const o = A.camera.position.clone(), d = spreadDir(aim(V3()).normalize(), spr); muzzleFx(this, 0xffd27a, 1.3); sfx('gun', { gain: .8 }); beep(160, 60, .25, 'sawtooth', .2); recoil(.035); this.don = (this.don || 0) + TAU / 6;
       bullet(this, o, d, 300, { dmg: 75, push: 5, up: 3, tw: .02, rico: true, big: 1.3 }); if (this.rd <= 0) setTimeout(() => this.reload(), 350); return true; },
     reload() { if (this.rel > 0 || this.rd >= 6) return; this.rel = 1.4; sfx('door', { gain: .2 }); for (let i = 0; i < 6; i++) setTimeout(() => { if (A.eq === 'altipatlar') { beep(1200, 1100, .03, 'square', .04); shell(this); } }, i * 60); },
     down() { if (!A.canAct || this.cd > 0) return; this.cd = .32; this.shot(.004); },
     down2() { if (!A.canAct || this.fan) return; const n = this.rd; if (n <= 0) { this.reload(); return; } this.fan = n; let k = 0; const go = () => { if (A.eq !== 'altipatlar' || !this.fan) return; this.shot(.05); this.fan--; if (this.fan > 0) setTimeout(go, 95); }; go(); },
-    tick(dt) { this.cd = Math.max(0, (this.cd || 0) - dt); if (this.rel > 0) { this.rel -= dt; this.model.userData.cyl.rotation.z += dt * 20; if (this.rel <= 0) { this.rd = 6; beep(700, 1000, .08, 'square', .06); } } ammoTxt(this.rel > 0 ? '⟳ ' + tr('dolduruyor') : '🤠 ' + '●'.repeat(this.rd) + '○'.repeat(6 - this.rd)); } });
+    tick(dt) { this.cd = Math.max(0, (this.cd || 0) - dt); if (this.rel > 0) { this.rel -= dt; this.don = (this.don || 0) + dt * 20; if (this.rel <= 0) { this.rd = 6; beep(700, 1000, .08, 'square', .06); } } ammoTxt(this.rel > 0 ? '⟳ ' + tr('dolduruyor') : '🤠 ' + '●'.repeat(this.rd) + '○'.repeat(6 - this.rd)); } });
 
   /* ----- 💣 BOMBAATAR ----- */
   const nadeModel = (c = 0x4b6b3a) => Gp(Sp(.05, c, 0, 0, 0, 1, 1, 1.25, { roughness: .6 }), To(.05, .008, ORANGE, 0, 0, 0, 0, 0, 0, GLOSS), Cy(.015, .015, .03, GM.steel, 0, 0, .065, PI / 2, 0, 0, MET));
@@ -696,13 +677,13 @@ function init(G, E) {
     strike(p, R, { dmg, push: 9, up: 7, devK: .45 }); for (const b of E.BALLS) { const q = b.m.position, d = q.distanceTo(p); if (d < R * 1.5) { tv.subVectors(q, p).normalize(); b.v.addScaledVector(tv, 14); b.v.y += 6; } }
     const d0 = A.pos.distanceTo(p); if (d0 < R * .9) { tv.subVectors(A.pos, p).normalize(); A.vel.x += tv.x * 12; A.vel.z += tv.z * 12; A.vy = Math.max(A.vy, 10 * (1 - d0 / R) + 4); A.onGround = false; } }   // 🚀 kendine zarar yok, sadece iter (roket zıplaması)
   add({ id: 'bombaatar', name: 'Bombaatar', icon: '💣', desc: 'Sol tık: kavisli bomba — seker, 1,5 saniyede ya da canavara / insana değince patlar (insanlar sadece savrulur). Sağ tık / R: yapışkan bomba at, tekrar sağ tık: hepsini patlat.',
-    build() { const g = Gp(Cy(.045, .045, .3, GM.gun, 0, .06, .12, PI / 2, 0, 0), Cy(.05, .05, .08, GM.org, 0, .06, .26, PI / 2, 0, 0), Bx(.05, .08, .2, GM.wood, 0, .03, -.12), Bx(.035, .09, .05, GM.grip, 0, -.03, -.01, -.3, 0, 0), Cy(.03, .03, .08, GM.dark, 0, .12, .04, PI / 2, 0, 0)); return tipObj(g, 0, .06, .3); },
+    build: S3.bombaatar,
     arms: gunArms,
     on() { gunOn(this, 'YAPIŞKAN'); this.sticks = this.sticks || []; }, off() { gunOff(this); },
-    down() { if (!A.canAct || (this.cd || 0) > 0) return; this.cd = .7; const { h } = camRay(120), p = tipOf(this, V3()), d = h.p.clone().sub(p).normalize(); const v = d.multiplyScalar(26); v.y += 3; sfx('pop', { gain: .8 }); beep(200, 120, .15, 'triangle', .15); recoil(.03);
+    down() { if (!A.canAct || (this.cd || 0) > 0) return; this.cd = .7; this.don = (this.don || 0) + TAU / 6; const { h } = camRay(120), p = tipOf(this, V3()), d = h.p.clone().sub(p).normalize(); const v = d.multiplyScalar(26); v.y += 3; sfx('pop', { gain: .8 }); beep(200, 120, .15, 'triangle', .15); recoil(.03);
       launch(meshOf(nadeModel), p, v, { g: 16, r: .06, life: 1.6, bounce: .5, spin: 8, onGround: () => 'bounce', onEnd: pr => boom(pr.m.position.clone(), 5, 95), onNpc: () => true, tick(pr) { let hit = false; monsIn(pr.m.position, .3, () => { hit = true; }); if (bossIn(pr.m.position, .2)) hit = true; const D = dev(); if (D && D.near(pr.m.position, .3).some(g => pr.m.position.y < g.H)) hit = true; return hit; } }); },
     down2() { this.sticks = this.sticks || []; if (this.sticks.length && (this.sticks.some(s => s.stuck) || this.sticks.length >= 4)) { for (const pr of this.sticks.slice()) { const q = pr.m.position.clone(); pr.onEnd = null; dropProj(pr); boom(q, 5.5, 110); } this.sticks = []; beep(900, 1500, .1, 'square', .08); return; }
-      if (!A.canAct || (this.cd2 || 0) > 0) return; this.cd2 = .5; const { h } = camRay(120), p = tipOf(this, V3()), d = h.p.clone().sub(p).normalize(); const v = d.multiplyScalar(24); v.y += 2.5; sfx('pop', { gain: .6 });
+      if (!A.canAct || (this.cd2 || 0) > 0) return; this.cd2 = .5; this.don = (this.don || 0) + TAU / 6; const { h } = camRay(120), p = tipOf(this, V3()), d = h.p.clone().sub(p).normalize(); const v = d.multiplyScalar(24); v.y += 2.5; sfx('pop', { gain: .6 });
       const self = this; const pr = launch(meshOf(() => nadeModel(0xc0392b)), p, v, { g: 14, r: .06, life: 60, onGround: () => 'stick', onWall: () => 'stick', onNpc(n, pr2) { pr2.stuck = true; return false; }, tick(pr2) { if (!pr2.stuck) return; if (Math.random() < .03) bit(pr2.m.position.x, pr2.m.position.y + .05, pr2.m.position.z, 0, .5, 0, { c: 0xff3b3b, s: .03, g: 0, life: .25, glow: 3 }); } });
       pr.onEnd = () => { const i = self.sticks.indexOf(pr); if (i >= 0) self.sticks.splice(i, 1); }; this.sticks.push(pr); if (this.sticks.length > 6) { const old = this.sticks.shift(); dropProj(old); } },
     tick(dt) { this.cd = Math.max(0, (this.cd || 0) - dt); this.cd2 = Math.max(0, (this.cd2 || 0) - dt); ammoTxt('💣 ∞ · ' + tr('yapışkan') + ': ' + (this.sticks ? this.sticks.length : 0)); } });
@@ -710,7 +691,7 @@ function init(G, E) {
   /* ----- 🚀 ROKETATAR ----- */
   const rpgRocket = () => Gp(Cy(.04, .04, .32, 0x5b6b3a, 0, 0, 0, 0, 0, 0, MATTE), Co(.04, .14, 0x5b6b3a, 0, .23, 0, 0, 0, 0, MATTE), Bx(.13, .07, .006, 0x3a4a2a, 0, -.15, 0, 0, 0, 0, MATTE), Bx(.006, .07, .13, 0x3a4a2a, 0, -.15, 0, 0, 0, 0, MATTE));
   add({ id: 'roketatar', name: 'Roketatar', icon: '🚀', desc: 'Sol tık: dümdüz hızlı roket, büyük patlama. Ayağının dibine atarsan seni havaya fırlatır (sana zarar yok). Sağ tık / R: güdümlü mod aç / kapat — roket nişangâhı takip eder.',
-    build() { const g = Gp(Cy(.055, .055, .8, 0x4d5a3a, 0, .08, .1, PI / 2, 0, 0, MATTE), Cy(.07, .055, .1, GM.dark, 0, .08, .5, PI / 2, 0, 0), Cy(.06, .07, .1, GM.dark, 0, .08, -.3, PI / 2, 0, 0), Bx(.035, .09, .05, GM.grip, 0, -.0, .02, -.3, 0, 0), Bx(.03, .06, .06, GM.dark, -.06, .12, .05), Sp(.012, mat(0xff3b3b, glow(0xff3b3b, 2)), -.06, .16, .08)); return tipObj(g, 0, .08, .56); },
+    build: S3.roketatar,
     arms(ap) { return { R: [-PI / 2 + ap, .1, -.2], L: [-PI / 2 + ap + .1, -.35, -.4], k: 14 }; },
     on() { gunOn(this, 'GÜDÜM'); }, off() { gunOff(this); },
     down() { if (!A.canAct || (this.cd || 0) > 0) return; this.cd = 1.1; const { h } = camRay(400), p = tipOf(this, V3()), d = h.p.clone().sub(p).normalize(); muzzleFx(this, 0xffa040, 1.6); sfx('whoosh', { gain: .9 }); hiss(.8, .45, 1500, .7); recoil(.04); const back = p.clone().addScaledVector(d, -1); for (let i = 0; i < 12; i++) bit(back.x, back.y, back.z, -d.x * 6 + rnd(-1, 1), -d.y * 6 + rnd(-1, 1), -d.z * 6 + rnd(-1, 1), { c: 0xdddddd, s: .08, g: 0, drag: 2, life: .6, grow: 3 });
@@ -725,8 +706,7 @@ function init(G, E) {
 
   /* ----- ⚡ RAYLI TÜFEK ----- */
   add({ id: 'rayli', name: 'Raylı Tüfek', icon: '⚡', desc: 'Sol tık basılı: güç topla (1,2 sn), bırak: duvarları da delip geçen, yolundaki her şeyi vuran tek mermi (400 m). Sağ tık / R (basılı): nişan al (2,5 kat yakın).',
-    build() { const coil = mat(0x9fe8ff, glow(0x4dd6ff, 1)), g = Gp(Bx(.05, .07, .36, GM.gun, 0, .04, .02), Bx(.035, .09, .05, GM.grip, 0, -.03, -.08, -.3, 0, 0), Bx(.045, .06, .14, GM.dark, 0, .04, -.22), Bx(.012, .03, .5, GM.steel, .018, .07, .36), Bx(.012, .03, .5, GM.steel, -.018, .07, .36));
-      for (let i = 0; i < 4; i++) g.add(To(.03, .007, coil, 0, .07, .2 + i * .09, 0, 0, 0)); g.userData.coil = coil; return tipObj(g, 0, .07, .62); },
+    build: S3.rayli,
     arms: gunArms, rHold: 600,
     on() { gunOn(this, 'NİŞAN'); this.ch = null; }, off() { gunOff(this); this.ch = null; if (this.ld) { this.ld.stop(); this.ld = null; } },
     down() { if (!A.canAct || (this.cd || 0) > 0) return; this.ch = 0; this.ld = loopSnd('sine', .03, 200); },
@@ -747,7 +727,7 @@ function init(G, E) {
   /* ----- 🕸️ AĞ TABANCASI ----- */
   const netShot = () => { const g = new T.Mesh(NETG, NETM); g.scale.setScalar(.25); return g; };
   add({ id: 'agtabanca', name: 'Ağ Tabancası', icon: '🕸️', desc: 'Sol tık: açılan ağ fırlatır — yakaladığı kişi ya da canavar 5 saniye ağa takılır, kıpırdayamaz (zarar yok). Sağ tık / R: üç ağ birden, yelpaze gibi.',
-    build() { const g = Gp(Cy(.05, .035, .16, GM.gun, 0, .06, .12, PI / 2, 0, 0), Cy(.055, .055, .03, GM.org, 0, .06, .21, PI / 2, 0, 0), Bx(.045, .07, .16, GM.gun, 0, .04, -.04), Bx(.035, .09, .05, GM.grip, 0, -.03, -.06, -.3, 0, 0), Sp(.04, 0xf2f2f2, 0, .06, .19, 1, 1, .4, MATTE)); return tipObj(g, 0, .06, .23); },
+    build: S3.ag,
     arms: gunArms,
     on() { gunOn(this, 'ÜÇLÜ'); }, off() { gunOff(this); },
     net(d) { const p = tipOf(this, V3()), v = d.clone().multiplyScalar(34); v.y += 1.2; const m = netShot();
@@ -761,10 +741,10 @@ function init(G, E) {
   /* ----- 💤 UYKU İĞNESİ TABANCASI ----- */
   const dartModel = () => Gp(Cy(.006, .006, .1, GM.steel, 0, 0, 0, 0, 0, 0, MET), Co(.012, .04, 0x7d5cff, 0, -.06, 0, PI, 0, 0, glow(0x7d5cff, 1)), Co(.004, .02, GM.steel, 0, .06, 0, 0, 0, 0, MET));
   add({ id: 'uykuigne', name: 'Uyku İğnesi Tabancası', icon: '💤', desc: 'Sol tık: sessiz uyku iğnesi — vurduğun kişi esneyip 8 saniye mışıl mışıl uyur (💤), canavar ve taş dev durur. Sağ tık / R: susturucuyu tak / çıkar (takılıyken daha sessiz, daha uzağa).',
-    build() { const g = Gp(Bx(.035, .05, .16, 0x5a4b8a, 0, .05, .03, 0, 0, 0, GLOSS), Bx(.032, .09, .045, GM.grip, 0, -.0, -.03, -.3, 0, 0), Cy(.009, .009, .1, GM.dark, 0, .06, .14, PI / 2, 0, 0), Sp(.016, mat(0xb9a8ff, glow(0x7d5cff, 1.4)), 0, .085, .0)); const sil = Cy(.016, .016, .12, GM.dark, 0, .06, .25, PI / 2, 0, 0); sil.visible = false; g.add(sil); g.userData.sil = sil; return tipObj(g, 0, .06, .2); },
+    build: S3.uyku,
     arms: gunArms,
     on() { gunOn(this, 'SUSTUR'); this.model.userData.sil.visible = !!this.silent; }, off() { gunOff(this); },
-    down() { if (!A.canAct || (this.cd || 0) > 0) return; this.cd = .45; const { h } = camRay(200), p = tipOf(this, V3()); this.model.updateWorldMatrix(true, true); const tp = this.silent ? this.model.userData.sil.localToWorld(V3(0, -.06, 0)) : p; const d = h.p.clone().sub(tp).normalize();
+    down() { if (!A.canAct || (this.cd || 0) > 0) return; this.cd = .45; const { h } = camRay(200), p = tipOf(this, V3()); this.model.updateWorldMatrix(true, true); const tp = this.silent ? this.model.userData.sil.localToWorld(V3(0, 0, .085)) : p; const d = h.p.clone().sub(tp).normalize();
       if (this.silent) beep(1800, 1200, .04, 'sine', .03); else { sfx('pop', { gain: .5 }); beep(900, 400, .08, 'triangle', .07); } recoil(.01);
       launch(along(meshOf(dartModel)), tp, d.multiplyScalar(this.silent ? 80 : 60), { g: 2, r: .03, life: 4, face: true,
         tick(pr) { const sw = sweep(pr); if (!sw) return; const q = sw.p; if (sw.kind === 'npc') holdNpc(sw.ref, 'sleep', 8); else if (sw.kind === 'mon') holdMon(sw.ref, 'sleep', 5); else if (sw.kind === 'boss') A.hitBoss(15, q); else { const D = dev(); if (D) D.hit(q, 1, 'stun'); try { H.worldText(q.clone().setY(q.y + 2), '💤', 1.5, 2); } catch (e) {} } return true; },
@@ -773,7 +753,10 @@ function init(G, E) {
     tick(dt) { this.cd = Math.max(0, (this.cd || 0) - dt); ammoTxt('💤 ∞' + (this.silent ? ' · 🔇' : '')); } });
 
   /* ---------- 🔁 her kare + bölge değişince temizlik ---------- */
+  const RELT = { hafifmak: 1.6, roketatar: 1.1 };
   F.onTick(dt => {
+    kk *= Math.exp(-13 * dt); if (alvT > 0 && (alvT -= dt) <= 0) ALV.visible = false;
+    { const it = ITEMS.find(q => q.id === A.eq); if (it && it.model && it.model.userData.ic) { const u = it.model.userData, T0 = RELT[it.id], k = T0 && (it.id === 'roketatar' ? it.cd : it.rel); S3.oyna(it.model, kk, k > 0 ? 1 - k / T0 : null); if (u.par && u.par.cyl) u.par.cyl.rotation.z += ((it.don || 0) - u.par.cyl.rotation.z) * Math.min(1, dt * 22); } }
     for (let i = FXL.length - 1; i >= 0; i--) { const f = FXL[i]; f.t += dt; if (f.upd) try { f.upd(f, dt, Math.min(1, f.t / f.life)); } catch (e) { console.warn(e); } if (f.t >= f.life) { FXL.splice(i, 1); fxEnd(f); } }
     if (FL.l && FL.dur) { FL.t += dt; const k = FL.t / FL.dur; if (k >= 1) { freeLight('silah'); FL.l = null; FL.dur = 0; } else FL.l.intensity = FL.I * (1 - k) * (1 - k); }
     tickFrozen(dt); tickWalls(dt); tickHold(dt);

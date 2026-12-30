@@ -49,7 +49,7 @@ body.macCine #macUI .bar{height:11vh}
 body.macCine > *:not(canvas):not(#macUI):not(#fade):not(#pause):not(#loadScr):not(script):not(style){display:none!important}
 #macCap{position:absolute;left:50%;bottom:calc(11vh + 14px);transform:translateX(-50%);color:#fff;font-size:clamp(15px,2.3vw,25px);font-weight:600;letter-spacing:.02em;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .45s;text-align:center;max-width:84vw;z-index:4}
 #macTitle{position:absolute;left:0;right:0;top:38%;text-align:center;color:#fff;opacity:0;transition:opacity 1s;z-index:5;text-shadow:0 4px 18px #000}
-#macTitle .k{font-size:clamp(13px,1.8vw,18px);letter-spacing:.5em;color:#ffd98a;font-weight:700}
+#macTitle .k{font-size:clamp(13px,1.8vw,18px);letter-spacing:.5em;color:#ff928a;font-weight:700}
 #macTitle .t{font-size:clamp(28px,6vw,66px);font-weight:900;letter-spacing:.06em;margin-top:6px}
 #macSft{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:6;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.85))}
 #macSft.on{display:flex;animation:macIn .6s ease both}
@@ -69,17 +69,17 @@ body.macCine #macSkip{display:block}
 #macBoss .tr{height:11px;background:rgba(0,0,0,.6);border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
 #macBoss .fl{height:100%;width:100%;background:linear-gradient(90deg,#b4ff6a,#2ecc71);transition:width .15s}
 #macQ{position:absolute;top:140px;left:12px;background:rgba(10,12,22,.62);color:#fff;padding:9px 13px;border-radius:13px;font-size:13px;display:none;max-width:280px;line-height:1.55;border:1px solid rgba(180,140,255,.3)}
-#macQ b{color:#ffd98a}#macQ .ok{color:#7dff9a;text-decoration:line-through;opacity:.75}
+#macQ b{color:#ff928a}#macQ .ok{color:#7dff9a;text-decoration:line-through;opacity:.75}
 #macQTE{position:absolute;left:50%;bottom:16vh;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:10px;pointer-events:auto;z-index:8}
 #macQTE.on{display:flex}
 #macQTE .tr{width:min(420px,70vw);height:18px;background:rgba(0,0,0,.6);border:2px solid #7df9ff;border-radius:10px;overflow:hidden}
 #macQTE .fl{height:100%;width:0;background:linear-gradient(90deg,#39f3ff,#ffffff)}
 #macQTE button{font-size:22px;font-weight:900;padding:14px 34px;border-radius:40px;border:0;background:linear-gradient(180deg,#7df9ff,#1aa6c9);color:#032;box-shadow:0 0 24px rgba(125,249,255,.7);cursor:pointer}
 #macQTE .hint{color:#fff;font-weight:700;text-shadow:0 2px 6px #000}
-#macMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;pointer-events:auto;background:linear-gradient(180deg,rgba(18,14,34,.96),rgba(8,8,16,.96));border:1px solid rgba(255,217,138,.45);border-radius:18px;padding:18px 20px;color:#fff;min-width:min(340px,88vw);text-align:center;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-#macMenu h3{margin:2px 0 4px;font-size:22px;color:#ffd98a}#macMenu p{margin:0 0 12px;font-size:13px;opacity:.8}
+#macMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;pointer-events:auto;background:linear-gradient(180deg,rgba(18,14,34,.96),rgba(8,8,16,.96));border:1px solid rgba(229,51,42,.45);border-radius:18px;padding:18px 20px;color:#fff;min-width:min(340px,88vw);text-align:center;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#macMenu h3{margin:2px 0 4px;font-size:22px;color:#ff928a}#macMenu p{margin:0 0 12px;font-size:13px;opacity:.8}
 #macMenu button{display:block;width:100%;margin:7px 0;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-#macMenu button.p{background:linear-gradient(180deg,#ffcf5a,#e08a1a);color:#2a1400;border:0}
+#macMenu button.p{background:linear-gradient(180deg,#ffcf5a,#e0271a);color:#fff;border:0}
 #macGl{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,0,90,.16) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(0,255,255,.07) 0 1px,transparent 1px 7px);mix-blend-mode:screen;z-index:2}
 #macFl{position:absolute;inset:0;background:#fff;opacity:0;z-index:2}
 #macBk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .7s;z-index:2}
