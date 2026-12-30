@@ -273,7 +273,7 @@ function init(G) {
     let tx = P().x, ty = P().y, tz = P().z, kind = G.dead ? null : 'me', bd = G.dead ? 1e9 : Math.hypot(tx - q.x, tz - q.z), who = null; const em = m.g && M_.suru[m.g] ? M_.suru[m.g].emir : 'saldir';
     if (em !== 'saldir') {   // 🎛️ sürüye verilen emir
       PL_ = []; BT = null; kind = em === 'gel' || em === 'koru' || em === 'kac' ? em : null; bd = Math.hypot(tx - q.x, tz - q.z);
-      if (em === 'koru' || em === 'kavga') { let b = em === 'koru' ? 45 : 1e9; for (const o of M_.list) { if (o === m || o.dead) continue; const e2 = o.g && M_.suru[o.g] ? M_.suru[o.g].emir : 'saldir'; if (em === 'koru' && e2 !== 'saldir' && e2 !== 'kavga') continue; const d = Math.hypot(o.pos.x - q.x, o.pos.z - q.z) - o.D.R; if (d < b) { b = d; who = o; } } if (who) { kind = 'mon'; tx = who.pos.x; ty = base(who); tz = who.pos.z; bd = b; } }
+      if (em === 'koru' || em === 'kavga') { let b = em === 'koru' ? 45 : 1e9; for (const o of M_.list) { if (o === m || o.dead || (em === 'kavga' && o.g === m.g && M_.suru[m.g].takim)) continue; const e2 = o.g && M_.suru[o.g] ? M_.suru[o.g].emir : 'saldir'; if (em === 'koru' && e2 !== 'saldir' && e2 !== 'kavga') continue; const d = Math.hypot(o.pos.x - q.x, o.pos.z - q.z) - o.D.R; if (d < b) { b = d; who = o; } } if (who) { kind = 'mon'; tx = who.pos.x; ty = base(who); tz = who.pos.z; bd = b; } }
       if (em === 'dans') { m.yaw += dt * 2.6; m.zip = Math.abs(Math.sin(now() * 5 + m.i)) * Math.min(1.2, D.H * .14); }
     } if (em !== 'dans') m.zip = 0;
     for (const [id, p] of PL_) { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; tx = p.x; ty = p.y; tz = p.z; kind = 'pl'; who = id; } }

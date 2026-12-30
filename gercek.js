@@ -65,7 +65,7 @@ void main() {
     function build(c, q) {
       S.haze = S.vivid = null; S.depth = null;
       if (q === 'high' && !G.IS_COARSE) {   // ✨ Yüksek'te de canlı renk + keskinlik (pus yalnız Ultra'da, derinlik ister)
-        const vv = new G.ShaderPass(VividShader); vv.uniforms.uVib.value = .26; vv.uniforms.uSharp.value = .28; vv.uniforms.uGrain.value = .01; const fi = c.passes.findIndex(p => p.material && p.material.uniforms && p.material.uniforms.resolution);
+        const vv = new G.ShaderPass(VividShader); vv.uniforms.uVib.value = .26; vv.uniforms.uSharp.value = .28; vv.uniforms.uGrain.value = .01; vv.b0 = [.26, .22, .28, .01]; const fi = c.passes.findIndex(p => p.material && p.material.uniforms && p.material.uniforms.resolution);
         if (fi >= 0) c.insertPass(vv, fi); else c.addPass(vv); S.vivid = vv; vv.enabled = S.filt; return; }
       if (q !== 'ultra') return;
       const rt1 = c.renderTarget1, rt2 = c.renderTarget2;
@@ -141,7 +141,7 @@ float lnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
         if (f) u.hzCol.value.copy(f.color); if (sc) u.hzSunC.value.copy(sc).multiplyScalar(.9); else u.hzSunC.value.setRGB(1, .85, .6);
         const N = G.DAY ? G.DAY.N || 0 : 0; const hk = CF.save ? 0 : CF.hazeK; u.hzK.value = box || hk <= 0 ? 0 : Math.min(1, hk); u.hzDens.value = (hub ? .0024 : .0016) * (1 - N * .5) * Math.max(hk, .01); u.hzY0.value = 0; }
       { const hub = G.curArea === G.AREAS.hub; if (hub && CF.nat && S.q !== 'low' && !NAT.built && G.TERR && G.TERR.built) { try { natBuild(); } catch (e) { console.warn('doğa', e); } } if (NAT.g) NAT.g.visible = hub && CF.nat && S.q !== 'low'; }
-      if (S.vivid) { const u = S.vivid.uniforms, pr = R.getPixelRatio(); u.uRes.value.set(innerWidth * pr, innerHeight * pr); u.uTime.value = performance.now() * .001; S.vivid.enabled = S.filt; }
+      if (S.vivid) { const u = S.vivid.uniforms, pr = R.getPixelRatio(); u.uRes.value.set(innerWidth * pr, innerHeight * pr); u.uTime.value = performance.now() * .001; S.vivid.enabled = S.filt; const g = G.GOZ, o = g.eski, b = S.vivid.b0 || [.32, .22, .35, .018]; u.uVib.value = b[0] * (o ? 1 : g.can); u.uCurve.value = b[1] * (o ? 1 : g.kon); u.uSharp.value = b[2] * (o ? 1 : g.kes * 1.4); u.uGrain.value = b[3] * (o ? 1 : g.gren); }
       if (S.leafOn) { LU.uLSun.value.copy(SD); if (sc) LU.uLSunC.value.copy(sc); if (G.curArea !== S.lastA) { S.lastA = G.curArea; S.scanT = 3; } if (S.scanT > 0 && (S.scanT -= 1 / 60) <= 0) leafScan(); }
     }
 

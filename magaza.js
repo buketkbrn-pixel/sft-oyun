@@ -244,7 +244,7 @@ const sor = p => { const x = p.x - DK.x, z = p.z - DK.z; let i = -1, b = 1.9; DK
 /* ---------- oyunun çağırdıkları ---------- */
 let AN = []; const tik = (t, sp, uc) => { for (const f of AN) f(t, sp, uc); };
 let oT = 0; G.XMAP.tick.push(dt => { if (!dt || !G.started || G.dead) return; oT += dt; if (oT >= 120) { oT = 0; G.progAdd(10, null, null); } });   // iki dakika oyna: 10 para
-window.__magaza = { ac, on: () => S.on, ciz, tik, defter, S, D, KUTU, KAT, BUL, IPP, parca, resimCiz, kutuAc, cek, sec, DK, sor,
+window.__magaza = { kaydet, manken, kutuKur, sok, kur: GK.kur, ac, on: () => S.on, ciz, tik, defter, S, D, KUTU, KAT, BUL, IPP, parca, resimCiz, kutuAc, cek, sec, DK, sor,
   soy: () => { AN = []; }, giy: (A, k, s, renk, mats) => { A.an = AN; if (!GK.kur(A, k, s, renk, mats)) return true; return true; }, renk: (k, s) => (BUL[k + s] || {}).c || 0,
   hepsi: () => { const L = Object.keys(BUL).filter(a => !var_(a)); D.v.push(...L); kaydet(); return L.length; },   // 👑 tüm kıyafetleri aç
   dolap: k => D.v.filter(a => BUL[a].k === k).map(a => BUL[a]) };

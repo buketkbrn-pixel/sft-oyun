@@ -156,8 +156,9 @@ P.e.addEventListener('click', e => {
     case 'r-': case 'r+': R.m = clamp(d.i === 'r-' ? R.m * 1.5 : R.m / 1.5, 18, 400); R.zT = 0; $('yrM').textContent = Math.round(R.m) + ' m'; break; case 'r0': R.m = 60; R.zT = 0; $('yrM').textContent = '60 m'; break; case 'fb': if (F.i >= 0) filmDur(); else filmBas(); break; case 'fd': F.don = !F.don; b.classList.toggle('on', F.don); break; case 'ft': filmDur(); F.L = []; fkyt(); film(); break; }
 });
 const ac = k => { if (!G.started || !izin()) return; if (G.paused) G.resumeGame(); P.ac(k); };
-// giriş: admin → 👑 Yönetim PK, / tuşu komut satırı
-addEventListener('keydown', e => { if ((e.key !== '/' && e.code !== 'Backquote') || e.repeat || !G.started || !G.admUnlocked || G.paused || (window.__magaza && __magaza.on())) return; if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; e.preventDefault(); e.stopPropagation(); if (P.on && P.k === 'komut') P.kap(); else ac('komut'); }, true);
+// giriş: admin panelinin üstünde 🎛️ Merkez, admin → 👑 Yönetim PK, / tuşu komut satırı
+{ const x = $('admX'); if (x) { x.insertAdjacentHTML('beforebegin', `<button id="admYn" class="m3keepb" title="${tr('Yönetim Merkezi')}" style="background:#e5332a;border:0;color:#fff;border-radius:8px;padding:3px 9px;cursor:pointer;font-weight:800">🎛️ ${tr('Merkez')}</button>`); $('admYn').addEventListener('click', e => { e.stopPropagation(); ac(); }); } }
+addEventListener('keydown', e => { if (e.key !== '/' || e.repeat || !G.started || !G.admUnlocked || G.paused || (window.__magaza && __magaza.on())) return; if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; e.preventDefault(); e.stopPropagation(); if (P.on && P.k === 'komut') P.kap(); else ac('komut'); }, true);
 let sT = 0; G.XMAP.tick.push((dt, rdt) => { if (P.on && P.k === 'radar') radarCiz(rdt || 0); if (R.don.size) donTik(); if (!dt) return; dalgaTik(dt); filmTik(dt); hT -= rdt; if (hT <= 0) { hT = .15; hud(); } sT -= rdt; if (sT <= 0) { sT = .5; if (P.on && P.k === 'canavar') suru(); } });
 window.__yonet = { ac, P, Y, R, F, DL, cagir, dalga, emirVer, temizle, komut, oneri, sahneKay, sahneAc, varlik, filmBas, filmDur, radarIs, duyur, SH: () => SH };
 }
