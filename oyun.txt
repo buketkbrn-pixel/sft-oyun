@@ -424,7 +424,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.83</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.84</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -551,7 +551,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.83</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.84</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -1160,7 +1160,7 @@ const SFX = {
   purr: (d, t) => { for (let i = 0; i < 12; i++) noiseB(d, 'lowpass', 240, 170, 1, t + i * .085, .07, .4); tone(d, 'sine', 52, 48, t, 1, .22, .12); },
   thwip: (d, t) => { noiseB(d, 'highpass', 3200, 1400, 1.2, t, .11, .55); noiseB(d, 'bandpass', 1800, 700, 2, t + .01, .08, .4); tone(d, 'sine', 900, 2400, t, .06, .08); },
   ding: (d, t) => { for (const [f, g] of [[1320, .32], [2640, .12], [3960, .06], [1764, .1]]) tone(d, 'sine', f, f, t, 2.4, g, .002); noiseB(d, 'highpass', 5000, 4000, 1, t, .05, .2); },
-  thunder: (d, t, o) => { const g = o.gain ?? 1; tone(d, 'sine', 55, 28, t, 2.5, .9 * g, .05); noiseB(d, 'lowpass', 600, 60, .5, t, 3, 1 * g, .08); noiseB(d, 'lowpass', 1800, 200, .6, t + .1, .6, .5 * g); },
+  thunder: (d, t, o) => { if (AU.gok && AU.gok(d, o)) return; const g = o.gain ?? 1; tone(d, 'sine', 55, 28, t, 2.5, .9 * g, .05); noiseB(d, 'lowpass', 600, 60, .5, t, 3, 1 * g, .08); noiseB(d, 'lowpass', 1800, 200, .6, t + .1, .6, .5 * g); },
   bubble: (d, t) => tone(d, 'sine', 700 + Math.random() * 500, 1400 + Math.random() * 500, t, .08, .04, .01),
   bubblepop: (d, t) => { tone(d, 'sine', 1800 + Math.random() * 800, 3000, t, .03, .08); noiseB(d, 'highpass', 5000, 4000, 1, t, .02, .1); },
   zoom: (d, t) => { tone(d, 'sine', 320, 900, t, .16, .07); noiseB(d, 'bandpass', 2600, 1200, 2, t, .14, .12); },
@@ -1487,6 +1487,7 @@ document.addEventListener('click', e => {
 musUI(); musLoadAll();
 const QUIET = { wind: .35, desertWind: .35, iceWind: .35, ambDay: .35, fly: .3 };   // 🍃 rüzgâr ve uçuş sesi kısık
 function setLoop(id, level) {
+  if (AU.yeni && id in AU.yeni) { AU.yeni[id] = level; return; }   // 🍃 bu seslerin yerini gerçek kayıtlar aldı (ortam.js)
   level *= QUIET[id] ?? 1;
   if (MUSE[id] && musElLevel(id, level)) return;   // kendi şarkın (<audio>)
   if (!AU.ctx || AU.ctx.state !== 'running') return;

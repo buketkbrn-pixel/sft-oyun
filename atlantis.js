@@ -55,7 +55,7 @@ function amb(on) {   // derin uğultu + akıntı sesi; pervane vızıltısı
   if (on && !AT.amb) { const n = c.createBufferSource(); n.buffer = nbuf(); n.loop = true; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = c.createGain(); g.gain.value = 0; n.connect(f).connect(g).connect(AT.out); n.start();
     const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 48; const og = c.createGain(); og.gain.value = .05; o.connect(og).connect(g); o.start();
     const pr = c.createOscillator(); pr.type = 'sawtooth'; pr.frequency.value = 95; const pf = c.createBiquadFilter(); pf.type = 'bandpass'; pf.frequency.value = 520; pf.Q.value = 2; const pg = c.createGain(); pg.gain.value = 0; const am = c.createOscillator(), amg = c.createGain(); am.frequency.value = 34; amg.gain.value = .5; am.connect(amg).connect(pg.gain); pr.connect(pf).connect(pg).connect(AT.out); pr.start(); am.start();
-    g.gain.linearRampToValueAtTime(.55, c.currentTime + 2); AT.amb = { n, o, g, f, pr, am, pg }; }
+    g.gain.linearRampToValueAtTime(window.__ortam ? .1 : .55, c.currentTime + 2); AT.amb = { n, o, g, f, pr, am, pg }; }
   else if (!on && AT.amb) { const a = AT.amb; AT.amb = null; a.g.gain.cancelScheduledValues(c.currentTime); a.g.gain.setValueAtTime(a.g.gain.value, c.currentTime); a.g.gain.linearRampToValueAtTime(0, c.currentTime + .5); a.pg.gain.value = 0; setTimeout(() => { for (const x of [a.n, a.o, a.pr, a.am]) try { x.stop(); } catch (e) {} }, 700); }
 }
 

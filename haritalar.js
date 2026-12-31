@@ -55,7 +55,7 @@ function init(G) {
 
   /* ---------- 🔊 ortam sesleri ---------- */
   const SND = { list: [] };
-  function amb(on, def) { for (const s of SND.list) try { s.stop(); } catch (e) {} SND.list = []; if (!on || !def) return; for (const [type, g, f] of def) try { SND.list.push(H.loopSnd(type, g, f)); } catch (e) {} }
+  function amb(on, def) { for (const s of SND.list) try { s.stop(); } catch (e) {} SND.list = []; if (!on || !def || window.__ortam) return; for (const [type, g, f] of def) try { SND.list.push(H.loopSnd(type, g, f)); } catch (e) {} }
   const chirp = (f = 3200, g = .02) => { try { H.beep(f, f * 1.25, .07, 'sine', g); H.beep(f * 1.1, f * .9, .06, 'sine', g * .8, .09); } catch (e) {} };
 
   /* ---------- 🧩 parça birleştirme (köşe renkli tek geometri) ---------- */
