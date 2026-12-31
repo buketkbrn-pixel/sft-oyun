@@ -6,15 +6,18 @@ const { THREE: T, GLTFLoader, SkeletonUtils } = window.__LIB, PI = Math.PI, V = 
 const YOL = 'models/kolej/', MOD = {}, CLP = {}; let HAR = null;
 const v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V(), v6 = V(), q1 = Q(), q2 = Q(), q3 = Q(), m1 = new T.Matrix4();
 async function hareketYukle() {
-  if (HAR) return HAR; const r = await fetch(YOL + 'hareket.gz'); let b = await r.arrayBuffer(); const u = new Uint8Array(b);
-  if (u[0] === 0x1f && u[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const n = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return HAR = { J, A: new Int16Array(b, 4 + n + (4 - n % 4) % 4) };
+  return HAR || (HAR = { J: Object.assign(...await Promise.all(['hareket', 'hareket2'].map(hareketDosya))) });
 }
-function oku(ofs, n, w) { const o = new Float32Array(n * w), A = HAR.A; for (let c = 0; c < w; c++) { let s = 0; for (let i = 0; i < n; i++) { s += A[ofs + c * n + i]; o[i * w + c] = s; } } return o; }
+async function hareketDosya(ad) {
+  const r = await fetch(YOL + ad + '.gz'); let b = await r.arrayBuffer(); const u = new Uint8Array(b);
+  if (u[0] === 0x1f && u[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const n = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), A = new Int16Array(b, 4 + n + (4 - n % 4) % 4); for (const k in J) J[k].A = A; return J;
+}
+function oku(A, ofs, n, w) { const o = new Float32Array(n * w); for (let c = 0; c < w; c++) { let s = 0; for (let i = 0; i < n; i++) { s += A[ofs + c * n + i]; o[i * w + c] = s; } } return o; }
 function klip(ad, M) {   // iskelete göre hareket: açılar aynı, kalça yüksekliği bedene göre
   const k = M.ad + '|' + ad; if (CLP[k]) return CLP[k]; const e = HAR.J[ad]; if (!e) throw Error('hareket yok: ' + ad); const tr = [], tm = n => Float32Array.from({ length: n }, (_, i) => i / e.f);
-  for (const b in e.b) { if (!M.kemik.has(b)) continue; const [o, n] = e.b[b], q = oku(o, n, 4); for (let i = 0; i < n; i++) { q1.fromArray(q, i * 4); if (b === 'Pelvis') q1.premultiply(M.kq); q1.normalize().toArray(q, i * 4); } tr.push(new T.QuaternionKeyframeTrack(b + '.quaternion', n > 1 ? tm(n) : [0], q)); }
-  const p = oku(e.p, e.n, 3), s = M.kh / .93; let ho = 0; for (let i = 0; i < e.n; i++) { const x = p[i * 3] / 1e4 * s, y = p[i * 3 + 1] / 1e4 * s, z = p[i * 3 + 2] / 1e4 * s; if (i === e.n - 1) ho = z; v1.set(0, y, z - (ad.includes('walk') || ad.includes('run') ? p[2] / 1e4 * s + (z ? 0 : 0) : 0)); v1.x = x; v1.toArray(p, i * 3); }
+  for (const b in e.b) { if (!M.kemik.has(b)) continue; const [o, n] = e.b[b], q = oku(e.A, o, n, 4); for (let i = 0; i < n; i++) { q1.fromArray(q, i * 4); if (b === 'Pelvis') q1.premultiply(M.kq); q1.normalize().toArray(q, i * 4); } tr.push(new T.QuaternionKeyframeTrack(b + '.quaternion', n > 1 ? tm(n) : [0], q)); }
+  const p = oku(e.A, e.p, e.n, 3), s = M.kh / .93; let ho = 0; for (let i = 0; i < e.n; i++) { const x = p[i * 3] / 1e4 * s, y = p[i * 3 + 1] / 1e4 * s, z = p[i * 3 + 2] / 1e4 * s; if (i === e.n - 1) ho = z; v1.set(0, y, z - (ad.includes('walk') || ad.includes('run') ? p[2] / 1e4 * s + (z ? 0 : 0) : 0)); v1.x = x; v1.toArray(p, i * 3); }
   const ilk = p[2], yol = p[(e.n - 1) * 3 + 2] - ilk; if (Math.abs(yol) > .3) for (let i = 0; i < e.n; i++) p[i * 3 + 2] -= yol * i / (e.n - 1);   // yürüyüş yerinde sayar; yolu sahne yürütür
   for (let i = 0; i < e.n; i++) v1.fromArray(p, i * 3).applyMatrix4(M.ki).toArray(p, i * 3);
   tr.push(new T.VectorKeyframeTrack('Pelvis.position', tm(e.n), p)); const c = new T.AnimationClip(ad, (e.n - 1) / e.f, tr); c.hiz = Math.abs(yol) > .3 ? yol / c.duration : 0; return CLP[k] = c;
@@ -56,7 +59,7 @@ class Insan {
   el(s, d) { this.parmak[s] = d; }
   konus(k) { this.kon = k; }   // k: { z(): şu anki saniye, v: [[t, ses, güç]…], son }
   update(dt) {
-    const B = this.B; this.mx.update(dt); this.nefes += dt * 1.5; if (this.ekH) this.ekH(dt); this.g.updateMatrixWorld(true);
+    const B = this.B; if (this.asil) for (const [o, q, p] of this.asil) { o.quaternion.copy(q); o.position.copy(p); } this.mx.update(dt); this.nefes += dt * 1.5; this.asil = this.ekH ? ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LThigh', 'RThigh', 'LCalf', 'RCalf', 'LFoot', 'RFoot'].filter(a => B[a]).map(a => [B[a], B[a].quaternion.clone(), B[a].position.clone()]) : null; if (this.ekH) this.ekH(dt); this.g.updateMatrixWorld(true);   // elle kurulan duruş üst üste binmesin
     { q1.setFromAxisAngle(v1.set(1, 0, 0).applyQuaternion(this.g.getWorldQuaternion(q2)), Math.sin(this.nefes) * .012); don(B.Spine2, q1); }
     this.bakis(dt); for (const s of ['L', 'R']) { this.kol(s, dt); this.parmakla(s, dt); } this.surat(dt);
   }
