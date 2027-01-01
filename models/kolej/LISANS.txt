@@ -26,3 +26,6 @@ SOFTWARE.
 Yuzey dokulari, esyalar ve gokyuzu: Poly Haven (polyhaven.com), CC0
 Tahta yazisi: Patrick Hand (Patrick Wagesreiter), SIL Open Font License 1.1
 meshopt.js: meshoptimizer (Arseny Kapoulkine), MIT License
+Sehir insanlari ve ogrenci kalabaligi: Microsoft Rocketbox, MIT License (yukarida)
+Sehir cephe, yol ve zemin dokulari: Poly Haven (polyhaven.com), CC0
+rapier.js: Rapier fizik motoru (Dimforge EURL), Apache License 2.0 (models/sehir/APACHE-2.0.txt)
