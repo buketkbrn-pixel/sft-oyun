@@ -2,6 +2,10 @@
 (function () {
 'use strict';
 window.__sehirSoz = {
+D: {   // devin yaptıklarına söylenenler
+  avuc: ['Dev bizi davet ediyor, hadi binelim!', 'Ben de geliyorum, bekleyin!'], avuc2: ['Bütün şehir ayaklarımın altında!', 'Uçaktan bile güzel bir manzara!', 'Evimi buradan görüyorum!', 'Fotoğrafımı çek, çabuk!'], avuc3: ['Çok teşekkürler koca dost!', 'Hayatımın en güzel gezisiydi!'],
+  selam: ['Merhaba koca dev!', 'Bize el salladı, gördün mü?', 'Ne kadar kibar bir dev!'], alkis: ['Kulaklarım çınladı ama çok güzeldi!', 'Alkışı gök gürültüsü gibi!'], otur: ['Apartmanın üstünde dev oturuyor!', 'Umarım çatı sağlamdır!'], su: ['Ohh, serinledik!', 'Yaşasın, duş!'], fiske: ['Arabaya misket gibi fiske attı!', 'Benim araba neden kaldırımda?'], oyun: ['Dev, arabayla oyuncak gibi oynuyor!'], onar: ['Binamızı onardı, çok yaşa!', 'Ustadan daha hızlı tamir etti!'], cati: ['İmdat! Çatıda kaldık, asansör bozuldu!', 'Koca dev, bizi indirir misin?']
+},
 N: {
   selam: ['Merhaba!', 'Efendim?', 'Buyrun?', 'Selam!'], ben: ['Tanıştığımıza sevindim.', 'Adımı sorman ne hoş.'],
   gunluk: ['Bugün hava ne güzel.', 'İşe geç kaldım yine!', 'Trafik çok kötü bugün.', 'Akşam ne yesem acaba?', 'Kira yine arttı...', 'Kahve şart!', 'Otobüs yine gecikti.', 'Bu akşam maç var, kaçırma.', 'Şu simit kokusuna dayanamıyorum.', 'Annemi aramayı unuttum!', 'Bugün pazar kurulmuş, domates ucuz.', 'Şemsiyemi evde unuttum.', 'Yeni açılan kafeye gittin mi?', 'Hafta sonu sahile inelim.', 'Telefonumun şarjı bitiyor.', 'Kolay gelsin!'],

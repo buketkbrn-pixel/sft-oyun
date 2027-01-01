@@ -59,7 +59,7 @@ class Insan {
   el(s, d) { this.parmak[s] = d; }
   konus(k) { this.kon = k; }   // k: { z(): şu anki saniye, v: [[t, ses, güç]…], son }
   update(dt) {
-    const B = this.B; if (this.asil) for (const [o, q, p] of this.asil) { o.quaternion.copy(q); o.position.copy(p); } this.mx.update(dt); this.nefes += dt * 1.5; this.asil = this.ekH ? ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LThigh', 'RThigh', 'LCalf', 'RCalf', 'LFoot', 'RFoot', 'LUpperArm', 'RUpperArm'].filter(a => B[a]).map(a => [B[a], B[a].quaternion.clone(), B[a].position.clone()]) : null; if (this.ekH) this.ekH(dt); this.g.updateMatrixWorld(true);   // elle kurulan duruş üst üste binmesin
+    const B = this.B; if (this.asil) for (const [o, q, p] of this.asil) { o.quaternion.copy(q); o.position.copy(p); } this.mx.update(dt); this.nefes += dt * 1.5; this.asil = this.ekH || this.ik.L || this.ik.R ? ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LThigh', 'RThigh', 'LCalf', 'RCalf', 'LFoot', 'RFoot', 'LUpperArm', 'RUpperArm', 'LForearm', 'RForearm', 'LHand', 'RHand'].filter(a => B[a]).map(a => [B[a], B[a].quaternion.clone(), B[a].position.clone()]) : null; if (this.ekH) this.ekH(dt); this.g.updateMatrixWorld(true);   // elle kurulan duruş üst üste binmesin
     { q1.setFromAxisAngle(v1.set(1, 0, 0).applyQuaternion(this.g.getWorldQuaternion(q2)), Math.sin(this.nefes) * .012); don(B.Spine2, q1); }
     this.bakis(dt); for (const s of ['L', 'R']) { this.kol(s, dt); this.parmakla(s, dt); } this.surat(dt);
   }
