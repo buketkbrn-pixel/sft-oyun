@@ -276,19 +276,19 @@ body.sft input[type=checkbox]:active,body.sft input[type=range]:active{scale:1.0
   const AK = { on: lg('sftAkici', '1') === '1', lvl: 0, win: [], t0: performance.now(), n: 0, bad: 0, good: 0, lastCh: 0, saved: {}, told: false };
   G.AKICI = AK;
   // 🪶 hafif mod: 'oto' (kare hızı çok düşükse kendisi açar) · 'on' · 'off'
-  const HF = G.HAFIF; HF.mod = lg('sftHafif', 'oto'); HF.ayar = v => { if (HF.on === v) return; HF.on = v; document.body.classList.toggle('hafif', v); const F = G.GFX; try { if (v) { HF.q = [F.q, F.rtx]; F.q = 'low'; F.rtx = false; } else if (HF.q) { [F.q, F.rtx] = HF.q; HF.q = null; } G.gfxBuild(); } catch (e) {} if (v) snack('🪶 ' + tr('Hafif mod açıldı: oyun daha hızlı çalışır'), 2.4); };
+  const HF = G.HAFIF; HF.mod = lg('sftHafif', 'oto'); HF.ayar = v => { if (HF.on === v) return; HF.on = v; document.body.classList.toggle('hafif', v); const F = G.GFX; try { if (v) { HF.q = [F.q, F.rtx]; F.q = 'low'; F.rtx = false; } else if (HF.q) { [F.q, F.rtx] = HF.q; HF.q = null; } G.gfxBuild(); const Y = window.__sftYer; if (Y && Y.YERH.acik && G.started) { Y.goster('', '🪶 ' + tr('Hafif mod')); Y.hazirla(() => Y.gizle()); } } catch (e) {} if (v) snack('🪶 ' + tr('Hafif mod açıldı: oyun daha hızlı çalışır'), 2.4); };
   HF.sec = m => { HF.mod = m; ls('sftHafif', m); HF.ayar(m === 'on'); }; if (HF.mod === 'on') setTimeout(() => HF.ayar(true), 1500);
   function hafifSatir() { const a = document.getElementById('sAkici'), HF = G.HAFIF; if (!a || !HF.mod || document.getElementById('sHafif')) return; a.closest('label').insertAdjacentHTML('afterend', `<div class="sftRow">🪶 ${tr('Hafif mod (zayıf telefon)')} <select id="sHafif"><option value="oto">${tr('Otomatik')}</option><option value="on">${tr('Açık')}</option><option value="off">${tr('Kapalı')}</option></select></div>`); const e = document.getElementById('sHafif'); e.value = HF.mod; e.addEventListener('change', () => HF.sec(e.value)); for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) e.addEventListener(ev, x => x.stopPropagation(), { passive: true }); }
   AK.set = v => { AK.on = v; if (!v) while (AK.lvl > 0) stepUp(true); };
   function stepDown() { const GF = G.GFX; AK.lvl++; const L = AK.lvl;
     if (L === 1) { if (GF.rays) { AK.saved.rays = GF.rays; GF.rays.enabled = false; GF.rays = null; } if (GF.bloom) { AK.saved.bloomE = GF.bloom.enabled; GF.bloom.enabled = false; } if (G.FOCUS) { AK.saved.focus = G.FOCUS.always; G.FOCUS.always = true; } }
-    else if (L === 2) { const R = G.renderer, T = G.THREE; AK.saved.st = R.shadowMap.type; if (R.shadowMap.type !== T.PCFShadowMap) { R.shadowMap.type = T.PCFShadowMap; G.scene.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; }); } try { const gs = window.__gercek; if (gs && gs.S && gs.S.vivid) { AK.saved.viv = gs.S.vivid.enabled; gs.S.vivid.enabled = false; } } catch (e) {} }
+    else if (L === 2) { try { const gs = window.__gercek; if (gs && gs.S && gs.S.vivid) { AK.saved.viv = gs.S.vivid.enabled; gs.S.vivid.enabled = false; } } catch (e) {} }
     else if (L === 3) { const sun = G.sun; if (sun && sun.shadow) { AK.saved.sm = sun.shadow.mapSize.x; if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } } }
     else { AK.lvl = 3; return; }
     if (!AK.told) { AK.told = true; snack('🛡️ ' + tr('Oyun akıcı kalsın diye bazı efektler kısıldı'), 2.2); } }
   function stepUp(force) { const GF = G.GFX, L = AK.lvl; if (L <= 0) return;
     if (L === 3) { const sun = G.sun; if (sun && AK.saved.sm && sun.shadow.mapSize.x !== AK.saved.sm) { sun.shadow.mapSize.set(AK.saved.sm, AK.saved.sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
-    else if (L === 2) { const R = G.renderer; if (AK.saved.st != null && R.shadowMap.type !== AK.saved.st) { R.shadowMap.type = AK.saved.st; G.scene.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; }); } try { const gs = window.__gercek; if (gs && gs.S && gs.S.vivid && AK.saved.viv != null) gs.S.vivid.enabled = AK.saved.viv; } catch (e) {} }
+    else if (L === 2) { try { const gs = window.__gercek; if (gs && gs.S && gs.S.vivid && AK.saved.viv != null) gs.S.vivid.enabled = AK.saved.viv; } catch (e) {} }
     else if (L === 1) { if (AK.saved.rays && GF.composer && GF.composer.passes.includes(AK.saved.rays)) GF.rays = AK.saved.rays; AK.saved.rays = null; if (GF.bloom && AK.saved.bloomE != null) GF.bloom.enabled = AK.saved.bloomE; if (G.FOCUS && AK.saved.focus != null) G.FOCUS.always = AK.saved.focus; }
     AK.lvl--; }
   let lastF = performance.now();
@@ -303,11 +303,6 @@ body.sft input[type=checkbox]:active,body.sft input[type=range]:active{scale:1.0
   requestAnimationFrame(mon);
   // grafik kalitesi değişince (yeniden kurulunca) kısılanlar sıfırlanır
   { let q0 = null; setInterval(() => { const GF = G.GFX; if (!GF) return; if (q0 !== null && GF.composer !== q0 && AK.lvl) { AK.lvl = 0; AK.saved = {}; } q0 = GF.composer; }, 1000); }
-
-  /* ---------- ⚡ gölgelendiricileri önceden hazırla (yeni bölgede ilk bakışta takılma olmasın) ---------- */
-  { let k0 = null, busy = false; const warm = () => { if (busy) return; const R = G.renderer, S = G.scene, C = G.camera; if (!R || !S || !C) return; busy = true; const done = () => { busy = false; };
-      try { if (R.compileAsync && R.extensions.has('KHR_parallel_shader_compile')) R.compileAsync(S, C).then(done, done); else { R.compile(S, C); done(); } } catch (e) { done(); } };
-    setInterval(() => { if (!G.started) return; const k = G.curKey; if (k !== k0) { k0 = k; setTimeout(warm, 900); } }, 700); }
 
   window.__sftArayuz = { UI, back, scan, apply, AK, topClose };
   console.log('📱 arayuz.js hazır (' + UI.mode + ')');

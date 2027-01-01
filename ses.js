@@ -16,16 +16,16 @@ const norm = t => String(t).replace(/\p{Extended_Pictographic}|️|‍/gu, '').r
 const BANKS = ['f1', 'm1', 'f2', 'm2', 'n1'];
 const BK = { idx: null, b: {}, loading: false, playing: null, until: 0, unl: false };
 function unlock(B) { if (B.unl) return; B.unl = true; const a = B.a; try { a.muted = true; const p = a.play(), done = () => { if (BK.playing !== B) a.pause(); a.muted = false; }; if (p && p.then) p.then(done, done); else done(); } catch (e) {} }
-function mkBank(k, url) { const a = new Audio(); a.preload = 'auto'; a.src = url; const B = { k, a, ok: false, err: false, stopAt: 0, unl: false, blob: 0 };
+function mkBank(k, url) { const a = new Audio(); a.preload = window.SFT_SES_MP3 ? 'auto' : 'metadata'; a.src = url; const B = { k, a, ok: false, err: false, stopAt: 0, unl: false, blob: 0 };
   a.addEventListener('error', () => { if (!B.blob) B.err = true; }); a.addEventListener('loadedmetadata', () => { B.ok = true; }); a.addEventListener('timeupdate', () => { if (BK.playing === B && a.currentTime >= B.stopAt) { a.pause(); BK.playing = null; } }); try { a.load(); } catch (e) {} BK.b[k] = B; return B; }
 const b64url = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' })); };
 function bankLoad() {
   if (BK.loading) return; BK.loading = true;
   const go = () => { BK.idx = window.SFT_SES_IDX || null; if (!BK.idx) return; const E = window.SFT_SES_MP3;
     if (E) { for (const k of BANKS) if (E[k] && BK.idx[k]) try { mkBank(k, b64url(E[k])); } catch (e) {} window.SFT_SES_MP3 = null; return; }   // tek dosya sürüm: gömülü
-    BANKS.forEach((k, i) => setTimeout(() => { if (!BK.idx[k]) return; const f = 'audio/ses_' + k + '.mp3', B = mkBank(k, f);
-      fetch(f).then(r => r.ok ? r.blob() : null).then(b => { if (!b || b.size < 1e5) return; const sw = () => { if (BK.playing === B) return setTimeout(sw, 300); B.blob = 1; B.err = false; B.a.src = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); try { B.a.load(); } catch (e) {} }; sw(); }).catch(() => {});   // blob: her sunucuda ileri-geri sarılabilir
-    }, i < 2 ? i * 400 : 2500 + i * 1800)); };
+    let sira = new Promise(r => setTimeout(r, 15000)); BANKS.forEach(k => { if (!BK.idx[k]) return; const f = 'audio/ses_' + k + '.mp3', B = mkBank(k, f);   // dosyalar oyun açıldıktan sonra, teker teker iner
+      sira = sira.then(() => fetch(f)).then(r => r.ok ? r.blob() : null).then(b => { if (!b || b.size < 1e5) return; const sw = () => { if (BK.playing === B) return setTimeout(sw, 300); B.blob = 1; B.err = false; B.a.src = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); try { B.a.load(); } catch (e) {} }; sw(); }).catch(() => {});   // blob: her sunucuda ileri-geri sarılabilir
+    }); };
   if (window.SFT_SES_IDX) go(); else { const sc = document.createElement('script'); sc.src = 'ses_idx.js'; sc.onload = go; document.head.appendChild(sc); }
 }
 const gOf = o => o.g || ((o.pitch ?? 1) >= 1.6 ? 'k' : (o.pitch ?? 1) >= 1.12 ? 'f' : 'm');
