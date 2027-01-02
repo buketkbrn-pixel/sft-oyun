@@ -30,7 +30,7 @@ const HOCA = [
 for (const h of HOCA) KAD[h.a] = { model: h.a, isim: h.i, ses: h.a, boy: h.b, kadin: !!h.k, hoca: h };
 const u_ = k => k.M.boy * k.boy, yl = (k, x, y, z) => V(x, y, z).multiplyScalar(k.boy).applyAxisAngle(Y, k.g.rotation.y), yr = (k, x, y, z) => k.p.clone().add(yl(k, x, y, z)), w_ = s => s === 'L' ? 1 : -1, yum = t => t * t * (3 - 2 * t), smB = k => k.kadin ? 'k' : 'e';
 /* ═════════ öğretmenler yerlerinde ═════════ */
-const yuk = new Set(); let hT = 0; G.HOCA = HOCA;
+const yuk = new Set(); let hT = 0; G.HOCA = HOCA; G.hocaYuk = yuk;
 const yeri = h => G.akis && G.akis.yer(h) || h.yy || (h.yy = typeof h.y === 'function' ? h.y() : h.y), yY = q => q[3] ?? G.zemY(q[0], q[1], 0), gorur = k => { const c = K.cam.position; return k.m.visible && k.p.distanceTo(c) < 46 && G.bolge(k.p.x, k.p.z, k.p.y).m === G.bol.m; };
 function hocaKare(dt) {
   hT -= dt; if (hT > 0) return; hT = .5; const p = ben().p; for (const h of HOCA) { const q = yeri(h), yy = yY(q), k = kisi[h.a], d = Math.hypot(q[0] - p.x, q[1] - p.z) + Math.abs(yy - p.y) * 2; if (d < 26 && !yuk.has(h.a)) { yuk.add(h.a); gel(h.a, q[0], q[1], q[2], { y: yy }).then(k => { if (!G.on) { k.g.visible = false; yuk.delete(h.a); return; } yerles(h, k); }).catch(() => yuk.delete(h.a)); continue; }
