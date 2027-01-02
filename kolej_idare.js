@@ -46,7 +46,7 @@ const DEV = 20; async function boySor() { const u = m(), b = ben(); if (u <= 3.3
 const tutK = k => G.tutAl(k, { t: m() > 5 ? 'yumruk' : undefined }), elKam = k => { ben().bak(k); const p = k.p.clone(), y = ben().g.rotation.y, u = ben().boy / 11.6, d = (a, b, c) => p.clone().add(V(a, b, c).multiplyScalar(u).applyAxisAngle(V(0, 1, 0), y)); kamera(d(3.5, .2, 10.5), d(-.3, 1.9, -1.5), 54); }, yerine = async (e, x, y, z) => { G.yerH = { x, y, z }; await G.tutYere(e); npc(e.k); await bekle(.8 * G.agir(ben()) + .05); };
 async function ofis() {
   if (I.is) return; I.is = 1; await kil(async () => { let kg = null; try {
-    G.tutBirak(); if (!(await boySor())) return; K.kon_ = 1; const o = oda('mudyar'), b = ben(), dv = m() > 3.3, [sx, sz] = o.yer(4.93, 5.9), sy = o.yon(-PI / 2), ic = (x, z, y) => { const q = o.yer(x, z); return V(q[0], o.y + y, q[1]); }; let k; const yerH = () => { koy(k, sx, sz, sy, o.y + .03); otur(k); npc(k); };
+    G.tutBirak(); if (!(await boySor())) return; K.kon_ = 1; const o = oda('mudyar'), b = ben(), dv = m() > 3.3, [sx, sz] = o.yer(4.35, 5.9), sy = o.yon(-PI / 2), ic = (x, z, y) => { const q = o.yer(x, z); return V(q[0], o.y + y, q[1]); }; let k; const yerH = () => { koy(k, sx, sz, sy, o.y + .03); otur(k); npc(k); };
     const aci1 = () => dv ? kamera(ic(-2.5, -2.6, 7.5), ic(3.6, 5.6, 2.2), 56) : kamera(ic(-3.6, 1.6, 2.5), ic(3.6, 5.3, 1.1), 58), yakinK = () => dv ? kamera(ic(-.4, 2.2, 3.4), ic(4.6, 5.9, 1.5), 46) : kamera(ic(1.2, 3, 2), ic(4.8, 5.8, 1.2), 46);
     await gecis(async () => { if (KP && KP.y < 5) kapakSil(); k = await getir('h13', sx, sz, sy, o.y); yerH(); k.yuz('kizgin'); if (G.poz !== 'ayak') G.poz_('ayak'); const [x, z] = dv ? [sx + 2.4, -14.2] : o.yer(1.1, 4.6); koy(b, x, z, dv ? -.15 : o.yon(PI / 2), dv ? G.zemY(x, z, 0) : o.y); dur(b, null, 0); G.yaw = b.g.rotation.y; if (N.mudMas.a0) burus(N.mudMas, 0); aci1(); }, .35);
     if (dv) { await kapakAc(-1, 7.7); } k.bak(b); b.bak(k); kg = kagit(ic(2.95, 5.75, .82)); kg.rotation.set(-PI / 2, 0, sy); await yakinK(); await soy(k, SZ.h13.gel, { ruh: 'kizgin' });
@@ -83,9 +83,14 @@ const karar = () => kil(async () => {
 });
 /* ═════ Hande Hoca kızar, yanına gelir ═════ */
 I.suc = (tip, k) => { if (sehirde() || I.is || D.mdr || K.t < I.sus || G.gorev || k && k.D.sehir) return; I.p += tip === 'at' ? 2 : 1; I.son = tip; if (I.p >= 2 && !I.s) { I.s = 1; I.bek = 3.5; } };
-async function kiz() {
+/* yakınında boş bir yerden çıkıp yanına yürür */
+I.yanina = async a => {
   const b = ben(), u = m(), r = 1.4 + u * .42, B = G.bol, p = V(); let P = null; for (let i = 0; i < 24 && !P; i++) { const a = G.yaw + (i % 2 ? 1 : -1) * (.5 + i * .12), l = r + 6 - i % 3; p.set(b.p.x + Math.sin(a) * l, 0, b.p.z + Math.cos(a) * l); p.y = G.zemY(p.x, p.z, b.p.y); const q = G.bolge(p.x, p.z, p.y); if (!!q.ic === !!B.ic && (!B.ic || q.ad === B.ad) && Math.abs(p.y - b.p.y) < 1 && !G.carp(p.clone(), .3, 1.7, { npc: 0 })) P = [p.x, p.z, p.y, a]; } if (!P) P = [b.p.x + Math.sin(G.yaw) * r, b.p.z + Math.cos(G.yaw) * r, b.p.y, G.yaw];
-  const e = G.elde().some(o => o.k === kisi.h13); let k = kisi.h13; if (!e) { k = await getir('h13', P[0], P[1], P[3] + PI, P[2]); await K.git(k, [b.p.x + Math.sin(P[3]) * r, b.p.z + Math.cos(P[3]) * r, b.p.y], { hiz: 1.25 }); await donus(k, aci(k, b.p), .2); } k.bak(b); k.oyna('f_gestic_talk_self-assured_01', { gecis: .3 }); UI.not('😠 Hande Hoca çok kızdı!'); while (K.kon_) await bekle(.3); await soy(k, I.son === 'at' ? SZ.h13.kiz2 : SZ.h13.kiz, { ruh: 'kizgin' }); k.bak(null); I.s = 2; I.t = 300; const o = oda('mudyar'), [x, z] = o.yer(-3, 2); A.git = { ad: '🏛️ Hande Hoca seni bekliyor', x, z, y: o.y }; if (!e) { const n = npc(k); dur(k, null, .3); n.d = 'dur'; n.t = 1; n.bek = K.t + .5; }
+  const k = await getir(a, P[0], P[1], P[3] + PI, P[2]); await K.git(k, [b.p.x + Math.sin(P[3]) * r, b.p.z + Math.cos(P[3]) * r, b.p.y], { hiz: 1.25 }); await donus(k, aci(k, b.p), .2); return k;
+};
+async function kiz() {
+  const b = ben();
+  const e = G.elde().some(o => o.k === kisi.h13); let k = kisi.h13; if (!e) k = await I.yanina('h13'); k.bak(b); k.oyna('f_gestic_talk_self-assured_01', { gecis: .3 }); UI.not('😠 Hande Hoca çok kızdı!'); while (K.kon_) await bekle(.3); await soy(k, I.son === 'at' ? SZ.h13.kiz2 : SZ.h13.kiz, { ruh: 'kizgin' }); k.bak(null); I.s = 2; I.t = 300; const o = oda('mudyar'), [x, z] = o.yer(-3, 2); A.git = { ad: '🏛️ Hande Hoca seni bekliyor', x, z, y: o.y }; if (!e) { const n = npc(k); dur(k, null, .3); n.d = 'dur'; n.t = 1; n.bek = K.t + .5; }
 }
 const s0 = G.say; G.say = (a, ...q) => { if (a === 'tut' || a === 'cep') { const o = G.elde()[0]; if (o && o.k) I.suc('tut', o.k); } return s0 && s0(a, ...q); };
 /* ═════ düğmeler, her kare ═════ */
@@ -99,6 +104,6 @@ I.kare = dt => {
   if (KP && !I.is && !G.kilit && (m() < 8 || Math.hypot(ben().p.x - KP.yn * 24, ben().p.z) > 60 + m())) { G.kilit++; guv(kapakKapat).then(() => { G.kilit = Math.max(0, G.kilit - 1); }); }
 };
 I.bitir = () => { kapakSil(); I.is = I.s = I.p = I.mud = 0; I.git = null; K.kon_ = 0; if (N.mudMas && N.mudMas.a0) burus(N.mudMas, 0); };
-Object.assign(I, { ofis, mudur: mudurO, karar, kapakAc, kapakKapat, kiz });
+Object.assign(I, { geri, burus: f => burus(N.mudMas, f), ofis, mudur: mudurO, karar, kapakAc, kapakKapat, kiz });
 };
 })();
