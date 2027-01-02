@@ -104,6 +104,6 @@ I.kare = dt => {
   if (KP && !I.is && !G.kilit && (m() < 8 || Math.hypot(ben().p.x - KP.yn * 24, ben().p.z) > 60 + m())) { G.kilit++; guv(kapakKapat).then(() => { G.kilit = Math.max(0, G.kilit - 1); }); }
 };
 I.bitir = () => { kapakSil(); I.is = I.s = I.p = I.mud = 0; I.git = null; K.kon_ = 0; if (N.mudMas && N.mudMas.a0) burus(N.mudMas, 0); };
-Object.assign(I, { geri, burus: f => burus(N.mudMas, f), ofis, mudur: mudurO, karar, kapakAc, kapakKapat, kiz });
+Object.assign(I, { geri, getir, boySor, burus: f => burus(N.mudMas, f), ofis, mudur: mudurO, karar, kapakAc, kapakKapat, kiz });
 };
 })();
