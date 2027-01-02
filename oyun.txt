@@ -424,7 +424,7 @@
   <div class="sc s4 l"><img class="kb" src="intro/bg4.webp" alt=""><img class="cop" src="intro/cop4.webp" alt=""></div>
   <div id="siGate"><img class="gbg" src="intro/bg1.webp" alt=""><div class="sgRays"></div><div class="sgDust"><i style="left:8%;animation-duration:9s;animation-delay:-2s"></i><i style="left:19%;animation-duration:12s;animation-delay:-7s"></i><i style="left:31%;animation-duration:10s;animation-delay:-4s"></i><i style="left:44%;animation-duration:14s;animation-delay:-9s"></i><i style="left:57%;animation-duration:11s;animation-delay:-1s"></i><i style="left:68%;animation-duration:13s;animation-delay:-6s"></i><i style="left:79%;animation-duration:9.5s;animation-delay:-3s"></i><i style="left:91%;animation-duration:12.5s;animation-delay:-8s"></i></div>
     <div class="sgLogo">S.F.T</div><div class="sgSub" id="sgSub">Çöp Adam</div><div class="sgShadow"></div><img class="sgCop" src="intro/cop1.webp" alt="">
-    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 18.99</div>
+    <div class="sgTap" id="sgTap"><b></b>Başlamak için dokun</div><div class="sgVer" id="sgVer">sürüm 19.00</div>
     <button id="siStart" type="button" aria-label="Başla"></button><button id="siNo" type="button" aria-label="Girişi atla">✕</button></div>
   <button id="siSkip" type="button" aria-label="Geç">▸▸</button>
 </div>
@@ -551,7 +551,7 @@
   <div class="bbar"><i></i></div>
   <div class="btip" id="bootTip">Dünya hazırlanıyor…</div>
   <canvas id="dinoCv" width="600" height="150"></canvas>
-  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 18.99</div>
+  <div class="dtip">🦖 Yüklenirken oyna: zıplamak için ekrana dokun (bilgisayarda boşluk) · sürüm 19.00</div>
 </div></div>
 <script>
 window.SFT_DINO = function (cv) {   // 🦖 2D dinozor koşusu (yükleme ekranında)
@@ -34302,7 +34302,7 @@ d('sftIdent', () => sftIdent);
 XMAP.tp.kolej = () => {   // 🎬 S.F.T Koleji: yalnız admin açıkken; dosyaları ilk girişte iner
   if (!ADM_UNLOCK) { showMsg(adT('🔒 S.F.T Koleji yalnızca admin açıkken'), 2.4); return; }
   if (MP.on) { showMsg('👥 ' + adT('Çok oyunculu odada kullanılamaz'), 1.8); return; } loaderShow('kolej'); YERH.kolY = true; yerKapat(true);   // köy kapanır, yalnız okul yüklenir
-  (window.__kolejY = window.__kolejY || (async () => { for (const d of ['meshopt', 'kolej_insan', 'kolej_kampus', 'kolej_eski', 'kolej_sahne', 'kolej', 'kolej_ders', 'kolej_ek', 'kolej_elsoz', 'kolej_tut', 'kolej_cik', 'kolej_dolu', 'kolej_kose', 'kolej_ust', 'kolej_yol', 'kolej_gez', 'kolej_is', 'kolej_hoca', 'kolej_aksoz', 'kolej_akis', 'kolej_nokta', 'kolej_yikim', 'kolej_kol', 'kolej_devlik', 'kolej_zeka', 'kolej_minik', 'kolej_zumre', 'kolej_buyu', 'kolej_dost', 'kolej_tirman', 'kolej_sistem', 'kolej_idare', 'kolej_vr', 'kolej_hikaye']) await new Promise((r, j) => { const s = document.createElement('script'); s.src = d + '.js' + (window.__kv = '?v=18.99'); s.onload = r; s.onerror = () => j(new Error(d)); document.head.appendChild(s); }); })().catch(e => { window.__kolejY = null; throw e; })).then(() => { LOADER.el.style.display = 'none'; if (MP.on) { YERH.kolY = false; YERH.kol = true; return; } __kolej.ac(); }, () => { YERH.kolY = false; YERH.kol = true; showMsg(adT('S.F.T Koleji yüklenemedi, tekrar dene'), 3); });
+  (window.__kolejY = window.__kolejY || (async () => { for (const d of ['meshopt', 'kolej_insan', 'kolej_kampus', 'kolej_eski', 'kolej_sahne', 'kolej', 'kolej_ders', 'kolej_ek', 'kolej_elsoz', 'kolej_tut', 'kolej_cik', 'kolej_dolu', 'kolej_kose', 'kolej_ust', 'kolej_yol', 'kolej_gez', 'kolej_is', 'kolej_hoca', 'kolej_aksoz', 'kolej_akis', 'kolej_nokta', 'kolej_yikim', 'kolej_kol', 'kolej_devlik', 'kolej_zeka', 'kolej_minik', 'kolej_zumre', 'kolej_buyu', 'kolej_dost', 'kolej_tirman', 'kolej_sistem', 'kolej_idare', 'kolej_otur', 'kolej_vr', 'kolej_hikaye']) await new Promise((r, j) => { const s = document.createElement('script'); s.src = d + '.js' + (window.__kv = '?v=19.00'); s.onload = r; s.onerror = () => j(new Error(d)); document.head.appendChild(s); }); })().catch(e => { window.__kolejY = null; throw e; })).then(() => { LOADER.el.style.display = 'none'; if (MP.on) { YERH.kolY = false; YERH.kol = true; return; } __kolej.ac(); }, () => { YERH.kolY = false; YERH.kol = true; showMsg(adT('S.F.T Koleji yüklenemedi, tekrar dene'), 3); });
 };
 for (const f of ['silah3d', 'magaza_kiyafet', 'magaza', 'yonetmen', 'yoldas', 'ortam', 'goruntu', 'pk', 'devark']) { const s = document.createElement('script'); s.src = f + '.js'; s.async = false; s.onerror = () => console.warn('🛍️ ' + f + '.js yüklenemedi'); document.head.appendChild(s); }   // 🔩 silah modelleri · 🛍️ mağaza · 🎛️ yönetim merkezi · 🧭 arkadaş oku · 🍃 ortam sesleri
 { const s = document.createElement('script'); s.src = 'robot.js'; s.onerror = () => console.warn('🤖 robot.js yüklenemedi'); document.head.appendChild(s); }   // 🤖 dönüşgen minibüsün robot hâli
