@@ -12,19 +12,10 @@ const ORAN = { cift: .76, yumruk: .6, cimdik: .74 }, yer_ = o => o.as ? o.asd ? 
 const yay = () => ({ x: 0, z: 0, u: 0, v: 0 }), it = (q, w, s, ax, az, dt) => { for (let i = 0; i < 2; i++) { const h = dt / 2; q.u += (-w * w * q.x - 2 * s * w * q.u - ax) * h; q.v += (-w * w * q.z - 2 * s * w * q.v - az) * h; q.x = cl(q.x + q.u * h, -1.5, 1.5); q.z = cl(q.z + q.v * h, -1.5, 1.5); } }, sark = (q, k = 1) => Q(ASA, V(q.x * k, -1, q.z * k).normalize()), dik = (q, k = 1) => Q(Y, V(q.x * k, 1, q.z * k).normalize());
 /* eğilme: hedef ne kadar alçaksa o kadar. Az alçaksa dizler kırılır, yerdeyse tek diz üstüne çökülür; gövde, el hedefe yetişene kadar eğilir; tabanlar yerde kalır, boştaki el öndeki dize dayanır */
 const yum = q => { q = cl(q, 0, 1); return q * q * (3 - 2 * q); };
-function egil(k, w, o = k.eg_) {
-  if (w < .005) { k.egW = 0; return; } const b = k.boy, e = o || { y: 0, s: 'R' }, der = cl((.74 - (e.y - k.p.y) / b) / .5, 0, 1), cok = (e.d = der) > .6, on = e.s === 'L' ? 'R' : 'L', yn = k.g.quaternion, yan = V(1, 0, 0).applyQuaternion(yn), dn = (x, y, z) => V(x, y, z).multiplyScalar(b).applyQuaternion(yn), A = {}, P = k.B.Pelvis, p = P.getWorldPosition(V());
-  for (const s of ['L', 'R']) { const c = k.B[s + 'Foot'].getWorldPosition(V()); if (cok) { const l = s === 'L' ? 1 : -1, q = s === on ? yum(w / .5) : yum((w - .2) / .6), h = s === on ? V(l * .13, c.y - k.p.y, .3) : V(l * .1, 0, -.36); if (s === on) h.y /= b; else h.y = (c.y - k.p.y) / b + .05; c.lerp(k.g.localToWorld(h), q).add(dn(0, Math.sin(q * PI) * .07, 0)); } A[s] = c; }
-  const t = yum(w); if (cok) p.lerp(k.g.localToWorld(V(0, .47, -.05)), t); else p.add(dn(0, -.34 * der * t, -.17 * der * t)); P.parent.worldToLocal(p); P.position.copy(p); P.updateMatrixWorld(true);
-  const kol = s => { const a = k.B[s + 'UpperArm'].getWorldPosition(V()), c = k.B[s + 'Forearm'].getWorldPosition(V()), d = k.B[s + 'Hand'].getWorldPosition(V()); return [a, (a.distanceTo(c) + c.distanceTo(d)) * .93]; };
-  let ac = .35 * der; if (e.h) { const h = e.h(), [S_, L] = kol(e.s === 'L' ? 'L' : 'R'), m0 = P.getWorldPosition(V()), r = V().subVectors(S_, m0), q = new T.Quaternion(); let en = 1e9; for (let a = .1 * der; a < 1.3; a += .05) { const d = r.clone().applyQuaternion(q.setFromAxisAngle(yan, a)).add(m0).distanceTo(h); if (d < en) { en = d; ac = a; } if (d < L) break; } } k.egW = yum(w) * der; e.a = e.a === undefined ? ac : e.a + (ac - e.a) * .12; const g = e.a * yum((w - .1) / .9);
-  for (const [n, q] of [['Pelvis', .58], ['Spine', .2], ['Spine1', .13], ['Spine2', .09], ['Neck', -.3]]) don(k.B[n], new T.Quaternion().setFromAxisAngle(yan, g * q)); P.updateMatrixWorld(true);
-  for (const s of ['L', 'R']) { G.bacak(k, s, A[s]); if (cok && s !== on) { const q = yum((w - .2) / .6); don(k.B[s + 'Foot'], new T.Quaternion().setFromAxisAngle(yan, .95 * q)); } } e.diz = k.B[on + 'Calf'].getWorldPosition(e.diz || V());
-}
 /* y: tutulacak yerin yüksekliği, s: uzanan el ('iki' ise ikisi), h(): elin gideceği nokta */
 G.egBas = (k, y, s, h) => { const e = k.eg_ = { y, s, h }, b = s === 'L' ? 'R' : 'L', w = b === 'L' ? 1 : -1; if (s !== 'iki' && !k.ik[b] && !elk(k)[b] && (k.p.y + .74 * k.boy - y) / k.boy > .2) { e.bos = b; k.uzan(b, () => (e.diz || k.p).clone().add(V(w * .02, .11, .02).multiplyScalar(k.boy).applyAxisAngle(Y, k.g.rotation.y)), { hiz: 4, yon: V(-w * .25, -.35, 1), avuc: V(0, -1, -.3), dirsek: V(w, -.2, -.3) }); k.el(b, .25); } return e; };
 G.egKalk = k => { const e = k.eg_; if (e && e.bos) { k.uzan(e.bos, null); k.el(e.bos, null); e.bos = null; } }; G.egBit = k => { G.egKalk(k); k.eg_ = null; k.egW = 0; }; const agir = G.agir = k => cl(Math.pow(k.boy / 1.7, .2), 1, 2);   // büyük beden yavaş hareket eder
-G.egil = egil;
+const egil = G.egil = window.__KI.egil;
 /* el nerede dursun: baktığın yöne uzanır, sallarken yay çizer */
 function hedef(o, b, dt) {
   const biz = !o.b; if (biz && G.elHedef) { const q = G.elHedef(o.s[0]); if (q) return V().copy(q); }
